@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（上り・徒歩10分目安）</title>
+<title>ふじみ野駅 発車標（上り・10分先表示）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -39,21 +39,19 @@ footer{background:#11131a;border-top:2px solid #333;padding:1vh 0;overflow:hidde
 <header>
   <div class="st">
     <div class="tj"><span style="font-size:.75rem">TJ</span><span style="font-size:1.35rem">18</span></div>
-    <div><div><span class="nm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span></div><div class="dr">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div></div>
+    <div><div><span class="nm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk">10分先〜表示</span></div><div class="dr">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div></div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
 <main id="bd"><div class="ms">ふじみ野駅（上り）の時刻表を取得中...</div></main>
-<footer><div class="tc" id="tkr">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
+<footer><div class="tc">現在時刻から10分後以降に発車するふじみ野駅 上り（和光市・池袋・地下鉄線方面）の列車を表示しています。</div></footer>
 <script>
-const WALK_MIN = 10; // ★何分先の電車から表示するか（例: 10分先）
+const WALK=10;
 const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
 const TP={"TJ-Liner":["TJライナー","t-tj","座席指定制・次は池袋"],"KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台に停まります"],"RapidExpress":["快速急行","t-rp","次は志木に停まります"],"Express":["急　行","t-ex","次は志木に停まります"],"SemiExpress":["準　急","t-sm","成増まで各駅に停まります"],"F-Liner":["Fライナー","t-fl","副都心線急行・東横線特急"],"Local":["普　通","t-lc","各駅に停まります"]};
 const DS={"Ikebukuro":"池　袋","Wakoshi":"和光市","Shiki":"志　木","Narimasu":"成　増","KamiItabashi":"上板橋","ShinKiba":"新木場","Toyosu":"豊　洲","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
 let wd=[],hd=[],ok=0;
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
-document.getElementById("wkb").textContent=WALK_MIN+"分先〜表示";
-document.getElementById("tkr").textContent="現在時刻から"+WALK_MIN+"分後以降に発車するふじみ野駅 上り（和光市・池袋・地下鉄線方面）の列車を表示しています。";
 async function tryFetch(host){
   const base="https://"+host+"/api/v4/";
   const sr=await fetch(base+"odpt:Station?odpt:operator=odpt.Operator:Tobu&acl:consumerKey="+TK);
@@ -97,13 +95,13 @@ function draw(){
   if(!ok)return;
   const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#ffd700";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours();
-  const targetM=ha*60+n.getMinutes()+WALK_MIN;
-  const targetS=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK_MIN*60);
-  const ls=(we?hd:wd).filter(x=>x.sm>=targetM).slice(0,3),b=document.getElementById("bd");b.innerHTML="";
+  const baseMin=ha*60+n.getMinutes()+WALK;
+  const baseSec=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK*60);
+  const ls=(we?hd:wd).filter(x=>x.sm>=baseMin).slice(0,3),b=document.getElementById("bd");b.innerHTML="";
   if(!ls.length){b.appendChild(el("ms","本日の乗車可能な上り列車は終了しました"));return}
   ls.forEach((tr,i)=>{
-    const diffS=(tr.sm*60)-targetS;
-    const ap=diffS<=90&&diffS>=0,r=el("row","");
+    const diff=(tr.sm*60)-baseSec;
+    const ap=diff<=90&&diff>=0,r=el("row","");
     r.appendChild(el("ord",["先発","次発","次々発"][i]));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ いま出発でちょうど間に合います":tr.n));r.appendChild(dw);
     const tw=el("tk",""),lb=el("","のりば");lb.style.fontSize=".75rem";lb.style.color="#aaa";tw.appendChild(lb);tw.appendChild(el("tn",tr.p+"番線"));r.appendChild(tw);
