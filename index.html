@@ -46,33 +46,39 @@ footer{background:#11131a;border-top:2px solid #333;padding:1vh 0;overflow:hidde
 <footer><div class="tc">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
 const TK="zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
-const TP={"odpt.TrainType:Tobu.TJ-Liner":["TJライナー","t-tj","座席指定制・次は池袋"],"odpt.TrainType:Tobu.KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台に停まります"],"odpt.TrainType:Tobu.RapidExpress":["快速急行","t-rp","次は志木に停まります"],"odpt.TrainType:Tobu.Express":["急　行","t-ex","次は志木に停まります"],"odpt.TrainType:Tobu.SemiExpress":["準　急","t-sm","成増まで各駅に停まります"],"odpt.TrainType:Tobu.F-Liner":["Fライナー","t-fl","副都心線急行・東横線特急"],"odpt.TrainType:Tobu.Local":["普　通","t-lc","各駅に停まります"]};
-const DS={"odpt.Station:Tobu.Tojo.Ikebukuro":"池　袋","odpt.Station:Tobu.Tojo.Wakoshi":"和光市","odpt.Station:Tobu.Tojo.Shiki":"志　木","odpt.Station:Tobu.Tojo.Narimasu":"成　増","odpt.Station:Tobu.Tojo.KamiItabashi":"上板橋","odpt.Station:TokyoMetro.Yurakucho.ShinKiba":"新木場","odpt.Station:TokyoMetro.Yurakucho.Toyosu":"豊　洲","odpt.Station:TokyoMetro.Fukutoshin.Ikebukuro":"池　袋","odpt.Station:TokyoMetro.Fukutoshin.ShinjukuSanchome":"新宿三丁目","odpt.Station:TokyoMetro.Fukutoshin.Shibuya":"渋　谷","odpt.Station:Tokyu.Toyoko.MotomachiChukagai":"元町・中華街","odpt.Station:Tokyu.Toyoko.Kikuna":"菊　名","odpt.Station:Tokyu.Toyoko.MusashiKosugi":"武蔵小杉","odpt.Station:Tokyu.Toyoko.Hiyoshi":"日　吉","odpt.Station:YokohamaMinatomirai.Minatomirai.MotomachiChukagai":"元町・中華街","odpt.Station:Sotetsu.Main.Ebina":"海老名","odpt.Station:Sotetsu.Izumino.Shonandai":"湘南台"};
+const TP={"TJ-Liner":["TJライナー","t-tj","座席指定制・次は池袋"],"KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台に停まります"],"RapidExpress":["快速急行","t-rp","次は志木に停まります"],"Express":["急　行","t-ex","次は志木に停まります"],"SemiExpress":["準　急","t-sm","成増まで各駅に停まります"],"F-Liner":["Fライナー","t-fl","副都心線急行・東横線特急"],"Local":["普　通","t-lc","各駅に停まります"]};
+const DS={"Ikebukuro":"池　袋","Wakoshi":"和光市","Shiki":"志　木","Narimasu":"成　増","KamiItabashi":"上板橋","ShinKiba":"新木場","Toyosu":"豊　洲","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
 let wd=[],hd=[],ok=0,dbg="";
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 async function load(){
-  const b=document.getElementById("bd");
+  const b=document.getElementById("bd"),base="https://"+"api.odpt.org"+"/api/v4/";
   try{
-    const r=await fetch("https://"+"api.odpt.org"+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&acl:consumerKey="+TK);
+    const sr=await fetch(base+"odpt:Station?odpt:operator=odpt.Operator:Tobu&acl:consumerKey="+TK);
+    const sts=sr.ok?await sr.json():[];
+    const fj=sts.find(s=>(s["owl:sameAs"]||"").indexOf("Fujimino")!==-1);
+    const stId=fj?fj["owl:sameAs"]:"odpt.Station:Tobu.Tojo.Fujimino";
+    dbg="東武駅数:"+sts.length+" ID:"+stId+" ";
+    const r=await fetch(base+"odpt:StationTimetable?odpt:station="+stId+"&acl:consumerKey="+TK);
     if(!r.ok)throw new Error("HTTP "+r.status);
     const data=await r.json();
-    dbg="取得:"+data.length+"件 ";wd=[];hd=[];
+    dbg+="表:"+data.length+"件 ";wd=[];hd=[];
     data.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
       dbg+="["+dir.split(".").pop()+":"+cal.split(".").pop()+"] ";
-      if(dir.indexOf("Ikebukuro")===-1)return;
+      if(/Ogawamachi|Kawagoeshi|Shinrinkoen|Down/.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
-        const tp=it["odpt:trainType"]||"odpt.TrainType:Tobu.Local";
-        const dId=(it["odpt:destinationStation"]||[])[0]||"";
-        const inf=TP[tp]||[tp.split(".").pop(),"t-lc",""];
+        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const dRaw=((it["odpt:destinationStation"]||[])[0]||"");
+        const dKey=dRaw.split(".").pop();
+        const inf=TP[tp]||[tp,"t-lc",""];
         let nt=inf[2];
-        if(dId.indexOf("Yurakucho")!==-1)nt="有楽町線直通（和光市から各駅停車）";
-        else if(/Tokyu|Minatomirai/.test(dId))nt="副都心線・東急東横線直通";
-        else if(dId.indexOf("Sotetsu")!==-1)nt="副都心線・東急線・相鉄線直通";
+        if(dRaw.indexOf("Yurakucho")!==-1)nt="有楽町線直通（和光市から各駅停車）";
+        else if(/Tokyu|Minatomirai/.test(dRaw))nt="副都心線・東急東横線直通";
+        else if(dRaw.indexOf("Sotetsu")!==-1)nt="副都心線・東急線・相鉄線直通";
         const [h,m]=t.split(":").map(Number);
-        return{t,sm:(h<3?h+24:h)*60+m,l:inf[0],c:inf[1],d:DS[dId]||dId.split(".").pop()||"池　袋",n:nt,p:it["odpt:platformNumber"]||(tp.indexOf("Local")!==-1?"4":"3")};
+        return{t,sm:(h<3?h+24:h)*60+m,l:inf[0],c:inf[1],d:DS[dKey]||dKey||"池　袋",n:nt,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
       });
       if(isH&&!hd.length)hd=arr;if(!isH&&!wd.length)wd=arr;
     });
