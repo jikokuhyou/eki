@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>地下鉄赤塚駅 発車標（1番線：池袋方面）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:1.4vh 2.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1}
+.st{display:flex;align-items:center;gap:1.2vw}
+.bdg{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1rem;color:#fff;border:2.5px solid #fff}
+.by{background:#c1a470}.bf{background:#9c5e31}
+.nm{font-size:clamp(1.4rem,2.8vw,2.2rem);font-weight:bold}
+.db{font-size:.9rem;padding:2px 9px;border-radius:6px;background:#111;border:1px solid #c1a470;color:#c1a470;margin-left:8px}
+.dr{font-size:clamp(.85rem,1.4vw,1.25rem);color:#ffd700;font-weight:bold;margin-top:2px}
+.ck{text-align:right}
+.dt{font-size:clamp(.8rem,1.1vw,1.05rem);color:#ccc}
+.tm{font-size:clamp(1.5rem,2.8vw,2.4rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:1.5vh 2.5vw;gap:1.2vh}
+.row{flex:1;display:grid;grid-template-columns:7.5vw 13vw 16vw 15vw 1fr 10vw;align-items:center;background:#161822;border:2px solid #2c3142;border-radius:12px;padding:1vh 1.8vw;gap:1.2vw}
+.ord{font-size:clamp(1rem,1.5vw,1.4rem);color:#aaa;font-weight:bold;text-align:center}
+.rt{font-size:clamp(.95rem,1.5vw,1.35rem);font-weight:bold;text-align:center;padding:1vh .4vw;border-radius:8px;color:#fff}
+.ry{background:#b5945b}.rf{background:#9c5e31}
+.bg{font-size:clamp(1.1rem,1.8vw,1.65rem);font-weight:bold;text-align:center;padding:1vh .4vw;border-radius:8px}
+.t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}
+.dp{font-size:clamp(1.8rem,3.3vw,2.9rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
+.ds{font-size:clamp(1.5rem,2.7vw,2.4rem);font-weight:bold}
+.sb{font-size:clamp(.75rem,1.1vw,1rem);color:#fb3;margin-top:2px}
+.tk{text-align:center;background:#222634;padding:.8vh .4vw;border-radius:8px}
+.tn{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:bold}
+.ms{text-align:center;font-size:1.1rem;color:#ccc;margin:auto;line-height:1.6;padding:0 16px}
+footer{background:#11131a;border-top:2px solid #333;padding:1vh 0;overflow:hidden;white-space:nowrap}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.4vw,1.3rem);color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="st">
+    <div class="bdg by">Y03</div><div class="bdg bf">F03</div>
+    <div><div><span class="nm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span></div><div class="dr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div></div>
+  </div>
+  <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
+</header>
+<main id="bd"><div class="ms">地下鉄赤塚駅（1番線・池袋方面）の時刻表を取得中...</div></main>
+<footer><div class="tc">東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線 新木場方面 ／ 副都心線 池袋・渋谷・東急線・相鉄線方面）の発車案内です。</div></footer>
+<script>
+const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
+const TP={"Local":["各駅停車","t-lc"],"SemiExpress":["準　急","t-sm"],"Express":["急　行","t-ex"],"CommuterExpress":["通勤急行","t-cm"]};
+const DS={"ShinKiba":"新木場","Toyosu":"豊　洲","Ikebukuro":"池　袋","KotakeMukaihara":"小竹向原","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
+const STS=["odpt.Station:TokyoMetro.Yurakucho.ChikatetsuAkatsuka","odpt.Station:TokyoMetro.Fukutoshin.ChikatetsuAkatsuka"];
+let wd=[],hd=[],ok=0;
+const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+async function fetchAll(host){
+  const base="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station=";
+  const rs=await Promise.all(STS.map(s=>fetch(base+s+"&acl:consumerKey="+TK).then(r=>r.ok?r.json():[])));
+  return rs.flat();
+}
+async function load(){
+  const b=document.getElementById("bd");
+  try{
+    let data=await fetchAll("api-challenge.odpt.org");
+    if(!data.length)data=await fetchAll("api.odpt.org");
+    wd=[];hd=[];
+    data.forEach(tb=>{
+      const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
+      if(dir.indexOf("Wakoshi")!==-1)return;
+      const isY=rw.indexOf("Yurakucho")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
+      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
+        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const dRaw=((it["odpt:destinationStation"]||[])[0]||"");
+        const dKey=dRaw.split(".").pop(),inf=TP[tp]||["各駅停車","t-lc"];
+        let nt=isY?"有楽町線（池袋・永田町・豊洲方面）":"副都心線（池袋・新宿三丁目・渋谷方面）";
+        if(/Tokyu|Minatomirai/.test(dRaw))nt="副都心線・東急東横線直通（渋谷から特急/急行）";
+        else if(dRaw.indexOf("Sotetsu")!==-1)nt="副都心線・東急線・相鉄線直通";
+        const [h,m]=t.split(":").map(Number);
+        return{t,sm:(h<3?h+24:h)*60+m,rt:isY?"有楽町線":"副都心線",rc:isY?"ry":"rf",l:inf[0],c:inf[1],d:DS[dKey]||dKey||"池　袋",n:nt};
+      });
+      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
+    });
+    wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);ok=1;draw();
+  }catch(e){b.textContent="取得エラー: "+e.message}
+}
+function draw(){
+  const n=new Date(),w=n.getDay(),we=(w===0||w===6);
+  document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土"[w]+")";
+  document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
+  if(!ok)return;
+  const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
+  const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
+  const ls=(we?hd:wd).filter(x=>x.sm>=cm).slice(0,3),b=document.getElementById("bd");b.innerHTML="";
+  if(!ls.length){b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));return}
+  ls.forEach((tr,i)=>{
+    const ap=(tr.sm*60-cs)<=90&&(tr.sm*60-cs)>=0,r=el("row","");
+    r.appendChild(el("ord",["先発","次発","次々発"][i]));r.appendChild(el("rt "+tr.rc,tr.rt));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
+    const dw=el("","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ まもなく電車がまいります":tr.n));r.appendChild(dw);
+    const tw=el("tk",""),lb=el("","のりば");lb.style.fontSize=".75rem";lb.style.color="#aaa";tw.appendChild(lb);tw.appendChild(el("tn","1番線"));r.appendChild(tw);
+    b.appendChild(r);
+  });
+}
+load();setInterval(draw,1000);
+</script>
+</body>
+</html>
