@@ -45,26 +45,29 @@ footer{background:#11131a;border-top:2px solid #333;padding:1vh 0;overflow:hidde
 <main id="bd"><div class="ms">ふじみ野駅（上り）の時刻表を取得中...</div></main>
 <footer><div class="tc">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
-const TK="zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
+const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
 const TP={"TJ-Liner":["TJライナー","t-tj","座席指定制・次は池袋"],"KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台に停まります"],"RapidExpress":["快速急行","t-rp","次は志木に停まります"],"Express":["急　行","t-ex","次は志木に停まります"],"SemiExpress":["準　急","t-sm","成増まで各駅に停まります"],"F-Liner":["Fライナー","t-fl","副都心線急行・東横線特急"],"Local":["普　通","t-lc","各駅に停まります"]};
 const DS={"Ikebukuro":"池　袋","Wakoshi":"和光市","Shiki":"志　木","Narimasu":"成　増","KamiItabashi":"上板橋","ShinKiba":"新木場","Toyosu":"豊　洲","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
 let wd=[],hd=[],ok=0,dbg="";
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+async function tryFetch(host){
+  const base="https://"+host+"/api/v4/";
+  const sr=await fetch(base+"odpt:Station?odpt:operator=odpt.Operator:Tobu&acl:consumerKey="+TK);
+  const sts=sr.ok?await sr.json():[];
+  const fj=sts.find(s=>(s["owl:sameAs"]||"").indexOf("Fujimino")!==-1);
+  const stId=fj?fj["owl:sameAs"]:"odpt.Station:Tobu.Tojo.Fujimino";
+  const r=await fetch(base+"odpt:StationTimetable?odpt:station="+stId+"&acl:consumerKey="+TK);
+  const data=r.ok?await r.json():[];
+  return{sts,stId,data};
+}
 async function load(){
-  const b=document.getElementById("bd"),base="https://"+"api.odpt.org"+"/api/v4/";
+  const b=document.getElementById("bd");
   try{
-    const sr=await fetch(base+"odpt:Station?odpt:operator=odpt.Operator:Tobu&acl:consumerKey="+TK);
-    const sts=sr.ok?await sr.json():[];
-    const fj=sts.find(s=>(s["owl:sameAs"]||"").indexOf("Fujimino")!==-1);
-    const stId=fj?fj["owl:sameAs"]:"odpt.Station:Tobu.Tojo.Fujimino";
-    dbg="東武駅数:"+sts.length+" ID:"+stId+" ";
-    const r=await fetch(base+"odpt:StationTimetable?odpt:station="+stId+"&acl:consumerKey="+TK);
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const data=await r.json();
-    dbg+="表:"+data.length+"件 ";wd=[];hd=[];
-    data.forEach(tb=>{
+    let res=await tryFetch("api-challenge.odpt.org");
+    if(!res.data.length)res=await tryFetch("api.odpt.org");
+    dbg="駅:"+res.sts.length+" 表:"+res.data.length+" ";wd=[];hd=[];
+    res.data.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
-      dbg+="["+dir.split(".").pop()+":"+cal.split(".").pop()+"] ";
       if(/Ogawamachi|Kawagoeshi|Shinrinkoen|Down/.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
