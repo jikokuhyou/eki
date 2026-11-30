@@ -4,265 +4,152 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（上り・池袋方面）</title>
+<title>ふじみ野駅 発車標（上り）</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100%;
-    height: 100%;
-    background-color: #0b0c10;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  header {
-    background: linear-gradient(90deg, #003366 0%, #0055aa 100%);
-    padding: 1.4vh 2.5vw;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 4px solid #ff9900;
-    flex-shrink: 0;
-  }
-  .station-title { display: flex; align-items: center; gap: 1.5vw; min-width: 0; }
-  .station-num-badge {
-    width: clamp(40px, 5vw, 54px);
-    height: clamp(40px, 5vw, 54px);
-    border-radius: 10px;
-    background-color: #004098;
-    border: 2.5px solid #ffffff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    color: #fff;
-    line-height: 1.05;
-    flex-shrink: 0;
-  }
-  .station-num-prefix { font-size: clamp(0.7rem, 1vw, 0.9rem); }
-  .station-num-digit { font-size: clamp(1.1rem, 1.8vw, 1.5rem); }
-  .title-text-group { display: flex; flex-direction: column; min-width: 0; }
-  .station-row-top { display: flex; align-items: center; gap: 12px; }
-  .station-name { font-size: clamp(1.4rem, 2.8vw, 2.2rem); font-weight: bold; letter-spacing: 0.06em; white-space: nowrap; }
-  .dia-badge {
-    font-size: clamp(0.75rem, 1.1vw, 1rem);
-    padding: 3px 10px;
-    border-radius: 6px;
-    background-color: #111;
-    border: 1px solid #ffd700;
-    color: #ffd700;
-    white-space: nowrap;
-  }
-  .direction {
-    font-size: clamp(0.85rem, 1.4vw, 1.25rem);
-    color: #ffd700;
-    font-weight: bold;
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .clock-box { text-align: right; flex-shrink: 0; margin-left: 12px; }
-  .date-str { font-size: clamp(0.8rem, 1.1vw, 1.05rem); color: #cccccc; }
-  .time-str { font-size: clamp(1.5rem, 2.8vw, 2.4rem); font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.1; }
-
-  main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    padding: 1.5vh 2.5vw;
-    gap: 1.2vh;
-    min-height: 0;
-  }
-  .train-row {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 7.5vw 19vw 16vw 1fr 11vw;
-    align-items: center;
-    background-color: #161822;
-    border: 2px solid #2c3142;
-    border-radius: 12px;
-    padding: 1vh 2vw;
-    gap: 1.5vw;
-    min-height: 0;
-  }
-  .order-label { font-size: clamp(1rem, 1.6vw, 1.45rem); color: #aaaaaa; font-weight: bold; text-align: center; white-space: nowrap; }
-  .type-badge {
-    font-size: clamp(1.1rem, 1.9vw, 1.7rem);
-    font-weight: bold;
-    text-align: center;
-    padding: 1.2vh 0.5vw;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
-  .type-tj { background-color: #e60012; color: #fff; border: 2px solid #ffd700; }
-  .type-kawagoe { background-color: #0068b7; color: #fff; }
-  .type-rapid-exp { background-color: #003399; color: #fff; }
-  .type-exp { background-color: #e60012; color: #fff; }
-  .type-semi-exp { background-color: #009944; color: #fff; }
-  .type-f-liner { background-color: #009944; color: #fff; border: 2px solid #ff9900; }
-  .type-local { background-color: #555555; color: #fff; }
-
-  .dep-time {
-    font-size: clamp(1.8rem, 3.4vw, 3rem);
-    font-weight: bold;
-    color: #00ff66;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .approaching { color: #ff4444; animation: blink 1s infinite; }
-  @keyframes blink { 50% { opacity: 0.4; } }
-
-  .dest-box { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-  .dest-main { font-size: clamp(1.5rem, 2.8vw, 2.5rem); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dest-sub { font-size: clamp(0.75rem, 1.15vw, 1.05rem); color: #ffbb33; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .track-box {
-    text-align: center;
-    background-color: #222634;
-    padding: 0.8vh 0.5vw;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
-  .track-label { font-size: clamp(0.65rem, 0.9vw, 0.85rem); color: #aaaaaa; }
-  .track-num { font-size: clamp(1.2rem, 2.1vw, 1.9rem); font-weight: bold; color: #ffffff; }
-
-  .status-msg { text-align: center; font-size: clamp(1.1rem, 2vw, 1.6rem); color: #cccccc; line-height: 1.6; margin: auto; }
-
-  footer {
-    background-color: #11131a;
-    border-top: 2px solid #333;
-    padding: 1vh 0;
-    overflow: hidden;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .ticker {
-    display: inline-block;
-    padding-left: 100%;
-    font-size: clamp(0.95rem, 1.4vw, 1.3rem);
-    color: #ffdd55;
-    animation: scroll 22s linear infinite;
-  }
-  @keyframes scroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
-  }
+  html, body { width: 100%; height: 100%; background: #0b0c10; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  header { background: linear-gradient(90deg, #003366, #0055aa); padding: 1.4vh 2.5vw; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #ff9900; }
+  .st-box { display: flex; align-items: center; gap: 1.5vw; }
+  .tj-badge { width: 48px; height: 48px; border-radius: 10px; background: #004098; border: 2.5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; line-height: 1.05; }
+  .st-name { font-size: clamp(1.4rem, 2.8vw, 2.2rem); font-weight: bold; }
+  .dia-badge { font-size: 0.9rem; padding: 3px 10px; border-radius: 6px; background: #111; border: 1px solid #ffd700; color: #ffd700; margin-left: 10px; }
+  .dir-text { font-size: clamp(0.85rem, 1.4vw, 1.25rem); color: #ffd700; font-weight: bold; margin-top: 2px; }
+  .clock-box { text-align: right; }
+  .date-str { font-size: clamp(0.8rem, 1.1vw, 1.05rem); color: #ccc; }
+  .time-str { font-size: clamp(1.5rem, 2.8vw, 2.4rem); font-weight: bold; font-variant-numeric: tabular-nums; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: 1.5vh 2.5vw; gap: 1.2vh; }
+  .row { flex: 1; display: grid; grid-template-columns: 8vw 19vw 16vw 1fr 11vw; align-items: center; background: #161822; border: 2px solid #2c3142; border-radius: 12px; padding: 1vh 2vw; gap: 1.5vw; }
+  .ord { font-size: clamp(1rem, 1.6vw, 1.4rem); color: #aaa; font-weight: bold; text-align: center; }
+  .badge { font-size: clamp(1.1rem, 1.9vw, 1.7rem); font-weight: bold; text-align: center; padding: 1.2vh 0.5vw; border-radius: 8px; }
+  .t-tj { background: #e60012; border: 2px solid #ffd700; }
+  .t-kawagoe { background: #0068b7; }
+  .t-rapid { background: #003399; }
+  .t-exp { background: #e60012; }
+  .t-semi { background: #009944; }
+  .t-fliner { background: #009944; border: 2px solid #ff9900; }
+  .t-local { background: #555; }
+  .dep { font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: bold; color: #00ff66; text-align: center; font-variant-numeric: tabular-nums; }
+  .blink { color: #ff4444; animation: bl 1s infinite; }
+  @keyframes bl { 50% { opacity: 0.4; } }
+  .dest { font-size: clamp(1.5rem, 2.8vw, 2.5rem); font-weight: bold; }
+  .sub { font-size: clamp(0.75rem, 1.15vw, 1.05rem); color: #ffbb33; margin-top: 2px; }
+  .trk { text-align: center; background: #222634; padding: 0.8vh 0.5vw; border-radius: 8px; }
+  .trk-num { font-size: clamp(1.2rem, 2.1vw, 1.9rem); font-weight: bold; }
+  .msg { text-align: center; font-size: 1.4rem; color: #ccc; margin: auto; line-height: 1.6; }
+  footer { background: #11131a; border-top: 2px solid #333; padding: 1vh 0; overflow: hidden; white-space: nowrap; }
+  .ticker { display: inline-block; padding-left: 100%; font-size: clamp(0.95rem, 1.4vw, 1.3rem); color: #ffdd55; animation: sc 22s linear infinite; }
+  @keyframes sc { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 </style>
 </head>
 <body>
-
 <header>
-  <div class="station-title">
-    <div class="station-num-badge">
-      <span class="station-num-prefix">TJ</span>
-      <span class="station-num-digit">18</span>
-    </div>
-    <div class="title-text-group">
-      <div class="station-row-top">
-        <div class="station-name">ふじみ野駅</div>
-        <div class="dia-badge" id="dia-type">読込中</div>
-      </div>
-      <div class="direction">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div>
+  <div class="st-box">
+    <div class="tj-badge"><span style="font-size:0.8rem">TJ</span><span style="font-size:1.4rem">18</span></div>
+    <div>
+      <div><span class="st-name">ふじみ野駅</span><span class="dia-badge" id="dia">読込中</span></div>
+      <div class="dir-text">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div>
     </div>
   </div>
   <div class="clock-box">
-    <div class="date-str" id="date-display">----/--/-- (-)</div>
-    <div class="time-str" id="clock-display">00:00:00</div>
+    <div class="date-str" id="dt">----/--/-- (-)</div>
+    <div class="time-str" id="tm">00:00:00</div>
   </div>
 </header>
-
-<main id="board-container">
-  <div class="status-msg">ふじみ野駅（上り・池袋方面）の時刻表を取得しています...</div>
-</main>
-
-<footer>
-  <div class="ticker">
-    東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・有楽町線・副都心線・東急線・相鉄線方面）の発車案内です。
-  </div>
-</footer>
-
+<main id="board"><div class="msg">ふじみ野駅（上り）の時刻表を取得中...</div></main>
+<footer><div class="ticker">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
-  const ODPT_ACCESS_TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
-
-  const STATION_ID = "odpt.Station:Tobu.Tojo.Fujimino";
-  const DIRECTION_ID = "odpt.RailDirection:Tobu.Ikebukuro";
-
-  const trainTypeMap = {
-    "odpt.TrainType:Tobu.TJ-Liner":              { label: "TJライナー", cls: "type-tj", note: "座席指定制・次は池袋（終点）" },
-    "odpt.TrainType:Tobu.KawagoeLimitedExpress": { label: "川越特急",   cls: "type-kawagoe", note: "次は朝霞台に停まります" },
-    "odpt.TrainType:Tobu.RapidExpress":          { label: "快速急行",   cls: "type-rapid-exp", note: "次は志木に停まります" },
-    "odpt.TrainType:Tobu.Express":               { label: "急　行",     cls: "type-exp", note: "次は志木に停まります" },
-    "odpt.TrainType:Tobu.SemiExpress":           { label: "準　急",     cls: "type-semi-exp", note: "成増まで各駅に停まります" },
-    "odpt.TrainType:Tobu.F-Liner":               { label: "Fライナー",  cls: "type-f-liner", note: "副都心線内急行・東横線内特急" },
-    "odpt.TrainType:Tobu.Local":                 { label: "普　通",     cls: "type-local", note: "各駅に停まります" }
+  const TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
+  const TYPES = {
+    "odpt.TrainType:Tobu.TJ-Liner": { l: "TJライナー", c: "t-tj", n: "座席指定制・次は池袋" },
+    "odpt.TrainType:Tobu.KawagoeLimitedExpress": { l: "川越特急", c: "t-kawagoe", n: "次は朝霞台に停まります" },
+    "odpt.TrainType:Tobu.RapidExpress": { l: "快速急行", c: "t-rapid", n: "次は志木に停まります" },
+    "odpt.TrainType:Tobu.Express": { l: "急　行", c: "t-exp", n: "次は志木に停まります" },
+    "odpt.TrainType:Tobu.SemiExpress": { l: "準　急", c: "t-semi", n: "成増まで各駅に停まります" },
+    "odpt.TrainType:Tobu.F-Liner": { l: "Fライナー", c: "t-fliner", n: "副都心線急行・東横線特急" },
+    "odpt.TrainType:Tobu.Local": { l: "普　通", c: "t-local", n: "各駅に停まります" }
   };
-
-  const stationNameMap = {
-    "odpt.Station:Tobu.Tojo.Ikebukuro": "池　袋",
-    "odpt.Station:Tobu.Tojo.Wakoshi": "和光市",
-    "odpt.Station:Tobu.Tojo.Shiki": "志　木",
-    "odpt.Station:Tobu.Tojo.Narimasu": "成　増",
-    "odpt.Station:Tobu.Tojo.KamiItabashi": "上板橋",
-    "odpt.Station:TokyoMetro.Yurakucho.ShinKiba": "新木場",
-    "odpt.Station:TokyoMetro.Yurakucho.Toyosu": "豊　洲",
-    "odpt.Station:TokyoMetro.Fukutoshin.Ikebukuro": "池　袋",
-    "odpt.Station:TokyoMetro.Fukutoshin.ShinjukuSanchome": "新宿三丁目",
-    "odpt.Station:TokyoMetro.Fukutoshin.Shibuya": "渋　谷",
-    "odpt.Station:Tokyu.Toyoko.MotomachiChukagai": "元町・中華街",
-    "odpt.Station:Tokyu.Toyoko.Kikuna": "菊　名",
-    "odpt.Station:Tokyu.Toyoko.MusashiKosugi": "武蔵小杉",
-    "odpt.Station:Tokyu.Toyoko.Hiyoshi": "日　吉",
+  const DESTS = {
+    "odpt.Station:Tobu.Tojo.Ikebukuro": "池　袋", "odpt.Station:Tobu.Tojo.Wakoshi": "和光市",
+    "odpt.Station:Tobu.Tojo.Shiki": "志　木", "odpt.Station:Tobu.Tojo.Narimasu": "成　増",
+    "odpt.Station:Tobu.Tojo.KamiItabashi": "上板橋", "odpt.Station:TokyoMetro.Yurakucho.ShinKiba": "新木場",
+    "odpt.Station:TokyoMetro.Yurakucho.Toyosu": "豊　洲", "odpt.Station:TokyoMetro.Fukutoshin.Ikebukuro": "池　袋",
+    "odpt.Station:TokyoMetro.Fukutoshin.ShinjukuSanchome": "新宿三丁目", "odpt.Station:TokyoMetro.Fukutoshin.Shibuya": "渋　谷",
+    "odpt.Station:Tokyu.Toyoko.MotomachiChukagai": "元町・中華街", "odpt.Station:Tokyu.Toyoko.Kikuna": "菊　名",
+    "odpt.Station:Tokyu.Toyoko.MusashiKosugi": "武蔵小杉", "odpt.Station:Tokyu.Toyoko.Hiyoshi": "日　吉",
     "odpt.Station:YokohamaMinatomirai.Minatomirai.MotomachiChukagai": "元町・中華街",
-    "odpt.Station:Sotetsu.Main.Ebina": "海老名",
-    "odpt.Station:Sotetsu.Izumino.Shonandai": "湘南台"
+    "odpt.Station:Sotetsu.Main.Ebina": "海老名", "odpt.Station:Sotetsu.Izumino.Shonandai": "湘南台"
   };
+  let wdList = [], hdList = [], loaded = false;
+  const pad = n => n < 10 ? "0" + n : "" + n;
 
-  let weekdayTimetable = new Array();
-  let holidayTimetable = new Array();
-  let isDataLoaded = false;
-
-  async function fetchTimetableFromODPT() {
-    const container = document.getElementById("board-container");
-    if (!ODPT_ACCESS_TOKEN || ODPT_ACCESS_TOKEN === "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6") {
-      container.innerHTML = '<div class="status-msg" style="color:#ff6666;">アクセストークンが未設定です。HTMLファイル内の YOUR_ACCESS_TOKEN_HERE を書き換えてください。</div>';
+  async function loadData() {
+    const b = document.getElementById("board");
+    if (!TOKEN || TOKEN === "YOUR_ACCESS_TOKEN_HERE") {
+      b.innerHTML = '<div class="msg" style="color:#ff6666">アクセストークンを設定してください</div>';
       return;
     }
-
-    const apiUrl = "https://odpt.org" + STATION_ID + "&odpt:railDirection=" + DIRECTION_ID + "&acl:consumerKey=" + ODPT_ACCESS_TOKEN;
-
+    const url = "https://odpt.org" + TOKEN;
     try {
-      const response = await fetch(apiUrl);
-      if (!response.ok) throw new Error("HTTPエラー: " + response.status);
-      const data = await response.json();
-
-      weekdayTimetable = new Array();
-      holidayTimetable = new Array();
-
-      data.forEach(function(table) {
-        const cal = table["odpt:calendar"] || "";
-        const objects = table["odpt:stationTimetableObject"] || new Array();
-        const parsedList = objects.map(function(item) { return parseTrainItem(item); });
-
-        if (cal.indexOf("SaturdayHoliday") !== -1 || cal.indexOf("Holiday") !== -1) {
-          holidayTimetable = parsedList;
-        } else {
-          weekdayTimetable = parsedList;
-        }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      wdList = []; hdList = [];
+      data.forEach(tb => {
+        const isHd = (tb["odpt:calendar"] || "").includes("Holiday");
+        const arr = (tb["odpt:stationTimetableObject"] || []).map(it => {
+          const t = it["odpt:departureTime"] || "00:00";
+          const tp = it["odpt:trainType"] || "odpt.TrainType:Tobu.Local";
+          const dId = (it["odpt:destinationStation"] || [])[0] || "";
+          const info = TYPES[tp] || { l: tp.split(".").pop(), c: "t-local", n: "" };
+          let note = info.n;
+          if (dId.includes("Yurakucho")) note = "有楽町線直通（和光市から各駅停車）";
+          else if (dId.includes("Tokyu") || dId.includes("Minatomirai")) note = "副都心線・東急東横線直通";
+          else if (dId.includes("Sotetsu")) note = "副都心線・東急線・相鉄線直通";
+          const [h, m] = t.split(":").map(Number);
+          return { t, sm: (h < 3 ? h + 24 : h) * 60 + m, l: info.l, c: info.c, d: DESTS[dId] || dId.split(".").pop() || "池　袋", n: note, p: it["odpt:platformNumber"] || (tp.includes("Local") ? "4" : "3") };
+        });
+        if (isHd) hdList = arr; else wdList = arr;
       });
+      wdList.sort((a, b) => a.sm - b.sm);
+      hdList.sort((a, b) => a.sm - b.sm);
+      loaded = true;
+      render();
+    } catch (e) {
+      b.innerHTML = '<div class="msg" style="color:#ff6666">取得エラー: ' + e.message + '</div>';
+    }
+  }
 
-      weekdayTimetable.sort(function(a, b) { return a.sortMinutes - b.sortMinutes; });
-      holidayTimetable.sort(function(a, b) { return a.sortMinutes - b.sortMinutes; });
+  function render() {
+    const now = new Date();
+    const dow = now.getDay();
+    const isWe = (dow === 0 || dow === 6);
+    document.getElementById("dt").textContent = now.getFullYear() + "/" + pad(now.getMonth() + 1) + "/" + pad(now.getDate()) + " (" + ["日","月","火","水","木","金","土"][dow] + ")";
+    document.getElementById("tm").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    if (!loaded) return;
 
-      isDataLoaded = true;
-      updateBoard();
-    } catch (error) {
+    const dia = document.getElementById("dia");
+    dia.textContent = isWe ? "土休日" : "平日";
+    dia.style.color = isWe ? "#ff6666" : "#ffd700";
+    dia.style.borderColor = isWe ? "#ff6666" : "#ffd700";
+
+    const hAdj = now.getHours() < 3 ? now.getHours() + 24 : now.getHours();
+    const curM = hAdj * 60 + now.getMinutes();
+    const curS = hAdj * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const list = (isWe ? hdList : wdList).filter(x => x.sm >= curM).slice(0, 3);
+    const b = document.getElementById("board");
+    if (list.length === 0) {
+      b.innerHTML = '<div class="msg">本日の上り列車の運転は終了しました</div>';
+      return;
+    }
+    b.innerHTML = list.map((tr, i) => {
+      const app = (tr.sm * 60 - curS) <= 90 && (tr.sm * 60 - curS) >= 0;
+      return `<div class="row"><div class="ord">${["先発","次発","次々発"][i]}</div><div class="badge ${tr.c}">${tr.l}</div><div class="dep ${app ? 'blink' : ''}">${tr.t}</div><div><div class="dest">${tr.d}</div><div class="sub">${app ? "★ まもなく発車します" : tr.n}</div></div><div class="trk"><div style="font-size:0.75rem;color:#aaa">のりば</div><div class="trk-num">${tr.p}番線</div></div></div>`;
+    }).join("");
+  }
+
+  loadData();
+  setInterval(render, 1000);
+</script>
+</body>
+</html>
