@@ -59,7 +59,7 @@
 <main id="board"><div class="msg">ふじみ野駅（上り）の時刻表を取得中...</div></main>
 <footer><div class="ticker">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
-  const TOKEN = "YOUR_ACCESS_TOKEN_HERE";
+  const TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
   const TYPES = {
     "odpt.TrainType:Tobu.TJ-Liner": { l: "TJライナー", c: "t-tj", n: "座席指定制・次は池袋" },
     "odpt.TrainType:Tobu.KawagoeLimitedExpress": { l: "川越特急", c: "t-kawagoe", n: "次は朝霞台に停まります" },
@@ -85,7 +85,7 @@
 
   async function loadData() {
     const b = document.getElementById("board");
-    if (!TOKEN || TOKEN === "YOUR_ACCESS_TOKEN_HERE") {
+    if (!TOKEN || TOKEN === "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6") {
       b.innerHTML = '<div class="msg" style="color:#ff6666">アクセストークンを設定してください</div>';
       return;
     }
@@ -171,10 +171,3 @@
   loadData();
   setInterval(render, 1000);
 </script>
-コードは注意してご使用ください。
-
-貼り替えて `Commit changes` を押し、2分後に **`Ctrl + Shift + R`** で再読み込みして確認してみてください。
-
-<FollowUp>
-  更新後の画面に **「本日の上り列車の運転は終了しました」**（または始発後の時間帯なら実際の列車時刻）が表示されましたでしょうか？結果をお知らせください！
-</FollowUp>
