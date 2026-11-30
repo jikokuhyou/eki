@@ -192,9 +192,6 @@
 </footer>
 
 <script>
-  // =====================================================================
-  // ★ここにODPTで発行したアクセストークンを貼り付けてください
-  // =====================================================================
   const ODPT_ACCESS_TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
 
   const STATION_ID = "odpt.Station:Tobu.Tojo.Fujimino";
@@ -230,17 +227,14 @@
     "odpt.Station:Sotetsu.Izumino.Shonandai": "湘南台"
   };
 
-  let weekdayTimetable = [];
-  let holidayTimetable = [];
+  let weekdayTimetable = new Array();
+  let holidayTimetable = new Array();
   let isDataLoaded = false;
 
   async function fetchTimetableFromODPT() {
+    const container = document.getElementById("board-container");
     if (!ODPT_ACCESS_TOKEN || ODPT_ACCESS_TOKEN === "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6") {
-      document.getElementById("board-container").innerHTML = `
-        <div class="status-msg" style="color:#ff6666;">
-          アクセストークンが未設定です。<br>
-          HTMLファイル内の <code>YOUR_ACCESS_TOKEN_HERE</code> を書き換えてください。
-        </div>`;
+      container.innerHTML = '<div class="status-msg" style="color:#ff6666;">アクセストークンが未設定です。HTMLファイル内の YOUR_ACCESS_TOKEN_HERE を書き換えてください。</div>';
       return;
     }
 
@@ -251,12 +245,12 @@
       if (!response.ok) throw new Error("HTTPエラー: " + response.status);
       const data = await response.json();
 
-      weekdayTimetable = [];
-      holidayTimetable = [];
+      weekdayTimetable = new Array();
+      holidayTimetable = new Array();
 
       data.forEach(function(table) {
         const cal = table["odpt:calendar"] || "";
-        const objects = table["odpt:stationTimetableObject"] || [];
+        const objects = table["odpt:stationTimetableObject"] || new Array();
         const parsedList = objects.map(function(item) { return parseTrainItem(item); });
 
         if (cal.indexOf("SaturdayHoliday") !== -1 || cal.indexOf("Holiday") !== -1) {
