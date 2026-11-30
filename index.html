@@ -36,7 +36,7 @@
   .sub { font-size: clamp(0.75rem, 1.15vw, 1.05rem); color: #ffbb33; margin-top: 2px; }
   .trk { text-align: center; background: #222634; padding: 0.8vh 0.5vw; border-radius: 8px; }
   .trk-num { font-size: clamp(1.2rem, 2.1vw, 1.9rem); font-weight: bold; }
-  .msg { text-align: center; font-size: 1.4rem; color: #ccc; margin: auto; line-height: 1.6; }
+  .msg { text-align: center; font-size: 1.2rem; color: #ccc; margin: auto; line-height: 1.6; padding: 0 20px; }
   footer { background: #11131a; border-top: 2px solid #333; padding: 1vh 0; overflow: hidden; white-space: nowrap; }
   .ticker { display: inline-block; padding-left: 100%; font-size: clamp(0.95rem, 1.4vw, 1.3rem); color: #ffdd55; animation: sc 22s linear infinite; }
   @keyframes sc { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
@@ -80,22 +80,27 @@
     "odpt.Station:YokohamaMinatomirai.Minatomirai.MotomachiChukagai": "元町・中華街",
     "odpt.Station:Sotetsu.Main.Ebina": "海老名", "odpt.Station:Sotetsu.Izumino.Shonandai": "湘南台"
   };
-  let wdList = new Array(), hdList = new Array(), loaded = false;
+  let wdList = new Array(), hdList = new Array(), loaded = false, rawDebug = "";
   const pad = function(n) { return n < 10 ? "0" + n : "" + n; };
 
   async function loadData() {
     const b = document.getElementById("board");
-    const url = "https://" + "api.odpt.org" + "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&odpt:railDirection=odpt.RailDirection:Tobu.Ikebukuro&acl:consumerKey=" + TOKEN;
+    const url = "https://" + "api.odpt.org" + "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&acl:consumerKey=" + TOKEN;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
+      rawDebug = "取得:" + data.length + "件 ";
       wdList = new Array(); hdList = new Array();
       data.forEach(function(tb) {
-        const isHd = (tb["odpt:calendar"] || "").indexOf("Holiday") !== -1;
+        const dir = tb["odpt:railDirection"] || "";
+        const cal = tb["odpt:calendar"] || "";
+        rawDebug += "[" + dir.split(".").pop() + ":" + cal.split(".").pop() + "] ";
+        if (dir.indexOf("Ikebukuro") === -1) return;
+        const isHd = (cal.indexOf("Holiday") !== -1 || cal.indexOf("Sunday") !== -1 || cal.indexOf("Saturday") !== -1);
         const objs = tb["odpt:stationTimetableObject"] || new Array();
         const arr = objs.map(function(it) {
-          const t = it["odpt:departureTime"] || "00:00";
+          const t = it["odpt:departureTime"] || it["odpt:arrivalTime"] || "00:00";
           const tp = it["odpt:trainType"] || "odpt.TrainType:Tobu.Local";
           const dArr = it["odpt:destinationStation"] || new Array();
           const dId = dArr.length > 0 ? dArr.at(0) : "";
@@ -108,16 +113,13 @@
           const h = Number(parts.at(0));
           const m = Number(parts.at(1));
           return {
-            t: t,
-            sm: (h < 3 ? h + 24 : h) * 60 + m,
-            l: info.l,
-            c: info.c,
-            d: DESTS[dId] || dId.split(".").pop() || "池　袋",
-            n: note,
-            p: it["odpt:platformNumber"] || (tp.indexOf("Local") !== -1 ? "4" : "3")
+            t: t, sm: (h < 3 ? h + 24 : h) * 60 + m,
+            l: info.l, c: info.c, d: DESTS[dId] || dId.split(".").pop() || "池　袋",
+            n: note, p: it["odpt:platformNumber"] || (tp.indexOf("Local") !== -1 ? "4" : "3")
           };
         });
-        if (isHd) hdList = arr; else wdList = arr;
+        if (isHd) { if (hdList.length === 0) hdList = arr; }
+        else { if (wdList.length === 0) wdList = arr; }
       });
       wdList.sort(function(a, b) { return a.sm - b.sm; });
       hdList.sort(function(a, b) { return a.sm - b.sm; });
@@ -148,21 +150,14 @@
     const list = (isWe ? hdList : wdList).filter(function(x) { return x.sm >= curM; }).slice(0, 3);
     const b = document.getElementById("board");
     if (list.length === 0) {
-      b.innerHTML = '<div class="msg">本日の上り列車の運転は終了しました</div>';
+      b.innerHTML = '<div class="msg">本日の上り列車の運転は終了しました<br><span style="font-size:0.85rem;color:#888">(' + rawDebug + '平日:' + wdList.length + '件)</span></div>';
       return;
     }
     const ords = new Array("先発", "次発", "次々発");
     b.innerHTML = list.map(function(tr, i) {
       const app = (tr.sm * 60 - curS) <= 90 && (tr.sm * 60 - curS) >= 0;
-      return '<div class="row">' +
-        '<div class="ord">' + ords.at(i) + '</div>' +
-        '<div class="badge ' + tr.c + '">' + tr.l + '</div>' +
-        '<div class="dep ' + (app ? 'blink' : '') + '">' + tr.t + '</div>' +
-        '<div><div class="dest">' + tr.d + '</div><div class="sub">' + (app ? "★ まもなく発車します" : tr.n) + '</div></div>' +
-        '<div class="trk"><div style="font-size:0.75rem;color:#aaa">のりば</div><div class="trk-num">' + tr.p + '番線</div></div>' +
-      '</div>';
-    }).join("");
-  }
+      const cls = app ? "dep blink" : "dep";
+      const sub = app ? "★ まもなく発車します" : tr.n;
 
   loadData();
   setInterval(render, 1000);
