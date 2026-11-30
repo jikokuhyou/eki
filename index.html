@@ -59,7 +59,7 @@
 <main id="board"><div class="msg">ふじみ野駅（上り）の時刻表を取得中...</div></main>
 <footer><div class="ticker">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
-  const TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
+  const TOKEN = "YOUR_ACCESS_TOKEN_HERE";
   const TYPES = {
     "odpt.TrainType:Tobu.TJ-Liner": { l: "TJライナー", c: "t-tj", n: "座席指定制・次は池袋" },
     "odpt.TrainType:Tobu.KawagoeLimitedExpress": { l: "川越特急", c: "t-kawagoe", n: "次は朝霞台に停まります" },
@@ -80,12 +80,12 @@
     "odpt.Station:YokohamaMinatomirai.Minatomirai.MotomachiChukagai": "元町・中華街",
     "odpt.Station:Sotetsu.Main.Ebina": "海老名", "odpt.Station:Sotetsu.Izumino.Shonandai": "湘南台"
   };
-  let wdList = [], hdList = [], loaded = false;
-  const pad = n => n < 10 ? "0" + n : "" + n;
+  let wdList = new Array(), hdList = new Array(), loaded = false;
+  const pad = function(n) { return n < 10 ? "0" + n : "" + n; };
 
   async function loadData() {
     const b = document.getElementById("board");
-    if (!TOKEN || TOKEN === "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6") {
+    if (!TOKEN || TOKEN === "YOUR_ACCESS_TOKEN_HERE") {
       b.innerHTML = '<div class="msg" style="color:#ff6666">アクセストークンを設定してください</div>';
       return;
     }
@@ -94,25 +94,37 @@
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      wdList = []; hdList = [];
-      data.forEach(tb => {
-        const isHd = (tb["odpt:calendar"] || "").includes("Holiday");
-        const arr = (tb["odpt:stationTimetableObject"] || []).map(it => {
+      wdList = new Array(); hdList = new Array();
+      data.forEach(function(tb) {
+        const isHd = (tb["odpt:calendar"] || "").indexOf("Holiday") !== -1;
+        const objs = tb["odpt:stationTimetableObject"] || new Array();
+        const arr = objs.map(function(it) {
           const t = it["odpt:departureTime"] || "00:00";
           const tp = it["odpt:trainType"] || "odpt.TrainType:Tobu.Local";
-          const dId = (it["odpt:destinationStation"] || [])[0] || "";
+          const dArr = it["odpt:destinationStation"] || new Array();
+          const dId = dArr.length > 0 ? dArr.at(0) : "";
           const info = TYPES[tp] || { l: tp.split(".").pop(), c: "t-local", n: "" };
           let note = info.n;
-          if (dId.includes("Yurakucho")) note = "有楽町線直通（和光市から各駅停車）";
-          else if (dId.includes("Tokyu") || dId.includes("Minatomirai")) note = "副都心線・東急東横線直通";
-          else if (dId.includes("Sotetsu")) note = "副都心線・東急線・相鉄線直通";
-          const [h, m] = t.split(":").map(Number);
-          return { t, sm: (h < 3 ? h + 24 : h) * 60 + m, l: info.l, c: info.c, d: DESTS[dId] || dId.split(".").pop() || "池　袋", n: note, p: it["odpt:platformNumber"] || (tp.includes("Local") ? "4" : "3") };
+          if (dId.indexOf("Yurakucho") !== -1) note = "有楽町線直通（和光市から各駅停車）";
+          else if (dId.indexOf("Tokyu") !== -1 || dId.indexOf("Minatomirai") !== -1) note = "副都心線・東急東横線直通";
+          else if (dId.indexOf("Sotetsu") !== -1) note = "副都心線・東急線・相鉄線直通";
+          const parts = t.split(":");
+          const h = Number(parts.at(0));
+          const m = Number(parts.at(1));
+          return {
+            t: t,
+            sm: (h < 3 ? h + 24 : h) * 60 + m,
+            l: info.l,
+            c: info.c,
+            d: DESTS[dId] || dId.split(".").pop() || "池　袋",
+            n: note,
+            p: it["odpt:platformNumber"] || (tp.indexOf("Local") !== -1 ? "4" : "3")
+          };
         });
         if (isHd) hdList = arr; else wdList = arr;
       });
-      wdList.sort((a, b) => a.sm - b.sm);
-      hdList.sort((a, b) => a.sm - b.sm);
+      wdList.sort(function(a, b) { return a.sm - b.sm; });
+      hdList.sort(function(a, b) { return a.sm - b.sm; });
       loaded = true;
       render();
     } catch (e) {
@@ -124,7 +136,8 @@
     const now = new Date();
     const dow = now.getDay();
     const isWe = (dow === 0 || dow === 6);
-    document.getElementById("dt").textContent = now.getFullYear() + "/" + pad(now.getMonth() + 1) + "/" + pad(now.getDate()) + " (" + ["日","月","火","水","木","金","土"][dow] + ")";
+    const days = new Array("日", "月", "火", "水", "木", "金", "土");
+    document.getElementById("dt").textContent = now.getFullYear() + "/" + pad(now.getMonth() + 1) + "/" + pad(now.getDate()) + " (" + days.at(dow) + ")";
     document.getElementById("tm").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
     if (!loaded) return;
 
@@ -136,20 +149,32 @@
     const hAdj = now.getHours() < 3 ? now.getHours() + 24 : now.getHours();
     const curM = hAdj * 60 + now.getMinutes();
     const curS = hAdj * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    const list = (isWe ? hdList : wdList).filter(x => x.sm >= curM).slice(0, 3);
+    const list = (isWe ? hdList : wdList).filter(function(x) { return x.sm >= curM; }).slice(0, 3);
     const b = document.getElementById("board");
     if (list.length === 0) {
       b.innerHTML = '<div class="msg">本日の上り列車の運転は終了しました</div>';
       return;
     }
-    b.innerHTML = list.map((tr, i) => {
+    const ords = new Array("先発", "次発", "次々発");
+    b.innerHTML = list.map(function(tr, i) {
       const app = (tr.sm * 60 - curS) <= 90 && (tr.sm * 60 - curS) >= 0;
-      return `<div class="row"><div class="ord">${["先発","次発","次々発"][i]}</div><div class="badge ${tr.c}">${tr.l}</div><div class="dep ${app ? 'blink' : ''}">${tr.t}</div><div><div class="dest">${tr.d}</div><div class="sub">${app ? "★ まもなく発車します" : tr.n}</div></div><div class="trk"><div style="font-size:0.75rem;color:#aaa">のりば</div><div class="trk-num">${tr.p}番線</div></div></div>`;
+      return '<div class="row">' +
+        '<div class="ord">' + ords.at(i) + '</div>' +
+        '<div class="badge ' + tr.c + '">' + tr.l + '</div>' +
+        '<div class="dep ' + (app ? 'blink' : '') + '">' + tr.t + '</div>' +
+        '<div><div class="dest">' + tr.d + '</div><div class="sub">' + (app ? "★ まもなく発車します" : tr.n) + '</div></div>' +
+        '<div class="trk"><div style="font-size:0.75rem;color:#aaa">のりば</div><div class="trk-num">' + tr.p + '番線</div></div>' +
+      '</div>';
     }).join("");
   }
 
   loadData();
   setInterval(render, 1000);
 </script>
-</body>
-</html>
+コードは注意してご使用ください。
+
+貼り替えて `Commit changes` を押し、2分後に **`Ctrl + Shift + R`** で再読み込みして確認してみてください。
+
+<FollowUp>
+  更新後の画面に **「本日の上り列車の運転は終了しました」**（または始発後の時間帯なら実際の列車時刻）が表示されましたでしょうか？結果をお知らせください！
+</FollowUp>
