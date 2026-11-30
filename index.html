@@ -89,7 +89,7 @@
       b.innerHTML = '<div class="msg" style="color:#ff6666">アクセストークンを設定してください</div>';
       return;
     }
-    const url = "https://odpt.org" + TOKEN;
+    const url = "https://" + "api.odpt.org" + "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&odpt:railDirection=odpt.RailDirection:Tobu.Ikebukuro&acl:consumerKey=" + TOKEN;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
