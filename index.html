@@ -195,7 +195,7 @@
   // =====================================================================
   // ★ここにODPTで発行したアクセストークンを貼り付けてください
   // =====================================================================
-  const ODPT_ACCESS_TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
+  const ODPT_ACCESS_TOKEN = "YOUR_ACCESS_TOKEN_HERE";
 
   const STATION_ID = "odpt.Station:Tobu.Tojo.Fujimino";
   const DIRECTION_ID = "odpt.RailDirection:Tobu.Ikebukuro";
@@ -244,32 +244,31 @@
       return;
     }
 
-    const apiUrl = `https://odpt.org{STATION_ID}&odpt:railDirection=${DIRECTION_ID}&acl:consumerKey=${ODPT_ACCESS_TOKEN}`;
+    const apiUrl = "https://odpt.org" + STATION_ID + "&odpt:railDirection=" + DIRECTION_ID + "&acl:consumerKey=" + ODPT_ACCESS_TOKEN;
 
     try {
       const response = await fetch(apiUrl);
-      if (!response.ok) throw new Error(`HTTPエラー: ${response.status}`);
+      if (!response.ok) throw new Error("HTTPエラー: " + response.status);
       const data = await response.json();
 
       weekdayTimetable = [];
       holidayTimetable = [];
 
-      data.forEach(table => {
+      data.forEach(function(table) {
         const cal = table["odpt:calendar"] || "";
         const objects = table["odpt:stationTimetableObject"] || [];
-        const parsedList = objects.map(item => parseTrainItem(item));
+        const parsedList = objects.map(function(item) { return parseTrainItem(item); });
 
-        if (cal.includes("SaturdayHoliday") || cal.includes("Holiday")) {
+        if (cal.indexOf("SaturdayHoliday") !== -1 || cal.indexOf("Holiday") !== -1) {
           holidayTimetable = parsedList;
         } else {
           weekdayTimetable = parsedList;
         }
       });
 
-      weekdayTimetable.sort((a, b) => a.sortMinutes - b.sortMinutes);
-      holidayTimetable.sort((a, b) => a.sortMinutes - b.sortMinutes);
+      weekdayTimetable.sort(function(a, b) { return a.sortMinutes - b.sortMinutes; });
+      holidayTimetable.sort(function(a, b) { return a.sortMinutes - b.sortMinutes; });
 
       isDataLoaded = true;
       updateBoard();
     } catch (error) {
-      document.getElementById("board-container").innerHTML = `
