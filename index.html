@@ -59,8 +59,8 @@
 <main id="board"><div class="msg">ふじみ野駅（上り）の時刻表を取得中...</div></main>
 <footer><div class="ticker">東武東上線をご利用いただきありがとうございます。ふじみ野駅 上り（和光市・池袋・地下鉄線方面）の発車案内です。</div></footer>
 <script>
-const TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
-const TYPES = {
+  const TOKEN = "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6";
+  const TYPES = {
     "odpt.TrainType:Tobu.TJ-Liner": { l: "TJライナー", c: "t-tj", n: "座席指定制・次は池袋" },
     "odpt.TrainType:Tobu.KawagoeLimitedExpress": { l: "川越特急", c: "t-kawagoe", n: "次は朝霞台に停まります" },
     "odpt.TrainType:Tobu.RapidExpress": { l: "快速急行", c: "t-rapid", n: "次は志木に停まります" },
@@ -85,12 +85,7 @@ const TYPES = {
 
   async function loadData() {
     const b = document.getElementById("board");
-    if (!TOKEN || TOKEN === "zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6") {
-      b.innerHTML = '<div class="msg" style="color:#ff6666">アクセストークンを設定してください</div>';
-      return;
-    }
-        const url = "https://" + "api.odpt.org" + "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&odpt:railDirection=odpt.RailDirection:Tobu.Ikebukuro&acl:consumerKey=" + TOKEN;
-
+    const url = "https://" + "api.odpt.org" + "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&odpt:railDirection=odpt.RailDirection:Tobu.Ikebukuro&acl:consumerKey=" + TOKEN;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -172,3 +167,5 @@ const TYPES = {
   loadData();
   setInterval(render, 1000);
 </script>
+</body>
+</html>
