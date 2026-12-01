@@ -38,7 +38,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(.95rem,1.6vw,1.45rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.sb.scr{animation:pan 4.8s ease-in-out forwards}@keyframes pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--dx))}}
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(.95rem,1.65vw,1.45rem);font-weight:bold;white-space:nowrap}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
@@ -63,6 +63,7 @@ footer.alert .tc{color:#fff}
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
+const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4);
 const LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
 const HDR_NM=new Array("小竹向原駅","Kotake-mukaihara","小竹向原站","小竹向原站","고타케무카이하라역");
@@ -173,8 +174,7 @@ function setTicker(txt,isAlert){
 }
 setTicker(DEFAULT_TICKER,false);
 function checkTrainInfo(){
-  const hosts=new Array("api.odpt.org","api-challenge.odpt.org");
-  Promise.all(hosts.map(function(h){
+  Promise.all(HOSTS.map(function(h){
     return fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
   })).then(function(res){
     const all=res.flat();
@@ -322,7 +322,7 @@ async function load(){
   const b=document.getElementById("bd");
   try{
     let data=new Array();
-    for(const h of new Array("api.odpt.org","api-challenge.odpt.org")){
+    for(const h of HOSTS){
       for(const tk of TKS){const r=await tryH(h,tk);if(r.length){data=r;break}}
       if(data.length)break;
     }
@@ -356,7 +356,7 @@ async function load(){
 }
 function draw(){
   const n=new Date(),w=n.getDay(),we=(w===0||w===6);
-  const slot=Math.floor(n.getSeconds()/3)%6;
+  const slot=Math.floor(n.getSeconds()/5)%6;
   const lang=nthOf(LANG_SEQ,slot);
   const wStr="日月火水木金土".charAt(w);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+wStr+")";
@@ -408,7 +408,12 @@ function draw(){
     sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",trkLabel(tr.p,lang)));r.appendChild(tw);
     b.appendChild(r);
-    if(sb.scrollWidth>sw.clientWidth+2){sb.className="sb scr";}
+    const over=sb.scrollWidth-sw.clientWidth;
+    if(over>4){
+      sb.style.setProperty("--dx","-"+(over+16)+"px");
+      sb.style.animationDuration=(lang===0?"8.5s":"4.5s");
+      sb.className="sb scr";
+    }
   });
 }
 document.body.addEventListener("click",function(){
