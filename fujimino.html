@@ -32,7 +32,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
 .dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.5rem,2.7vw,2.45rem);font-weight:bold;flex-shrink:0}
-.sb{font-size:clamp(1.15rem,2vw,1.85rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
+.sb{font-size:clamp(1.2rem,2.1vw,1.95rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(1.1rem,1.9vw,1.65rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
@@ -57,7 +57,6 @@ const TP={"TJ-Liner":new Array("TJライナー","t-tj","座席指定・次は池
 const DS={Ikebukuro:"池　袋",Wakoshi:"和光市",Shiki:"志　木",Narimasu:"成　増",KamiItabashi:"上板橋",ShinKiba:"新木場",Toyosu:"豊　洲",ShinjukuSanchome:"新宿三丁目",Shibuya:"渋　谷",MotomachiChukagai:"元町・中華街",Kikuna:"菊　名",MusashiKosugi:"武蔵小杉",Hiyoshi:"日　吉",Ebina:"海老名",Shonandai:"湘南台"};
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","成増":"なります","上板橋":"かみいたばし","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい"};
 const MAJOR_ST=new Array("Shiki","Asakadai","Wakoshi","Ikebukuro");
-const MAJOR_DISP={Shiki:"志木",Asakadai:"朝霞台",Wakoshi:"和光市",Ikebukuro:"池袋"};
 const MAJOR_YOMI={Shiki:"しき",Asakadai:"あさかだい",Wakoshi:"わこうし",Ikebukuro:"いけぶくろ"};
 let wd=new Array(),hd=new Array(),wkMetroWd=new Array(),wkMetroHd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,activeHost="api-challenge.odpt.org";
 let trainCache={},fetchingTrains={};
@@ -66,7 +65,7 @@ const el=function(c,t){const d=document.createElement("div");d.className=c;d.tex
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
 document.getElementById("wkb").textContent=WALK+"分先〜";
-document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、主要停車駅の到着時刻・和光市接続を表示しています。（画面タップで全画面・音声ON）";
+document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。（画面タップで全画面・音声ON）";
 function playChime(callback){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -105,20 +104,20 @@ function speakWithChime(text){
 function fetchTrainStops(tr){
   if(!tr.trainId||trainCache[tr.trainId]||fetchingTrains[tr.trainId])return;
   fetchingTrains[tr.trainId]=true;
-  const u="https://"+activeHost+"/api/v4/odpt:TrainTimetable?owl:sameAs="+encodeURIComponent(tr.trainId)+"&acl:consumerKey="+TK;
+  const u="https://"+activeHost+"/api/v4/odpt:TrainTimetable?odpt:train="+encodeURIComponent(tr.trainId)+"&acl:consumerKey="+TK;
   fetch(u).then(function(r){return r.ok?r.json():new Array()}).then(function(arr){
-    if(!arr||!arr.length){trainCache[tr.trainId]={disp:"",sp:"",wkMin:0};return;}
+    if(!arr||!arr.length){trainCache[tr.trainId]={sp:"",wkMin:0};return;}
     const tt=nthOf(arr,0);
     const objs=tt["odpt:trainTimetableObject"]||new Array();
-    let passedFj=false,dispList=new Array(),spList=new Array(),wkArrMin=0;
+    let passedFj=false,spList=new Array(),wkArrMin=0;
     objs.forEach(function(stObj){
-      const dSt=String(stObj["odpt:departureStation"]||"");
-      const aSt=String(stObj["odpt:arrivalStation"]||"");
+      const dSt=String(firstOf(stObj["odpt:departureStation"]));
+      const aSt=String(firstOf(stObj["odpt:arrivalStation"]));
       const stFull=aSt||dSt;
       const stKey=stFull.split(".").pop();
       if(stKey==="Fujimino"){passedFj=true;return;}
       if(!passedFj)return;
-      const tm=stObj["odpt:arrivalTime"]||stObj["odpt:departureTime"]||"";
+      const tm=String(stObj["odpt:arrivalTime"]||stObj["odpt:departureTime"]||"");
       if(!tm)return;
       if(stKey==="Wakoshi"){
         const whm=tm.split(":");
@@ -127,17 +126,15 @@ function fetchTrainStops(tr){
       }
       if(MAJOR_ST.indexOf(stKey)!==-1){
         const isLast=(stKey==="Ikebukuro");
-        dispList.push(MAJOR_DISP[stKey]+tm+(isLast?"着":""));
         const thm=tm.split(":");
         const th=Number(nthOf(thm,0)),tmi=Number(nthOf(thm,1));
         spList.push(MAJOR_YOMI[stKey]+(isLast?"には":"に")+th+"時"+tmi+"分");
       }
     });
-    const dStr=dispList.join(" / ");
     const sStr=spList.length?(spList.join("、")+"に到着いたします。"):"";
-    trainCache[tr.trainId]={disp:dStr,sp:sStr,wkMin:wkArrMin};
+    trainCache[tr.trainId]={sp:sStr,wkMin:wkArrMin};
   }).catch(function(){
-    trainCache[tr.trainId]={disp:"",sp:"",wkMin:0};
+    trainCache[tr.trainId]={sp:"",wkMin:0};
   });
 }
 function findConn(arrMin,list){
@@ -159,7 +156,7 @@ function getConnInfo(tr,isWe,exactWkMin){
       var cType=conn.l.replace(/\s+/g,"");
       var rDest=YOMI[cDest]||cDest;
       var hm=conn.t.split(":");
-      return new Array("池袋へは和光市"+conn.t+"発 "+cType+"に接続","いけぶくろ方面へおいそぎのかたは、わこうしで"+Number(nthOf(hm,0))+"時"+Number(nthOf(hm,1))+"分発、"+cType+"、"+rDest+"行きにお乗り換えください。");
+      return new Array("和光市"+conn.t+"発 "+cType+"に接続","いけぶくろ方面へおいそぎのかたは、わこうしで"+Number(nthOf(hm,0))+"時"+Number(nthOf(hm,1))+"分発、"+cType+"、"+rDest+"行きにお乗り換えください。");
     }
     return new Array("池袋方面は和光市乗換","いけぶくろ方面へお越しのかたは、わこうしでお乗り換えください。");
   }else{
@@ -205,7 +202,7 @@ function parseTobu(data,targetWd,targetHd){
       const tp=(it["odpt:trainType"]||"Local").split(".").pop();
       const dRaw=String(firstOf(it["odpt:destinationStation"]));
       const dKey=dRaw.split(".").pop();
-      const tId=String(it["odpt:train"]||"");
+      const tId=String(firstOf(it["odpt:train"]));
       const inf=TP[tp]||new Array(tp,"t-lc","","");
       let nt=nthOf(inf,2),spN=nthOf(inf,3),isM=false;
       if(dRaw.indexOf("Yurakucho")!==-1){nt="有楽町線直通";spN="有楽町線直通です。";isM=true;}
@@ -277,7 +274,6 @@ function draw(){
   ls.forEach(function(tr,i){
     fetchTrainStops(tr);
     const cached=tr.trainId?trainCache[tr.trainId]:null;
-    const stopDisp=(cached&&cached.disp)?cached.disp:tr.n;
     const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
     const diff=(tr.sm*60)-baseSec,ap=diff<=90&&diff>=0;
     if(i===0&&ap&&voiceOn){
@@ -290,7 +286,7 @@ function draw(){
     }
     const conn=getConnInfo(tr,we,wkMin);
     const connTxt=nthOf(conn,0);
-    const dispNote=connTxt?(stopDisp+" ｜ "+connTxt):stopDisp;
+    const dispNote=connTxt?(tr.n+" ｜ "+connTxt):tr.n;
     const r=el(i===0?"row top1":"row","");
     r.appendChild(el("ord",nthOf(ords,i)));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ いま出発で間に合う":dispNote));r.appendChild(dw);
