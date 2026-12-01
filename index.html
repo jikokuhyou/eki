@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・最終列車＆5言語ローテーション付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・先着案内＆5言語ローテーション付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -37,8 +37,8 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .ds{font-size:clamp(1.35rem,2.4vw,2.2rem);font-weight:bold;flex-shrink:0}
 .lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.88rem,1.45vw,1.3rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.sb{display:inline-block;font-size:clamp(.92rem,1.55vw,1.4rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{animation:pan 4.8s ease-in-out forwards}@keyframes pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--dx))}}
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(.95rem,1.65vw,1.45rem);font-weight:bold;white-space:nowrap}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
@@ -63,6 +63,7 @@ footer.alert .tc{color:#fff}
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
+const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4);
 const LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
 const HDR_NM=new Array("地下鉄赤塚駅","Chikatetsu-akatsuka","地下鐵赤塚站","地铁赤塚站","지하철아카쓰카역");
@@ -151,7 +152,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内と最終列車・運行情報を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内と先着案内・最終列車・運行情報を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -161,8 +162,7 @@ function setTicker(txt,isAlert){
 }
 setTicker(DEFAULT_TICKER,false);
 function checkTrainInfo(){
-  const hosts=new Array("api.odpt.org","api-challenge.odpt.org");
-  Promise.all(hosts.map(function(h){
+  Promise.all(HOSTS.map(function(h){
     return fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
   })).then(function(res){
     const all=res.flat();
@@ -238,6 +238,17 @@ function findOvertake(tr,list){
   }
   return null;
 }
+function isFirstArrivalExpress(tr,list){
+  if(tr.isY||(tr.tp!=="Express"&&tr.tp!=="CommuterExpress"))return false;
+  for(var i=0;i<list.length;i++){
+    var prev=nthOf(list,i);
+    if(!prev.isY&&prev.tp==="Local"&&prev.dKey!=="Ikebukuro"&&prev.dKey!=="KotakeMukaihara"){
+      var gap=tr.sm-prev.sm;
+      if(gap>=2&&gap<=7)return true;
+    }
+  }
+  return false;
+}
 function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
@@ -246,6 +257,7 @@ function getDisplayAndSpeech(tr,list,lang){
     return new Array(lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","");
   }
   var ov=findOvertake(tr,list);
+  var firstExp=isFirstArrivalExpress(tr,list);
   var dArr=null,baseSp="";
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
     if(tr.tp==="Express"){
@@ -276,12 +288,22 @@ function getDisplayAndSpeech(tr,list,lang){
     var ovKr=ov.tp==="Express"?"급행":"통근급행";
     var ovArr=new Array(
       "東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",
-      "Passing "+ovEn+" at Higashi-shinjuku",
-      "於東新宿等待"+ovName+"通過（往澀谷請改搭下班"+ovName+"）",
-      "于东新宿等待"+ovName+"通过（往涩谷请改乘下班"+ovName+"）",
-      "히가시신주쿠역에서 "+ovKr+" 통과 대기"
+      ovEn+" arrives first at Shinjuku-sanchome & Shibuya (Pass at Higashi-shinjuku)",
+      ovName+"先抵達新宿三丁目・澀谷（於東新宿待避）",
+      ovName+"先抵达新宿三丁目・涩谷（于东新宿待避）",
+      ovKr+"이 신주쿠산초메·시부야에 먼저 도착 (히가시신주쿠 통과 대기)"
     );
-    return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
+    return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"が先に到着いたしますので、そちらをご利用ください。");
+  }
+  if(firstExp){
+    var firstArr=new Array(
+      "★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),
+      "★Arrives First at Shinjuku-sanchome & Shibuya",
+      "★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),
+      "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
+      "★신주쿠산초메·시부야에 먼저 도착"
+    );
+    return new Array(lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。");
   }
   return new Array(lastStr+nthOf(dArr,lang),lastSp+baseSp,"");
 }
@@ -306,7 +328,7 @@ async function load(){
   const b=document.getElementById("bd");
   try{
     let data=new Array();
-    for(const h of new Array("api.odpt.org","api-challenge.odpt.org")){
+    for(const h of HOSTS){
       for(const tk of TKS){const r=await tryH(h,tk);if(r.length){data=r;break}}
       if(data.length)break;
     }
@@ -337,7 +359,7 @@ async function load(){
 }
 function draw(){
   const n=new Date(),w=n.getDay(),we=(w===0||w===6);
-  const slot=Math.floor(n.getSeconds()/3)%6;
+  const slot=Math.floor(n.getSeconds()/5)%6;
   const lang=nthOf(LANG_SEQ,slot);
   const wStr="日月火水木金土".charAt(w);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+wStr+")";
@@ -389,7 +411,12 @@ function draw(){
     sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",nthOf(TRK_NM,lang)));r.appendChild(tw);
     b.appendChild(r);
-    if(sb.scrollWidth>sw.clientWidth+2){sb.className="sb scr";}
+    const over=sb.scrollWidth-sw.clientWidth;
+    if(over>4){
+      sb.style.setProperty("--dx","-"+(over+16)+"px");
+      sb.style.animationDuration=(lang===0?"8.5s":"4.5s");
+      sb.className="sb scr";
+    }
   });
 }
 document.body.addEventListener("click",function(){
