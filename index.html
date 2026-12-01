@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・東横線直通案内付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・音声案内付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -15,6 +15,8 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.6vh 1.5vw;disp
 .by{background:#c1a470}.bf{background:#9c5e31}
 .nm{font-size:clamp(1.2rem,2.4vw,1.9rem);font-weight:bold}
 .db{font-size:.85rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #c1a470;color:#c1a470;margin-left:8px}
+.sp{font-size:.8rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px}
+.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
 .dr{font-size:clamp(.75rem,1.2vw,1rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
@@ -44,18 +46,35 @@ footer{background:#11131a;border-top:1.5px solid #333;padding:.45vh 0;overflow:h
 <header>
   <div class="st">
     <div class="bd by">Y03</div><div class="bd bf">F03</div>
-    <div><div><span class="nm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span></div><div class="dr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div></div>
+    <div><div><span class="nm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声待機(画面タップでON)</span></div><div class="dr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div></div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
 <main id="bd"><div class="ms">地下鉄赤塚駅（1番線）の時刻表を取得中...</div></main>
-<footer><div class="tc">東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内を5本先まで表示しています。（画面タップで全画面切替）</div></footer>
+<footer><div class="tc">画面をタップすると全画面切替と音声案内（6時〜23時自動放送）が有効になります。</div></footer>
 <script>
 const TKS=["9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6"];
 const TP={Local:["各駅停車","t-lc"],SemiExpress:["準　急","t-sm"],Express:["急　行","t-ex"],CommuterExpress:["通勤急行","t-cm"]};
 const DS={ShinKiba:"新木場",Toyosu:"豊　洲",Ikebukuro:"池　袋",KotakeMukaihara:"小竹向原",ShinjukuSanchome:"新宿三丁目",Shibuya:"渋　谷",MotomachiChukagai:"元町・中華街",Kikuna:"菊　名",MusashiKosugi:"武蔵小杉",Hiyoshi:"日　吉",Ebina:"海老名",Shonandai:"湘南台"};
-let wd=,hd=,ok=0;
+let wd=[],hd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null;
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+function speak(text){
+  if(!("speechSynthesis" in window))return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ja-JP";
+  u.rate=1.0;
+  u.pitch=1.0;
+  window.speechSynthesis.speak(u);
+}
+function buildAnnounce(tr,isApproaching){
+  const hm=tr.t.split(":");
+  const h=Number(hm[0]),m=Number(hm[1]);
+  const cleanL=tr.l.replace(/\s+/g,"");
+  const cleanD=tr.d.replace(/\s+/g,"");
+  const prefix=isApproaching?"まもなく、1番線に電車がまいります。":"次の電車は、";
+  return prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+cleanD+"行きです。"+tr.n.replace(/（|）/g,"、")+"。";
+}
 function getNote(isY,tp,dRaw){
   if(isY)return"有楽町線（永田町・豊洲方面）";
   if(dRaw.indexOf("Sotetsu")!==-1)return tp==="Express"?"東横・相鉄線内 急行/特急":"東横線内 急行・相鉄線直通";
@@ -69,29 +88,29 @@ function getNote(isY,tp,dRaw){
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
   const ids=["odpt.Station:TokyoMetro.Yurakucho.ChikatetsuAkatsuka","odpt.Station:TokyoMetro.Fukutoshin.ChikatetsuAkatsuka"];
-  const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():)));
+  const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():[])));
   return rs.flat();
 }
 async function load(){
   const b=document.getElementById("bd");
   try{
-    let data=;
+    let data=[];
     for(const h of ["api.odpt.org","api-challenge.odpt.org"]){
       for(const tk of TKS){const r=await tryH(h,tk);if(r.length){data=r;break}}
       if(data.length)break;
     }
-    wd=;hd=;
+    wd=[];hd=[];
     data.forEach(tb=>{
       const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
       if(dir.indexOf("Wakoshi")!==-1)return;
       const isY=rw.indexOf("Yurakucho")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||).map(it=>{
+      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dRaw=((it["odpt:destinationStation"]||)||"");
+        const dRaw=((it["odpt:destinationStation"]||[])[0]||"");
         const dKey=dRaw.split(".").pop(),inf=TP[tp]||["各駅停車","t-lc"];
         const [h,m]=t.split(":").map(Number);
-        return{t,sm:(h<3?h+24:h)*60+m,rt:isY?"有楽町線":"副都心線",rc:isY?"ry":"rf",l:inf,c:inf,d:DS[dKey]||dKey||"池　袋",n:getNote(isY,tp,dRaw)};
+        return{t,sm:(h<3?h+24:h)*60+m,rt:isY?"有楽町線":"副都心線",rc:isY?"ry":"rf",l:inf[0],c:inf[1],d:DS[dKey]||dKey||"池　袋",n:getNote(isY,tp,dRaw)};
       });
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
@@ -106,10 +125,20 @@ function draw(){
   const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
   const ls=(we?hd:wd).filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");b.innerHTML="";
-  if(!ls.length){b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));return}
+  if(!ls.length){currentTop=null;b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));return}
+  currentTop=ls[0];
   const ords=["先発","次発","次々発","4本目","5本目"];
   ls.forEach((tr,i)=>{
-    const ap=(tr.sm*60-cs)<=90&&(tr.sm*60-cs)>=0,r=el(i===0?"row top1":"row","");
+    const ap=(tr.sm*60-cs)<=90&&(tr.sm*60-cs)>=0;
+    if(i===0&&ap&&voiceOn){
+      const key=tr.t+"_"+tr.rt+"_"+tr.d;
+      const hr=n.getHours();
+      if(spokenKey!==key&&hr>=6&&hr<23){
+        spokenKey=key;
+        speak(buildAnnounce(tr,true));
+      }
+    }
+    const r=el(i===0?"row top1":"row","");
     r.appendChild(el("ord",ords[i]));r.appendChild(el("rt "+tr.rc,tr.rt));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ まもなく電車がまいります":tr.n));r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn","1番線"));r.appendChild(tw);
@@ -119,6 +148,11 @@ function draw(){
 document.body.addEventListener("click",()=>{
   const el=document.documentElement;
   if(!document.fullscreenElement){if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}
+  voiceOn=true;
+  const spb=document.getElementById("spb");
+  spb.textContent="音声ON (6-23時自動)";
+  spb.className="sp on";
+  if(currentTop)speak(buildAnnounce(currentTop,false));
 });
 load();setInterval(draw,1000);
 </script>
