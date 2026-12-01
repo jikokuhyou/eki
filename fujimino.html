@@ -109,6 +109,12 @@ function draw(){
   });
 }
 load();setInterval(draw,1000);
+  document.body.addEventListener("click", function() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(function(){});
+  }
+});
+
 </script>
 </body>
 </html>
