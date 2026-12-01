@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（5言語多言語ローテーション・到着時刻＆接続付）</title>
+<title>ふじみ野駅 発車標（5言語・到着時刻・新宿三丁目先着案内付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -175,7 +175,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、主要駅・終着駅の到着時刻および和光市駅での接続列車を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、主要駅・終着駅の到着時刻および和光市駅での接続列車・新宿三丁目先着案内を表示しています。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -311,13 +311,25 @@ function findConn(arrMin,list){
   }
   return null;
 }
-function getConnInfo(tr,isWe,exactWkMin,lang){
-  if(tr.tp==="TJ-Liner"||tr.tp==="KawagoeLimitedExpress")return new Array("","");
+function findFukutoshinOverExp(localSm,mtList){
+  for(var i=0;i<mtList.length;i++){
+    var nx=nthOf(mtList,i);
+    if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress")){
+      var gap=nx.sm-localSm;
+      if(gap>=2&&gap<=8)return nx;
+    }
+  }
+  return null;
+}
+function getConnAndShinjuku(tr,isWe,exactWkMin,lang){
+  if(tr.tp==="TJ-Liner"||tr.tp==="KawagoeLimitedExpress")return new Array("","","");
   var ride=(tr.tp==="Local")?15:11;
   var arrMin=(exactWkMin>tr.sm&&exactWkMin<tr.sm+30)?exactWkMin:(tr.sm+ride);
+  var mtList=isWe?wkMetroHd:wkMetroWd;
   if(tr.isMetro){
     var tbList=isWe?wkTobuHd:wkTobuWd;
     var conn=findConn(arrMin,tbList);
+    var dispList=new Array(),spList=new Array();
     if(conn){
       var cDest=nthOf(conn.dArr,0).replace(/\s+/g,"");
       var cTypeJp=nthOf(conn.lArr,0).replace(/\s+/g,"");
@@ -331,12 +343,39 @@ function getConnInfo(tr,isWe,exactWkMin,lang){
         "和光市"+conn.t+"开 换乘"+cTypeLang,
         "와코시 "+conn.t+"발 "+cTypeLang+" 환승"
       );
-      return new Array(nthOf(dArr,lang),"いけぶくろ方面へおいそぎのかたは、わこうしで"+Number(nthOf(hm,0))+"時"+Number(nthOf(hm,1))+"分発、"+cTypeJp+"、"+rDest+"行きにお乗り換えください。");
+      dispList.push(nthOf(dArr,lang));
+      spList.push("いけぶくろ方面へおいそぎのかたは、わこうしで"+Number(nthOf(hm,0))+"時"+Number(nthOf(hm,1))+"分発、"+cTypeJp+"、"+rDest+"行きにお乗り換えください。");
+    }else{
+      var fbArr=new Array("池袋方面は和光市乗換","Transfer at Wakoshi for Ikebukuro","往池袋方向請於和光市轉乘","往池袋方向请于和光市换乘","이케부쿠로 방면은 와코시 환승");
+      dispList.push(nthOf(fbArr,lang));
+      spList.push("いけぶくろ方面へお越しのかたは、わこうしでお乗り換えください。");
     }
-    var fbArr=new Array("池袋方面は和光市乗換","Transfer at Wakoshi for Ikebukuro","往池袋方向請於和光市轉乘","往池袋方向请于和光市换乘","이케부쿠로 방면은 와코시 환승");
-    return new Array(nthOf(fbArr,lang),"いけぶくろ方面へお越しのかたは、わこうしでお乗り換えください。");
+    if(tr.isFuku){
+      if(tr.tp==="F-Liner"){
+        var flArr=new Array("★新宿三丁目・渋谷へ先着","★Arrives First at Shinjuku & Shibuya","★先抵達新宿三丁目・澀谷","★先抵达新宿三丁目・涩谷","★신주쿠산초메·시부야에 먼저 도착");
+        dispList.push(nthOf(flArr,lang));
+        spList.push("しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。");
+      }else{
+        var ovExp=findFukutoshinOverExp(arrMin,mtList);
+        if(ovExp){
+          var expName=ovExp.tp==="CommuterExpress"?"通勤急行":"急行";
+          var expEn=ovExp.tp==="CommuterExpress"?"Commuter Express":"Express";
+          var expKr=ovExp.tp==="CommuterExpress"?"통근급행":"급행";
+          var ovArr=new Array(
+            "新宿三丁目・渋谷は和光市"+ovExp.t+"発 "+expName+"が先着",
+            "For Shinjuku & Shibuya: "+ovExp.t+" "+expEn+" from Wakoshi arrives first",
+            "往新宿三丁目・澀谷 改搭和光市"+ovExp.t+"開"+expName+"先抵達",
+            "往新宿三丁目・涩谷 改乘和光市"+ovExp.t+"开"+expName+"先抵达",
+            "신주쿠산초메·시부야는 와코시 "+ovExp.t+"발 "+expKr+"이 먼저 도착"
+          );
+          var ehm=ovExp.t.split(":");
+          dispList.push(nthOf(ovArr,lang));
+          spList.push("しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、わこうしで"+Number(nthOf(ehm,0))+"時"+Number(nthOf(ehm,1))+"分発の"+expName+"にお乗り換えいただくと先に到着いたします。");
+        }
+      }
+    }
+    return new Array(dispList.join(" ｜ "),spList.join(""),"");
   }else{
-    var mtList=isWe?wkMetroHd:wkMetroWd;
     var connM=findConn(arrMin,mtList);
     if(connM){
       var mDestJp=nthOf(connM.dArr,0).replace(/\s+/g,"");
@@ -351,10 +390,36 @@ function getConnInfo(tr,isWe,exactWkMin,lang){
         "和光市"+connM.t+"开 换乘"+rtLang+"往"+mDestLang,
         "와코시 "+connM.t+"발 "+rtLang+" "+mDestLang+"행 환승"
       );
-      return new Array(nthOf(dArrM,lang),"わこうしで、"+Number(nthOf(hmM,0))+"時"+Number(nthOf(hmM,1))+"分発、"+nthOf(connM.rtArr,0)+"、"+rDestM+"行きにお乗り換えができます。");
+      var spM="わこうしで、"+Number(nthOf(hmM,0))+"時"+Number(nthOf(hmM,1))+"分発、"+nthOf(connM.rtArr,0)+"、"+rDestM+"行きにお乗り換えができます。";
+      var sjTxt="";
+      if(!connM.isY){
+        if(connM.tp==="Express"||connM.tp==="CommuterExpress"){
+          var sjFirst=new Array("★新宿三丁目・渋谷へ先着","★Arrives First at Shinjuku & Shibuya","★先抵達新宿三丁目・澀谷","★先抵达新宿三丁目・涩谷","★신주쿠산초메·시부야에 먼저 도착");
+          sjTxt=" ｜ "+nthOf(sjFirst,lang);
+          spM+="しんじゅくさんちょうめ、しぶや方面へは、この接続電車が先に到着いたします。";
+        }else{
+          var ovM=findFukutoshinOverExp(connM.sm,mtList);
+          if(ovM){
+            var expNameM=ovM.tp==="CommuterExpress"?"通勤急行":"急行";
+            var expEnM=ovM.tp==="CommuterExpress"?"Commuter Express":"Express";
+            var expKrM=ovM.tp==="CommuterExpress"?"통근급행":"급행";
+            var ovArrM=new Array(
+              "新宿三丁目・渋谷は和光市"+ovM.t+"発 "+expNameM+"が先着",
+              "For Shinjuku & Shibuya: "+ovM.t+" "+expEnM+" arrives first",
+              "往新宿三丁目・澀谷 改搭"+ovM.t+"開"+expNameM+"先抵達",
+              "往新宿三丁目・涩谷 改乘"+ovM.t+"开"+expNameM+"先抵达",
+              "신주쿠산초메·시부야는 "+ovM.t+"발 "+expKrM+"이 먼저 도착"
+            );
+            var ehmM=ovM.t.split(":");
+            sjTxt=" ｜ "+nthOf(ovArrM,lang);
+            spM+="なお、しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、わこうしで"+Number(nthOf(ehmM,0))+"時"+Number(nthOf(ehmM,1))+"分発の"+expNameM+"にお乗り換えいただくと先に到着いたします。";
+          }
+        }
+      }
+      return new Array(nthOf(dArrM,lang)+sjTxt,spM,"");
     }
     var fbArrM=new Array("和光市で地下鉄線連絡","Subway conn. at Wakoshi","於和光市轉乘地鐵線","于和光市换乘地铁线","와코시에서 지하철선 환승");
-    return new Array(nthOf(fbArrM,lang),"わこうしで、有楽町線、副都心線にお乗り換えができます。");
+    return new Array(nthOf(fbArrM,lang),"わこうしで、有楽町線、副都心線にお乗り換えができます。","");
   }
 }
 function getStopTimeDisplay(tr,cached,lang){
@@ -399,7 +464,7 @@ function buildAnnounceParts(tr,isApproaching,isWe){
     }
   }
   const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
-  const conn=getConnInfo(tr,isWe,wkMin,0);
+  const conn=getConnAndShinjuku(tr,isWe,wkMin,0);
   const connSp=nthOf(conn,1)||"";
   const lastSp=tr.lastSp||"";
   const part1=isApproaching
@@ -425,21 +490,21 @@ function parseTobu(data,targetWd,targetHd){
       const tId=String(firstOf(it["odpt:train"]));
       const inf=TP[tp]||TP.Local;
       const dArr=DS[dKey]||new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
-      let ntArr=inf.n,spN=inf.sp,isM=false;
+      let ntArr=inf.n,spN=inf.sp,isM=false,isF=false;
       if(dRaw.indexOf("Yurakucho")!==-1){
         ntArr=new Array("有楽町線直通","Thru to Yurakucho Line","直通有樂町線","直通有乐町线","유라쿠초선 직통");
         spN="有楽町線直通です。";isM=true;
       }else if(/Tokyu|Minatomirai/.test(dRaw)){
         ntArr=new Array("副都心・東横線直通","Thru to Fukutoshin/Toyoko Line","直通副都心・東橫線","直通副都心・东横线","후쿠토신·도요코선 직통");
-        spN="副都心線、とうきゅうとうよこせん直通になります。";isM=true;
+        spN="副都心線、とうきゅうとうよこせん直通になります。";isM=true;isF=true;
       }else if(dRaw.indexOf("Sotetsu")!==-1){
         ntArr=new Array("副都心・東急・相鉄直通","Thru to Fukutoshin/Tokyu/Sotetsu","直通副都心・東急・相鐵線","直通副都心・东急・相铁线","후쿠토신·도큐·소테쓰선 직통");
-        spN="副都心線、とうきゅうせん、そうてつせん直通になります。";isM=true;
+        spN="副都心線、とうきゅうせん、そうてつせん直通になります。";isM=true;isF=true;
       }else if(dRaw.indexOf("Fukutoshin")!==-1){
         ntArr=new Array("副都心線直通","Thru to Fukutoshin Line","直通副都心線","直通副都心线","후쿠토신선 직통");
-        spN="副都心線直通です。";isM=true;
+        spN="副都心線直通です。";isM=true;isF=true;
       }
-      return{t:t,sm:toSm(t),tp:tp,dKey:dKey,trainId:tId,isMetro:isM,lArr:inf.t,c:inf.c,dArr:dArr,nArr:ntArr,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3"),isLast:false,lastTxt:null,lastSp:""};
+      return{t:t,sm:toSm(t),tp:tp,dKey:dKey,trainId:tId,isMetro:isM,isFuku:isF,lArr:inf.t,c:inf.c,dArr:dArr,nArr:ntArr,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3"),isLast:false,lastTxt:null,lastSp:""};
     });
     if(isH&&!targetHd.length)arr.forEach(function(x){targetHd.push(x)});
     if(!isH&&!targetWd.length)arr.forEach(function(x){targetWd.push(x)});
@@ -455,11 +520,12 @@ function parseMetro(data,targetWd,targetHd){
     const objs=tb["odpt:stationTimetableObject"]||new Array();
     objs.forEach(function(it){
       const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+      const tp=(it["odpt:trainType"]||"Local").split(".").pop();
       const dRaw=String(firstOf(it["odpt:destinationStation"]));
       const dKey=dRaw.split(".").pop();
       const dArr=DS[dKey]||new Array(dKey||"新木場",dKey||"Shin-kiba",dKey||"新木場",dKey||"新木场",dKey||"신키바");
       const rtArr=isY?new Array("有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"):new Array("副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선");
-      const obj={t:t,sm:toSm(t),rtArr:rtArr,dArr:dArr};
+      const obj={t:t,sm:toSm(t),isY:isY,tp:tp,rtArr:rtArr,dArr:dArr};
       if(isH)targetHd.push(obj);else targetWd.push(obj);
     });
   });
@@ -526,7 +592,7 @@ function draw(){
       }
     }
     const stopDisp=getStopTimeDisplay(tr,cached,lang);
-    const conn=getConnInfo(tr,we,wkMin,lang);
+    const conn=getConnAndShinjuku(tr,we,wkMin,lang);
     const connTxt=nthOf(conn,0);
     const baseNote=nthOf(tr.nArr,lang);
     const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】"):"";
