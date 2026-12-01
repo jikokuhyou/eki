@@ -151,7 +151,7 @@ function findConnExpress(arrMin,list,preferFast){
   let fallback=null;
   for(var i=0;i<list.length;i++){
     var c=nthOf(list,i);
-    if(c.sm>=arrMin+2&&c.sm<=arrMin+15){
+    if(c.sm>=arrMin+2&&c.sm<=arrMin+18){
       if(!fallback)fallback=c;
       if(preferFast&&(c.tp==="Express"||c.tp==="RapidExpress"||c.tp==="Rapid"||c.tp==="SemiExpress"||c.tp==="KawagoeLimitedExpress")){
         return c;
@@ -298,7 +298,7 @@ async function load(){
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
         const isToSeibu=isS||dRaw.indexOf("Seibu")!==-1;
-        const uniq=t+"_"+dKey+"_"+tp;
+        const uniq=t+"_"+(isToSeibu?"S":"W")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
         else{if(seenW[uniq])return;seenW[uniq]=true;}
         const inf=TP[tp]||new Array("各駅停車","t-lc");
@@ -369,7 +369,7 @@ document.body.addEventListener("click",function(){
     spb.textContent="音声ON";
     spb.className="sp on";
     const w=new Date().getDay();
-    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)));
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd));
   }else{
     voiceOn=false;
     spb.textContent="音声OFF";
