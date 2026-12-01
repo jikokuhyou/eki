@@ -115,18 +115,18 @@ function getDisplayAndSpeech(tr,list){
   var baseDisp="",baseSp="";
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
     baseDisp=tr.tp==="Express"?"東横・相鉄線内 急行/特急":"東横線内 急行・相鉄線直通";
-    baseSp=tr.tp==="Express"?"副都心線内は急行、東横線、相鉄線内は急行または特急になります。":"東横線内は急行、相鉄線直通になります。";
+    baseSp=tr.tp==="Express"?"副都心線内は急行、とうよこせん、そうてつせんないは急行または特急になります。":"とうよこせんないは急行、そうてつせん直通になります。";
   }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
-    if(tr.tp==="Express"){baseDisp="副都心急行・東横線内 特急";baseSp="副都心線内は急行、東横線内は特急になります。";}
-    else if(tr.tp==="CommuterExpress"){baseDisp="副都心通勤急行・東横線内 急行";baseSp="副都心線内は通勤急行、東横線内は急行になります。";}
-    else{baseDisp="副都心・東横線内 各駅停車";baseSp="副都心線、東横線内ともに各駅停車になります。";}
+    if(tr.tp==="Express"){baseDisp="副都心急行・東横線内 特急";baseSp="副都心線内は急行、とうよこせんないは特急になります。";}
+    else if(tr.tp==="CommuterExpress"){baseDisp="副都心通勤急行・東横線内 急行";baseSp="副都心線内は通勤急行、とうよこせんないは急行になります。";}
+    else{baseDisp="副都心・東横線内 各駅停車";baseSp="副都心線、とうよこせんないともに各駅停車になります。";}
   }else{
     baseDisp="副都心線（新宿三丁目・渋谷方面）";
     baseSp="しんじゅくさんちょうめ、しぶや方面です。";
   }
   if(ov){
     var ovName=ov.tp==="Express"?"急行":"通勤急行";
-    return new Array("東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",baseSp+"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へお急ぎの方は、あとの"+ovName+"をご利用ください。");
+    return new Array("東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",baseSp+"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
   }
   return new Array(baseDisp,baseSp);
 }
