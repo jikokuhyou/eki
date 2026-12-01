@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（5言語多言語ローテーション・和光市接続付）</title>
+<title>ふじみ野駅 発車標（5言語多言語ローテーション・最終列車＆和光市接続付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -31,8 +31,9 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .t-tj{background:#e60012;border:1.5px solid #ffd700}.t-kw{background:#0068b7}.t-rp{background:#003399}.t-ex{background:#e60012}.t-sm{background:#009944}.t-fl{background:#009944;border:1.5px solid #f90}.t-lc{background:#555}
 .dp{font-size:clamp(1.7rem,3.1vw,2.75rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
+.dbox{display:flex;align-items:center;gap:.8vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.4rem,2.5vw,2.3rem);font-weight:bold;flex-shrink:0}
+.lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(1.05rem,1.8vw,1.65rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
@@ -67,6 +68,7 @@ const HDR_NM=new Array("ふじみ野駅","Fujimino Sta.","富士見野站","富�
 const HDR_DR=new Array("▲ 上り（和光市・池袋・有楽町線・副都心線方面）","▲ Upbound (For Wakoshi, Ikebukuro, Yurakucho & Fukutoshin Line)","▲ 上行（往 和光市・池袋・有樂町線・副都心線方向）","▲ 上行（往 和光市・池袋・有乐町线・副都心线方向）","▲ 상행 (와코시·이케부쿠로·유라쿠초선·후쿠토신선 방면)");
 const DIA_WD=new Array("平日","Weekday","平日","平日","평일");
 const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
+const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
 const WKB_NM=new Array(WALK+"分先〜",WALK+"min+",WALK+"分後起",WALK+"分后起",WALK+"분 후~");
 const ORDS=new Array(
   new Array("先発","次発","次々発","4本目","5本目"),
@@ -125,7 +127,41 @@ function trkLabel(plat,lang){
   if(lang===4)return plat+"번선";
   return plat+"番線";
 }
-const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
+function markLastTrains(list){
+  let lastByDest={},lastMetro=0,lastIkebukuro=0,lastAll=0;
+  list.forEach(function(tr){
+    if(tr.sm>(lastByDest[tr.dKey]||0))lastByDest[tr.dKey]=tr.sm;
+    if(tr.isMetro&&tr.sm>lastMetro)lastMetro=tr.sm;
+    if(tr.dKey==="Ikebukuro"&&tr.sm>lastIkebukuro)lastIkebukuro=tr.sm;
+    if(tr.sm>lastAll)lastAll=tr.sm;
+  });
+  list.forEach(function(tr){
+    const isDestLast=(tr.sm===lastByDest[tr.dKey]);
+    const isMetroLast=(tr.isMetro&&tr.sm===lastMetro);
+    const isIkeLast=(tr.dKey==="Ikebukuro"&&tr.sm===lastIkebukuro);
+    const isAllLast=(tr.sm===lastAll);
+    tr.isLast=(isDestLast||isMetroLast||isIkeLast||isAllLast);
+    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,"");
+    const rDest=YOMI[dClean]||dClean;
+    if(isAllLast){
+      tr.lastTxt=new Array("上り 最終電車","Last Upbound Train","上行 末班車","上行 末班车","상행 막차");
+      tr.lastSp="本日の、上り、最終電車です。";
+    }else if(isMetroLast){
+      tr.lastTxt=new Array("地下鉄線直通 最終","Last Thru Train to Subway","直通地鐵線 末班車","直通地铁线 末班车","지하철선 직통 막차");
+      tr.lastSp="地下鉄線直通の、最終電車です。";
+    }else if(isIkeLast){
+      tr.lastTxt=new Array("池袋行 最終","Last Train for Ikebukuro","往池袋 末班車","往池袋 末班车","이케부쿠로행 막차");
+      tr.lastSp="いけぶくろ行きの、最終電車です。";
+    }else if(isDestLast){
+      tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
+      tr.lastSp=rDest+"行きの、最終電車です。";
+    }else{
+      tr.lastTxt=null;
+      tr.lastSp="";
+    }
+  });
+}
+const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車・最終案内を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -316,10 +352,11 @@ function buildAnnounceParts(tr,isApproaching,isWe){
   const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
   const conn=getConnInfo(tr,isWe,wkMin,0);
   const connSp=nthOf(conn,1)||"";
+  const lastSp=tr.lastSp||"";
   const part1=isApproaching
     ? ("まもなく出発の時間です。"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線に間に合います。")
     : ("いま出発して間に合う電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。");
-  return new Array(part1,stopSp,connSp);
+  return new Array(part1,lastSp+stopSp,connSp);
 }
 async function fetchSt(host,st){
   const u="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station="+st+"&acl:consumerKey="+TK;
@@ -353,7 +390,7 @@ function parseTobu(data,targetWd,targetHd){
         ntArr=new Array("副都心線直通","Thru to Fukutoshin Line","直通副都心線","直通副都心线","후쿠토신선 직통");
         spN="副都心線直通です。";isM=true;
       }
-      return{t:t,sm:toSm(t),tp:tp,trainId:tId,isMetro:isM,lArr:inf.t,c:inf.c,dArr:dArr,nArr:ntArr,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
+      return{t:t,sm:toSm(t),tp:tp,dKey:dKey,trainId:tId,isMetro:isM,lArr:inf.t,c:inf.c,dArr:dArr,nArr:ntArr,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3"),isLast:false,lastTxt:null,lastSp:""};
     });
     if(isH&&!targetHd.length)arr.forEach(function(x){targetHd.push(x)});
     if(!isH&&!targetWd.length)arr.forEach(function(x){targetWd.push(x)});
@@ -397,6 +434,7 @@ async function load(){
     parseTobu(fjData,wd,hd);
     parseTobu(wkTbData,wkTobuWd,wkTobuHd);
     parseMetro(wkY.concat(wkF),wkMetroWd,wkMetroHd);
+    markLastTrains(wd);markLastTrains(hd);
     ok=1;draw();
     checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message}
@@ -441,7 +479,8 @@ function draw(){
     const conn=getConnInfo(tr,we,wkMin,lang);
     const connTxt=nthOf(conn,0);
     const baseNote=nthOf(tr.nArr,lang);
-    const dispNote=connTxt?(baseNote+" ｜ "+connTxt):baseNote;
+    const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
+    const dispNote=lastStr+(connTxt?(baseNote+" ｜ "+connTxt):baseNote);
     return{tr:tr,ap:ap,txt:ap?nthOf(AP_MSG,lang):dispNote};
   });
   const sig=lang+"|"+rowInfos.map(function(x){return x.tr.t+"_"+x.ap+"_"+x.txt}).join("|");
@@ -457,6 +496,7 @@ function draw(){
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
     dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
+    if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
     const sw=el("sb-wrap",""),sb=el("sb",info.txt);
     sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",trkLabel(tr.p,lang)));r.appendChild(tw);
