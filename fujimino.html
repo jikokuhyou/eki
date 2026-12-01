@@ -49,22 +49,17 @@ footer{background:#11131a;border-top:1.5px solid #333;padding:.6vh 0;overflow:hi
 <main id="bd"><div class="ms">ふじみ野駅（上り）の時刻表を取得中...</div></main>
 <footer><div class="tc" id="tkr"></div></footer>
 <script>
-const WALK = 10; // ★自宅から駅までの徒歩時間（分）
+const WALK=10;
 const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
 const TP={"TJ-Liner":["TJライナー","t-tj","座席指定制・次は池袋"],"KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台に停まります"],"RapidExpress":["快速急行","t-rp","次は志木に停まります"],"Express":["急　行","t-ex","次は志木に停まります"],"SemiExpress":["準　急","t-sm","成増まで各駅に停まります"],"F-Liner":["Fライナー","t-fl","副都心線急行・東横線特急"],"Local":["普　通","t-lc","各駅に停まります"]};
 const DS={"Ikebukuro":"池　袋","Wakoshi":"和光市","Shiki":"志　木","Narimasu":"成　増","KamiItabashi":"上板橋","ShinKiba":"新木場","Toyosu":"豊　洲","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
 let wd=[],hd=[],ok=0;
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 document.getElementById("wkb").textContent=WALK+"分先〜表示";
-document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上り（和光市・池袋・地下鉄線方面）の列車を5本先まで表示しています。";
+document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上り（和光市・池袋・地下鉄線方面）の列車を5本先まで表示しています。（画面タップで全画面切替）";
 async function tryFetch(host){
-  const base="https://"+host+"/api/v4/";
-  const sr=await fetch(base+"odpt:Station?odpt:operator=odpt.Operator:Tobu&acl:consumerKey="+TK);
-  const sts=sr.ok?await sr.json():[];
-  const fj=sts.find(s=>(s["owl:sameAs"]||"").indexOf("Fujimino")!==-1);
-  const stId=fj?fj["owl:sameAs"]:"odpt.Station:Tobu.Tojo.Fujimino";
-  const r=await fetch(base+"odpt:StationTimetable?odpt:station="+stId+"&acl:consumerKey="+TK);
-  return r.ok?await r.json():[];
+  const u="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&acl:consumerKey="+TK;
+  const r=await fetch(u);return r.ok?await r.json():[];
 }
 async function load(){
   const b=document.getElementById("bd");
@@ -100,27 +95,22 @@ function draw(){
   if(!ok)return;
   const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#ffd700";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours();
-  const baseMin=ha*60+n.getMinutes()+WALK;
-  const baseSec=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK*60);
+  const baseMin=ha*60+n.getMinutes()+WALK,baseSec=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK*60);
   const ls=(we?hd:wd).filter(x=>x.sm>=baseMin).slice(0,5),b=document.getElementById("bd");b.innerHTML="";
   if(!ls.length){b.appendChild(el("ms","本日の乗車可能な上り列車は終了しました"));return}
   const ords=["先発","次発","次々発","4本目","5本目"];
   ls.forEach((tr,i)=>{
-    const diff=(tr.sm*60)-baseSec;
-    const ap=diff<=90&&diff>=0,r=el(i===0?"row top1":"row","");
-    r.appendChild(el("ord",ords[i]));
-    r.appendChild(el("bg "+tr.c,tr.l));
-    r.appendChild(el(ap?"dp bl":"dp",tr.t));
-    const dw=el("dbox","");
-    dw.appendChild(el("ds",tr.d));
-    dw.appendChild(el("sb",ap?"★ いま出発でちょうど間に合います":tr.n));
-    r.appendChild(dw);
-    const tw=el("tk","");
-    tw.appendChild(el("tn",tr.p+"番線"));
-    r.appendChild(tw);
+    const diff=(tr.sm*60)-baseSec,ap=diff<=90&&diff>=0,r=el(i===0?"row top1":"row","");
+    r.appendChild(el("ord",ords[i]));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
+    const dw=el("dbox","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ いま出発でちょうど間に合います":tr.n));r.appendChild(dw);
+    const tw=el("tk","");tw.appendChild(el("tn",tr.p+"番線"));r.appendChild(tw);
     b.appendChild(r);
   });
 }
+document.body.addEventListener("click",()=>{
+  const el=document.documentElement;
+  if(!document.fullscreenElement){if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}
+});
 load();setInterval(draw,1000);
 </script>
 </body>
