@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（上り・5行特大表示）</title>
+<title>ふじみ野駅 発車標（上り・5行案内文拡大版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -19,20 +19,20 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.6vh 1.5vw;disp
 .ck{text-align:right}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.5vh 1vw;gap:.45vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.8vw 16.5vw 14.5vw 1fr 9.5vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh 1vw;gap:.8vw;min-height:0}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.5vh .8vw;gap:.45vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6.2vw 15.5vw 13.5vw 1fr 8.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
-.ord{font-size:clamp(1rem,1.75vw,1.5rem);color:#bbb;font-weight:bold;text-align:center}
+.ord{font-size:clamp(1rem,1.7vw,1.45rem);color:#bbb;font-weight:bold;text-align:center}
 .top1 .ord{color:#ffd700}
-.bg{font-size:clamp(1.2rem,2.1vw,1.85rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px}
+.bg{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px}
 .t-tj{background:#e60012;border:1.5px solid #ffd700}.t-kw{background:#0068b7}.t-rp{background:#003399}.t-ex{background:#e60012}.t-sm{background:#009944}.t-fl{background:#009944;border:1.5px solid #f90}.t-lc{background:#555}
-.dp{font-size:clamp(1.75rem,3.2vw,2.85rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dp{font-size:clamp(1.7rem,3.1vw,2.75rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
-.ds{font-size:clamp(1.55rem,2.85vw,2.55rem);font-weight:bold;flex-shrink:0}
-.sb{font-size:clamp(1.15rem,2vw,1.75rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
-.tk{text-align:center;background:#222634;padding:.35vh .2vw;border-radius:6px}
-.tn{font-size:clamp(1.15rem,2vw,1.75rem);font-weight:bold}
+.dbox{display:flex;align-items:center;gap:1.1vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.5rem,2.7vw,2.45rem);font-weight:bold;flex-shrink:0}
+.sb{font-size:clamp(1.45rem,2.6vw,2.3rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
+.tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
+.tn{font-size:clamp(1.1rem,1.9vw,1.65rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
 footer{background:#11131a;border-top:1.5px solid #333;padding:.45vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(.9rem,1.4vw,1.15rem);color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
@@ -53,35 +53,35 @@ const WALK=10;
 const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
 const TP={"TJ-Liner":["TJライナー","t-tj","座席指定・次は池袋"],"KawagoeLimitedExpress":["川越特急","t-kw","次は朝霞台停車"],"RapidExpress":["快速急行","t-rp","次は志木停車"],"Express":["急　行","t-ex","次は志木停車"],"SemiExpress":["準　急","t-sm","成増まで各駅停車"],"F-Liner":["Fライナー","t-fl","副都心急行・東横特急"],"Local":["普　通","t-lc","各駅停車"]};
 const DS={"Ikebukuro":"池　袋","Wakoshi":"和光市","Shiki":"志　木","Narimasu":"成　増","KamiItabashi":"上板橋","ShinKiba":"新木場","Toyosu":"豊　洲","ShinjukuSanchome":"新宿三丁目","Shibuya":"渋　谷","MotomachiChukagai":"元町・中華街","Kikuna":"菊　名","MusashiKosugi":"武蔵小杉","Hiyoshi":"日　吉","Ebina":"海老名","Shonandai":"湘南台"};
-let wd=,hd=,ok=0;
+let wd=[],hd=[],ok=0;
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 document.getElementById("wkb").textContent=WALK+"分先〜表示";
 document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上り（和光市・池袋・地下鉄線方面）の列車を5本先まで表示しています。（画面タップで全画面切替）";
 async function tryFetch(host){
   const u="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino&acl:consumerKey="+TK;
-  const r=await fetch(u);return r.ok?await r.json():;
+  const r=await fetch(u);return r.ok?await r.json():[];
 }
 async function load(){
   const b=document.getElementById("bd");
   try{
     let data=await tryFetch("api-challenge.odpt.org");
     if(!data.length)data=await tryFetch("api.odpt.org");
-    wd=;hd=;
+    wd=[];hd=[];
     data.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
       if(/Ogawamachi|Kawagoeshi|Shinrinkoen|Down/.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||).map(it=>{
+      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dRaw=((it["odpt:destinationStation"]||)||"");
+        const dRaw=((it["odpt:destinationStation"]||[])[0]||"");
         const dKey=dRaw.split(".").pop(),inf=TP[tp]||[tp,"t-lc",""];
-        let nt=inf;
+        let nt=inf[2];
         if(dRaw.indexOf("Yurakucho")!==-1)nt="有楽町線直通";
         else if(/Tokyu|Minatomirai/.test(dRaw))nt="副都心・東横線直通";
         else if(dRaw.indexOf("Sotetsu")!==-1)nt="副都心・東急・相鉄直通";
         const [h,m]=t.split(":").map(Number);
-        return{t,sm:(h<3?h+24:h)*60+m,l:inf,c:inf,d:DS[dKey]||dKey||"池　袋",n:nt,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
+        return{t,sm:(h<3?h+24:h)*60+m,l:inf[0],c:inf[1],d:DS[dKey]||dKey||"池　袋",n:nt,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
       });
       if(isH&&!hd.length)hd=arr;if(!isH&&!wd.length)wd=arr;
     });
