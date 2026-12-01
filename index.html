@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（5言語多言語ローテーション付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・最終列車＆5言語ローテーション付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -33,9 +33,12 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}
 .dp{font-size:clamp(1.65rem,3vw,2.65rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:baseline;gap:1vw;overflow:hidden;white-space:nowrap}
+.dbox{display:flex;align-items:center;gap:.8vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.35rem,2.4vw,2.2rem);font-weight:bold;flex-shrink:0}
-.sb{font-size:clamp(.8rem,1.25vw,1.1rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
+.lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
+.sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.sb{display:inline-block;font-size:clamp(.88rem,1.45vw,1.3rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(.95rem,1.65vw,1.45rem);font-weight:bold;white-space:nowrap}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
@@ -66,6 +69,7 @@ const HDR_NM=new Array("地下鉄赤塚駅","Chikatetsu-akatsuka","地下鐵赤�
 const HDR_DR=new Array("▲ 1番線（池袋・新木場・渋谷・横浜方面）","▲ Track 1 (For Ikebukuro, Shin-kiba, Shibuya & Yokohama)","▲ 1號月台（往 池袋・新木場・澀谷・橫濱方向）","▲ 1号站台（往 池袋・新木场・涩谷・横滨方向）","▲ 1번선 (이케부쿠로·신키바·시부야·요코하마 방면)");
 const DIA_WD=new Array("平日","Weekday","平日","平日","평일");
 const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
+const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
 const ORDS=new Array(
   new Array("先発","次発","次々発","4本目","5本目"),
   new Array("1st","2nd","3rd","4th","5th"),
@@ -108,12 +112,46 @@ const DS={
 };
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
-let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="";
+let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
-const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内です。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
+function markLastTrains(list){
+  let lastByDest={},lastY=0,lastF=0,lastAll=0;
+  list.forEach(function(tr){
+    if(tr.sm>(lastByDest[tr.dKey]||0))lastByDest[tr.dKey]=tr.sm;
+    if(tr.isY&&tr.sm>lastY)lastY=tr.sm;
+    if(!tr.isY&&tr.sm>lastF)lastF=tr.sm;
+    if(tr.sm>lastAll)lastAll=tr.sm;
+  });
+  list.forEach(function(tr){
+    const isDestLast=(tr.sm===lastByDest[tr.dKey]);
+    const isYLast=(tr.isY&&tr.sm===lastY);
+    const isFLast=(!tr.isY&&tr.sm===lastF);
+    const isAllLast=(tr.sm===lastAll);
+    tr.isLast=(isDestLast||isYLast||isFLast||isAllLast);
+    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,"");
+    const rDest=YOMI[dClean]||dClean;
+    if(isAllLast){
+      tr.lastTxt=new Array("1番線 最終電車","Last Train of the Day","1號月台 末班車","1号站台 末班车","1번선 막차");
+      tr.lastSp="本日の、1番線、最終電車です。";
+    }else if(isYLast){
+      tr.lastTxt=new Array("有楽町線 最終","Last Yurakucho Line","有樂町線 末班車","有乐町线 末班车","유라쿠초선 막차");
+      tr.lastSp="有楽町線の、最終電車です。";
+    }else if(isFLast){
+      tr.lastTxt=new Array("副都心線 最終","Last Fukutoshin Line","副都心線 末班車","副都心线 末班车","후쿠토신선 막차");
+      tr.lastSp="副都心線の、最終電車です。";
+    }else if(isDestLast){
+      tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
+      tr.lastSp=rDest+"行きの、最終電車です。";
+    }else{
+      tr.lastTxt=null;
+      tr.lastSp="";
+    }
+  });
+}
+const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内と最終列車・運行情報を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -201,9 +239,11 @@ function findOvertake(tr,list){
   return null;
 }
 function getDisplayAndSpeech(tr,list,lang){
+  const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
+  const lastSp=tr.lastSp||"";
   if(tr.isY){
     const dArr=new Array("有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)");
-    return new Array(nthOf(dArr,lang),"ながたちょう、とよす方面です。","");
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","");
   }
   var ov=findOvertake(tr,list);
   var dArr=null,baseSp="";
@@ -241,9 +281,9 @@ function getDisplayAndSpeech(tr,list,lang){
       "于东新宿等待"+ovName+"通过（往涩谷请改乘下班"+ovName+"）",
       "히가시신주쿠역에서 "+ovKr+" 통과 대기"
     );
-    return new Array(nthOf(ovArr,lang),baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
+    return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
   }
-  return new Array(nthOf(dArr,lang),baseSp,"");
+  return new Array(lastStr+nthOf(dArr,lang),lastSp+baseSp,"");
 }
 function buildAnnounceParts(tr,isApproaching,list){
   const hm=tr.t.split(":");
@@ -285,11 +325,13 @@ async function load(){
         const dArr=DS[dKey]||new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
         const hm=t.split(":");
         const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
-        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:isY?RT_NM.Y:RT_NM.F,rc:isY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr};
+        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:isY?RT_NM.Y:RT_NM.F,rc:isY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,isLast:false,lastTxt:null,lastSp:""};
       });
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
-    wd.sort(function(a,b){return a.sm-b.sm});hd.sort(function(a,b){return a.sm-b.sm});ok=1;draw();
+    wd.sort(function(a,b){return a.sm-b.sm});hd.sort(function(a,b){return a.sm-b.sm});
+    markLastTrains(wd);markLastTrains(hd);
+    ok=1;draw();
     checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message}
 }
@@ -309,11 +351,13 @@ function draw(){
   d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
   const fullList=we?hd:wd;
-  const ls=fullList.filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");b.innerHTML="";
-  if(!ls.length){currentTop=null;b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));return}
+  const ls=fullList.filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
+  if(!ls.length){
+    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));}
+    return;
+  }
   currentTop=nthOf(ls,0);
-  const ordList=nthOf(ORDS,lang);
-  ls.forEach(function(tr,i){
+  const rowInfos=ls.map(function(tr,i){
     const ap=(tr.sm*60-cs)<=90&&(tr.sm*60-cs)>=0;
     if(i===0&&ap&&voiceOn){
       const key=tr.t+"_"+nthOf(tr.rtArr,0)+"_"+nthOf(tr.dArr,0);
@@ -324,6 +368,15 @@ function draw(){
       }
     }
     const info=getDisplayAndSpeech(tr,fullList,lang);
+    return{tr:tr,ap:ap,txt:ap?nthOf(AP_MSG,lang):nthOf(info,0)};
+  });
+  const sig=lang+"|"+rowInfos.map(function(x){return x.tr.t+"_"+x.ap+"_"+x.txt}).join("|");
+  if(sig===lastRenderSig)return;
+  lastRenderSig=sig;
+  b.innerHTML="";
+  const ordList=nthOf(ORDS,lang);
+  rowInfos.forEach(function(info,i){
+    const tr=info.tr,ap=info.ap;
     const r=el(i===0?"row top1":"row","");
     r.appendChild(el("ord",nthOf(ordList,i)));
     r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
@@ -331,10 +384,12 @@ function draw(){
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
     dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
-    dw.appendChild(el("sb",ap?nthOf(AP_MSG,lang):nthOf(info,0)));
-    r.appendChild(dw);
+    if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
+    const sw=el("sb-wrap",""),sb=el("sb",info.txt);
+    sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",nthOf(TRK_NM,lang)));r.appendChild(tw);
     b.appendChild(r);
+    if(sb.scrollWidth>sw.clientWidth+2){sb.className="sb scr";}
   });
 }
 document.body.addEventListener("click",function(){
