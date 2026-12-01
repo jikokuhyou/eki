@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>小竹向原駅 発車標（3・4番線 下り・5言語＆接続案内付）</title>
+<title>小竹向原駅 発車標（3・4番線 下り・最終列車＆5言語付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -33,8 +33,9 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}.t-rp{background:#0068b7}.t-fl{background:#009944;border:1.5px solid #f90}
 .dp{font-size:clamp(1.65rem,3vw,2.65rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
+.dbox{display:flex;align-items:center;gap:.8vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.35rem,2.4vw,2.2rem);font-weight:bold;flex-shrink:0}
+.lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(.95rem,1.6vw,1.45rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
@@ -68,6 +69,7 @@ const HDR_NM=new Array("小竹向原駅","Kotake-mukaihara","小竹向原站","�
 const HDR_DR=new Array("▼ 3・4番線（和光市・川越市方面 ／ 練馬・所沢・飯能方面）","▼ Tracks 3 & 4 (For Wakoshi, Kawagoeshi / Nerima, Tokorozawa & Hanno)","▼ 3・4號月台（往 和光市・川越市方向 ／ 練馬・所澤・飯能方向）","▼ 3・4号站台（往 和光市・川越市方向 ／ 练马・所泽・饭能方向）","▼ 3·4번선 (와코시·가와고에시 방면 / 네리마·도코로자와·한노 방면)");
 const DIA_WD=new Array("平日","Weekday","平日","平日","평일");
 const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
+const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
 const ORDS=new Array(
   new Array("先発","次発","次々発","4本目","5本目"),
   new Array("1st","2nd","3rd","4th","5th"),
@@ -135,7 +137,41 @@ function apLabel(plat,lang){
   if(lang===4)return "★ "+plat+"번선에 열차가 곧 도착합니다";
   return "★ まもなく"+plat+"番線に電車がまいります";
 }
-const DEFAULT_TICKER="東京メトロ・西武線をご利用いただきありがとうございます。小竹向原駅 3・4番線（和光市・川越市方面／練馬・所沢・飯能方面）と接続列車を表示しています。画面タップで全画面と音声（ON／OFF）を切り替えられます。";
+function markLastTrains(list){
+  let lastByDest={},lastTobu=0,lastSeibu=0,lastMetroDown=0;
+  list.forEach(function(tr){
+    if(tr.sm>(lastByDest[tr.dKey]||0))lastByDest[tr.dKey]=tr.sm;
+    if(tr.dRaw.indexOf("Tobu")!==-1&&tr.sm>lastTobu)lastTobu=tr.sm;
+    if(tr.isSeibu&&tr.sm>lastSeibu)lastSeibu=tr.sm;
+    if(!tr.isSeibu&&tr.sm>lastMetroDown)lastMetroDown=tr.sm;
+  });
+  list.forEach(function(tr){
+    const isDestLast=(tr.sm===lastByDest[tr.dKey]);
+    const isTobuLast=(tr.dRaw.indexOf("Tobu")!==-1&&tr.sm===lastTobu);
+    const isSeibuLast=(tr.isSeibu&&tr.sm===lastSeibu);
+    const isMetroLast=(!tr.isSeibu&&tr.sm===lastMetroDown);
+    tr.isLast=(isDestLast||isTobuLast||isSeibuLast||isMetroLast);
+    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,"");
+    const rDest=YOMI[dClean]||dClean;
+    if(isMetroLast){
+      tr.lastTxt=new Array("和光市方面 最終","Last Train for Wakoshi","往和光市方向 末班車","往和光市方向 末班车","와코시 방면 막차");
+      tr.lastSp="わこうし方面への、最終電車です。";
+    }else if(isSeibuLast){
+      tr.lastTxt=new Array("西武線直通 最終","Last Thru Train to Seibu","直通西武線 末班車","直通西武线 末班车","세이부선 직통 막차");
+      tr.lastSp="せいぶゆうらくちょうせん直通の、最終電車です。";
+    }else if(isTobuLast){
+      tr.lastTxt=new Array("東武東上線直通 最終","Last Thru Train to Tobu","直通東武東上線 末班車","直通东武东上线 末班车","도부 도조선 직통 막차");
+      tr.lastSp="とうぶとうじょうせん直通の、最終電車です。";
+    }else if(isDestLast){
+      tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
+      tr.lastSp=rDest+"行きの、最終電車です。";
+    }else{
+      tr.lastTxt=null;
+      tr.lastSp="";
+    }
+  });
+}
+const DEFAULT_TICKER="東京メトロ・西武線をご利用いただきありがとうございます。小竹向原駅 3・4番線（和光市・川越市方面／練馬・所沢・飯能方面）と接続列車・最終案内を表示しています。画面タップで全画面と音声（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -308,8 +344,12 @@ function getNotesAndConn(tr,isWe,lang){
     }
   }
   const baseStr=nthOf(baseArr,lang);
-  const fullDisp=connDisp?(baseStr+" ｜ "+connDisp):baseStr;
-  return new Array(fullDisp,baseSp,connSp);
+  const lastStr=tr.lastTxt?nthOf(tr.lastTxt,lang):"";
+  let parts=new Array();
+  if(lastStr)parts.push("【"+lastStr+"】");
+  parts.push(baseStr);
+  if(connDisp)parts.push(connDisp);
+  return new Array(parts.join(" "),tr.lastSp||baseSp,connSp);
 }
 function buildAnnounceParts(tr,isApproaching,isWe){
   const hm=tr.t.split(":");
@@ -412,11 +452,13 @@ async function load(){
         const rtArr=isToSeibu?RT_NM.S:(isY?RT_NM.Y:RT_NM.F);
         const rtCls=isToSeibu?"rs":(isY?"ry":"rf");
         const plat=String(it["odpt:platformNumber"]||(isToSeibu?"4":"3"));
-        const obj={t:t,sm:toSm(t),isSeibu:isToSeibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtArr,rc:rtCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat};
+        const obj={t:t,sm:toSm(t),isSeibu:isToSeibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtArr,rc:rtCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
         if(isH)hd.push(obj);else wd.push(obj);
       });
     });
-    wd.sort(function(a,b){return a.sm-b.sm});hd.sort(function(a,b){return a.sm-b.sm});ok=1;draw();
+    wd.sort(function(a,b){return a.sm-b.sm});hd.sort(function(a,b){return a.sm-b.sm});
+    markLastTrains(wd);markLastTrains(hd);
+    ok=1;draw();
     checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message}
 }
@@ -468,6 +510,7 @@ function draw(){
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
     dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
+    if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
     const sw=el("sb-wrap",""),sb=el("sb",info.txt);
     sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",trkLabel(tr.p,lang)));r.appendChild(tw);
