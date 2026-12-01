@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>小竹向原駅 発車標（3・4番線 下り・運行情報＆音声付）</title>
+<title>小竹向原駅 発車標（1・2番線 上り・運行情報＆音声付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 33%,#9c5e31 33%,#9c5e31 66%,#ff6600 66%) 1;flex-shrink:0}
+header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1;flex-shrink:0}
 .st{display:flex;align-items:center;gap:.7vw}
 .bd{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.82rem;color:#fff;border:2px solid #fff}
 .by{background:#c1a470}.bf{background:#9c5e31}.bs{background:#ff6600}
@@ -26,10 +26,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
-.rt{font-size:clamp(.9rem,1.5vw,1.3rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;color:#fff}
-.ry{background:#b5945b}.rf{background:#9c5e31}.rs{background:#e65c00}
+.rt{font-size:clamp(.95rem,1.6vw,1.4rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;color:#fff}
+.ry{background:#b5945b}.rf{background:#9c5e31}
 .bg{font-size:clamp(1.05rem,1.8vw,1.65rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px}
-.t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}.t-rp{background:#0068b7}.t-fl{background:#009944;border:1.5px solid #f90}
+.t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}.t-fl{background:#009944;border:1.5px solid #f90}
 .dp{font-size:clamp(1.65rem,3vw,2.65rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
 .dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
@@ -50,18 +50,18 @@ footer.alert .tc{color:#fff}
 <header>
   <div class="st">
     <div class="bd by">Y06</div><div class="bd bf">F06</div><div class="bd bs">SI37</div>
-    <div><div><span class="nm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span></div><div class="dr">▼ 3・4番線（和光市・川越市方面 ／ 練馬・所沢・飯能方面）</div></div>
+    <div><div><span class="nm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span></div><div class="dr">▲ 1・2番線（池袋・新木場・渋谷・横浜方面）</div></div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<main id="bd"><div class="ms">小竹向原駅（下り・3・4番線）の時刻表を取得中...</div></main>
+<main id="bd"><div class="ms">小竹向原駅（上り・1・2番線）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
-const TP={Local:new Array("各駅停車","t-lc"),SemiExpress:new Array("準　急","t-sm"),Express:new Array("急　行","t-ex"),CommuterExpress:new Array("通勤急行","t-cm"),RapidExpress:new Array("快速急行","t-rp"),Rapid:new Array("快　速","t-rp"),"F-Liner":new Array("Fライナー","t-fl")};
-const DS={Wakoshi:"和光市",Shiki:"志　木",Asakadai:"朝霞台",Fujimino:"ふじみ野",Kawagoeshi:"川越市",Shinrinkoen:"森林公園",Ogawamachi:"小川町",Sakado:"坂　戸",Nerima:"練　馬",ShakujiiKoen:"石神井公園",Hoya:"保　谷",Kiyose:"清　瀬",Tokorozawa:"所　沢",Kotesashi:"小手指",Hanno:"飯　能"};
-const YOMI={"和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","ふじみ野":"ふじみの","川越市":"かわごえし","森林公園":"しんりんこうえん","小川町":"おがわまち","坂戸":"さかど","練馬":"ねりま","石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","飯能":"はんのう"};
-const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Seibu.SeibuYurakucho":"西武有楽町線","Seibu.Ikebukuro":"西武池袋線","Tobu.Tojo":"東武東上線"};
+const TP={Local:new Array("各駅停車","t-lc"),SemiExpress:new Array("準　急","t-sm"),Express:new Array("急　行","t-ex"),CommuterExpress:new Array("通勤急行","t-cm"),"F-Liner":new Array("Fライナー","t-fl")};
+const DS={ShinKiba:"新木場",Toyosu:"豊　洲",Ikebukuro:"池　袋",ShinjukuSanchome:"新宿三丁目",Shibuya:"渋　谷",MotomachiChukagai:"元町・中華街",Kikuna:"菊　名",MusashiKosugi:"武蔵小杉",Hiyoshi:"日　吉",Ebina:"海老名",Shonandai:"湘南台"};
+const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい"};
+const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Seibu.SeibuYurakucho":"西武有楽町線","Seibu.Ikebukuro":"西武池袋線","Tobu.Tojo":"東武東上線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -72,7 +72,7 @@ function toSm(tm){
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   return (h<3?h+24:h)*60+m;
 }
-const DEFAULT_TICKER="東京メトロ・西武線をご利用いただきありがとうございます。小竹向原駅 3・4番線（和光市・川越市方面／練馬・所沢・飯能方面）の発車案内です。画面タップで全画面と音声（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。小竹向原駅 1・2番線（有楽町線 新木場方面／副都心線 池袋・渋谷・横浜方面）の発車案内です。画面タップで全画面と音声（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -104,7 +104,7 @@ function checkTrainInfo(){
     if(alerts.length>0){
       setTicker("⚠ 運行情報 ⚠　"+alerts.join("　／　"),true);
     }else{
-      setTicker("【運行情報：有楽町線・副都心線・西武線・東武東上線は平常通り運転しています】　"+DEFAULT_TICKER,false);
+      setTicker("【運行情報：有楽町線・副都心線・直通各線は平常通り運転しています】　"+DEFAULT_TICKER,false);
     }
   }).catch(function(){});
 }
@@ -147,35 +147,54 @@ function speakParts(parts){
     });
   }catch(e){}
 }
-function getNotes(isSeibu,tp,dRaw,dKey){
-  if(isSeibu||dRaw.indexOf("Seibu")!==-1){
-    if(tp==="RapidExpress"||tp==="F-Liner")return new Array("西武線直通・西武線内 快速急行","せいぶゆうらくちょうせん直通、せいぶいけぶくろせんないは、快速急行になります。");
-    if(tp==="Express")return new Array("西武線直通・西武線内 急行","せいぶゆうらくちょうせん直通、せいぶいけぶくろせんないは、急行になります。");
-    if(tp==="Rapid")return new Array("西武線直通・西武線内 快速","せいぶゆうらくちょうせん直通、せいぶいけぶくろせんないは、快速になります。");
-    if(tp==="SemiExpress")return new Array("西武線直通・西武線内 準急","せいぶゆうらくちょうせん直通、せいぶいけぶくろせんないは、準急になります。");
-    return new Array("西武有楽町線直通（練馬・所沢方面）","せいぶゆうらくちょうせん直通、ねりま、ところざわ方面です。");
+function findOvertake(tr,list){
+  if(tr.isY||tr.tp!=="Local")return null;
+  if(tr.dKey==="Ikebukuro")return null;
+  for(var i=0;i<list.length;i++){
+    var nx=nthOf(list,i);
+    if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress"||nx.tp==="F-Liner")){
+      var gap=nx.sm-tr.sm;
+      if(gap>=2&&gap<=7)return nx;
+    }
   }
-  if(dRaw.indexOf("Tobu")!==-1){
-    if(tp==="Express"||tp==="F-Liner")return new Array("東武東上線直通（和光市から急行）","とうぶとうじょうせん直通、わこうしから急行になります。");
-    if(tp==="CommuterExpress")return new Array("東武東上線直通（和光市から普通）","とうぶとうじょうせん直通、わこうしから普通になります。");
-    return new Array("東武東上線直通（志木・川越市方面）","とうぶとうじょうせん直通、しき、かわごえし方面です。");
-  }
-  if(dKey==="Wakoshi")return new Array("和光市行き（東武線・地下鉄線接続）","わこうし行きです。東武東上線にお乗り換えができます。");
-  return new Array("和光市・川越市方面","わこうし、かわごえし方面です。");
+  return null;
 }
-function buildAnnounceParts(tr,isApproaching){
+function getDisplayAndSpeech(tr,list){
+  if(tr.isY)return new Array("有楽町線（飯田橋・永田町・豊洲方面）","いいだばし、ながたちょう、とよす方面です。","");
+  var ov=findOvertake(tr,list);
+  var baseDisp="",baseSp="";
+  if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
+    baseDisp=(tr.tp==="Express"||tr.tp==="F-Liner")?"東横・相鉄線内 急行/特急":"東横線内 急行・相鉄線直通";
+    baseSp=(tr.tp==="Express"||tr.tp==="F-Liner")?"副都心線内は急行、とうよこせん、そうてつせんないは急行または特急になります。":"とうよこせんないは急行、そうてつせん直通になります。";
+  }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
+    if(tr.tp==="Express"||tr.tp==="F-Liner"){baseDisp="副都心急行・東横線内 特急";baseSp="副都心線内は急行、とうよこせんないは特急になります。";}
+    else if(tr.tp==="CommuterExpress"){baseDisp="副都心通勤急行・東横線内 急行";baseSp="副都心線内は通勤急行、とうよこせんないは急行になります。";}
+    else{baseDisp="副都心・東横線内 各駅停車";baseSp="副都心線、とうよこせんないともに各駅停車になります。";}
+  }else{
+    if(tr.tp==="Express"||tr.tp==="CommuterExpress")baseDisp="副都心線（次は池袋停車）";
+    else baseDisp="副都心線（新宿三丁目・渋谷方面）";
+    baseSp="しんじゅくさんちょうめ、しぶや方面です。";
+  }
+  if(ov){
+    var ovName=ov.tp==="CommuterExpress"?"通勤急行":"急行";
+    return new Array("東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
+  }
+  return new Array(baseDisp,baseSp,"");
+}
+function buildAnnounceParts(tr,isApproaching,list){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=tr.l.replace(/\s+/g,"");
   const cleanD=tr.d.replace(/\s+/g,"");
   const readD=YOMI[cleanD]||cleanD;
+  const info=getDisplayAndSpeech(tr,list);
   const prefix=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。"):"次の電車は、";
   const part1=prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。";
-  return new Array(part1,tr.spNote);
+  return new Array(part1,nthOf(info,1),nthOf(info,2));
 }
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
-  const ids=new Array("odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara","odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara","odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara");
+  const ids=new Array("odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara","odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara");
   const rs=await Promise.all(ids.map(function(s){return fetch(u+s+"&acl:consumerKey="+tk).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()})}));
   return rs.flat();
 }
@@ -191,26 +210,20 @@ async function load(){
     const seenW={},seenH={};
     data.forEach(function(tb){
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/ShinKiba|Shibuya|Motomachi|Ebina|Shonandai|Ikebukuro/.test(dir))return;
-      const isY=rw.indexOf("TokyoMetro.Yurakucho")!==-1;
-      const isS=rw.indexOf("Seibu")!==-1;
-      const isH=/Holiday|Sunday|Saturday/.test(cal);
+      if(/Wakoshi|Nerima|Kotesashi|Hanno|Kawagoeshi|Shinrinkoen/.test(dir))return;
+      const isY=rw.indexOf("Yurakucho")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       objs.forEach(function(it){
         const t=String(it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00");
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
-        const isToSeibu=isS||dRaw.indexOf("Seibu")!==-1;
-        const uniq=t+"_"+dKey+"_"+tp;
+        const uniq=t+"_"+(isY?"Y":"F")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
         else{if(seenW[uniq])return;seenW[uniq]=true;}
         const inf=TP[tp]||new Array("各駅停車","t-lc");
-        const notes=getNotes(isToSeibu,tp,dRaw,dKey);
-        const rtName=isToSeibu?"西武線直通":(isY?"有楽町線":"副都心線");
-        const rtCls=isToSeibu?"rs":(isY?"ry":"rf");
-        const plat=String(it["odpt:platformNumber"]||(isToSeibu?"4":"3"));
-        const obj={t:t,sm:toSm(t),rt:rtName,rc:rtCls,l:nthOf(inf,0),c:nthOf(inf,1),d:DS[dKey]||dKey||"和光市",n:nthOf(notes,0),spNote:nthOf(notes,1),p:plat};
+        const plat=String(it["odpt:platformNumber"]||(isY?"1":"2"));
+        const obj={t:t,sm:toSm(t),isY:isY,tp:tp,dRaw:dRaw,dKey:dKey,rt:isY?"有楽町線":"副都心線",rc:isY?"ry":"rf",l:nthOf(inf,0),c:nthOf(inf,1),d:DS[dKey]||dKey||"池　袋",p:plat};
         if(isH)hd.push(obj);else wd.push(obj);
       });
     });
@@ -226,9 +239,10 @@ function draw(){
   if(!ok)return;
   const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
-  const ls=(we?hd:wd).filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
+  const fullList=we?hd:wd;
+  const ls=fullList.filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
   if(!ls.length){
-    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の和光市・練馬方面の運転は終了しました"));}
+    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));}
     return;
   }
   currentTop=nthOf(ls,0);
@@ -239,10 +253,11 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakParts(buildAnnounceParts(tr,true));
+        speakParts(buildAnnounceParts(tr,true,fullList));
       }
     }
-    return{tr:tr,ap:ap,txt:ap?("★ まもなく"+tr.p+"番線に電車がまいります"):tr.n};
+    const info=getDisplayAndSpeech(tr,fullList);
+    return{tr:tr,ap:ap,txt:ap?("★ まもなく"+tr.p+"番線に電車がまいります"):nthOf(info,0)};
   });
   const sig=rowInfos.map(function(x){return x.tr.t+"_"+x.ap+"_"+x.txt}).join("|");
   if(sig===lastRenderSig)return;
@@ -272,7 +287,8 @@ document.body.addEventListener("click",function(){
     voiceOn=true;
     spb.textContent="音声ON";
     spb.className="sp on";
-    if(currentTop)speakParts(buildAnnounceParts(currentTop,false));
+    const w=new Date().getDay();
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd));
   }else{
     voiceOn=false;
     spb.textContent="音声OFF";
