@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（上り・和光市接続＆音声ON/OFF付）</title>
+<title>ふじみ野駅 発車標（上り・運行情報＆和光市接続付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -38,8 +38,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(1.1rem,1.9vw,1.65rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 24s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer.alert{background:#7a0000;border-top:2px solid #ff4444}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 25s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
@@ -51,7 +53,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
 <main id="bd"><div class="ms">ふじみ野駅・和光市駅の時刻表を取得中...</div></main>
-<footer><div class="tc" id="tkr"></div></footer>
+<footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const WALK=10;
 const TK="9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl";
@@ -60,8 +62,9 @@ const DS={Ikebukuro:"池　袋",Wakoshi:"和光市",Shiki:"志　木",Narimasu:"
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","成増":"なります","上板橋":"かみいたばし","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい"};
 const MAJOR_ST=new Array("Shiki","Asakadai","Wakoshi","Ikebukuro");
 const MAJOR_YOMI={Shiki:"しき",Asakadai:"あさかだい",Wakoshi:"わこうし",Ikebukuro:"いけぶくろ"};
+const RW_NAMES={"Tobu.Tojo":"東武東上線","TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 let wd=new Array(),hd=new Array(),wkMetroWd=new Array(),wkMetroHd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,activeHost="api-challenge.odpt.org";
-let trainCache={},fetchingTrains={},lastRenderSig="";
+let trainCache={},fetchingTrains={},lastRenderSig="",lastTickerTxt="";
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
@@ -71,8 +74,43 @@ function toSm(tm){
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   return (h<3?h+24:h)*60+m;
 }
+const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
 document.getElementById("wkb").textContent=WALK+"分先〜";
-document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
+function setTicker(txt,isAlert){
+  if(txt===lastTickerTxt)return;
+  lastTickerTxt=txt;
+  const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");
+  ft.className=isAlert?"alert":"";
+  tkr.textContent=txt;
+}
+setTicker(DEFAULT_TICKER,false);
+function checkTrainInfo(){
+  const hosts=new Array("api.odpt.org","api-challenge.odpt.org");
+  Promise.all(hosts.map(function(h){
+    return fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TK).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
+  })).then(function(res){
+    const all=res.flat();
+    let alerts=new Array(),seenRw={};
+    all.forEach(function(info){
+      const rw=String(info["odpt:railway"]||"");
+      const rwKey=rw.split(":").pop();
+      if(!RW_NAMES[rwKey]||seenRw[rwKey])return;
+      seenRw[rwKey]=true;
+      const stObj=info["odpt:trainInformationStatus"];
+      const stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
+      const txObj=info["odpt:trainInformationText"];
+      const txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
+      if(txTxt&&txTxt.indexOf("平常") === -1&&txTxt.indexOf("お知らせはありません")===-1){
+        alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);
+      }
+    });
+    if(alerts.length>0){
+      setTicker("⚠ 運行情報 ⚠　"+alerts.join("　／　"),true);
+    }else{
+      setTicker("【運行情報：東武東上線・有楽町線・副都心線は平常通り運転しています】　"+DEFAULT_TICKER,false);
+    }
+  }).catch(function(){});
+}
 function playChime(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -279,6 +317,7 @@ async function load(){
     parseTobu(wkTbData,wkTobuWd,wkTobuHd);
     parseMetro(wkY.concat(wkF),wkMetroWd,wkMetroHd);
     ok=1;draw();
+    checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message}
 }
 function draw(){
@@ -352,7 +391,7 @@ document.body.addEventListener("click",function(){
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
   }
 });
-load();setInterval(draw,1000);
+load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
 </body>
 </html>
