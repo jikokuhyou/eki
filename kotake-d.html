@@ -290,10 +290,10 @@ async function load(){
     const seenW={},seenH={};
     data.forEach(function(tb){
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/ShinKiba|Shibuya|Motomachi|Ebina|Shonandai/.test(dir))return;
-      if(rw.indexOf("TokyoMetro")!==-1&&dir.indexOf("Ikebukuro")!==-1)return;
+      const isMetroDown=(rw.indexOf("TokyoMetro")!==-1&&dir.indexOf("Wakoshi")!==-1);
+      const isSeibuDown=(rw.indexOf("Seibu")!==-1&&/Nerima|Kotesashi|Hanno|Shakujii|Hoya|Kiyose|Tokorozawa/.test(dir));
+      if(!isMetroDown&&!isSeibuDown)return;
       const isY=rw.indexOf("TokyoMetro.Yurakucho")!==-1;
-      const isS=rw.indexOf("Seibu")!==-1;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       objs.forEach(function(it){
@@ -301,8 +301,7 @@ async function load(){
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
-        if(dKey!=="Wakoshi"&&dKey!=="Nerima"&&UP_DESTS.indexOf(dKey)!==-1)return;
-        const isToSeibu=isS||dRaw.indexOf("Seibu")!==-1;
+        const isToSeibu=isSeibuDown||dRaw.indexOf("Seibu")!==-1;
         const uniq=t+"_"+(isToSeibu?"S":"W")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
         else{if(seenW[uniq])return;seenW[uniq]=true;}
