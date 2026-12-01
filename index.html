@@ -56,6 +56,7 @@ footer{background:#11131a;border-top:1.5px solid #333;padding:.45vh 0;overflow:h
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const TP={Local:new Array("各駅停車","t-lc"),SemiExpress:new Array("準　急","t-sm"),Express:new Array("急　行","t-ex"),CommuterExpress:new Array("通勤急行","t-cm")};
 const DS={ShinKiba:"新木場",Toyosu:"豊　洲",Ikebukuro:"池　袋",KotakeMukaihara:"小竹向原",ShinjukuSanchome:"新宿三丁目",Shibuya:"渋　谷",MotomachiChukagai:"元町・中華街",Kikuna:"菊　名",MusashiKosugi:"武蔵小杉",Hiyoshi:"日　吉",Ebina:"海老名",Shonandai:"湘南台"};
+const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -99,11 +100,12 @@ function buildAnnounce(tr,isApproaching){
   const h=Number(hm.at(0)),m=Number(hm.at(1));
   const cleanL=tr.l.replace(/\s+/g,"");
   const cleanD=tr.d.replace(/\s+/g,"");
+  const readD=YOMI[cleanD]||cleanD;
   const prefix=isApproaching?"まもなく、1番線に電車がまいります。":"次の電車は、";
-  return prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+cleanD+"行きです。"+tr.spNote;
+  return prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+readD+"行きです。"+tr.spNote;
 }
 function getNotes(isY,tp,dRaw){
-  if(isY)return new Array("有楽町線（永田町・豊洲方面）","永田町、豊洲方面です。");
+  if(isY)return new Array("有楽町線（永田町・豊洲方面）","ながたちょう、とよす方面です。");
   if(dRaw.indexOf("Sotetsu")!==-1){
     return tp==="Express"
       ? new Array("東横・相鉄線内 急行/特急","副都心線内は急行、東横線、相鉄線内は急行または特急になります。")
@@ -114,7 +116,7 @@ function getNotes(isY,tp,dRaw){
     if(tp==="CommuterExpress")return new Array("副都心通勤急行・東横線内 急行","副都心線内は通勤急行、東横線内は急行になります。");
     return new Array("副都心・東横線内 各駅停車","副都心線、東横線内ともに各駅停車になります。");
   }
-  return new Array("副都心線（新宿三丁目・渋谷方面）","新宿三丁目、渋谷方面です。");
+  return new Array("副都心線（新宿三丁目・渋谷方面）","しんじゅくさんちょうめ、しぶや方面です。");
 }
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
