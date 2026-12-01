@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（新宿三丁目経由・東高円寺到達ナビ付）</title>
+<title>ふじみ野駅 発車標（新宿三丁目経由・東高円寺到達ナビ・行タップ音声付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f90;flex-shrink:0}
+header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f90;flex-shrink:0;cursor:pointer}
 .st{display:flex;align-items:center;gap:.8vw}
 .tj{width:36px;height:36px;border-radius:8px;background:#004098;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
 .nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
@@ -23,7 +23,8 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;dis
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.8vw 16vw 13.5vw 1fr 9.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6.8vw 16vw 13.5vw 1fr 9.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0;cursor:pointer;transition:background .15s}
+.row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
@@ -48,7 +49,7 @@ footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
-<header>
+<header id="hd">
   <div class="st">
     <div class="tj"><span style="font-size:.65rem">TJ</span><span style="font-size:1.15rem">18</span></div>
     <div>
@@ -79,6 +80,7 @@ const ORDS=new Array(
   new Array("首班","次班","第3班","第4班","第5班"),
   new Array("선발","차발","차차발","4번째","5번째")
 );
+const SP_ORD_PREFIX=new Array("いま出発して間に合う電車は、","次発の電車は、","次々発の電車は、","4本目の電車は、","5本目の電車は、");
 const AP_MSG=new Array("★ いま出発で間に合う","★ Leave Now to Catch!","★ 現在出發剛好趕上","★ 现在出发刚好赶上","★ 지금 출발하면 탑승 가능");
 const TP={
   "TJ-Liner":{c:"t-tj",t:new Array("TJライナー","TJ Liner","TJ Liner","TJ Liner","TJ 라이너"),n:new Array("座席指定・和光市通過","Reserved / Skips Wakoshi","對號座・不停和光市","对号座・不停和光市","좌석지정·와코시 통과"),sp:"座席指定制、わこうしは通過いたします。"},
@@ -192,7 +194,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、新宿三丁目乗り換え・丸ノ内線 東高円寺駅の到着予定時刻を表示しています。";
+const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。上の青いヘッダー部分をタップすると全画面表示と自動音声案内（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -420,7 +422,7 @@ function getStopTimeDisplay(tr,cached,lang){
     return "";
   }
 }
-function buildAnnounceParts(tr,isApproaching,isWe){
+function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,"");
@@ -449,10 +451,10 @@ function buildAnnounceParts(tr,isApproaching,isWe){
     egkSp=tr.spNote;
   }
   const lastSp=tr.lastSp||"";
-  const part1=isApproaching
+  const prefix=isApproaching
     ? ("まもなく出発の時間です。"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線に間に合います。")
-    : ("いま出発して間に合う電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。");
-  return new Array(part1,lastSp,egkSp);
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。");
+  return new Array(prefix,lastSp,egkSp);
 }
 function parseTobu(data,targetWd,targetHd){
   data.forEach(function(tb){
@@ -589,7 +591,7 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakParts(buildAnnounceParts(tr,true,we));
+        speakParts(buildAnnounceParts(tr,true,we,0));
       }
     }
     const egk=calcHigashiKoenji(tr,we,wkMin);
@@ -647,6 +649,10 @@ function draw(){
   rowInfos.forEach(function(info,i){
     const tr=info.tr,ap=info.ap;
     const r=el(i===0?"row top1":"row","");
+    r.onclick=function(ev){
+      ev.stopPropagation();
+      speakParts(buildAnnounceParts(tr,false,we,i));
+    };
     r.appendChild(el("ord",nthOf(ordList,i)));
     r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
@@ -666,7 +672,7 @@ function draw(){
     }
   });
 }
-document.body.addEventListener("click",function(){
+document.getElementById("hd").addEventListener("click",function(){
   const root=document.documentElement;
   if(!document.fullscreenElement){
     if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
@@ -678,7 +684,7 @@ document.body.addEventListener("click",function(){
     spb.textContent="音声ON";
     spb.className="sp on";
     const w=new Date().getDay();
-    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)));
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6),0));
   }else{
     voiceOn=false;
     spb.textContent="音声OFF";
