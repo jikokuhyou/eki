@@ -135,6 +135,9 @@ function trkLabel(plat,lang){
   if(lang===4)return plat+"번선";
   return plat+"番線";
 }
+function apLabel(plat,lang){
+  return nthOf(AP_MSG,lang);
+}
 function stNameLang(stKey,lang){
   const arr=DS[stKey];
   if(!arr)return stKey;
