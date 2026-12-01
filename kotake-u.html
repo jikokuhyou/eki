@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>小竹向原駅 発車標（1・2番線 上り・最終列車＆5言語付）</title>
+<title>小竹向原駅 発車標（1・2番線 上り・行タップ音声＆5言語付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1;flex-shrink:0}
+header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1;flex-shrink:0;cursor:pointer}
 .st{display:flex;align-items:center;gap:.7vw}
 .bd{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.82rem;color:#fff;border:2px solid #fff;flex-shrink:0}
 .by{background:#c1a470}.bf{background:#9c5e31}.bs{background:#ff6600}
@@ -23,7 +23,8 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;dis
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.8vw 12.5vw 13.5vw 13vw 1fr 8.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .7vw;gap:.6vw;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6.8vw 12.5vw 13.5vw 13vw 1fr 8.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .7vw;gap:.6vw;min-height:0;cursor:pointer;transition:background .15s}
+.row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.9rem,1.5vw,1.3rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
@@ -49,7 +50,7 @@ footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
-<header>
+<header id="hd">
   <div class="st">
     <div class="bd by">Y06</div><div class="bd bf">F06</div><div class="bd bs">SI37</div>
     <div>
@@ -78,6 +79,7 @@ const ORDS=new Array(
   new Array("首班","次班","第3班","第4班","第5班"),
   new Array("선발","차발","차차발","4번째","5번째")
 );
+const SP_ORD_PREFIX=new Array("次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、");
 const RT_NM={
   Y:new Array("有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"),
   F:new Array("副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선")
@@ -164,7 +166,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="東京メトロをご利用いただきありがとうございます。小竹向原駅 1・2番線（有楽町線 新木場方面／副都心線 池袋・渋谷・横浜方面）の発車案内と最終列車・運行情報を表示しています。画面タップで全画面と音声（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。上のヘッダー部分をタップすると全画面表示と自動音声案内（ON／OFF）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -250,6 +252,17 @@ function findOvertake(tr,list){
   }
   return null;
 }
+function isFirstArrivalExpress(tr,list){
+  if(tr.isY||(tr.tp!=="Express"&&tr.tp!=="CommuterExpress"&&tr.tp!=="F-Liner"))return false;
+  for(var i=0;i<list.length;i++){
+    var prev=nthOf(list,i);
+    if(!prev.isY&&prev.tp==="Local"&&prev.dKey!=="Ikebukuro"){
+      var gap=tr.sm-prev.sm;
+      if(gap>=2&&gap<=7)return true;
+    }
+  }
+  return false;
+}
 function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
@@ -258,6 +271,7 @@ function getDisplayAndSpeech(tr,list,lang){
     return new Array(lastStr+nthOf(dArr,lang),lastSp+"いいだばし、ながたちょう、とよす方面です。","");
   }
   var ov=findOvertake(tr,list);
+  var firstExp=isFirstArrivalExpress(tr,list);
   var dArr=null,baseSp="";
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
@@ -292,23 +306,33 @@ function getDisplayAndSpeech(tr,list,lang){
     var ovKr=ov.tp==="CommuterExpress"?"통근급행":"급행";
     var ovArr=new Array(
       "東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",
-      "Passing "+ovEn+" at Higashi-shinjuku",
-      "於東新宿等待"+ovName+"通過（往澀谷請改搭下班"+ovName+"）",
-      "于东新宿等待"+ovName+"通过（往涩谷请改乘下班"+ovName+"）",
-      "히가시신주쿠역에서 "+ovKr+" 통과 대기"
+      ovEn+" arrives first at Shinjuku-sanchome & Shibuya (Pass at Higashi-shinjuku)",
+      ovName+"先抵達新宿三丁目・澀谷（於東新宿待避）",
+      ovName+"先抵达新宿三丁目・涩谷（于东新宿待避）",
+      ovKr+"이 신주쿠산초메·시부야에 먼저 도착 (히가시신주쿠 통과 대기)"
     );
-    return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
+    return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"が先に到着いたしますので、そちらをご利用ください。");
+  }
+  if(firstExp){
+    var firstArr=new Array(
+      "★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),
+      "★Arrives First at Shinjuku-sanchome & Shibuya",
+      "★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),
+      "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
+      "★신주쿠산초메·시부야에 먼저 도착"
+    );
+    return new Array(lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。");
   }
   return new Array(lastStr+nthOf(dArr,lang),lastSp+baseSp,"");
 }
-function buildAnnounceParts(tr,isApproaching,list){
+function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,"");
   const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
   const readD=YOMI[cleanD]||cleanD;
   const info=getDisplayAndSpeech(tr,list,0);
-  const prefix=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。"):"次の電車は、";
+  const prefix=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。"):nthOf(SP_ORD_PREFIX,rowIdx||0);
   const part1=prefix+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。";
   return new Array(part1,nthOf(info,1),nthOf(info,2));
 }
@@ -335,9 +359,11 @@ async function load(){
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       objs.forEach(function(it){
         const t=String(it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00");
-        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
+        const isToyoko=(/Tokyu|Minatomirai/.test(dRaw)||dKey==="MotomachiChukagai"||dKey==="Yokohama"||dKey==="Kikuna"||dKey==="MusashiKosugi");
+        if(!isY&&tp==="Express"&&isToyoko)tp="F-Liner";
         const uniq=t+"_"+(isY?"Y":"F")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
         else{if(seenW[uniq])return;seenW[uniq]=true;}
@@ -383,7 +409,7 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakParts(buildAnnounceParts(tr,true,fullList));
+        speakParts(buildAnnounceParts(tr,true,fullList,0));
       }
     }
     const info=getDisplayAndSpeech(tr,fullList,lang);
@@ -397,6 +423,10 @@ function draw(){
   rowInfos.forEach(function(info,i){
     const tr=info.tr,ap=info.ap;
     const r=el(i===0?"row top1":"row","");
+    r.onclick=function(ev){
+      ev.stopPropagation();
+      speakParts(buildAnnounceParts(tr,false,fullList,i));
+    };
     r.appendChild(el("ord",nthOf(ordList,i)));
     r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
     r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
@@ -416,7 +446,7 @@ function draw(){
     }
   });
 }
-document.body.addEventListener("click",function(){
+document.getElementById("hd").addEventListener("click",function(){
   const root=document.documentElement;
   if(!document.fullscreenElement){
     if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
@@ -428,7 +458,7 @@ document.body.addEventListener("click",function(){
     spb.textContent="音声ON";
     spb.className="sp on";
     const w=new Date().getDay();
-    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd));
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));
   }else{
     voiceOn=false;
     spb.textContent="音声OFF";
