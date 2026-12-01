@@ -63,6 +63,7 @@ footer.alert .tc{color:#fff}
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
+const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4);
 const LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
 const HDR_NM=new Array("小竹向原駅","Kotake-mukaihara","小竹向原站","小竹向原站","고타케무카이하라역");
@@ -108,9 +109,11 @@ const DS={
   Kiyose:new Array("清　瀬","Kiyose","清瀨","清濑","기요세"),
   Tokorozawa:new Array("所　沢","Tokorozawa","所澤","所泽","도코로자와"),
   Kotesashi:new Array("小手指","Kotesashi","小手指","小手指","고테사시"),
-  Hanno:new Array("飯　能","Hanno","飯能","饭能","한노")
+  Hanno:new Array("飯　能","Hanno","飯能","饭能","한노"),
+  SeibuKyujoMae:new Array("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에")
 };
-const YOMI={"和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","ふじみ野":"ふじみの","川越市":"かわごえし","森林公園":"しんりんこうえん","小川町":"おがわまち","坂戸":"さかど","練馬":"ねりま","石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","飯能":"はんのう"};
+const DOWN_DESTS=new Array("Wakoshi","Shiki","Asakadai","Fujimino","Kawagoeshi","Shinrinkoen","Ogawamachi","Sakado","Nerima","ShakujiiKoen","Hoya","Kiyose","Tokorozawa","Kotesashi","Hanno","SeibuKyujoMae");
+const YOMI={"和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","ふじみ野":"ふじみの","川越市":"かわごえし","森林公園":"しんりんこうえん","小川町":"おがわまち","坂戸":"さかど","練馬":"ねりま","石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","飯能":"はんのう","西武球場前":"せいぶきゅうじょうまえ"};
 const UP_DESTS=new Array("ShinKiba","Toyosu","Ikebukuro","ShinjukuSanchome","Shibuya","MotomachiChukagai","Kikuna","MusashiKosugi","Hiyoshi","Ebina","Shonandai","KotakeMukaihara","Wakoshi","Nerima");
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Seibu.SeibuYurakucho":"西武有楽町線","Seibu.Ikebukuro":"西武池袋線","Tobu.Tojo":"東武東上線"};
 let wd=new Array(),hd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),nrSeibuWd=new Array(),nrSeibuHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
@@ -181,8 +184,7 @@ function setTicker(txt,isAlert){
 }
 setTicker(DEFAULT_TICKER,false);
 function checkTrainInfo(){
-  const hosts=new Array("api.odpt.org","api-challenge.odpt.org");
-  Promise.all(hosts.map(function(h){
+  Promise.all(HOSTS.map(function(h){
     return fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
   })).then(function(res){
     const all=res.flat();
@@ -362,9 +364,20 @@ function buildAnnounceParts(tr,isApproaching,isWe){
   const part1=prefix+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。";
   return new Array(part1,nthOf(info,1),nthOf(info,2));
 }
-async function fetchSt(host,st){
-  const u="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station="+st+"&acl:consumerKey="+nthOf(TKS,0);
-  const r=await fetch(u);return r.ok?await r.json():new Array();
+async function fetchOneStation(st){
+  for(var hi=0;hi<HOSTS.length;hi++){
+    for(var ti=0;ti<TKS.length;ti++){
+      try{
+        var u="https://"+nthOf(HOSTS,hi)+"/api/v4/odpt:StationTimetable?odpt:station="+st+"&acl:consumerKey="+nthOf(TKS,ti);
+        var r=await fetch(u);
+        if(r.ok){
+          var j=await r.json();
+          if(Array.isArray(j)&&j.length>0)return j;
+        }
+      }catch(e){}
+    }
+  }
+  return new Array();
 }
 function parseConnTobu(data,targetWd,targetHd){
   data.forEach(function(tb){
@@ -412,18 +425,17 @@ function parseConnSeibu(data,targetWd,targetHd){
 async function load(){
   const b=document.getElementById("bd");
   try{
-    let mtHost="api.odpt.org";
-    const ids=new Array("odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara","odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara","odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara");
-    let rs=await Promise.all(ids.map(function(s){return fetchSt(mtHost,s).catch(function(){return new Array()})}));
-    let data=rs.flat();
-    if(!data.length){
-      mtHost="api-challenge.odpt.org";
-      rs=await Promise.all(ids.map(function(s){return fetchSt(mtHost,s).catch(function(){return new Array()})}));
-      data=rs.flat();
-    }
-    let wkTb=await fetchSt("api-challenge.odpt.org","odpt.Station:Tobu.Tojo.Wakoshi").catch(function(){return new Array()});
-    if(!wkTb.length)wkTb=await fetchSt("api.odpt.org","odpt.Station:Tobu.Tojo.Wakoshi").catch(function(){return new Array()});
-    let nrSb=await fetchSt(mtHost,"odpt.Station:Seibu.Ikebukuro.Nerima").catch(function(){return new Array()});
+    const stIds=new Array(
+      "odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
+      "odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
+      "odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara",
+      "odpt.Station:Tobu.Tojo.Wakoshi",
+      "odpt.Station:Seibu.Ikebukuro.Nerima"
+    );
+    const res=await Promise.all(stIds.map(function(s){return fetchOneStation(s)}));
+    const data=nthOf(res,0).concat(nthOf(res,1)).concat(nthOf(res,2));
+    const wkTb=nthOf(res,3);
+    const nrSb=nthOf(res,4);
 
     wd=new Array();hd=new Array();wkTobuWd=new Array();wkTobuHd=new Array();nrSeibuWd=new Array();nrSeibuHd=new Array();
     parseConnTobu(wkTb,wkTobuWd,wkTobuHd);
@@ -432,10 +444,8 @@ async function load(){
     const seenW={},seenH={};
     data.forEach(function(tb){
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      const isMetroDown=(rw.indexOf("TokyoMetro")!==-1&&dir.indexOf("Wakoshi")!==-1);
-      const isSeibuDown=(rw.indexOf("Seibu")!==-1&&/Nerima|Kotesashi|Hanno|Shakujii|Hoya|Kiyose|Tokorozawa/.test(dir));
-      if(!isMetroDown&&!isSeibuDown)return;
       const isY=rw.indexOf("TokyoMetro.Yurakucho")!==-1;
+      const isS=rw.indexOf("Seibu")!==-1;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       objs.forEach(function(it){
@@ -443,7 +453,9 @@ async function load(){
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
-        const isToSeibu=isSeibuDown||dRaw.indexOf("Seibu")!==-1;
+        if(DOWN_DESTS.indexOf(dKey)===-1)return;
+        if(dKey==="Wakoshi"&&dir.indexOf("Wakoshi")===-1&&dir!=="")return;
+        const isToSeibu=isS||dRaw.indexOf("Seibu")!==-1;
         const uniq=t+"_"+(isToSeibu?"S":"W")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
         else{if(seenW[uniq])return;seenW[uniq]=true;}
@@ -477,9 +489,10 @@ function draw(){
   d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
   d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
-  const ls=(we?hd:wd).filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
+  const fullList=we?hd:wd;
+  const ls=fullList.filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
   if(!ls.length){
-    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の和光市・練馬方面の運転は終了しました"));}
+    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms",fullList.length?"本日の和光市・練馬方面の運転は終了しました":"時刻表データが見つかりませんでした（再読み込みをお試しください）"));}
     return;
   }
   currentTop=nthOf(ls,0);
