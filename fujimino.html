@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（上り・和光市接続＆自動スクロール付）</title>
+<title>ふじみ野駅 発車標（上り・和光市接続＆音声ON/OFF付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -39,14 +39,14 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .tn{font-size:clamp(1.1rem,1.9vw,1.65rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
 footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 24s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 </style>
 </head>
 <body>
 <header>
   <div class="st">
     <div class="tj"><span style="font-size:.65rem">TJ</span><span style="font-size:1.15rem">18</span></div>
-    <div><div><span class="nm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="sp" id="spb">音声待機</span></div><div class="dr">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div></div>
+    <div><div><span class="nm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="sp" id="spb">音声OFF</span></div><div class="dr">▲ 上り（和光市・池袋・有楽町線・副都心線方面）</div></div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
@@ -67,7 +67,7 @@ const el=function(c,t){const d=document.createElement("div");d.className=c;d.tex
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
 document.getElementById("wkb").textContent=WALK+"分先〜";
-document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。（画面タップで全画面・音声ON）";
+document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。";
 function playChime(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -317,13 +317,23 @@ function draw(){
 }
 document.body.addEventListener("click",function(){
   const root=document.documentElement;
-  if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(function(){});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
-  voiceOn=true;
+  if(!document.fullscreenElement){
+    if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
+    else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();
+  }
   const spb=document.getElementById("spb");
-  spb.textContent="音声ON";
-  spb.className="sp on";
-  const w=new Date().getDay();
-  if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)));
+  if(!voiceOn){
+    voiceOn=true;
+    spb.textContent="音声ON";
+    spb.className="sp on";
+    const w=new Date().getDay();
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)));
+  }else{
+    voiceOn=false;
+    spb.textContent="音声OFF";
+    spb.className="sp";
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
 });
 load();setInterval(draw,1000);
 </script>
