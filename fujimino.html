@@ -25,7 +25,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .row{flex:1;display:grid;grid-template-columns:6.2vw 15.5vw 13.5vw 1fr 8.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(1rem,1.7vw,1.45rem);color:#bbb;font-weight:bold;text-align:center}
-.top1 .ord{color:#ffd700}
+.row.top1 .ord{color:#ffd700}
 .bg{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px}
 .t-tj{background:#e60012;border:1.5px solid #ffd700}.t-kw{background:#0068b7}.t-rp{background:#003399}.t-ex{background:#e60012}.t-sm{background:#009944}.t-fl{background:#009944;border:1.5px solid #f90}.t-lc{background:#555}
 .dp{font-size:clamp(1.7rem,3.1vw,2.75rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
@@ -66,10 +66,10 @@ function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
 document.getElementById("wkb").textContent=WALK+"分先〜";
 document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車と、和光市駅での接続列車を表示しています。（画面タップで全画面・音声ON）";
-function playChime(callback){
+function playChime(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(!Ctx){if(callback)callback();return;}
+    if(!Ctx)return;
     if(!audioCtx)audioCtx=new Ctx();
     if(audioCtx.state==="suspended")audioCtx.resume();
     const notes=new Array(659.25,523.25);
@@ -80,26 +80,30 @@ function playChime(callback){
       osc.frequency.value=freq;
       const start=audioCtx.currentTime+(idx*0.42);
       gain.gain.setValueAtTime(0.001,start);
-      gain.gain.exponentialRampToValueAtTime(0.25,start+0.03);
+      gain.gain.exponentialRampToValueAtTime(0.3,start+0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001,start+0.85);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(start);
       osc.stop(start+0.9);
     });
-    if(callback)setTimeout(callback,950);
-  }catch(e){if(callback)callback();}
+  }catch(e){}
 }
-function speakWithChime(text){
-  playChime(function(){
+function speakParts(parts){
+  playChime();
+  try{
     if(!("speechSynthesis" in window))return;
     window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang="ja-JP";
-    u.rate=1.0;
-    u.pitch=1.0;
-    window.speechSynthesis.speak(u);
-  });
+    parts.forEach(function(txt,idx){
+      if(!txt)return;
+      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
+      u.lang="ja-JP";
+      u.volume=1.0;
+      u.rate=1.0;
+      u.pitch=1.0;
+      window.speechSynthesis.speak(u);
+    });
+  }catch(e){}
 }
 function fetchTrainStops(tr){
   if(!tr.trainId||trainCache[tr.trainId]||fetchingTrains[tr.trainId])return;
@@ -171,7 +175,7 @@ function getConnInfo(tr,isWe,exactWkMin){
     return new Array("和光市で地下鉄線連絡","わこうしで、有楽町線、副都心線にお乗り換えができます。");
   }
 }
-function buildAnnounce(tr,isApproaching,isWe){
+function buildAnnounceParts(tr,isApproaching,isWe){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=tr.l.replace(/\s+/g,"");
@@ -182,10 +186,10 @@ function buildAnnounce(tr,isApproaching,isWe){
   const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
   const conn=getConnInfo(tr,isWe,wkMin);
   const connSp=nthOf(conn,1)||"";
-  if(isApproaching){
-    return "まもなく出発の時間です。"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線に間に合います。"+stopSp+connSp;
-  }
-  return "いま出発して間に合う電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。"+stopSp+connSp;
+  const part1=isApproaching
+    ? ("まもなく出発の時間です。"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線に間に合います。")
+    : ("いま出発して間に合う電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、"+tr.p+"番線です。");
+  return new Array(part1,stopSp,connSp);
 }
 async function fetchSt(host,st){
   const u="https://"+host+"/api/v4/odpt:StationTimetable?odpt:station="+st+"&acl:consumerKey="+TK;
@@ -281,7 +285,7 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakWithChime(buildAnnounce(tr,true,we));
+        speakParts(buildAnnounceParts(tr,true,we));
       }
     }
     const conn=getConnInfo(tr,we,wkMin);
@@ -302,7 +306,7 @@ document.body.addEventListener("click",function(){
   spb.textContent="音声ON";
   spb.className="sp on";
   const w=new Date().getDay();
-  if(currentTop)speakWithChime(buildAnnounce(currentTop,false,(w===0||w===6)));
+  if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)));
 });
 load();setInterval(draw,1000);
 </script>
