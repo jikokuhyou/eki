@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（主要駅到着時刻＆音声案内付）</title>
+<title>ふじみ野駅 発車標（上り・和光市接続＆自動スクロール付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#003366,#0055aa);padding:.6vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f90;flex-shrink:0}
+header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f90;flex-shrink:0}
 .st{display:flex;align-items:center;gap:.8vw}
 .tj{width:36px;height:36px;border-radius:8px;background:#004098;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1}
 .nm{font-size:clamp(1.2rem,2.4vw,1.9rem);font-weight:bold}
@@ -21,7 +21,7 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.6vh 1.5vw;disp
 .ck{text-align:right}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.5vh .8vw;gap:.45vh;min-height:0}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
 .row{flex:1;display:grid;grid-template-columns:6.2vw 15.5vw 13.5vw 1fr 8.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(1rem,1.7vw,1.45rem);color:#bbb;font-weight:bold;text-align:center}
@@ -32,12 +32,14 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
 .dbox{display:flex;align-items:center;gap:1vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.5rem,2.7vw,2.45rem);font-weight:bold;flex-shrink:0}
-.sb{font-size:clamp(1.2rem,2.1vw,1.95rem);color:#ffcc33;overflow:hidden;text-overflow:ellipsis;font-weight:bold}
+.sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.sb{display:inline-block;font-size:clamp(1.1rem,1.9vw,1.75rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{padding-left:100%;animation:rowscr 14s linear infinite}@keyframes rowscr{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(1.1rem,1.9vw,1.65rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:1.5px solid #333;padding:.45vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(.9rem,1.4vw,1.15rem);color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 </style>
 </head>
 <body>
@@ -59,7 +61,7 @@ const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場"
 const MAJOR_ST=new Array("Shiki","Asakadai","Wakoshi","Ikebukuro");
 const MAJOR_YOMI={Shiki:"しき",Asakadai:"あさかだい",Wakoshi:"わこうし",Ikebukuro:"いけぶくろ"};
 let wd=new Array(),hd=new Array(),wkMetroWd=new Array(),wkMetroHd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,activeHost="api-challenge.odpt.org";
-let trainCache={},fetchingTrains={};
+let trainCache={},fetchingTrains={},lastRenderSig="";
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
@@ -110,7 +112,7 @@ function fetchTrainStops(tr){
   fetchingTrains[tr.trainId]=true;
   const u="https://"+activeHost+"/api/v4/odpt:TrainTimetable?odpt:train="+encodeURIComponent(tr.trainId)+"&acl:consumerKey="+TK;
   fetch(u).then(function(r){return r.ok?r.json():new Array()}).then(function(arr){
-    if(!arr||!arr.length){trainCache[tr.trainId]={sp:"",wkMin:0};return;}
+    if(!arr||!arr.length){trainCache[tr.trainId]={sp:"",wkMin:0};lastRenderSig="";return;}
     const tt=nthOf(arr,0);
     const objs=tt["odpt:trainTimetableObject"]||new Array();
     let passedFj=false,spList=new Array(),wkArrMin=0;
@@ -137,6 +139,7 @@ function fetchTrainStops(tr){
     });
     const sStr=spList.length?(spList.join("、")+"に到着いたします。"):"";
     trainCache[tr.trainId]={sp:sStr,wkMin:wkArrMin};
+    lastRenderSig="";
   }).catch(function(){
     trainCache[tr.trainId]={sp:"",wkMin:0};
   });
@@ -271,11 +274,13 @@ function draw(){
   const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#ffd700";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours();
   const baseMin=ha*60+n.getMinutes()+WALK,baseSec=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK*60);
-  const ls=(we?hd:wd).filter(function(x){return x.sm>=baseMin}).slice(0,5),b=document.getElementById("bd");b.innerHTML="";
-  if(!ls.length){currentTop=null;b.appendChild(el("ms","本日の乗車可能な上り列車は終了しました"));return}
+  const ls=(we?hd:wd).filter(function(x){return x.sm>=baseMin}).slice(0,5),b=document.getElementById("bd");
+  if(!ls.length){
+    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の乗車可能な上り列車は終了しました"));}
+    return;
+  }
   currentTop=nthOf(ls,0);
-  const ords=new Array("先発","次発","次々発","4本目","5本目");
-  ls.forEach(function(tr,i){
+  const rowInfos=ls.map(function(tr,i){
     fetchTrainStops(tr);
     const cached=tr.trainId?trainCache[tr.trainId]:null;
     const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
@@ -291,11 +296,23 @@ function draw(){
     const conn=getConnInfo(tr,we,wkMin);
     const connTxt=nthOf(conn,0);
     const dispNote=connTxt?(tr.n+" ｜ "+connTxt):tr.n;
+    return{tr:tr,ap:ap,txt:ap?"★ いま出発で間に合う":dispNote};
+  });
+  const sig=rowInfos.map(function(x){return x.tr.t+"_"+x.ap+"_"+x.txt}).join("|");
+  if(sig===lastRenderSig)return;
+  lastRenderSig=sig;
+  b.innerHTML="";
+  const ords=new Array("先発","次発","次々発","4本目","5本目");
+  rowInfos.forEach(function(info,i){
+    const tr=info.tr,ap=info.ap;
     const r=el(i===0?"row top1":"row","");
     r.appendChild(el("ord",nthOf(ords,i)));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
-    const dw=el("dbox","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ いま出発で間に合う":dispNote));r.appendChild(dw);
+    const dw=el("dbox","");dw.appendChild(el("ds",tr.d));
+    const sw=el("sb-wrap",""),sb=el("sb",info.txt);
+    sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",tr.p+"番線"));r.appendChild(tw);
     b.appendChild(r);
+    if(sb.scrollWidth>sw.clientWidth+2){sb.className="sb scr";}
   });
 }
 document.body.addEventListener("click",function(){
