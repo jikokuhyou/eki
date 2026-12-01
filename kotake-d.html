@@ -61,6 +61,7 @@ const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90s
 const TP={Local:new Array("各駅停車","t-lc"),SemiExpress:new Array("準　急","t-sm"),Express:new Array("急　行","t-ex"),CommuterExpress:new Array("通勤急行","t-cm"),RapidExpress:new Array("快速急行","t-rp"),Rapid:new Array("快　速","t-rp"),"F-Liner":new Array("Fライナー","t-fl"),KawagoeLimitedExpress:new Array("川越特急","t-rp"),"TJ-Liner":new Array("TJライナー","t-ex")};
 const DS={Wakoshi:"和光市",Shiki:"志　木",Asakadai:"朝霞台",Fujimino:"ふじみ野",Kawagoeshi:"川越市",Shinrinkoen:"森林公園",Ogawamachi:"小川町",Sakado:"坂　戸",Nerima:"練　馬",ShakujiiKoen:"石神井公園",Hoya:"保　谷",Kiyose:"清　瀬",Tokorozawa:"所　沢",Kotesashi:"小手指",Hanno:"飯　能"};
 const YOMI={"和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","ふじみ野":"ふじみの","川越市":"かわごえし","森林公園":"しんりんこうえん","小川町":"おがわまち","坂戸":"さかど","練馬":"ねりま","石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","飯能":"はんのう"};
+const UP_DESTS=new Array("ShinKiba","Toyosu","Ikebukuro","ShinjukuSanchome","Shibuya","MotomachiChukagai","Kikuna","MusashiKosugi","Hiyoshi","Ebina","Shonandai","KotakeMukaihara","Wakoshi","Nerima");
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Seibu.SeibuYurakucho":"西武有楽町線","Seibu.Ikebukuro":"西武池袋線","Tobu.Tojo":"東武東上線"};
 let wd=new Array(),hd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),nrSeibuWd=new Array(),nrSeibuHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
 const p=function(n){return n<10?"0"+n:""+n};
@@ -151,7 +152,7 @@ function findConnExpress(arrMin,list,preferFast){
   let fallback=null;
   for(var i=0;i<list.length;i++){
     var c=nthOf(list,i);
-    if(c.sm>=arrMin+2&&c.sm<=arrMin+18){
+    if(c.sm>=arrMin+2&&c.sm<=arrMin+20){
       if(!fallback)fallback=c;
       if(preferFast&&(c.tp==="Express"||c.tp==="RapidExpress"||c.tp==="Rapid"||c.tp==="SemiExpress"||c.tp==="KawagoeLimitedExpress")){
         return c;
@@ -237,8 +238,9 @@ function parseConnTobu(data,targetWd,targetHd){
       const tp=(it["odpt:trainType"]||"Local").split(".").pop();
       const dRaw=String(firstOf(it["odpt:destinationStation"]));
       const dKey=dRaw.split(".").pop();
+      if(!dKey||UP_DESTS.indexOf(dKey)!==-1)return;
       const inf=TP[tp]||new Array("普通","t-lc");
-      const obj={t:t,sm:toSm(t),tp:tp,l:nthOf(inf,0).replace("各駅停車","普通"),d:DS[dKey]||dKey||"川越市"};
+      const obj={t:t,sm:toSm(t),tp:tp,l:nthOf(inf,0).replace("各駅停車","普通"),d:DS[dKey]||dKey};
       if(isH)targetHd.push(obj);else targetWd.push(obj);
     });
   });
@@ -256,8 +258,9 @@ function parseConnSeibu(data,targetWd,targetHd){
       const tp=(it["odpt:trainType"]||"Local").split(".").pop();
       const dRaw=String(firstOf(it["odpt:destinationStation"]));
       const dKey=dRaw.split(".").pop();
+      if(!dKey||UP_DESTS.indexOf(dKey)!==-1)return;
       const inf=TP[tp]||new Array("各駅停車","t-lc");
-      const obj={t:t,sm:toSm(t),tp:tp,l:nthOf(inf,0),d:DS[dKey]||dKey||"飯　能"};
+      const obj={t:t,sm:toSm(t),tp:tp,l:nthOf(inf,0),d:DS[dKey]||dKey};
       if(isH)targetHd.push(obj);else targetWd.push(obj);
     });
   });
@@ -287,7 +290,8 @@ async function load(){
     const seenW={},seenH={};
     data.forEach(function(tb){
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/ShinKiba|Shibuya|Motomachi|Ebina|Shonandai|Ikebukuro/.test(dir))return;
+      if(/ShinKiba|Shibuya|Motomachi|Ebina|Shonandai/.test(dir))return;
+      if(rw.indexOf("TokyoMetro")!==-1&&dir.indexOf("Ikebukuro")!==-1)return;
       const isY=rw.indexOf("TokyoMetro.Yurakucho")!==-1;
       const isS=rw.indexOf("Seibu")!==-1;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
@@ -297,6 +301,7 @@ async function load(){
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
+        if(dKey!=="Wakoshi"&&dKey!=="Nerima"&&UP_DESTS.indexOf(dKey)!==-1)return;
         const isToSeibu=isS||dRaw.indexOf("Seibu")!==-1;
         const uniq=t+"_"+(isToSeibu?"S":"W")+"_"+dKey+"_"+tp;
         if(isH){if(seenH[uniq])return;seenH[uniq]=true;}
