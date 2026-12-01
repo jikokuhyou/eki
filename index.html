@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・通過待ち案内付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・通過待ち＆音声ON/OFF付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.6vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1;flex-shrink:0}
+header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#c1a470 50%,#9c5e31 50%) 1;flex-shrink:0}
 .st{display:flex;align-items:center;gap:.8vw}
 .bd{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.9rem;color:#fff;border:2px solid #fff}
 .by{background:#c1a470}.bf{background:#9c5e31}
@@ -21,11 +21,11 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.6vh 1.5vw;disp
 .ck{text-align:right}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.5vh .8vw;gap:.45vh;min-height:0}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
 .row{flex:1;display:grid;grid-template-columns:6vw 11.5vw 13.5vw 13vw 1fr 8.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .7vw;gap:.6vw;min-height:0}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
-.top1 .ord{color:#ffd700}
+.row.top1 .ord{color:#ffd700}
 .rt{font-size:clamp(.95rem,1.6vw,1.4rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;color:#fff}
 .ry{background:#b5945b}.rf{background:#9c5e31}
 .bg{font-size:clamp(1.1rem,1.9vw,1.7rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px}
@@ -38,20 +38,20 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .tk{text-align:center;background:#222634;padding:.35vh .1vw;border-radius:6px}
 .tn{font-size:clamp(1.05rem,1.8vw,1.55rem);font-weight:bold}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:1.5px solid #333;padding:.45vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(.9rem,1.4vw,1.15rem);color:#fd5;animation:s 22s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 24s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 </style>
 </head>
 <body>
 <header>
   <div class="st">
     <div class="bd by">Y03</div><div class="bd bf">F03</div>
-    <div><div><span class="nm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声待機(画面タップでON)</span></div><div class="dr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div></div>
+    <div><div><span class="nm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span></div><div class="dr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div></div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
 <main id="bd"><div class="ms">地下鉄赤塚駅（1番線）の時刻表を取得中...</div></main>
-<footer><div class="tc">画面をタップすると全画面切替とチャイム付き音声案内（東新宿通過待ち・接続案内付）が有効になります。</div></footer>
+<footer><div class="tc">東京メトロをご利用いただきありがとうございます。地下鉄赤塚駅 1番線（有楽町線・副都心線）の発車案内です。画面タップで全画面表示と音声案内（ON／OFF）を切り替えられます。</div></footer>
 <script>
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const TP={Local:new Array("各駅停車","t-lc"),SemiExpress:new Array("準　急","t-sm"),Express:new Array("急　行","t-ex"),CommuterExpress:new Array("通勤急行","t-cm")};
@@ -62,10 +62,10 @@ const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
-function playChime(callback){
+function playChime(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(!Ctx){if(callback)callback();return;}
+    if(!Ctx)return;
     if(!audioCtx)audioCtx=new Ctx();
     if(audioCtx.state==="suspended")audioCtx.resume();
     const notes=new Array(659.25,523.25);
@@ -83,19 +83,23 @@ function playChime(callback){
       osc.start(start);
       osc.stop(start+0.9);
     });
-    if(callback)setTimeout(callback,950);
-  }catch(e){if(callback)callback();}
+  }catch(e){}
 }
-function speakWithChime(text){
-  playChime(function(){
+function speakParts(parts){
+  playChime();
+  try{
     if(!("speechSynthesis" in window))return;
     window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang="ja-JP";
-    u.rate=1.0;
-    u.pitch=1.0;
-    window.speechSynthesis.speak(u);
-  });
+    parts.forEach(function(txt,idx){
+      if(!txt)return;
+      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
+      u.lang="ja-JP";
+      u.volume=1.0;
+      u.rate=1.0;
+      u.pitch=1.0;
+      window.speechSynthesis.speak(u);
+    });
+  }catch(e){}
 }
 function findOvertake(tr,list){
   if(tr.isY||tr.tp!=="Local")return null;
@@ -110,7 +114,7 @@ function findOvertake(tr,list){
   return null;
 }
 function getDisplayAndSpeech(tr,list){
-  if(tr.isY)return new Array("有楽町線（永田町・豊洲方面）","ながたちょう、とよす方面です。");
+  if(tr.isY)return new Array("有楽町線（永田町・豊洲方面）","ながたちょう、とよす方面です。","");
   var ov=findOvertake(tr,list);
   var baseDisp="",baseSp="";
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
@@ -126,11 +130,11 @@ function getDisplayAndSpeech(tr,list){
   }
   if(ov){
     var ovName=ov.tp==="Express"?"急行":"通勤急行";
-    return new Array("東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",baseSp+"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
+    return new Array("東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"をご利用ください。");
   }
-  return new Array(baseDisp,baseSp);
+  return new Array(baseDisp,baseSp,"");
 }
-function buildAnnounce(tr,isApproaching,list){
+function buildAnnounceParts(tr,isApproaching,list){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=tr.l.replace(/\s+/g,"");
@@ -138,7 +142,8 @@ function buildAnnounce(tr,isApproaching,list){
   const readD=YOMI[cleanD]||cleanD;
   const info=getDisplayAndSpeech(tr,list);
   const prefix=isApproaching?"まもなく、1番線に電車がまいります。":"次の電車は、";
-  return prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+readD+"行きです。"+nthOf(info,1);
+  const part1=prefix+h+"時"+m+"分発、"+tr.rt+"、"+cleanL+"、"+readD+"行きです。";
+  return new Array(part1,nthOf(info,1),nthOf(info,2));
 }
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
@@ -194,7 +199,7 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakWithChime(buildAnnounce(tr,true,fullList));
+        speakParts(buildAnnounceParts(tr,true,fullList));
       }
     }
     const info=getDisplayAndSpeech(tr,fullList);
@@ -207,13 +212,23 @@ function draw(){
 }
 document.body.addEventListener("click",function(){
   const root=document.documentElement;
-  if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(function(){});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
-  voiceOn=true;
+  if(!document.fullscreenElement){
+    if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
+    else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();
+  }
   const spb=document.getElementById("spb");
-  spb.textContent="音声ON (チャイム付)";
-  spb.className="sp on";
-  const w=new Date().getDay();
-  if(currentTop)speakWithChime(buildAnnounce(currentTop,false,(w===0||w===6)?hd:wd));
+  if(!voiceOn){
+    voiceOn=true;
+    spb.textContent="音声ON";
+    spb.className="sp on";
+    const w=new Date().getDay();
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd));
+  }else{
+    voiceOn=false;
+    spb.textContent="音声OFF";
+    spb.className="sp";
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
 });
 load();setInterval(draw,1000);
 </script>
