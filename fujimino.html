@@ -59,6 +59,8 @@ const YOMI={"元町・中華街":"もとまち・ちゅうかがい","新木場"
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
+function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
 document.getElementById("wkb").textContent=WALK+"分先〜";
 document.getElementById("tkr").textContent="現在時刻から"+WALK+"分後以降に発車するふじみ野駅 上りの列車を5本先まで表示しています。（画面タップで全画面・音声ON）";
 function playChime(callback){
@@ -98,7 +100,7 @@ function speakWithChime(text){
 }
 function buildAnnounce(tr,isApproaching){
   const hm=tr.t.split(":");
-  const h=Number(hm.at(0)),m=Number(hm.at(1));
+  const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=tr.l.replace(/\s+/g,"");
   const cleanD=tr.d.replace(/\s+/g,"");
   const readD=YOMI[cleanD]||cleanD;
@@ -125,16 +127,16 @@ async function load(){
       const arr=objs.map(function(it){
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         const tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dArr=it["odpt:destinationStation"]||new Array();
-        const dRaw=dArr.length>0?dArr.at(0):"";
-        const dKey=dRaw.split(".").pop(),inf=TP[tp]||new Array(tp,"t-lc","","");
-        let nt=inf.at(2),spN=inf.at(3);
-        if(dRaw.indexOf("Yurakucho")!==-1){nt="有楽町線直通";spN="有楽町線直通、わこうしから各駅に停まります。";}
-        else if(/Tokyu|Minatomirai/.test(dRaw)){nt="副都心・東横線直通";spN="副都心線、東急東横線直通になります。";}
-        else if(dRaw.indexOf("Sotetsu")!==-1){nt="副都心・東急・相鉄直通";spN="副都心線、東急線、相鉄線直通になります。";}
+        const dRaw=firstOf(it["odpt:destinationStation"]);
+        const dKey=String(dRaw).split(".").pop();
+        const inf=TP[tp]||new Array(tp,"t-lc","","");
+        let nt=nthOf(inf,2),spN=nthOf(inf,3);
+        if(String(dRaw).indexOf("Yurakucho")!==-1){nt="有楽町線直通";spN="有楽町線直通、わこうしから各駅に停まります。";}
+        else if(/Tokyu|Minatomirai/.test(String(dRaw))){nt="副都心・東横線直通";spN="副都心線、東急東横線直通になります。";}
+        else if(String(dRaw).indexOf("Sotetsu")!==-1){nt="副都心・東急・相鉄直通";spN="副都心線、東急線、相鉄線直通になります。";}
         const hm=t.split(":");
-        const h=Number(hm.at(0)),m=Number(hm.at(1));
-        return{t:t,sm:(h<3?h+24:h)*60+m,l:inf.at(0),c:inf.at(1),d:DS[dKey]||dKey||"池　袋",n:nt,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
+        const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
+        return{t:t,sm:(h<3?h+24:h)*60+m,l:nthOf(inf,0),c:nthOf(inf,1),d:DS[dKey]||dKey||"池　袋",n:nt,spNote:spN,p:it["odpt:platformNumber"]||(tp==="Local"?"4":"3")};
       });
       if(isH&&!hd.length)hd=arr;if(!isH&&!wd.length)wd=arr;
     });
@@ -152,7 +154,7 @@ function draw(){
   const baseMin=ha*60+n.getMinutes()+WALK,baseSec=ha*3600+n.getMinutes()*60+n.getSeconds()+(WALK*60);
   const ls=(we?hd:wd).filter(function(x){return x.sm>=baseMin}).slice(0,5),b=document.getElementById("bd");b.innerHTML="";
   if(!ls.length){currentTop=null;b.appendChild(el("ms","本日の乗車可能な上り列車は終了しました"));return}
-  currentTop=ls.at(0);
+  currentTop=nthOf(ls,0);
   const ords=new Array("先発","次発","次々発","4本目","5本目");
   ls.forEach(function(tr,i){
     const diff=(tr.sm*60)-baseSec,ap=diff<=90&&diff>=0;
@@ -165,7 +167,7 @@ function draw(){
       }
     }
     const r=el(i===0?"row top1":"row","");
-    r.appendChild(el("ord",ords.at(i)));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
+    r.appendChild(el("ord",nthOf(ords,i)));r.appendChild(el("bg "+tr.c,tr.l));r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");dw.appendChild(el("ds",tr.d));dw.appendChild(el("sb",ap?"★ いま出発で間に合う":tr.n));r.appendChild(dw);
     const tw=el("tk","");tw.appendChild(el("tn",tr.p+"番線"));r.appendChild(tw);
     b.appendChild(r);
