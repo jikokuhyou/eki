@@ -102,9 +102,13 @@ const DS={
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","成増":"なります","上板橋":"かみいたばし","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい"};
 const MAJOR_ST=["Shiki","Asakadai","Wakoshi","Ikebukuro"],MAJOR_YOMI={Shiki:"しき",Asakadai:"あさかだい",Wakoshi:"わこうし",Ikebukuro:"いけぶくろ"};
 const RW_NAMES={"Tobu.Tojo":"東武東上線","TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","TokyoMetro.Marunouchi":"丸ノ内線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線"};
+const RW_YOMI={"Tobu.Tojo":"とうぶとうじょうせん","TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","TokyoMetro.Marunouchi":"まるのうちせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん"};
+
 let wd=[],hd=[],wkFukuWd=[],wkFukuHd=[],wkMetroWd=[],wkMetroHd=[],wkTobuWd=[],wkTobuHd=[],sjMaruWd=[],sjMaruHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let ttMapWd={},ttMapHd={},lastStructSig="",lastTickerTxt="";
 let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=-1,hideTimer=null;
+let activeDelays={}; // { "Tobu.Tojo": "人身事故", ... }
+
 const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 const firstOf=v=>Array.isArray(v)?(v.length>0?v[0]:""):(v||"");
@@ -182,18 +186,62 @@ function setTicker(txt,isAlert){
 }
 setTicker(DEFAULT_TICKER,false);
 
+// 運行情報テキストから遅延原因を抽出
+function extractDelayCause(info,txTxt){
+  const cObj=info["odpt:trainInformationCause"];
+  if(cObj){
+    const cStr=cObj.ja||cObj.en||String(cObj);
+    if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");
+  }
+  const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);
+  if(m&&m[1]){
+    const clean=m[1].replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");
+    if(clean.length>=2&&clean.length<=18)return clean;
+  }
+  return "";
+}
+
 function checkTrainInfo(){
   Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TKS[0]).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(res=>{
-    let alerts=[],seenRw={};
+    let alerts=[],seenRw={},nextDelays={};
     res.flat().forEach(info=>{
       const rwKey=String(info["odpt:railway"]||"").split(":").pop();
       if(!RW_NAMES[rwKey]||seenRw[rwKey])return;seenRw[rwKey]=true;
       const stObj=info["odpt:trainInformationStatus"],stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
       const txObj=info["odpt:trainInformationText"],txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
-      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1)alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);
+      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
+        alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);
+        nextDelays[rwKey]=extractDelayCause(info,txTxt);
+      }
     });
+    activeDelays=nextDelays;
     setTicker(alerts.length>0?("⚠ 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：東武東上線・副都心線・丸ノ内線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
   }).catch(()=>{});
+}
+
+// 列車に関係する路線の遅延アナウンス文を生成
+function buildDelaySpeechForTrain(tr,egk){
+  let keys=["Tobu.Tojo"];
+  if(tr.isFuku||egk){
+    keys.push("TokyoMetro.Fukutoshin","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");
+  }else if(tr.isMetro){
+    keys.push("TokyoMetro.Yurakucho");
+  }
+  if(egk)keys.push("TokyoMetro.Marunouchi");
+
+  let msgs=[];
+  keys.forEach(k=>{
+    if(activeDelays[k]!==undefined){
+      const rwYomi=RW_YOMI[k]||RW_NAMES[k];
+      const cause=activeDelays[k];
+      if(cause){
+        msgs.push("ただいま、"+rwYomi+"内で起きた、"+cause+"の為、ダイヤが乱れております。");
+      }else{
+        msgs.push("ただいま、"+rwYomi+"内でダイヤが乱れております。");
+      }
+    }
+  });
+  return msgs.join("");
 }
 
 function playChime(){
@@ -314,6 +362,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
   const cars=getCarsCount(tr,cached);
   const egk=calcHigashiKoenji(tr,isWe,wkMin);
+  const delaySp=buildDelaySpeechForTrain(tr,egk);
   let egkSp="";
   if(egk){
     const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
@@ -330,7 +379,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const pre=isApproaching
     ? ("まもなく出発いたします。この電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行きです。")
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、この電車は、"+cars+"両編成です、到着のホームは、"+tr.p+"番線になります。");
-  return[pre,tr.lastSp||"",egkSp];
+  return[pre,tr.lastSp||"",egkSp,delaySp];
 }
 
 function parseTobu(data,targetWd,targetHd){
