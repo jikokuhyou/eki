@@ -289,7 +289,7 @@ function init(){
     const lastTimeSp=lastInf?fmtTimeSp(sm,lastInf[colIdx]):"";
     const midStopsSp=stops.slice(0,-1).map(st=>{
       const inf=ST_INFO[st];
-      return inf?(fmtTimeSp(sm,inf[colIdx])+"、"+inf[5]):st;
+      return inf?(inf[5]+"、"+fmtTimeSp(sm,inf[colIdx])):st;
     });
     const endSp="終点、"+lastYomi+"は、"+lastTimeSp+"に到着いたします。";
     const stopSp=(it.tp==="KODAMA")
