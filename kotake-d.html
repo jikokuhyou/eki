@@ -285,32 +285,32 @@ function getDisplayAndSpeech(tr,lang){
   if(tr.isSeibu){
     if(tr.tp==="F-Liner"||tr.tp==="RapidExpress"){
       const dArr=["4番線発 ｜ 西武線内 快速急行（練馬・石神井公園・所沢方面）","Track 4 ｜ Rapid Exp. on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 快速急行（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 快速急行（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 쾌속급행 (네리마·도코로자와 방면)"];
-      return[lastStr+nthOf(dArr,lang),lastSp+"4番線から発車、せいぶせんないは快速急行になります。",""];
+      return[lastStr+nthOf(dArr,lang),lastSp+"せいぶせんないは快速急行になります。",""];
     }else if(tr.tp==="Express"){
       const dArr=["4番線発 ｜ 西武線内 急行（練馬・石神井公園・所沢方面）","Track 4 ｜ Express on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 急行（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 急行（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 급행 (네리마·도코로자와 방면)"];
-      return[lastStr+nthOf(dArr,lang),lastSp+"4番線から発車、せいぶせんないは急行になります。",""];
+      return[lastStr+nthOf(dArr,lang),lastSp+"せいぶせんないは急行になります。",""];
     }else if(tr.tp==="SemiExpress"){
       const dArr=["4番線発 ｜ 西武線内 準急（練馬・石神井公園・所沢方面）","Track 4 ｜ Semi-Exp. on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 準急（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 準急（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 준급 (네리마·도코로자와 방면)"];
-      return[lastStr+nthOf(dArr,lang),lastSp+"4番線から発車、せいぶせんないは準急になります。",""];
+      return[lastStr+nthOf(dArr,lang),lastSp+"せいぶせんないは準急になります。",""];
     }else{
       const dArr=["4番線発 ｜ 西武有楽町線・池袋線直通 各駅停車","Track 4 ｜ Local thru to Seibu Line (For Nerima & Kotesashi)","4號月台發 ｜ 直通西武線 各站停車（往 練馬・小手指方向）","4号站台发 ｜ 直通西武线 各站停车（往 练马・小手指方向）","4번선 발 ｜ 세이부선 직통 각역정차 (네리마·고테사시 방면)"];
-      return[lastStr+nthOf(dArr,lang),lastSp+"4番線から発車、せいぶゆうらくちょうせん、いけぶくろせん直通、各駅停車です。",""];
+      return[lastStr+nthOf(dArr,lang),lastSp+"せいぶゆうらくちょうせん、いけぶくろせん直通、各駅停車です。",""];
     }
   }
   if(tr.dKey==="Wakoshi"){
     const dArr=["3番線発 ｜ 地下鉄線内 各駅停車（氷川台・平和台・地下鉄赤塚・地下鉄成増）","Track 3 ｜ Local to Wakoshi (Hikawadai, Heiwadai, Akatsuka & Narimasu)","3號月台發 ｜ 地鐵線內 各站停車（往 和光市方向）","3号站台发 ｜ 地铁线内 各站停车（往 和光市方向）","3번선 발 ｜ 지하철선 내 각역정차 (와코시 방면)"];
-    return[lastStr+nthOf(dArr,lang),lastSp+"3番線から発車、終点わこうしまで各駅に停まります。",""];
+    return[lastStr+nthOf(dArr,lang),lastSp+"終点わこうしまで各駅に停まります。",""];
   }
   if(tr.tp==="Express"||tr.tp==="F-Liner"){
     const dArr=["3番線発 ｜ 地下鉄線内 急行（和光市・川越・森林公園方面）","Track 3 ｜ Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 急行（直通東武東上線 森林公園方向）","3号站台发 ｜ 地铁线内 急行（直通东武东上线 森林公园方向）","3번선 발 ｜ 지하철선 내 급행 (도부 도조선 직통)"];
-    return[lastStr+nthOf(dArr,lang),lastSp+"3番線から発車、地下鉄線内は急行、わこうしから東武東上線に直通いたします。",""];
+    return[lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は急行、わこうしから東武東上線に直通いたします。",""];
   }
   if(tr.tp==="CommuterExpress"){
     const dArr=["3番線発 ｜ 地下鉄線内 通勤急行（和光市・川越・森林公園方面）","Track 3 ｜ Commuter Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 通勤急行（直通東武東上線）","3号站台发 ｜ 地铁线内 通勤急行（直通东武东上线）","3번선 발 ｜ 지하철선 내 통근급행 (도부 도조선 직통)"];
-    return[lastStr+nthOf(dArr,lang),lastSp+"3番線から発車、地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。",""];
+    return[lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。",""];
   }
   const dArr=["3番線発 ｜ 和光市・東武東上線直通 各駅停車","Track 3 ｜ Local thru to Tobu Tojo Line (For Wakoshi & Shinrinkoen)","3號月台發 ｜ 直通和光市・東武東上線 各站停車","3号站台发 ｜ 直通和光市・东武东上线 各站停车","3번선 발 ｜ 와코시·도부 도조선 직통 각역정차"];
-  return[lastStr+nthOf(dArr,lang),lastSp+"3番線から発車、わこうしから東武東上線に直通いたします。",""];
+  return[lastStr+nthOf(dArr,lang),lastSp+"わこうしから東武東上線に直通いたします。",""];
 }
 
 function buildAnnounceParts(tr,isApproaching,rowIdx){
@@ -321,7 +321,7 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
   const delaySp=buildDelaySpeechForTrain(tr);
   const part1=isApproaching
     ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。")
-    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行き、この電車は、"+cars+"両編成です、到着のホームは、"+tr.p+"番線になります。");
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   return[part1,info[1],info[2],delaySp];
 }
 
