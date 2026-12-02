@@ -113,7 +113,7 @@ const STOPS={
       "停靠站：品川・新横滨・名古屋・京都・新大阪・新神户・岡山・广岛・小仓",
       "정차역: 시나가와·신요코하마·나고야·교토·신오사카·신고베·오카야마·히로시마·고쿠라"
     ),
-    sp:"停車駅は、品川、新横浜、名古屋、京都、新大阪、新神戸、岡山、広島、小倉です。"
+    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさか、しんこうべ、おかやま、ひろしま、こくらです。"
   },
   NZ_HRS:{
     txt:new Array(
@@ -123,7 +123,7 @@ const STOPS={
       "停靠站：品川・新横滨・名古屋・京都・新大阪・新神户・姬路・岡山・福山",
       "정차역: 시나가와·신요코하마·나고야·교토·신오사카·신고베·히메지·오카야마·후쿠야마"
     ),
-    sp:"停車駅は、品川、新横浜、名古屋、京都、新大阪、新神戸、姫路、岡山、福山です。"
+    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさか、しんこうべ、ひめじ、おかやま、ふくやまです。"
   },
   NZ_OSA:{
     txt:new Array(
@@ -133,7 +133,7 @@ const STOPS={
       "停靠站：品川・新横滨・名古屋・京都",
       "정차역: 시나가와·신요코하마·나고야·교토"
     ),
-    sp:"停車駅は、品川、新横浜、名古屋、京都です。"
+    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうとです。"
   },
   HK_OKY:{
     txt:new Array(
@@ -143,7 +143,7 @@ const STOPS={
       "停靠站：品川・新横滨・小田原・名古屋・岐阜羽岛・米原・京都・新大阪・新神户・姬路",
       "정차역: 시나가와·신요코하마·오다와라·나고야·기후하시마·마이바라·교토·신오사카·히메지"
     ),
-    sp:"停車駅は、品川、新横浜、小田原、名古屋、岐阜羽島、米原、京都、新大阪、新神戸、西明石、姫路、相生です。"
+    sp:"停車駅は、しながわ、しんよこはま、おだわら、なごや、ぎふはしま、まいばら、きょうと、しんおおさか、しんこうべ、にしあかし、ひめじ、あいおいです。"
   },
   HK_OSA:{
     txt:new Array(
@@ -153,7 +153,7 @@ const STOPS={
       "停靠站：品川・新横滨・静岡・浜松・名古屋・京都",
       "정차역: 시나가와·신요코하마·시즈오카·하마마쓰·나고야·교토"
     ),
-    sp:"停車駅は、品川、新横浜、静岡、浜松、名古屋、京都です。"
+    sp:"停車駅は、しながわ、しんよこはま、しずおか、はままつ、なごや、きょうとです。"
   },
   KD_ALL:{
     txt:new Array(
@@ -253,7 +253,7 @@ function buildSchedule(){
       const rDest=YOMI[dClean]||dClean;
       if(tr.destKey==="Mishima"){
         tr.lastTxt=new Array("東海道新幹線 最終","Last Shinkansen of the Day","東海道新幹線 末班車","东海道新干线 末班车","도카이도 신칸센 막차");
-        tr.lastSp="本日の、東海道新幹線、最終列車です。";
+        tr.lastSp="本日の、とうかいどうしんかんせん、最終列車です。";
       }else{
         tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
         tr.lastSp=rDest+"行きの、最終列車です。";
@@ -329,7 +329,7 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
   const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
   const readD=YOMI[cleanD]||cleanD;
   const prefix=isApproaching
-    ? ("まもなく、"+tr.p+"番線から、新幹線が発車いたします。")
+    ? ("まもなく、"+tr.p+"番線から、しんかんせんが発車いたします。")
     : nthOf(SP_ORD_PREFIX,rowIdx||0);
   const part1=prefix+h+"時"+m+"分発、"+tr.yomi+"、"+tr.num+"号、"+readD+"行き、"+tr.p+"番線です。";
   return new Array(part1,tr.lastSp,tr.stop.sp);
