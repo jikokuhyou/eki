@@ -82,6 +82,7 @@ const HDR_DR=new Array(
 const DIA_WD=new Array("平日","Weekday","平日","平日","평일");
 const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
 const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
+const TERM_PREFIX=new Array("終点 ","Terminus ","終點 ","终点 ","종점 ");
 const ORDS=new Array(
   new Array("先発","次発","次々発","4本目","5本目"),
   new Array("1st","2nd","3rd","4th","5th"),
@@ -136,7 +137,6 @@ const YOMI={
   "駿河小山":"するがおやま","山北":"やまきた"
 };
 
-// ロマンスカー行先別の標準停車駅と新宿発車からの標準所要分数
 const LE_PATTERNS={
   HakoneYumoto:[
     {st:"ShinYurigaoka",add:21},{st:"Machida",add:30},{st:"Ebina",add:40},
@@ -214,7 +214,10 @@ function getRomancecarStopsInfo(tr,lang){
     const arrSm=tr.sm+item.add;
     return{st:item.st,tm:fromSm(arrSm),sm:arrSm};
   });
-  const items=stops.map(function(s){return stNameLang(s.st,lang)+s.tm});
+  const items=stops.map(function(s,idx){
+    const isLast=(idx===stops.length-1);
+    return (isLast?nthOf(TERM_PREFIX,lang):"")+stNameLang(s.st,lang)+s.tm;
+  });
   const prefixArr=new Array(
     "【全席指定】各停車駅（着目安）：",
     "[Reserved] Est. Arrival: ",
@@ -230,7 +233,7 @@ function getRomancecarStopsInfo(tr,lang){
     const h=Math.floor(s.sm/60)%24;
     const m=s.sm%60;
     const isLast=(idx===stops.length-1);
-    return yomi+(isLast?"には":"に")+h+"時"+m+"分";
+    return (isLast?"しゅうてん、":"")+yomi+(isLast?"には":"に")+h+"時"+m+"分";
   });
   const spTxt="全席指定制です。各停車駅の到着時刻は、"+spStops.join("、")+"に到着いたします。";
   return{disp:dispTxt,sp:spTxt};
@@ -528,6 +531,7 @@ document.getElementById("hd").addEventListener("click",function(){
     voiceOn=true;
     spb.textContent="音声ON";
     spb.className="sp on";
+    const w=new Date().getDay();
     if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0));
   }else{
     voiceOn=false;
