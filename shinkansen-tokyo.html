@@ -5,265 +5,297 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>東京駅 東海道・山陽新幹線 発車標（固定ダイヤ内蔵・5言語＆音声案内付）</title>
+<title>東京駅 新幹線 発車標（東海道・山陽新幹線・脇坂京子さん風女性音声＆固定JP版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#080a0f;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#001f4d,#003b8e);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #f58220;flex-shrink:0;cursor:pointer}
+html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#001d42,#003b82);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #ff6600;flex-shrink:0;cursor:pointer}
 .st{display:flex;align-items:center;gap:.8vw}
-.sh-logo{padding:4px 9px;border-radius:7px;background:#fff;color:#003b8e;border:2px solid #f58220;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1.05;flex-shrink:0}
+.sh{width:38px;height:38px;border-radius:8px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
 .nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
-.db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #ffd700;color:#ffd700;margin-left:8px}
-.fx{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a3a6c;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold}
-.sp{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#222;border:1px solid #888;color:#ccc;margin-left:5px}
+.db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #ff8833;color:#ff8833;margin-left:8px}
+.ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}
+.ctrls.hide{opacity:0;pointer-events:none}
+.sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#222;border:1px solid #888;color:#ccc;margin-left:6px}
 .sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
-.lg{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#111;border:1px solid #ffd700;color:#ffd700;margin-left:5px;font-weight:bold}
+.vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#442233;border:1px solid #ff88bb;color:#ffccdd;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6vw 17.5vw 12.2vw 1fr 9.8vw;align-items:center;background:#131724;border:1.5px solid #28324b;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer;transition:background .15s}
-.row:active{background:#24304d}
-.row.top1{background:#192033;border:2px solid #ffd700}
-.ord{font-size:clamp(.88rem,1.48vw,1.25rem);color:#bbb;font-weight:bold;text-align:center;white-space:nowrap}
-.row.top1 .ord{color:#ffd700}
-.bg{font-size:clamp(.98rem,1.72vw,1.52rem);font-weight:bold;text-align:center;padding:.42vh .2vw;border-radius:6px;white-space:nowrap;overflow:hidden}
-.t-nz{background:#f59b00;color:#000;border:1.5px solid #ffe066}
-.t-hk{background:#d91c24;color:#fff;border:1.5px solid #ff8888}
-.t-kd{background:#0066cc;color:#fff;border:1.5px solid #66b3ff}
-.dp{font-size:clamp(1.6rem,2.9vw,2.55rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.row{flex:1;display:grid;grid-template-columns:16.5vw 11.5vw 1fr 9.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.6vw;min-height:0;cursor:pointer;transition:background .15s}
+.row:active{background:#2a3248}
+.row.top1{background:#1c202e;border:2px solid #ffd700}
+.bg{font-size:clamp(1rem,1.75vw,1.55rem);font-weight:bold;text-align:center;padding:.42vh .2vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.t-nozomi{background:#d4a017;color:#000;border:1.5px solid #fff}
+.t-hikari{background:#d6001c;color:#fff;border:1.5px solid #ffd700}
+.t-kodama{background:#0066cc;color:#fff;border:1.5px solid #99ddff}
+.dp{font-size:clamp(1.65rem,2.95vw,2.6rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
+.dbox{display:flex;align-items:center;gap:.75vw;overflow:hidden;white-space:nowrap}
 .ds{font-size:clamp(1.35rem,2.4vw,2.2rem);font-weight:bold;flex-shrink:0}
 .lst{background:#d60000;color:#fff;font-size:clamp(.82rem,1.35vw,1.2rem);font-weight:bold;padding:2px 6px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.95rem,1.6vw,1.45rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{animation:pan 4.8s ease-in-out forwards}@keyframes pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--dx))}}
-.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e2436;padding:.2vh .15vw;border-radius:6px;line-height:1.15;border:1px solid #354160}
-.tn{font-size:clamp(.82rem,1.35vw,1.15rem);font-weight:bold;color:#eee;white-space:nowrap}
-.rem{font-size:clamp(.92rem,1.58vw,1.35rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.sb{display:inline-block;font-size:clamp(.95rem,1.58vw,1.42rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{animation:pan 8s linear infinite}@keyframes pan{0%,18%{transform:translateX(0);opacity:1}82%,92%{transform:translateX(var(--dx));opacity:1}95%{transform:translateX(var(--dx));opacity:0}96%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.15}
+.tn{font-size:clamp(.85rem,1.4vw,1.2rem);font-weight:bold;color:#fff;white-space:nowrap}
+.rem{font-size:clamp(.9rem,1.55vw,1.32rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#0d1018;border-top:2px solid #f58220;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 28s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer.alert{background:#7a0000;border-top:2px solid #ff4444}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 25s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
 <header id="hd">
   <div class="st">
-    <div class="sh-logo"><span style="font-size:.6rem;color:#f58220">JR</span><span style="font-size:.95rem">新幹線</span></div>
+    <div class="sh"><span style="font-size:.58rem">JR</span><span style="font-size:1.05rem">新幹線</span></div>
     <div>
-      <div><span class="nm" id="stnm">東京駅</span><span class="db" id="dia">標準ダイヤ</span><span class="fx" id="fxb">内蔵時刻表</span><span class="sp" id="spb">音声OFF</span><span class="lg" id="lgb">JP</span></div>
-      <div class="dr" id="stdr">▲ 東海道・山陽新幹線（名古屋・新大阪・広島・博多方面 ／ 14〜19番線）</div>
+      <div><span class="nm" id="stnm">東京駅（新幹線）</span><span class="db" id="dia">毎日運転</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
+      <div class="dr" id="stdr">▼ 東海道・山陽新幹線 14〜19番線（名古屋・新大阪・広島・博多方面）</div>
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
 <main id="bd"></main>
-<footer id="ft"><div class="tc" id="tkr">東海道・山陽新幹線（東京駅発・標準パターンダイヤ内蔵）を表示しています。各列車の行をタップすると停車駅・のりばを音声でご案内します。上のヘッダーをタップすると全画面表示と自動音声案内（ON／OFF）を切り替えられます。</div></footer>
+<footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
+const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4);
 const LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
-const HDR_NM=new Array("東京駅（新幹線）","Tokyo Sta. (Shinkansen)","東京站（新幹線）","东京站（新干线）","도쿄역 (신칸센)");
+const HDR_NM=new Array("東京駅（新幹線）","Tokyo (Shinkansen)","東京站（新幹線）","东京站（新干线）","도쿄역 (신칸센)");
 const HDR_DR=new Array(
-  "▲ 東海道・山陽新幹線（名古屋・新大阪・広島・博多方面 ／ 14〜19番線）",
-  "▲ Tokaido & Sanyo Shinkansen (For Nagoya, Shin-Osaka, Hiroshima & Hakata)",
-  "▲ 東海道・山陽新幹線（往 名古屋・新大阪・廣島・博多方向 ／ 14〜19號月台）",
-  "▲ 东海道・山阳新干线（往 名古屋・新大阪・广岛・博多方向 ／ 14〜19号站台）",
-  "▲ 도카이도·산요 신칸센 (나고야·신오사카·히로시마·하카타 방면 / 14~19번선)"
+  "▼ 東海道・山陽新幹線 14〜19番線（名古屋・新大阪・広島・博多方面）",
+  "▼ Tokaido & Sanyo Shinkansen Tracks 14-19 (For Nagoya, Shin-Osaka, Hiroshima & Hakata)",
+  "▼ 東海道・山陽新幹線 14〜19號月台（往 名古屋・新大阪・廣島・博多方向）",
+  "▼ 东海道・山阳新干线 14〜19号站台（往 名古屋・新大阪・广岛・博多方向）",
+  "▼ 도카이도·산요 신칸센 14~19번선 (나고야·신오사카·히로시마·하카타 방면)"
 );
-const DIA_LBL=new Array("標準ダイヤ","Timetable","標準時刻表","标准时刻表","표준 시간표");
-const FX_LBL=new Array("内蔵データ","Built-in","內建資料","内置数据","내장 데이터");
+const DIA_ALL=new Array("毎日運転","Daily","每日行駛","每日开行","매일 운행");
+const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
 const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
-const ORDS=new Array(
-  new Array("先発","次発","次々発","4本目","5本目"),
-  new Array("1st","2nd","3rd","4th","5th"),
-  new Array("首班","次班","第3班","第4班","第5班"),
-  new Array("首班","次班","第3班","第4班","第5班"),
-  new Array("선발","차발","차차발","4번째","5번째")
-);
-const SP_ORD_PREFIX=new Array("次のしんかんせんは、","その次のしんかんせんは、","3本目のしんかんせんは、","4本目のしんかんせんは、","5本目のしんかんせんは、");
 const AP_MSG=new Array("★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다");
 
 const TP={
-  NOZOMI:{c:"t-nz",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ"},
-  HIKARI:{c:"t-hk",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり"},
-  KODAMA:{c:"t-kd",t:new Array("こだま","KODAMA","回聲號","回声号","고다마"),yomi:"こだま"}
+  NOZOMI:{c:"t-nozomi",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ",n:new Array("停車駅：品川・新横浜・名古屋・京都・新大阪（自由席 1〜3号車）","Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto, Shin-Osaka... (Non-Reserved: Cars 1-3)","停靠站：品川・新橫濱・名古屋・京都・新大阪（自由席 1〜3號車）","停靠站：品川・新横滨・名古屋・京都・新大阪（自由席 1〜3号车）","정차역: 시나가와·신요코하마·나고야·교토·신오사카 (자유석 1~3호차)"),sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさかです。自由席は、1号車から3号車です。"},
+  HIKARI:{c:"t-hikari",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり",n:new Array("停車駅：品川・新横浜・小田原/静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪","Stops: Shinagawa, Shin-Yokohama, Shizuoka/Hamamatsu, Nagoya, Kyoto, Shin-Osaka","停靠站：品川・新橫濱・靜岡・濱松・名古屋・岐阜羽島・米原・京都・新大阪","停靠站：品川・新横滨・静冈・滨松・名古屋・岐阜羽岛・米原・京都・新大阪","정차역: 시나가와·신요코하마·시즈오카·하마마쓰·나고야·교토·신오사카"),sp:"自由席は、1号車から5号車です。"},
+  KODAMA:{c:"t-kodama",t:new Array("こだま","KODAMA","回聲號","回声号","고다마"),yomi:"こだま",n:new Array("終点まで各駅に停まります（自由席 1〜6号車・13〜15号車）","Stops at all stations (Non-Reserved: Cars 1-6, 13-15)","終點前各站停車（自由席 1〜6號車・13〜15號車）","终点前各站停车（自由席 1〜6号车・13〜15号车）","종점까지 각역 정차 (자유석 1~6호차·13~15호차)"),sp:"終点まで各駅に停まります。自由席は、1号車から6号車と、13号車から15号車です。"}
 };
 
 const DS={
   Hakata:new Array("博　多","Hakata","博多","博多","하카타"),
   Hiroshima:new Array("広　島","Hiroshima","廣島","广岛","히로시마"),
   Okayama:new Array("岡　山","Okayama","岡山","岡山","오카야마"),
+  Himeji:new Array("姫　路","Himeji","姬路","姬路","히메지"),
   ShinOsaka:new Array("新大阪","Shin-Osaka","新大阪","新大阪","신오사카"),
   Nagoya:new Array("名古屋","Nagoya","名古屋","名古屋","나고야"),
-  Hamamatsu:new Array("浜　松","Hamamatsu","濱松","浜松","하마마쓰"),
-  Shizuoka:new Array("静　岡","Shizuoka","靜岡","静岡","시즈오카"),
+  Hamamatsu:new Array("浜　松","Hamamatsu","濱松","滨松","하마마쓰"),
+  Shizuoka:new Array("静　岡","Shizuoka","靜岡","静冈","시즈오카"),
   Mishima:new Array("三　島","Mishima","三島","三岛","미시마")
 };
-const YOMI={"博多":"はかた","広島":"ひろしま","岡山":"おかやま","新大阪":"しんおおさか","名古屋":"なごや","浜松":"はままつ","静岡":"しずおか","三島":"みしま"};
 
-const STOPS={
-  NZ_HKT:{
-    txt:new Array(
-      "停車駅：品川・新横浜・名古屋・京都・新大阪・新神戸・岡山・広島・小倉",
-      "Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto, Shin-Osaka, Shin-Kobe, Okayama, Hiroshima, Kokura",
-      "停靠站：品川・新橫濱・名古屋・京都・新大阪・新神戶・岡山・廣島・小倉",
-      "停靠站：品川・新横滨・名古屋・京都・新大阪・新神户・岡山・广岛・小仓",
-      "정차역: 시나가와·신요코하마·나고야·교토·신오사카·신고베·오카야마·히로시마·고쿠라"
-    ),
-    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさか、しんこうべ、おかやま、ひろしま、こくらです。"
-  },
-  NZ_HRS:{
-    txt:new Array(
-      "停車駅：品川・新横浜・名古屋・京都・新大阪・新神戸・姫路・岡山・福山",
-      "Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto, Shin-Osaka, Shin-Kobe, Himeji, Okayama, Fukuyama",
-      "停靠站：品川・新橫濱・名古屋・京都・新大阪・新神戶・姬路・岡山・福山",
-      "停靠站：品川・新横滨・名古屋・京都・新大阪・新神户・姬路・岡山・福山",
-      "정차역: 시나가와·신요코하마·나고야·교토·신오사카·신고베·히메지·오카야마·후쿠야마"
-    ),
-    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさか、しんこうべ、ひめじ、おかやま、ふくやまです。"
-  },
-  NZ_OSA:{
-    txt:new Array(
-      "停車駅：品川・新横浜・名古屋・京都",
-      "Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto",
-      "停靠站：品川・新橫濱・名古屋・京都",
-      "停靠站：品川・新横滨・名古屋・京都",
-      "정차역: 시나가와·신요코하마·나고야·교토"
-    ),
-    sp:"停車駅は、しながわ、しんよこはま、なごや、きょうとです。"
-  },
-  HK_OKY:{
-    txt:new Array(
-      "停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪・新神戸・西明石・姫路・相生",
-      "Stops: Shinagawa, Shin-Yokohama, Odawara, Nagoya, Gifu-Hashima, Maibara, Kyoto, Shin-Osaka, Himeji",
-      "停靠站：品川・新橫濱・小田原・名古屋・岐阜羽島・米原・京都・新大阪・新神戶・姬路",
-      "停靠站：品川・新横滨・小田原・名古屋・岐阜羽岛・米原・京都・新大阪・新神户・姬路",
-      "정차역: 시나가와·신요코하마·오다와라·나고야·기후하시마·마이바라·교토·신오사카·히메지"
-    ),
-    sp:"停車駅は、しながわ、しんよこはま、おだわら、なごや、ぎふはしま、まいばら、きょうと、しんおおさか、しんこうべ、にしあかし、ひめじ、あいおいです。"
-  },
-  HK_OSA:{
-    txt:new Array(
-      "停車駅：品川・新横浜・静岡・浜松・名古屋・京都",
-      "Stops: Shinagawa, Shin-Yokohama, Shizuoka, Hamamatsu, Nagoya, Kyoto",
-      "停靠站：品川・新橫濱・靜岡・濱松・名古屋・京都",
-      "停靠站：品川・新横滨・静岡・浜松・名古屋・京都",
-      "정차역: 시나가와·신요코하마·시즈오카·하마마쓰·나고야·교토"
-    ),
-    sp:"停車駅は、しながわ、しんよこはま、しずおか、はままつ、なごや、きょうとです。"
-  },
-  KD_ALL:{
-    txt:new Array(
-      "各駅に停車します（品川・新横浜・小田原・熱海・三島・新富士・静岡・掛川・浜松・豊橋・三河安城・名古屋・京都方面）",
-      "Stops at all stations (Shinagawa, Shin-Yokohama, Odawara, Atami, Mishima, Shizuoka, Hamamatsu, Toyohashi...)",
-      "各站停車（品川・新橫濱・小田原・熱海・三島・新富士・靜岡・掛川・濱松・豐橋・名古屋方向）",
-      "各站停车（品川・新横滨・小田原・热海・三岛・新富士・静岡・挂川・浜松・丰桥・名古屋方向）",
-      "각역 정차 (시나가와·신요코하마·오다와라·아타미·미시마·시즈오카·하마마쓰·도요하시·나고야 방면)"
-    ),
-    sp:"しゅうてんまで各駅に停まります。"
-  }
+const YOMI={
+  "博多":"はかた","広島":"ひろしま","岡山":"おかやま","姫路":"ひめじ",
+  "新大阪":"しんおおさか","名古屋":"なごや","浜松":"はままつ","静岡":"しずおか","三島":"みしま"
 };
 
-let timetable=new Array(),voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastRenderSig="";
+const RAW_TIMETABLE=[
+  {t:"06:00",tp:"NOZOMI",no:1,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多へ先着）"},
+  {t:"06:09",tp:"NOZOMI",no:201,d:"ShinOsaka",p:"17",ex:""},
+  {t:"06:15",tp:"NOZOMI",no:3,d:"Hakata",p:"19",ex:"山陽新幹線直通（岡山・広島・小倉・博多方面）"},
+  {t:"06:21",tp:"HIKARI",no:501,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"06:30",tp:"NOZOMI",no:5,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"06:33",tp:"KODAMA",no:701,d:"ShinOsaka",p:"15",ex:"各駅停車（新富士・掛川・三河安城などへはこちら）"},
+  {t:"06:42",tp:"NOZOMI",no:7,d:"Hakata",p:"17",ex:"山陽新幹線直通（姫路・岡山・広島・小倉・博多方面）"},
+  {t:"06:51",tp:"NOZOMI",no:9,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・徳山・小倉・博多方面）"},
+  {t:"06:57",tp:"KODAMA",no:703,d:"Nagoya",p:"14",ex:"各駅停車（熱海・三島・新富士・掛川・豊橋方面）"},
+  {t:"07:00",tp:"NOZOMI",no:11,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"07:03",tp:"HIKARI",no:503,d:"Okayama",p:"16",ex:"山陽新幹線直通（小田原・静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"07:12",tp:"NOZOMI",no:203,d:"ShinOsaka",p:"17",ex:""},
+  {t:"07:21",tp:"NOZOMI",no:13,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"07:27",tp:"KODAMA",no:705,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"07:33",tp:"HIKARI",no:505,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"07:42",tp:"NOZOMI",no:15,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"07:51",tp:"NOZOMI",no:75,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"07:57",tp:"KODAMA",no:707,d:"Nagoya",p:"14",ex:"各駅停車（熱海・三島・静岡・浜松方面）"},
+  {t:"08:00",tp:"NOZOMI",no:17,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"08:03",tp:"HIKARI",no:507,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・西明石・姫路・岡山）"},
+  {t:"08:12",tp:"NOZOMI",no:207,d:"ShinOsaka",p:"18",ex:""},
+  {t:"08:21",tp:"NOZOMI",no:19,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"08:27",tp:"KODAMA",no:709,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"08:33",tp:"HIKARI",no:509,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"08:42",tp:"NOZOMI",no:21,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・姫路・岡山・広島・小倉・博多方面）"},
+  {t:"08:51",tp:"NOZOMI",no:77,d:"Hiroshima",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"08:57",tp:"KODAMA",no:711,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"09:00",tp:"NOZOMI",no:23,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"09:03",tp:"HIKARI",no:511,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"09:12",tp:"NOZOMI",no:211,d:"ShinOsaka",p:"19",ex:""},
+  {t:"09:21",tp:"NOZOMI",no:25,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"09:27",tp:"KODAMA",no:713,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"09:33",tp:"HIKARI",no:513,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"09:42",tp:"NOZOMI",no:27,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・広島・徳山・小倉・博多方面）"},
+  {t:"09:51",tp:"NOZOMI",no:79,d:"Hiroshima",p:"19",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"09:57",tp:"KODAMA",no:715,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"10:00",tp:"NOZOMI",no:29,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"10:03",tp:"HIKARI",no:515,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"10:12",tp:"NOZOMI",no:215,d:"ShinOsaka",p:"17",ex:""},
+  {t:"10:21",tp:"NOZOMI",no:31,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"10:27",tp:"KODAMA",no:717,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"10:33",tp:"HIKARI",no:517,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"10:42",tp:"NOZOMI",no:33,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・姫路・岡山・広島・小倉・博多方面）"},
+  {t:"10:51",tp:"NOZOMI",no:81,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"10:57",tp:"KODAMA",no:719,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"11:00",tp:"NOZOMI",no:35,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"11:03",tp:"HIKARI",no:519,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・西明石・姫路・岡山）"},
+  {t:"11:12",tp:"NOZOMI",no:219,d:"ShinOsaka",p:"18",ex:""},
+  {t:"11:21",tp:"NOZOMI",no:37,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"11:27",tp:"KODAMA",no:721,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"11:33",tp:"HIKARI",no:521,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"11:42",tp:"NOZOMI",no:39,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・徳山・小倉・博多方面）"},
+  {t:"11:51",tp:"NOZOMI",no:83,d:"Hiroshima",p:"18",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"11:57",tp:"KODAMA",no:723,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"12:00",tp:"NOZOMI",no:41,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"12:03",tp:"HIKARI",no:523,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"12:12",tp:"NOZOMI",no:223,d:"ShinOsaka",p:"19",ex:""},
+  {t:"12:21",tp:"NOZOMI",no:43,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"12:27",tp:"KODAMA",no:725,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"12:33",tp:"HIKARI",no:525,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"12:42",tp:"NOZOMI",no:45,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・姫路・岡山・広島・小倉・博多方面）"},
+  {t:"12:51",tp:"NOZOMI",no:85,d:"Hiroshima",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"12:57",tp:"KODAMA",no:727,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"13:00",tp:"NOZOMI",no:47,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"13:03",tp:"HIKARI",no:527,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・西明石・姫路・岡山）"},
+  {t:"13:12",tp:"NOZOMI",no:227,d:"ShinOsaka",p:"17",ex:""},
+  {t:"13:21",tp:"NOZOMI",no:49,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"13:27",tp:"KODAMA",no:729,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"13:33",tp:"HIKARI",no:529,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"13:42",tp:"NOZOMI",no:51,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・徳山・小倉・博多方面）"},
+  {t:"13:51",tp:"NOZOMI",no:87,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"13:57",tp:"KODAMA",no:731,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"14:00",tp:"NOZOMI",no:53,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"14:03",tp:"HIKARI",no:531,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"14:12",tp:"NOZOMI",no:231,d:"ShinOsaka",p:"18",ex:""},
+  {t:"14:21",tp:"NOZOMI",no:55,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"14:27",tp:"KODAMA",no:733,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"14:33",tp:"HIKARI",no:533,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"14:42",tp:"NOZOMI",no:57,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・姫路・岡山・広島・小倉・博多方面）"},
+  {t:"14:51",tp:"NOZOMI",no:89,d:"Hiroshima",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"14:57",tp:"KODAMA",no:735,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"15:00",tp:"NOZOMI",no:59,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"15:03",tp:"HIKARI",no:535,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・西明石・姫路・岡山）"},
+  {t:"15:12",tp:"NOZOMI",no:235,d:"ShinOsaka",p:"19",ex:""},
+  {t:"15:21",tp:"NOZOMI",no:61,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"15:27",tp:"KODAMA",no:737,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"15:33",tp:"HIKARI",no:537,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"15:42",tp:"NOZOMI",no:63,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・広島・徳山・小倉・博多方面）"},
+  {t:"15:51",tp:"NOZOMI",no:91,d:"Hiroshima",p:"19",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"15:57",tp:"KODAMA",no:739,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"16:00",tp:"NOZOMI",no:65,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"16:03",tp:"HIKARI",no:539,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・姫路・岡山）"},
+  {t:"16:12",tp:"NOZOMI",no:239,d:"ShinOsaka",p:"17",ex:""},
+  {t:"16:21",tp:"NOZOMI",no:67,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・新山口・小倉・博多方面）"},
+  {t:"16:27",tp:"KODAMA",no:741,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"16:33",tp:"HIKARI",no:541,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"16:42",tp:"NOZOMI",no:69,d:"Hakata",p:"18",ex:"山陽新幹線直通（新神戸・姫路・岡山・広島・小倉・博多方面）"},
+  {t:"16:51",tp:"NOZOMI",no:93,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"16:57",tp:"KODAMA",no:743,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"17:00",tp:"NOZOMI",no:71,d:"Hakata",p:"19",ex:"山陽新幹線直通（新神戸・岡山・広島・小倉・博多方面）"},
+  {t:"17:03",tp:"HIKARI",no:543,d:"Okayama",p:"16",ex:"山陽新幹線直通（静岡・浜松・名古屋・京都・新大阪・新神戸・西明石・姫路・岡山）"},
+  {t:"17:12",tp:"NOZOMI",no:243,d:"ShinOsaka",p:"18",ex:""},
+  {t:"17:21",tp:"NOZOMI",no:73,d:"Hakata",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島・小倉・博多方面）"},
+  {t:"17:27",tp:"KODAMA",no:745,d:"ShinOsaka",p:"15",ex:"各駅停車"},
+  {t:"17:33",tp:"HIKARI",no:545,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"17:42",tp:"NOZOMI",no:95,d:"Hiroshima",p:"19",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"17:51",tp:"NOZOMI",no:245,d:"ShinOsaka",p:"18",ex:""},
+  {t:"17:57",tp:"KODAMA",no:747,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"18:00",tp:"NOZOMI",no:97,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・姫路・岡山・福山・広島方面）"},
+  {t:"18:03",tp:"HIKARI",no:547,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"18:12",tp:"NOZOMI",no:247,d:"ShinOsaka",p:"19",ex:""},
+  {t:"18:21",tp:"NOZOMI",no:99,d:"Hiroshima",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"18:27",tp:"KODAMA",no:749,d:"Nagoya",p:"15",ex:"各駅停車"},
+  {t:"18:33",tp:"HIKARI",no:549,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"18:42",tp:"NOZOMI",no:101,d:"Hiroshima",p:"17",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"18:51",tp:"NOZOMI",no:249,d:"ShinOsaka",p:"19",ex:""},
+  {t:"18:57",tp:"KODAMA",no:751,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"19:00",tp:"NOZOMI",no:103,d:"Hiroshima",p:"18",ex:"山陽新幹線直通（新神戸・岡山・福山・広島方面）"},
+  {t:"19:03",tp:"HIKARI",no:551,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"19:12",tp:"NOZOMI",no:251,d:"ShinOsaka",p:"17",ex:""},
+  {t:"19:21",tp:"NOZOMI",no:105,d:"Okayama",p:"19",ex:"山陽新幹線直通（新神戸・姫路・岡山方面）"},
+  {t:"19:27",tp:"KODAMA",no:753,d:"Nagoya",p:"15",ex:"各駅停車"},
+  {t:"19:33",tp:"HIKARI",no:553,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"19:42",tp:"NOZOMI",no:107,d:"Okayama",p:"18",ex:"山陽新幹線直通（新神戸・姫路・岡山方面）"},
+  {t:"19:51",tp:"NOZOMI",no:253,d:"ShinOsaka",p:"17",ex:""},
+  {t:"19:57",tp:"KODAMA",no:755,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"20:00",tp:"NOZOMI",no:109,d:"Himeji",p:"19",ex:"山陽新幹線直通（新神戸・西明石・姫路方面）"},
+  {t:"20:03",tp:"HIKARI",no:555,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・小田原・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"20:12",tp:"NOZOMI",no:255,d:"ShinOsaka",p:"18",ex:""},
+  {t:"20:21",tp:"NOZOMI",no:257,d:"ShinOsaka",p:"17",ex:""},
+  {t:"20:27",tp:"KODAMA",no:757,d:"Hamamatsu",p:"15",ex:"各駅停車（熱海・三島・静岡・掛川・浜松方面）"},
+  {t:"20:33",tp:"HIKARI",no:557,d:"ShinOsaka",p:"16",ex:"停車駅：品川・新横浜・豊橋・名古屋・岐阜羽島・米原・京都・新大阪"},
+  {t:"20:42",tp:"NOZOMI",no:259,d:"ShinOsaka",p:"19",ex:""},
+  {t:"20:51",tp:"NOZOMI",no:261,d:"ShinOsaka",p:"18",ex:""},
+  {t:"20:57",tp:"KODAMA",no:759,d:"Nagoya",p:"14",ex:"各駅停車"},
+  {t:"21:00",tp:"NOZOMI",no:263,d:"ShinOsaka",p:"17",ex:""},
+  {t:"21:03",tp:"HIKARI",no:559,d:"Nagoya",p:"16",ex:"停車駅：品川・新横浜・静岡・浜松・名古屋"},
+  {t:"21:12",tp:"NOZOMI",no:265,d:"ShinOsaka",p:"19",ex:""},
+  {t:"21:24",tp:"NOZOMI",no:267,d:"ShinOsaka",p:"18",ex:"新大阪行き最終のぞみ"},
+  {t:"21:30",tp:"KODAMA",no:761,d:"Nagoya",p:"15",ex:"名古屋行き最終こだま"},
+  {t:"21:48",tp:"HIKARI",no:561,d:"Nagoya",p:"16",ex:"名古屋行き最終ひかり"},
+  {t:"22:00",tp:"NOZOMI",no:269,d:"Nagoya",p:"19",ex:"名古屋行き最終のぞみ"},
+  {t:"22:18",tp:"KODAMA",no:763,d:"Hamamatsu",p:"15",ex:"浜松行き最終こだま"},
+  {t:"22:30",tp:"KODAMA",no:765,d:"Shizuoka",p:"14",ex:"静岡行き最終こだま"},
+  {t:"22:48",tp:"KODAMA",no:767,d:"Mishima",p:"15",ex:"三島行き最終こだま（東海道新幹線 最終電車）"}
+];
+
+let timetable=new Array(),voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
+let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
 
-function buildSchedule(){
-  const list=new Array();
-  let nzMain=1,nzRinji=201,hkOky=501,hkOsa=631,kdOsa=701,kdNgy=801;
-
-  function addTrain(h,m,tpKey,num,destKey,plat,stopKey){
-    const t=p(h)+":"+p(m);
-    const sm=h*60+m;
-    const tp=TP[tpKey];
-    const dArr=DS[destKey];
-    list.push({
-      t:t,sm:sm,tpKey:tpKey,num:num,destKey:destKey,
-      c:tp.c,tArr:tp.t,yomi:tp.yomi,dArr:dArr,p:String(plat),
-      stop:STOPS[stopKey],isLast:false,lastTxt:null,lastSp:""
-    });
-  }
-
-  for(let h=6;h<=22;h++){
-    if(h===6){
-      addTrain(6,0,"NOZOMI",nzMain++,"Hakata",19,"NZ_HKT");
-      addTrain(6,9,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(6,15,"NOZOMI",nzMain++,"Hakata",17,"NZ_HKT");
-      addTrain(6,21,"NOZOMI",nzMain++,"Hiroshima",16,"NZ_HRS");
-      addTrain(6,30,"NOZOMI",nzMain++,"Hakata",19,"NZ_HKT");
-      addTrain(6,33,"HIKARI",hkOky++,"Okayama",15,"HK_OKY");
-      addTrain(6,42,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(6,51,"NOZOMI",nzMain++,"Hakata",17,"NZ_HKT");
-      addTrain(6,57,"KODAMA",kdOsa++,"ShinOsaka",14,"KD_ALL");
-    }else if(h>=7&&h<=18){
-      addTrain(h,0,"NOZOMI",nzMain++,"Hakata",19,"NZ_HKT");
-      addTrain(h,3,"HIKARI",hkOky++,"Okayama",15,"HK_OKY");
-      addTrain(h,12,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(h,21,"NOZOMI",nzMain++,"Hiroshima",17,"NZ_HRS");
-      addTrain(h,27,"KODAMA",kdNgy++,"Nagoya",14,"KD_ALL");
-      addTrain(h,30,"NOZOMI",nzMain++,"Hakata",19,"NZ_HKT");
-      addTrain(h,33,"HIKARI",hkOsa++,"ShinOsaka",16,"HK_OSA");
-      addTrain(h,42,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(h,51,"NOZOMI",nzMain++,"Hakata",17,"NZ_HKT");
-      addTrain(h,57,"KODAMA",kdOsa++,"ShinOsaka",14,"KD_ALL");
-    }else if(h===19){
-      addTrain(19,0,"NOZOMI",nzMain++,"Hiroshima",19,"NZ_HRS");
-      addTrain(19,3,"HIKARI",hkOky++,"Okayama",15,"HK_OKY");
-      addTrain(19,12,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(19,21,"NOZOMI",nzRinji++,"ShinOsaka",17,"NZ_OSA");
-      addTrain(19,27,"KODAMA",kdNgy++,"Nagoya",14,"KD_ALL");
-      addTrain(19,30,"NOZOMI",nzMain++,"Okayama",19,"NZ_HRS");
-      addTrain(19,33,"HIKARI",hkOsa++,"ShinOsaka",16,"HK_OSA");
-      addTrain(19,42,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(19,51,"NOZOMI",nzRinji++,"ShinOsaka",17,"NZ_OSA");
-      addTrain(19,57,"KODAMA",kdNgy++,"Nagoya",14,"KD_ALL");
-    }else if(h===20){
-      addTrain(20,0,"NOZOMI",nzRinji++,"ShinOsaka",19,"NZ_OSA");
-      addTrain(20,3,"HIKARI",hkOsa++,"ShinOsaka",15,"HK_OSA");
-      addTrain(20,12,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(20,24,"NOZOMI",nzRinji++,"ShinOsaka",17,"NZ_OSA");
-      addTrain(20,33,"HIKARI",hkOsa++,"Nagoya",16,"HK_OSA");
-      addTrain(20,42,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(20,57,"KODAMA",kdNgy++,"Nagoya",14,"KD_ALL");
-    }else if(h===21){
-      addTrain(21,0,"NOZOMI",nzRinji++,"ShinOsaka",19,"NZ_OSA");
-      addTrain(21,15,"NOZOMI",nzRinji++,"ShinOsaka",18,"NZ_OSA");
-      addTrain(21,24,"NOZOMI",265,"ShinOsaka",17,"NZ_OSA");
-      addTrain(21,30,"HIKARI",667,"Nagoya",16,"HK_OSA");
-      addTrain(21,48,"KODAMA",815,"Hamamatsu",14,"KD_ALL");
-    }else if(h===22){
-      addTrain(22,0,"HIKARI",669,"Nagoya",16,"HK_OSA");
-      addTrain(22,18,"KODAMA",817,"Shizuoka",15,"KD_ALL");
-      addTrain(22,45,"KODAMA",819,"Mishima",14,"KD_ALL");
-    }
-  }
-
-  let lastByDest={};
-  list.forEach(function(tr){
-    if(tr.sm>(lastByDest[tr.destKey]||0))lastByDest[tr.destKey]=tr.sm;
-  });
-  list.forEach(function(tr){
-    if(tr.sm===lastByDest[tr.destKey]){
-      tr.isLast=true;
-      const dClean=nthOf(tr.dArr,0).replace(/\s+/g,"");
-      const rDest=YOMI[dClean]||dClean;
-      if(tr.destKey==="Mishima"){
-        tr.lastTxt=new Array("東海道新幹線 最終","Last Shinkansen of the Day","東海道新幹線 末班車","东海道新干线 末班车","도카이도 신칸센 막차");
-        tr.lastSp="本日の、とうかいどう、しんかんせん、最終列車です。";
-      }else{
-        tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
-        tr.lastSp=rDest+"行きの、最終列車です。";
-      }
-    }
-  });
-  return list;
+function showControls(){
+  const c=document.getElementById("ctrls");
+  if(c)c.className="ctrls";
+  if(hideTimer)clearTimeout(hideTimer);
+  hideTimer=setTimeout(function(){
+    const elC=document.getElementById("ctrls");
+    if(elC)elC.className="ctrls hide";
+  },6000);
 }
+showControls();
+document.addEventListener("touchstart",showControls,{passive:true});
+document.addEventListener("mousedown",showControls);
 
-timetable=buildSchedule();
+function refreshJaVoices(){
+  try{
+    if(!("speechSynthesis" in window))return;
+    const all=window.speechSynthesis.getVoices()||new Array();
+    const ja=all.filter(function(v){return /ja/i.test(v.lang||"");});
+    if(!ja.length)return;
+    const femaleRe=/Google 日本語|ja-jp-x-jab|ja-jp-x-htm|f00|Kyoko|Haruka|Nanami|Ayumi|Sayaka|O-Ren|Mizuki|female|woman|女/i;
+    const maleRe=/ja-jp-x-jac|ja-jp-x-jad|m00|Ichiro|Otoya|Keita|Takumi|Hattori|Naoki|male|man|男/i;
+    ja.sort(function(a,b){
+      const sa=femaleRe.test(a.name+a.voiceURI)?0:(maleRe.test(a.name+a.voiceURI)?2:1);
+      const sb=femaleRe.test(b.name+b.voiceURI)?0:(maleRe.test(b.name+b.voiceURI)?2:1);
+      return sa-sb;
+    });
+    jaVoicesList=ja;
+    if(selectedVoiceIdx>=jaVoicesList.length)selectedVoiceIdx=0;
+    const vcb=document.getElementById("vcb");
+    if(vcb)vcb.textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
+  }catch(e){}
+}
+if("speechSynthesis" in window){
+  refreshJaVoices();
+  window.speechSynthesis.onvoiceschanged=refreshJaVoices;
+}
 
 function trkLabel(plat,lang){
   if(lang===1)return "Track "+plat;
@@ -276,12 +308,81 @@ function formatRem(diffMin,lang){
   if(diffMin<=0)return nthOf(new Array("発車中","Departing","發車中","发车中","발차 중"),lang);
   return nthOf(new Array("あと"+diffMin+"分","in "+diffMin+"m","還有"+diffMin+"分","还有"+diffMin+"分",diffMin+"분 후"),lang);
 }
-function typeBadgeLabel(tr,lang){
-  const nm=nthOf(tr.tArr,lang);
-  if(lang===1)return nm+" "+tr.num;
-  if(lang===2||lang===3)return nm+" "+tr.num+"號";
-  if(lang===4)return nm+" "+tr.num+"호";
-  return nm+" "+tr.num+"号";
+
+function init(){
+  timetable=RAW_TIMETABLE.map(function(it){
+    const hm=it.t.split(":");
+    const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
+    const tpInfo=TP[it.tp];
+    const dArr=DS[it.d]||new Array(it.d,it.d,it.d,it.d,it.d);
+    return{
+      t:it.t,sm:h*60+m,tp:it.tp,no:it.no,dKey:it.d,
+      c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,
+      dArr:dArr,p:it.p,ex:it.ex,
+      stopArr:tpInfo.n,stopSp:tpInfo.sp,
+      isLast:false,lastTxt:null,lastSp:""
+    };
+  });
+  let lastByDest={},lastAll=0;
+  timetable.forEach(function(tr){
+    if(tr.sm>(lastByDest[tr.dKey]||0))lastByDest[tr.dKey]=tr.sm;
+    if(tr.sm>lastAll)lastAll=tr.sm;
+  });
+  timetable.forEach(function(tr){
+    const isDestLast=(tr.sm===lastByDest[tr.dKey]);
+    const isAllLast=(tr.sm===lastAll);
+    tr.isLast=(isDestLast||isAllLast);
+    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,"");
+    const rDest=YOMI[dClean]||dClean;
+    if(isAllLast){
+      tr.lastTxt=new Array("東海道新幹線 最終電車","Last Shinkansen of the Day","東海道新幹線 末班車","东海道新干线 末班车","도카이도 신칸센 막차");
+      tr.lastSp="本日の、とうかいどうしんかんせん、最終電車です。";
+    }else if(isDestLast){
+      tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
+      tr.lastSp=rDest+"行きの、最終電車です。";
+    }
+  });
+}
+
+const DEFAULT_TICKER="東海道・山陽新幹線 東京駅（14〜19番線 名古屋・新大阪・広島・博多方面）の発車案内を表示しています。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
+function setTicker(txt,isAlert){
+  if(txt===lastTickerTxt)return;
+  lastTickerTxt=txt;
+  const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");
+  ft.className=isAlert?"alert":"";
+  tkr.textContent=txt;
+}
+setTicker(DEFAULT_TICKER,false);
+
+function checkTrainInfo(){
+  Promise.all(HOSTS.map(function(h){
+    return fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
+  })).then(function(res){
+    const all=res.flat();
+    let alerts=new Array(),seenRw={};
+    all.forEach(function(info){
+      const rw=String(info["odpt:railway"]||"");
+      if(rw.indexOf("Shinkansen")===-1&&rw.indexOf("Tokaido")!==-1&&rw.indexOf("Sanyo")!==-1)return;
+      if(rw.indexOf("Shinkansen")===-1)return;
+      if(rw.indexOf("Tokaido")===-1&&rw.indexOf("Sanyo")===-1)return;
+      const rwKey=rw.split(":").pop();
+      if(seenRw[rwKey])return;
+      seenRw[rwKey]=true;
+      const label=(rwKey.indexOf("Sanyo")!==-1)?"山陽新幹線":"東海道新幹線";
+      const stObj=info["odpt:trainInformationStatus"];
+      const stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
+      const txObj=info["odpt:trainInformationText"];
+      const txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
+      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
+        alerts.push("【"+label+(stTxt?"："+stTxt:"")+"】"+txTxt);
+      }
+    });
+    if(alerts.length>0){
+      setTicker("⚠ 新幹線 運行情報 ⚠　"+alerts.join("　／　"),true);
+    }else{
+      setTicker("【運行情報：東海道新幹線・山陽新幹線は平常通り運転しています】　"+DEFAULT_TICKER,false);
+    }
+  }).catch(function(){});
 }
 
 function playChime(){
@@ -290,20 +391,20 @@ function playChime(){
     if(!Ctx)return;
     if(!audioCtx)audioCtx=new Ctx();
     if(audioCtx.state==="suspended")audioCtx.resume();
-    const notes=new Array(659.25,523.25);
+    const notes=new Array(523.25,659.25,783.99);
     notes.forEach(function(freq,idx){
       const osc=audioCtx.createOscillator();
       const gain=audioCtx.createGain();
       osc.type="sine";
       osc.frequency.value=freq;
-      const start=audioCtx.currentTime+(idx*0.42);
+      const start=audioCtx.currentTime+(idx*0.26);
       gain.gain.setValueAtTime(0.001,start);
       gain.gain.exponentialRampToValueAtTime(0.28,start+0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001,start+0.85);
+      gain.gain.exponentialRampToValueAtTime(0.0001,start+0.8);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(start);
-      osc.stop(start+0.9);
+      osc.stop(start+0.85);
     });
   }catch(e){}
 }
@@ -311,80 +412,96 @@ function speakParts(parts){
   playChime();
   try{
     if(!("speechSynthesis" in window))return;
+    if(!jaVoicesList.length)refreshJaVoices();
+    const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
     window.speechSynthesis.cancel();
     parts.forEach(function(txt,idx){
       if(!txt)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
       u.lang="ja-JP";
+      if(v)u.voice=v;
       u.volume=1.0;
-      u.rate=1.0;
-      u.pitch=1.0;
+      u.rate=0.91;
+      u.pitch=1.08;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
 }
+
 function buildAnnounceParts(tr,isApproaching,rowIdx){
   const hm=tr.t.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
   const readD=YOMI[cleanD]||cleanD;
+  const ordSp=nthOf(new Array("つぎの","そのつぎの","3本目の","4本目の","5本目の"),rowIdx||0);
   const prefix=isApproaching
-    ? ("まもなく、"+tr.p+"番線から、しんかんせんが発車いたします。")
-    : nthOf(SP_ORD_PREFIX,rowIdx||0);
-  const part1=prefix+h+"時"+m+"分発、"+tr.yomi+"、"+tr.num+"号、"+readD+"行き、"+tr.p+"番線です。";
-  return new Array(part1,tr.lastSp,tr.stop.sp);
+    ? ("まもなく、"+tr.p+"番線から、列車が発車いたします。")
+    : ("お待たせいたしました。"+ordSp+"、"+tr.p+"番線から発車いたします列車は、");
+  const part1=prefix+h+"時"+m+"分発、"+tr.yomi+"、"+tr.no+"号、"+readD+"行きです。";
+  return new Array(part1,tr.lastSp,tr.stopSp);
 }
 
 function draw(){
-  const n=new Date(),w=n.getDay();
+  const n=new Date(),w=n.getDay(),we=(w===0||w===6);
   const slot=Math.floor(n.getSeconds()/5)%6;
-  const lang=nthOf(LANG_SEQ,slot);
+  const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,slot);
   const wStr="日月火水木金土".charAt(w);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+wStr+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
   document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
   document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
-  document.getElementById("dia").textContent=nthOf(DIA_LBL,lang);
-  document.getElementById("fxb").textContent=nthOf(FX_LBL,lang);
-  document.getElementById("lgb").textContent=nthOf(LANG_TAG,lang);
+  const lgb=document.getElementById("lgb");
+  if(lockedLang>=0){
+    lgb.textContent="固定:"+nthOf(LANG_TAG,lockedLang);
+    lgb.className="lg lock";
+  }else{
+    lgb.textContent="AUTO:"+nthOf(LANG_TAG,lang);
+    lgb.className="lg";
+  }
 
-  const ha=n.getHours()<3?n.getHours()+24:n.getHours();
-  const cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
+  const d=document.getElementById("dia");
+  d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_ALL,lang);
+  d.style.color=d.style.borderColor=we?"#f66":"#ff8833";
+
+  const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
   const ls=timetable.filter(function(x){return x.sm>=cm}).slice(0,5),b=document.getElementById("bd");
   if(!ls.length){
-    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の東海道・山陽新幹線の運転は終了しました"));}
+    if(lastRenderSig!=="EMPTY"){lastRenderSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の東海道新幹線（東京駅発・下り）の運転は終了しました"));}
     return;
   }
   currentTop=nthOf(ls,0);
   const rowInfos=ls.map(function(tr,i){
     const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60);
-    const ap=diffSec<=90&&diffSec>=0;
+    const ap=diffSec<=120&&diffSec>=0;
     if(i===0&&ap&&voiceOn){
-      const key=tr.t+"_"+tr.num;
+      const key=tr.t+"_"+tr.tp+"_"+tr.no;
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
         speakParts(buildAnnounceParts(tr,true,0));
       }
     }
-    const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
-    const stopTxt=lastStr+nthOf(tr.stop.txt,lang);
-    return{tr:tr,ap:ap,txt:ap?nthOf(AP_MSG,lang):stopTxt,rem:formatRem(diffMin,lang)};
+    let segs=new Array();
+    if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
+    if(lang===0&&tr.ex)segs.push(tr.ex);
+    segs.push(nthOf(tr.stopArr,lang));
+    const infoTxt=segs.join(" ｜ ");
+    return{tr:tr,ap:ap,txt:ap?nthOf(AP_MSG,lang):infoTxt,rem:formatRem(diffMin,lang)};
   });
-  const sig=lang+"|"+rowInfos.map(function(x){return x.tr.t+"_"+x.tr.num+"_"+x.ap+"_"+x.txt+"_"+x.rem}).join("|");
+  const sig=lang+"|"+rowInfos.map(function(x){return x.tr.t+"_"+x.tr.no+"_"+x.ap+"_"+x.txt+"_"+x.rem}).join("|");
   if(sig===lastRenderSig)return;
   lastRenderSig=sig;
   b.innerHTML="";
-  const ordList=nthOf(ORDS,lang);
   rowInfos.forEach(function(info,i){
     const tr=info.tr,ap=info.ap;
     const r=el(i===0?"row top1":"row","");
     r.onclick=function(ev){
       ev.stopPropagation();
+      showControls();
       speakParts(buildAnnounceParts(tr,false,i));
     };
-    r.appendChild(el("ord",nthOf(ordList,i)));
-    r.appendChild(el("bg "+tr.c,typeBadgeLabel(tr,lang)));
+    const badgeLabel=nthOf(tr.lArr,lang)+" "+tr.no+(lang===0?"号":"");
+    r.appendChild(el("bg "+tr.c,badgeLabel));
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
     dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
@@ -399,13 +516,33 @@ function draw(){
     const over=sb.scrollWidth-sw.clientWidth;
     if(over>4){
       sb.style.setProperty("--dx","-"+(over+16)+"px");
-      sb.style.animationDuration=(lang===0?"9.5s":"5.5s");
+      const dur=Math.max(6.5,Math.min(13,Math.round((over+120)/42)));
+      sb.style.animationDuration=dur+"s";
       sb.className="sb scr";
     }
   });
 }
 
+document.getElementById("lgb").addEventListener("click",function(ev){
+  ev.stopPropagation();
+  showControls();
+  lockedLang=(lockedLang>=4)?-1:(lockedLang+1);
+  draw();
+});
+document.getElementById("vcb").addEventListener("click",function(ev){
+  ev.stopPropagation();
+  showControls();
+  refreshJaVoices();
+  if(jaVoicesList.length>0){
+    selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;
+    document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
+  }else{
+    document.getElementById("vcb").textContent="声:標準";
+  }
+  speakParts(new Array("東海道新幹線、東京駅、音声を切り替えました。"));
+});
 document.getElementById("hd").addEventListener("click",function(){
+  showControls();
   const root=document.documentElement;
   if(!document.fullscreenElement){
     if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
@@ -424,7 +561,8 @@ document.getElementById("hd").addEventListener("click",function(){
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
   }
 });
-draw();setInterval(draw,1000);
+init();draw();checkTrainInfo();
+setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
 </body>
 </html>
