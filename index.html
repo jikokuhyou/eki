@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・言語固定＆音声案内付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・オートハイド操作ボタン＆5言語音声付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -15,6 +15,8 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;dis
 .by{background:#c1a470}.bf{background:#9c5e31}
 .nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
 .db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #c1a470;color:#c1a470;margin-left:8px}
+.ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}
+.ctrls.hide{opacity:0;pointer-events:none}
 .sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px}
 .sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
 .vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#442233;border:1px solid #ff88bb;color:#ffccdd;margin-left:5px;font-weight:bold;cursor:pointer}
@@ -58,7 +60,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd by">Y03</div><div class="bd bf">F03</div>
     <div>
-      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:女性</span><span class="lg" id="lgb">AUTO:JP</span></div>
+      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:女性</span><span class="lg" id="lgb">AUTO:JP</span></span></div>
       <div class="dr" id="stdr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div>
     </div>
   </div>
@@ -121,11 +123,24 @@ const DS={
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
-let jaVoicesList=new Array(),selectedVoiceIdx=0,lockedLang=-1;
+let jaVoicesList=new Array(),selectedVoiceIdx=0,lockedLang=-1,hideTimer=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
+
+function showControls(){
+  const c=document.getElementById("ctrls");
+  if(c)c.className="ctrls";
+  if(hideTimer)clearTimeout(hideTimer);
+  hideTimer=setTimeout(function(){
+    const elC=document.getElementById("ctrls");
+    if(elC)elC.className="ctrls hide";
+  },6000);
+}
+showControls();
+document.addEventListener("touchstart",showControls,{passive:true});
+document.addEventListener("mousedown",showControls);
 
 function refreshJaVoices(){
   try{
@@ -187,7 +202,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="各列車の行をタップすると詳細案内をお知らせします。ヘッダーの「AUTO:JP」ボタンをタップすると表示言語を固定・切替できます。";
+const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -450,10 +465,11 @@ function draw(){
     const r=el(i===0?"row top1":"row","");
     r.onclick=function(ev){
       ev.stopPropagation();
+      showControls();
       speakParts(buildAnnounceParts(tr,false,fullList,i));
     };
     r.appendChild(el("ord",nthOf(ordList,i)));
-    r.appendChild(el("bg "+tr.c,nthOf(tr.rtArr,lang)));
+    r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
     r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
@@ -476,11 +492,13 @@ function draw(){
 }
 document.getElementById("lgb").addEventListener("click",function(ev){
   ev.stopPropagation();
+  showControls();
   lockedLang=(lockedLang>=4)?-1:(lockedLang+1);
   draw();
 });
 document.getElementById("vcb").addEventListener("click",function(ev){
   ev.stopPropagation();
+  showControls();
   refreshJaVoices();
   if(jaVoicesList.length>0){
     selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;
@@ -491,6 +509,7 @@ document.getElementById("vcb").addEventListener("click",function(ev){
   speakParts(new Array("1番線、音声を切り替えました。"));
 });
 document.getElementById("hd").addEventListener("click",function(){
+  showControls();
   const root=document.documentElement;
   if(!document.fullscreenElement){
     if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
