@@ -27,7 +27,7 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;dis
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.8vw 16vw 13.5vw 1fr 9.6vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0;cursor:pointer;transition:background .15s}
+.row{flex:1;display:grid;grid-template-columns:6.8vw 16vw 13.5vw 1fr 10.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
@@ -43,9 +43,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(1.02rem,1.75vw,1.6rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{animation:pan 10s linear infinite}@keyframes pan{0%,15%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
-.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.15}
-.tn{font-size:clamp(.85rem,1.4vw,1.2rem);font-weight:bold;color:#ddd;white-space:nowrap}
-.rem{font-size:clamp(.92rem,1.58vw,1.35rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.12}
+.tn{font-size:clamp(.82rem,1.32vw,1.12rem);font-weight:bold;color:#ddd;white-space:nowrap}
+.cr{font-size:clamp(.72rem,1.12vw,.96rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0;white-space:nowrap}
+.rem{font-size:clamp(.88rem,1.48vw,1.28rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
 footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
@@ -510,7 +511,6 @@ function draw(){
     const egk=calcHigashiKoenji(tr,we,wkMin),stopDisp=getStopTimeDisplay(tr,cached,lang);
     let segs=[];
     if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
-    segs.push(carsLabel(cars,lang));
     if(egk){
       if(egk.usedExp){
         const expName=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",expEn=egk.usedExp.tp==="CommuterExpress"?"Com.Exp":"Exp",expKr=egk.usedExp.tp==="CommuterExpress"?"통근급행":"급행";
@@ -544,10 +544,10 @@ function draw(){
     }
     if(stopDisp)segs.push(stopDisp);
     else if(!egk)segs.push(nthOf(tr.nArr,lang));
-    return{tr:tr,ap:ap,egk:egk,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
+    return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
   });
 
-  const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+(x.egk?x.egk.egkTm:"")).join("|");
+  const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars+"_"+(x.egk?x.egk.egkTm:"")).join("|");
   const ordList=nthOf(ORDS,lang);
 
   if(structSig!==lastStructSig){
@@ -567,6 +567,7 @@ function draw(){
       sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
       const tw=el("tk","");
       tw.appendChild(el("tn",trkLabel(tr.p,lang)));
+      tw.appendChild(el("cr",carsLabel(info.cars,lang)));
       tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
       r.appendChild(tw);b.appendChild(r);
       updateScrollMetric(sb,sw);
@@ -584,6 +585,7 @@ function draw(){
       const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
       if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
       const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
+      const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
       const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
     });
   }
