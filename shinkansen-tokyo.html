@@ -84,9 +84,9 @@ const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차
 const AP_MSG=new Array("★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다");
 
 const TP={
-  NOZOMI:{c:"t-nozomi",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ",n:new Array("停車駅：品川・新横浜・名古屋・京都・新大阪（自由席 1〜3号車）","Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto, Shin-Osaka... (Non-Reserved: Cars 1-3)","停靠站：品川・新橫濱・名古屋・京都・新大阪（自由席 1〜3號車）","停靠站：品川・新横滨・名古屋・京都・新大阪（自由席 1〜3号车）","정차역: 시나가와·신요코하마·나고야·교토·신오사카 (자유석 1~3호차)"),sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさかです。自由席は、1号車から3号車です。"},
-  HIKARI:{c:"t-hikari",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり",n:new Array("停車駅：品川・新横浜・小田原/静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪","Stops: Shinagawa, Shin-Yokohama, Shizuoka/Hamamatsu, Nagoya, Kyoto, Shin-Osaka","停靠站：品川・新橫濱・靜岡・濱松・名古屋・岐阜羽島・米原・京都・新大阪","停靠站：品川・新横滨・静冈・滨松・名古屋・岐阜羽岛・米原・京都・新大阪","정차역: 시나가와·신요코하마·시즈오카·하마마쓰·나고야·교토·신오사카"),sp:"自由席は、1号車から5号車です。"},
-  KODAMA:{c:"t-kodama",t:new Array("こだま","KODAMA","回聲號","回声号","고다마"),yomi:"こだま",n:new Array("終点まで各駅に停まります（自由席 1〜6号車・13〜15号車）","Stops at all stations (Non-Reserved: Cars 1-6, 13-15)","終點前各站停車（自由席 1〜6號車・13〜15號車）","终点前各站停车（自由席 1〜6号车・13〜15号车）","종점까지 각역 정차 (자유석 1~6호차·13~15호차)"),sp:"終点まで各駅に停まります。自由席は、1号車から6号車と、13号車から15号車です。"}
+  NOZOMI:{c:"t-nozomi",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ",n:new Array("停車駅：品川・新横浜・名古屋・京都・新大阪（自由席 1〜3号車）","Stops: Shinagawa, Shin-Yokohama, Nagoya, Kyoto, Shin-Osaka... (Non-Reserved: Cars 1-3)","停靠站：品川・新橫濱・名古屋・京都・新大阪（自由席 1〜3號車）","停靠站：品川・新横滨・名古屋・京都・新大阪（自由席 1〜3号车）","정차역: 시나가와·신요코하마·나고야·교토·신오사카 (자유석 1~3호차)"),sp:"停車駅は、しながわ、しんよこはま、なごや、きょうと、しんおおさかです。自由席は、1ごうしゃから3ごうしゃです。"},
+  HIKARI:{c:"t-hikari",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり",n:new Array("停車駅：品川・新横浜・小田原/静岡・浜松・名古屋・岐阜羽島・米原・京都・新大阪","Stops: Shinagawa, Shin-Yokohama, Shizuoka/Hamamatsu, Nagoya, Kyoto, Shin-Osaka","停靠站：品川・新橫濱・靜岡・濱松・名古屋・岐阜羽島・米原・京都・新大阪","停靠站：品川・新横滨・静冈・滨松・名古屋・岐阜羽岛・米原・京都・新大阪","정차역: 시나가와·신요코하마·시즈오카·하마마쓰·나고야·교토·신오사카"),sp:"自由席は、1ごうしゃから5ごうしゃです。"},
+  KODAMA:{c:"t-kodama",t:new Array("こだま","KODAMA","回聲號","回声号","고다마"),yomi:"こだま",n:new Array("終点まで各駅に停まります（自由席 1〜6号車・13〜15号車）","Stops at all stations (Non-Reserved: Cars 1-6, 13-15)","終點前各站停車（自由席 1〜6號車・13〜15號車）","终点前各站停车（自由席 1〜6号车・13〜15号车）","종점까지 각역 정차 (자유석 1~6호차·13~15호차)"),sp:"終点まで各駅に停まります。自由席は、1ごうしゃから6ごうしゃと、13ごうしゃから15ごうしゃです。"}
 };
 
 const DS={
@@ -362,7 +362,6 @@ function checkTrainInfo(){
     let alerts=new Array(),seenRw={};
     all.forEach(function(info){
       const rw=String(info["odpt:railway"]||"");
-      if(rw.indexOf("Shinkansen")===-1&&rw.indexOf("Tokaido")!==-1&&rw.indexOf("Sanyo")!==-1)return;
       if(rw.indexOf("Shinkansen")===-1)return;
       if(rw.indexOf("Tokaido")===-1&&rw.indexOf("Sanyo")===-1)return;
       const rwKey=rw.split(":").pop();
