@@ -111,6 +111,7 @@ const DS={
   ikebukuro:new Array("池　袋","Ikebukuro","池袋","池袋","이케부쿠로"),
   wakoshi:new Array("和光市","Wakoshi","和光市","和光市","와코시"),
   shiki:new Array("志　木","Shiki","志木","志木","시키"),
+  asakadai:new Array("朝霞台","Asakadai","朝霞台","朝霞台","아사카다이"),
   narimasu:new Array("成　増","Narimasu","成增","成增","나리마스"),
   kamiitabashi:new Array("上板橋","Kami-Itabashi","上板橋","上板桥","가미이타바시"),
   shinkiba:new Array("新木場","Shin-kiba","新木場","新木场","신키바"),
@@ -129,7 +130,12 @@ const DS={
   futamatagawa:new Array("二俣川","Futamatagawa","二俁川","二俣川","후타마타가와"),
   yamato:new Array("大　和","Yamato","大和","大和","야마토"),
   kashiwadai:new Array("かしわ台","Kashiwadai","柏台","柏台","가시와다이"),
-  izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노")
+  izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노"),
+  kawagoe:new Array("川　越","Kawagoe","川越","川越","가와고에"),
+  kawagoeshi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
+  sakado:new Array("坂　戸","Sakado","坂戶","坂户","사카도"),
+  shinrinkoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
+  ogawamachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치")
 };
 function lookupDest(dKey){
   const norm=String(dKey||"").toLowerCase().replace(/[^a-z]/g,"");
@@ -137,15 +143,25 @@ function lookupDest(dKey){
   if(norm.indexOf("motomachi")!==-1)return DS.motomachichukagai;
   if(norm.indexOf("shinjuku")!==-1)return DS.shinjukusanchome;
   if(norm.indexOf("musashi")!==-1)return DS.musashikosugi;
+  if(norm.indexOf("shinrin")!==-1)return DS.shinrinkoen;
+  if(norm.indexOf("kawagoeshi")!==-1)return DS.kawagoeshi;
+  if(norm.indexOf("ogawa")!==-1)return DS.ogawamachi;
   return new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
 }
 
+function isDownboundTojo(dirNorm,destNorm){
+  if(/ogawamachi|shinrinkoen|kawagoeshi|kawagoe|sakado|yorii|musashiranzan|tsukinowa|higashimatsuyama|takasaka|kitasakado|wakaba|tsurugashima|kasumigaseki|shingashi/.test(dirNorm))return true;
+  if(/^(ogawamachi|shinrinkoen|kawagoeshi|kawagoe|sakado|yorii|higashimatsuyama|fujimino)$/.test(destNorm))return true;
+  return false;
+}
+
 const YOMI={
-  "池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","成増":"なります","上板橋":"かみいたばし",
+  "池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","朝霞台":"あさかだい","成増":"なります","上板橋":"かみいたばし",
   "新木場":"しんきば","豊洲":"とよす","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや",
   "横浜":"よこはま","元町・中華街":"もとまち・ちゅうかがい","菊名":"きくな","武蔵小杉":"むさしこすぎ",
   "元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい",
-  "西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"
+  "西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの",
+  "森林公園":"しんりんこうえん","川越市":"かわごえし","川越":"かわごえ","坂戸":"さかど","小川町":"おがわまち"
 };
 
 const RW_NAMES={
@@ -320,8 +336,7 @@ function speakParts(parts){
   }catch(e){}
 }
 
-function getThruTag(dRaw,dKey,tpKey){
-  const norm=String(dKey||"").toLowerCase().replace(/[^a-z]/g,"");
+function getThruTag(dRaw,norm,tpKey){
   if(/Sotetsu/i.test(dRaw)||/^(ebina|shonandai|nishiya|futamatagawa|yamato|kashiwadai|izumino)$/.test(norm)){
     return{
       arr:new Array("和光市から副都心線・東横線・相鉄線直通","Thru to Fukutoshin, Toyoko & Sotetsu Line","和光市起直通副都心線・東橫線・相鐵線","和光市起直通副都心线・东横线・相铁线","와코시부터 후쿠토신선·도요코선·소테쓰선 직통"),
@@ -388,8 +403,8 @@ async function load(){
     }
     wd=new Array();hd=new Array();
     data.forEach(function(tb){
-      const dir=String(tb["odpt:railDirection"]||"").toLowerCase(),cal=String(tb["odpt:calendar"]||"");
-      if(dir.indexOf("ogawamachi")!==-1||dir.indexOf("shinrinkoen")!==-1||dir.indexOf("kawagoeshi")!==-1)return;
+      const dirNorm=String(tb["odpt:railDirection"]||"").toLowerCase().replace(/[^a-z]/g,"");
+      const cal=String(tb["odpt:calendar"]||"");
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       const arr=objs.map(function(it){
@@ -398,12 +413,12 @@ async function load(){
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
         const norm=dKey.toLowerCase().replace(/[^a-z]/g,"");
-        if(norm==="fujimino")return null;
+        if(isDownboundTojo(dirNorm,norm))return null;
         const isMetroThru=/TokyoMetro|Tokyu|Minatomirai|Sotetsu/i.test(dRaw)||/^(shinkiba|toyosu|shibuya|shinjukusanchome|yokohama|motomachichukagai|kikuna|musashikosugi|motosumiyoshi|hiyoshi|ebina|shonandai|nishiya|futamatagawa|yamato|kashiwadai|izumino)$/.test(norm);
         if(tpKey==="RapidExpress"&&isMetroThru)tpKey="F-Liner";
         const tpInfo=TP[tpKey]||TP.Local;
         const dArr=lookupDest(dKey);
-        const thruInfo=getThruTag(dRaw,dKey,tpKey);
+        const thruInfo=getThruTag(dRaw,norm,tpKey);
         const hm=t.split(":");
         const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
         const plat=String(it["odpt:platformNumber"]||((tpKey==="Local"&&!isMetroThru)?"4":"3"));
