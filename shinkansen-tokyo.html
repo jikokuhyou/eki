@@ -95,7 +95,7 @@ const ST_INFO={
   "小田原":["小田原","Odawara","小田原","小田原","오다와라","お다와라",33,33,35],
   "熱海":["熱海","Atami","熱海","热海","아타미","あたみ",44,44,48],
   "三島":["三島","Mishima","三島","三岛","미시마","みしま",52,52,56],
-  "新富士":["新富士","Shin-Fuji","新富士","新富士","신후지","しんふじ",64,64,70],
+  "新富士":["新富士","Shin-Fuji","新富士","新富士","신후지","しん후じ",64,64,70],
   "静岡":["静岡","Shizuoka","靜岡","静冈","시즈오카","しずおか",58,60,82],
   "掛川":["掛川","Kakegawa","掛川","掛川","가케가와","かけがわ",75,75,98],
   "浜松":["浜松","Hamamatsu","濱松","滨松","하마마쓰","はままつ",73,76,112],
@@ -368,9 +368,11 @@ function speakParts(parts){
 }
 
 function buildAnnounceParts(tr,isAp,rowIdx){
+  const idx=rowIdx||0;
   const hm=tr.t.split(":"),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
-  const ordSp=nthOf(["つぎの","そのつぎの","3本目の","4本目の","5本目の"],rowIdx||0);
-  const pre=isAp?("まもなく、"+tr.p+"番線から、列車が発車いたします。"):("お待たせいたしました。"+ordSp+"、"+tr.p+"番線から発車いたします列車は、");
+  const ordSp=nthOf(["つぎの","そのつぎの","3本目の","4本目の","5本目の"],idx);
+  const greet=idx===0?"お待たせいたしました。":"お待たせしております。";
+  const pre=isAp?("まもなく、"+tr.p+"番線から、列車が発車いたします。"):(greet+ordSp+"、"+tr.p+"番線から発車いたします列車は、");
   return[pre+Number(hm[0])+"時"+Number(hm[1])+"分発、"+tr.yomi+"、"+tr.no+"号、"+readD+"行きです。",tr.lastSp,tr.stopSp];
 }
 
