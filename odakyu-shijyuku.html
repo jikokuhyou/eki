@@ -99,13 +99,59 @@ const AP_MSG=new Array("★ まもなく発車いたします","★ Departing So
 
 const TP={
   LimitedExpress:{c:"t-le",t:new Array("特急ロマンスカー","Romancecar","特急浪漫特快","特急浪漫特快","특급 로망스카"),yomi:"特急ロマンスカー",n:new Array("全席指定・特急券が必要","All Reserved / Ltd. Express Ticket Required","全車對號座・需另購特急券","全车对号座・需另购特急券","전석 지정·특급권 필요"),sp:"全席指定制です。ご乗車には特急券が必要です。"},
-  RapidExpress:{c:"t-re",t:new Array("快速急行","Rapid Express","快速急行","快速急行","쾌속급행"),yomi:"快速急行",n:new Array("停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Noborito, Shin-Yurigaoka, Machida...","停靠站：代代木上原・下北澤・登戶・新百合丘・町田・相模大野","停靠站：代代木上原・下北泽・登户・新百合丘・町田・相模大野","정차역: 요요기우에하라·시모키타자와·노보리토·신유리가오카·마치다·사가미오노"),sp:"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおのです。"},
-  Express:{c:"t-ex",t:new Array("急　行","Express","急行","急行","급행"),yomi:"急行",n:new Array("停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Kyodo, Seijogakuen-mae, Noborito...","停靠站：代代木上原・下北澤・經堂・成城學園前・登戶・向丘遊園・新百合丘","停靠站：代代木上原・下北泽・经堂・成城学园前・登户・向丘游园・新百合丘","정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토·신유리가오카"),sp:"停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおかです。"},
-  CommuterExpress:{c:"t-ce",t:new Array("通勤急行","Com. Express","通勤急行","通勤急行","통근급행"),yomi:"通勤急行",n:new Array("停車駅：代々木上原・下北沢・成城学園前・向ヶ丘遊園・新百合ヶ丘","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Seijogakuen-mae, Mukogaoka-Yuen...","停靠站：代代木上原・下北澤・成城學園前・向丘遊園・新百合丘","停靠站：代代木上原・下北泽・成城学园前・向丘游园・新百合丘","정차역: 요요기우에하라·시모키타자와·세이조가쿠엔마에·무코가오카유엔·신유리가오카"),sp:"停車駅は、よよぎうえはら、しもきたざわ、せいじょうがくえんまえ、むこうがおかゆうえん、しんゆりがおかです。"},
-  SemiExpress:{c:"t-sm",t:new Array("準　急","Semi-Express","準急","准急","준급"),yomi:"準急",n:new Array("登戸まで準急運転・登戸から各駅停車","Semi-Express to Noborito / Local beyond","登戶前準急・登戶起各站停車","登户前准急・登户起各站停车","노보리토까지 준급·노보리토부터 각역정차"),sp:"のぼりとまで準急運転、のぼりとから先は各駅に停まります。"},
-  CommuterSemiExpress:{c:"t-sm",t:new Array("通勤準急","Com. Semi-Exp.","通勤準急","通勤准急","통근준급"),yomi:"通勤準急",n:new Array("代々木上原・下北沢・経堂・成城学園前・登戸から各駅停車","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Kyodo, Seijogakuen-mae, Noborito...","停靠站：代代木上原・下北澤・經堂・成城學園前・登戶起各站停車","停靠站：代代木上原・下北泽・经堂・成城学园前・登户起各站停车","정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토부터 각역정차"),sp:"よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりとから先は各駅に停まります。"},
-  Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차"),yomi:"各駅停車",n:new Array("終点まで各駅に停まります","Stops at all stations","終點前各站停車","终点前各站停车","종점까지 각역 정차"),sp:"終点まで各駅に停まります。"}
+  RapidExpress:{c:"t-re",t:new Array("快速急行","Rapid Express","快速急行","快速急行","쾌속급행"),yomi:"快速急行",n:new Array("停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野・海老名・本厚木・伊勢原・秦野・新松田・小田原","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Ebina, Hon-Atsugi, Isehara, Hadano, Shin-Matsuda, Odawara","停靠站：代代木上原・下北澤・登戶・新百合丘・町田・相模大野・海老名・本厚木・伊勢原・秦野・新松田・小田原","停靠站：代代木上原・下北泽・登户・新百合丘・町田・相模大野・海老名・本厚木・伊势原・秦野・新松田・小田原","정차역: 요요기우에하라·시모키타자와·노보리토·신유리가오카·마치다·사가미오노·에비나·혼아쓰기·이세하라·하다노·신마쓰다·오다와라"),sp:"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの、えびな、ほんあつぎ、いせはら、はだの、しんまつだ、おだわらです。"},
+  Express:{c:"t-ex",t:new Array("急　行","Express","急行","急行","급행"),yomi:"急行",n:new Array("停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘・町田・相模大野・海老名・本厚木〜新松田から各駅停車","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Kyodo, Seijogakuen-mae, Noborito, Mukogaoka-Yuen, Shin-Yurigaoka, Machida, Sagami-Ono, Ebina, Hon-Atsugi, then Local beyond Shin-Matsuda","停靠站：代代木上原・下北澤・經堂・成城學園前・登戶・向丘遊園・新百合丘・町田・相模大野・海老名・本厚木起至新松田（新松田起各站停車）","停靠站：代代木上原・下北泽・经堂・成城学园前・登户・向丘游园・新百合丘・町田・相模大野・海老名・本厚木起至新松田（新松田起各站停车）","정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토·신유리가오카·마치다·사가미오노·에비나·혼아쓰기~신마쓰다부터 각역정차"),sp:"停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか、まちだ、さがみおおの、えびな、ほんあつぎと、しんまつだから先の各駅です。"},
+  CommuterExpress:{c:"t-ce",t:new Array("通勤急行","Com. Express","通勤急行","通勤急行","통근급행"),yomi:"通勤急行",n:new Array("停車駅：代々木上原・下北沢・成城学園前・向ヶ丘遊園・新百合ヶ丘・町田・相模大野・海老名・本厚木〜小田原方面","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Seijogakuen-mae, Mukogaoka-Yuen, Shin-Yurigaoka, Machida, Sagami-Ono, Ebina, Hon-Atsugi...","停靠站：代代木上原・下北澤・成城學園前・向丘遊園・新百合丘・町田・相模大野・海老名・本厚木方向","停靠站：代代木上原・下北泽・成城学园前・向丘游园・新百合丘・町田・相模大野・海老名・本厚木方向","정차역: 요요기우에하라·시모키타자와·세이조가쿠엔마에·무코가오카유엔·신유리가오카·마치다·사가미오노·에비나·혼아쓰기 방면"),sp:"停車駅は、よよぎうえはら、しもきたざわ、せいじょうがくえんまえ、むこうがおかゆうえん、しんゆりがおか、まちだ、さがみおおの、えびな、ほんあつぎ方面です。"},
+  SemiExpress:{c:"t-sm",t:new Array("準　急","Semi-Express","準急","准急","준급"),yomi:"準急",n:new Array("登戸まで準急運転・登戸から終点まで各駅停車","Semi-Express to Noborito / Local to Terminus","登戶前準急・登戶起至終點各站停車","登户前准急・登户起至终点各站停车","노보리토까지 준급·노보리토부터 종점까지 각역정차"),sp:"のぼりとまで準急運転、のぼりとから先は終点まで各駅に停まります。"},
+  CommuterSemiExpress:{c:"t-sm",t:new Array("通勤準急","Com. Semi-Exp.","通勤準急","通勤准急","통근준급"),yomi:"通勤準急",n:new Array("代々木上原・下北沢・経堂・成城学園前・登戸から終点まで各駅停車","Stops: Yoyogi-Uehara, Shimo-Kitazawa, Kyodo, Seijogakuen-mae, Noborito, then Local to Terminus","停靠站：代代木上原・下北澤・經堂・成城學園前・登戶起至終點各站停車","停靠站：代代木上原・下北泽・经堂・成城学园前・登户起至终点各站停车","정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토부터 종점까지 각역정차"),sp:"よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりとから先は終点まで各駅に停まります。"},
+  Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차"),yomi:"各駅停車",n:new Array("終点まで各駅に停まります","Stops at all stations to Terminus","終點前各站停車","终点前各站停车","종점까지 각역 정차"),sp:"終点まで各駅に停まります。"}
 };
+
+function getCustomStopInfo(tpKey,dRaw,norm){
+  const isEnoshima=/Enoshima/i.test(dRaw)||/^(kataseenoshima|fujisawa|yamato)$/.test(norm);
+  const isTama=/Tama/i.test(dRaw)||/^(karakida|odakyutamacenter|odakyunagayama)$/.test(norm);
+  if(isEnoshima){
+    if(tpKey==="RapidExpress"){
+      return{
+        n:new Array(
+          "停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野・中央林間・大和・湘南台・藤沢・片瀬江ノ島",
+          "Stops: Yoyogi-Uehara, Shimo-Kitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Chuo-Rinkan, Yamato, Shonandai, Fujisawa, Katase-Enoshima",
+          "停靠站：代代木上原・下北澤・登戶・新百合丘・町田・相模大野・中央林間・大和・湘南台・藤澤・片瀨江之島",
+          "停靠站：代代木上原・下北泽・登户・新百合丘・町田・相模大野・中央林间・大和・湘南台・藤泽・片濑江之岛",
+          "정차역: 요요기우에하라·시모키타자와·노보리토·신유리가오카·마치다·사가미오노·주오린칸·야마토·쇼난다이·후지사와·가타세에노시마"
+        ),
+        sp:"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの、ちゅうおうりんかん、やまと、しょうなんだい、ふじさわ、かたせえのしまです。"
+      };
+    }
+    if(tpKey==="Express"){
+      return{
+        n:new Array(
+          "停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘・町田・相模大野・南林間・中央林間・大和・長後・湘南台・藤沢・本鵠沼・鵠沼海岸・片瀬江ノ島",
+          "Stops: Yoyogi-Uehara, Shimo-Kitazawa, Kyodo, Seijogakuen-mae, Noborito, Mukogaoka-Yuen, Shin-Yurigaoka, Machida, Sagami-Ono, Chuo-Rinkan, Yamato, Shonandai, Fujisawa, Katase-Enoshima",
+          "停靠站：代代木上原・下北澤・經堂・成城學園前・登戶・向丘遊園・新百合丘・町田・相模大野・中央林間・大和・湘南台・藤澤・片瀨江之島",
+          "停靠站：代代木上原・下北泽・经堂・成城学园前・登户・向丘游园・新百合丘・町田・相模大野・中央林间・大和・湘南台・藤泽・片濑江之岛",
+          "정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토·신유리가오카·마치다·사가미오노·주오린칸·야마토·쇼난다이·후지사와·가타세에노시마"
+        ),
+        sp:"停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか、まちだ、さがみおおの、みなみりんかん、ちゅうおうりんかん、やまと、ちょうご、しょうなんだい、ふじさわ、ほんくげぬま、くげぬまかいがん、かたせえのしまです。"
+      };
+    }
+  }
+  if(isTama){
+    if(tpKey==="Express"||tpKey==="RapidExpress"||tpKey==="CommuterExpress"){
+      return{
+        n:new Array(
+          "新百合ヶ丘から多摩線直通（栗平・小田急永山・小田急多摩センター・唐木田へ停車）",
+          "Thru to Tama Line from Shin-Yurigaoka (Stops: Kurihira, Odakyu-Nagayama, Odakyu-Tama-Center, Karakida)",
+          "新百合丘起直通多摩線（停靠栗平・小田急永山・小田急多摩中心・唐木田）",
+          "新百合丘起直通多摩线（停靠栗平・小田急永山・小田急多摩中心・唐木田）",
+          "신유리가오카부터 타마선 직통 (구리히라·오다큐나가야마·오다큐타마센터·가라키다 정차)"
+        ),
+        sp:"しんゆりがおかから多摩線に直通し、くりひら、おだきゅうながやま、おだきゅうたませんたー、しゅうてんからきだに停まります。"
+      };
+    }
+  }
+  return null;
+}
 
 const DS={
   odawara:new Array("小田原","Odawara","小田原","小田原","오다와라"),
@@ -477,6 +523,7 @@ async function load(){
         const norm=dKey.toLowerCase().replace(/[^a-z]/g,"");
         const dArr=lookupDest(dKey);
         const lineInfo=getLineTag(dRaw,norm);
+        const customStop=getCustomStopInfo(tpKey,dRaw,norm);
         const hm=t.split(":");
         const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
         const defaultPlat=isLE?"2":((tpKey==="Local")?"8":"4");
@@ -485,7 +532,8 @@ async function load(){
           t:t,sm:(h<3?h+24:h)*60+m,isLE:isLE,tpKey:tpKey,dKey:norm||dKey,
           c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,dArr:dArr,
           lineArr:lineInfo?lineInfo.arr:null,lineSp:lineInfo?lineInfo.sp:"",
-          stopArr:tpInfo.n,stopSp:tpInfo.sp,
+          stopArr:customStop?customStop.n:tpInfo.n,
+          stopSp:customStop?customStop.sp:tpInfo.sp,
           p:plat,isLast:false,lastTxt:null,lastSp:""
         };
       });
