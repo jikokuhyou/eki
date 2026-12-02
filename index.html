@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・オートハイド操作ボタン＆5言語音声付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・デフォルト音声3＆固定JP版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -60,7 +60,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd by">Y03</div><div class="bd bf">F03</div>
     <div>
-      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:女性</span><span class="lg" id="lgb">AUTO:JP</span></span></div>
+      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
       <div class="dr" id="stdr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div>
     </div>
   </div>
@@ -123,7 +123,7 @@ const DS={
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
-let jaVoicesList=new Array(),selectedVoiceIdx=0,lockedLang=-1,hideTimer=null;
+let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
@@ -157,6 +157,8 @@ function refreshJaVoices(){
     });
     jaVoicesList=ja;
     if(selectedVoiceIdx>=jaVoicesList.length)selectedVoiceIdx=0;
+    const vcb=document.getElementById("vcb");
+    if(vcb)vcb.textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
   }catch(e){}
 }
 if("speechSynthesis" in window){
@@ -533,3 +535,4 @@ load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
 </body>
 </html>
+
