@@ -345,7 +345,7 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   const delaySp=buildDelaySpeechForTrain(tr);
   const part1=isApproaching
     ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。")
-    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行き、この電車は、"+cars+"両編成です、到着のホームは、"+tr.p+"番線になります。");
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   return[part1,info[1],info[2],delaySp];
 }
 
