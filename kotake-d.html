@@ -165,7 +165,7 @@ if("speechSynthesis" in window){refreshJaVoices();window.speechSynthesis.onvoice
 
 function isSeibuDest(dRaw,dKey){
   if(/Seibu/i.test(dRaw))return true;
-  return /^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/.test(dKey);
+  return /^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dKey);
 }
 
 function markLastTrains(list){
@@ -269,7 +269,7 @@ function speakParts(parts){
     parts.forEach((txt,idx)=>{
       if(!txt)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
-      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=0.98;u.pitch=0.94;
+      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.03;u.pitch=1.04;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
@@ -323,8 +323,12 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
 
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
-  const ids=["odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara","odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara"];
-  const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():[])));
+  const ids=[
+    "odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
+    "odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
+    "odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
+  ];
+  const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():[]).catch(()=>[])));
   return rs.flat();
 }
 
@@ -337,20 +341,29 @@ async function load(){
       if(data.length)break;
     }
     wd=[];hd=[];
+    let seenWd={},seenHd={};
     data.forEach(tb=>{
-      const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
-      if(dir.indexOf("ShinKiba")!==-1||dir.indexOf("Shibuya")!==-1||dir.indexOf("Motomachi")!==-1||dir.indexOf("Ikebukuro")!==-1)return;
-      const isY=rw.indexOf("Yurakucho")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
+      const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+      if(/ShinKiba|Shibuya|Motomachi|Ikebukuro/.test(dir))return;
+      const isSeibuRw=rw.indexOf("Seibu")!==-1;
+      const isY=rw.indexOf("Yurakucho")!==-1&&!isSeibuRw;
+      const isH=/Holiday|Sunday|Saturday/.test(cal);
+      const seenMap=isH?seenHd:seenWd;
       const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();
-        if(dKey==="KotakeMukaihara")return null;
-        const seibu=isSeibuDest(dRaw,dKey);
+        if(!dKey||dKey==="KotakeMukaihara")return null;
+        if(dKey==="ShinKiba"||dKey==="Toyosu"||dKey==="Ikebukuro"||dKey==="ShinjukuSanchome"||dKey==="Shibuya"||dKey==="Yokohama"||dKey==="MotomachiChukagai")return null;
+        const seibu=isSeibuRw||isSeibuDest(dRaw,dKey);
         if(!isY&&tp==="RapidExpress"&&seibu)tp="F-Liner";
+        const dedupKey=t+"_"+dKey+"_"+tp;
+        if(seenMap[dedupKey])return null;
+        seenMap[dedupKey]=true;
         const tpInfo=TP[tp]||TP.Local,dArr=DS[dKey]||[dKey||"和光市",dKey||"Wakoshi",dKey||"和光市",dKey||"和光市",dKey||"와코시"];
         const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]),plat=seibu?"4":"3";
-        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:isY?RT_NM.Y:RT_NM.F,rc:isY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+        const useY=(isY&&!seibu);
+        return{t:t,sm:(h<3?h+24:h)*60+m,isY:useY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:useY?RT_NM.Y:RT_NM.F,rc:useY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
       }).filter(x=>x!==null);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
