@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>小田急新宿駅 発車標（小田原線・江ノ島線・多摩線 下り・最新音声対応版）</title>
+<title>小田急新宿駅 発車標（小田原線・江ノ島線・多摩線 下り・全駅テロップ＆省略音声版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -45,7 +45,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .lst{background:#d60000;color:#fff;font-size:clamp(.82rem,1.35vw,1.2rem);font-weight:bold;padding:2px 6px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(.92rem,1.52vw,1.38rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{animation:pan 11s linear infinite}@keyframes pan{0%,15%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+.sb.scr{animation:pan 12s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 .tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.12}
 .tn{font-size:clamp(.8rem,1.3vw,1.1rem);font-weight:bold;color:#ddd;white-space:nowrap}
 .cr{font-size:clamp(.72rem,1.12vw,.96rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0;white-space:nowrap}
@@ -116,15 +116,102 @@ const DS={
 };
 
 const YOMI={
-  "経堂":"きょうどう","成城学園前":"せいじょうがくえんまえ","向ヶ丘遊園":"むこうがおかゆうえん",
-  "新百合ヶ丘":"しんゆりがおか","町田":"まちだ","相模大野":"さがみおおの","海老名":"えびな",
-  "本厚木":"ほんあつぎ","伊勢原":"いせはら","秦野":"はだの","新松田":"しんまつだ",
-  "小田原":"おだわら","箱根湯本":"はこねゆもと","大和":"やまと","藤沢":"ふじさわ",
-  "片瀬江ノ島":"かたせえのしま","小田急多摩センター":"おだきゅうたませんたー","唐木田":"からきだ","御殿場":"ごてんば"
+  "代々木上原":"よよぎうえはら","下北沢":"しもきたざわ","経堂":"きょうどう","成城学園前":"せいじょうがくえんまえ",
+  "登戸":"のぼりと","向ヶ丘遊園":"むこうがおかゆうえん","新百合ヶ丘":"しんゆりがおか","町田":"まちだ",
+  "相模大野":"さがみおおの","海老名":"えびな","本厚木":"ほんあつぎ","愛甲石田":"あいこういしだ",
+  "伊勢原":"いせはら","鶴巻温泉":"つるまきおんせん","東海大学前":"とうかいだいがくまえ","秦野":"はだの",
+  "渋沢":"しぶさわ","新松田":"しんまつだ","開成":"かいせい","栢山":"かやま","富水":"とみず",
+  "螢田":"ほたるだ","足柄":"あしがら","小田原":"おだわら","箱根湯本":"はこねゆもと",
+  "中央林間":"ちゅうおうりんかん","大和":"やまと","湘南台":"しょうなんだい","藤沢":"ふじさわ",
+  "片瀬江ノ島":"かたせえのしま","栗平":"くりひら","小田急永山":"おだきゅうながやま",
+  "小田急多摩センター":"おだきゅうたませんたー","唐木田":"からきだ","御殿場":"ごてんば"
+};
+
+const ST_EN={
+  "代々木上原":"Yoyogi-Uehara","下北沢":"Shimokitazawa","経堂":"Kyodo","成城学園前":"Seijogakuen-mae",
+  "登戸":"Noborito","向ヶ丘遊園":"Mukogaoka-yuen","新百合ヶ丘":"Shin-Yurigaoka","町田":"Machida",
+  "相模大野":"Sagami-Ono","海老名":"Ebina","本厚木":"Hon-Atsugi","愛甲石田":"Aiko-Ishida",
+  "伊勢原":"Isehara","鶴巻温泉":"Tsurumaki-onsen","東海大学前":"Tokaidaigaku-mae","秦野":"Hadano",
+  "渋沢":"Shibusawa","新松田":"Shin-Matsuda","開成":"Kaisei","栢山":"Kayama","富水":"Tomizu",
+  "螢田":"Hotaruda","足柄":"Ashigara","小田原":"Odawara","箱根湯本":"Hakone-Yumoto",
+  "中央林間":"Chuo-Rinkan","大和":"Yamato","湘南台":"Shonandai","藤沢":"Fujisawa",
+  "片瀬江ノ島":"Katase-Enoshima","栗平":"Kurihira","小田急永山":"Odakyu-Nagayama",
+  "小田急多摩センター":"Odakyu-Tama-Center","唐木田":"Karakida"
 };
 
 const RW_NAMES={"Odakyu.Odawara":"小田急小田原線","Odakyu.Enoshima":"小田急江ノ島線","Odakyu.Tama":"小田急多摩線","HakoneTozan.Rail":"箱根登山線","TokyoMetro.Chiyoda":"東京メトロ千代田線","JR-East.JobanLocal":"JR常磐線各駅停車"};
 const RW_YOMI={"Odakyu.Odawara":"おだきゅうおだわらせん","Odakyu.Enoshima":"おだきゅうえのしません","Odakyu.Tama":"おだきゅうたません","HakoneTozan.Rail":"はこねとざんせん","TokyoMetro.Chiyoda":"とうきょうめとろちよだせん","JR-East.JobanLocal":"じぇいあーるじょうばんせん"};
+
+const ODAWARA_TAIL=["海老名","本厚木","愛甲石田","伊勢原","鶴巻温泉","東海大学前","秦野","渋沢","新松田","開成","栢山","富水","螢田","足柄","小田原"];
+const ENOSHIMA_TAIL=["中央林間","大和","湘南台","藤沢","片瀬江ノ島"];
+const TAMA_TAIL=["栗平","小田急永山","小田急多摩センター","唐木田"];
+
+function buildOdakyuStopInfo(tp,dKey){
+  const destMap={
+    MukogaokaYuen:"向ヶ丘遊園",ShinYurigaoka:"新百合ヶ丘",Machida:"町田",SagamiOno:"相模大野",
+    Ebina:"海老名",HonAtsugi:"本厚木",Isehara:"伊勢原",Hadano:"秦野",ShinMatsuda:"新松田",
+    Odawara:"小田原",HakoneYumoto:"小田原",Yamato:"大和",Fujisawa:"藤沢",KataseEnoshima:"片瀬江ノ島",
+    OdakyuTamaCenter:"小田急多摩センター",Karakida:"唐木田"
+  };
+  const target=destMap[dKey]||"";
+  let fullStops=[],spStops=[],allAfter=null;
+
+  if(tp==="RapidExpress"){
+    const base=["代々木上原","下北沢","登戸","新百合ヶ丘","町田","相模大野"];
+    fullStops=base.slice();
+    spStops=base.slice();
+    if(dKey==="Fujisawa"||dKey==="KataseEnoshima"||dKey==="Yamato"){
+      const idx=ENOSHIMA_TAIL.indexOf(target);
+      const tail=idx>=0?ENOSHIMA_TAIL.slice(0,idx+1):ENOSHIMA_TAIL;
+      fullStops=fullStops.concat(tail);
+      spStops=spStops.concat(tail);
+    }else if(dKey==="Ebina"){
+      fullStops.push("海老名");
+      spStops.push("海老名");
+    }else if(dKey==="HonAtsugi"){
+      fullStops.push("海老名","本厚木");
+      spStops.push("海老名","本厚木");
+    }else if(target&&target!=="町田"&&target!=="相模大野"){
+      const idx=ODAWARA_TAIL.indexOf(target);
+      if(idx>=0)fullStops=fullStops.concat(ODAWARA_TAIL.slice(0,idx+1));
+      spStops.push("海老名","本厚木");
+      allAfter=target;
+    }
+  }else if(tp==="Express"||tp==="CommuterExpress"){
+    const base=["代々木上原","下北沢"];
+    if(tp==="Express")base.push("経堂");
+    base.push("成城学園前","登戸","向ヶ丘遊園","新百合ヶ丘");
+    fullStops=base.slice();
+    spStops=base.slice();
+    if(dKey==="Karakida"||dKey==="OdakyuTamaCenter"){
+      const idx=TAMA_TAIL.indexOf(target);
+      const tail=idx>=0?TAMA_TAIL.slice(0,idx+1):TAMA_TAIL;
+      fullStops=fullStops.concat(tail);
+      spStops=spStops.concat(tail);
+    }else if(dKey!=="MukogaokaYuen"&&dKey!=="ShinYurigaoka"){
+      fullStops.push("町田","相模大野");
+      spStops.push("町田","相模大野");
+      if(dKey==="Fujisawa"||dKey==="KataseEnoshima"||dKey==="Yamato"){
+        const idx=ENOSHIMA_TAIL.indexOf(target);
+        const tail=idx>=0?ENOSHIMA_TAIL.slice(0,idx+1):ENOSHIMA_TAIL;
+        fullStops=fullStops.concat(tail);
+        spStops=spStops.concat(tail);
+      }else if(dKey==="Ebina"){
+        fullStops.push("海老名");
+        spStops.push("海老名");
+      }else if(dKey==="HonAtsugi"){
+        fullStops.push("海老名","本厚木");
+        spStops.push("海老名","本厚木");
+      }else if(target&&target!=="町田"&&target!=="相模大野"){
+        const idx=ODAWARA_TAIL.indexOf(target);
+        if(idx>=0)fullStops=fullStops.concat(ODAWARA_TAIL.slice(0,idx+1));
+        spStops.push("海老名","本厚木");
+        allAfter=target;
+      }
+    }
+  }
+  return{fullStops:fullStops,spStops:spStops,allAfter:allAfter};
+}
 
 let wd=[],hd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
 let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
@@ -135,10 +222,6 @@ const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 const trkLabel=(pl,l)=>l===1?"Track "+pl:(l===2?pl+"號月台":(l===3?pl+"号站台":(l===4?pl+"번선":pl+"番線")));
 const formatRem=(m,l)=>m<=0?nthOf(["発車中","Departing","發車中","发车中","발차 중"],l):nthOf(["あと"+m+"分","in "+m+"m","還有"+m+"分","还有"+m+"分",m+"분 후"],l);
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
-
-function normalizeSpeechText(txt){
-  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"きゅうこう");
-}
 
 function showControls(){
   const c=document.getElementById("ctrls");
@@ -259,9 +342,8 @@ function speakParts(parts){
     const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
     window.speechSynthesis.cancel();
     parts.forEach((txt,idx)=>{
-      const fixed=normalizeSpeechText(txt);
-      if(!fixed)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+fixed);
+      if(!txt)return;
+      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
       u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.01;u.pitch=1.28;
       window.speechSynthesis.speak(u);
     });
@@ -283,25 +365,24 @@ function getDisplayAndSpeech(tr,lang){
     ];
     return[lastStr+nthOf(dArr,lang),lastSp+"全車座席指定、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。",""];
   }
-  if(tr.tp==="RapidExpress"){
+  const info=buildOdakyuStopInfo(tr.tp,tr.dKey);
+  if(info.fullStops.length>0){
+    const jpList=info.fullStops.join("・");
+    const enList=info.fullStops.map(s=>ST_EN[s]||s).join(", ");
+    const spList=info.spStops.map(s=>YOMI[s]||s).join("、");
     const dArr=[
-      "停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野・海老名・本厚木方面",
-      "Stops: Yoyogi-Uehara, Shimokitazawa, Noborito, Shin-Yurigaoka, Machida & Sagami-Ono",
-      "停靠站：代代木上原・下北澤・登戶・新百合丘・町田・相模大野・海老名・本厚木方向",
-      "停靠站：代代木上原・下北泽・登户・新百合丘・町田・相模大野・海老名・本厚木方向",
-      "정차역: 요요기우에하라·시모키타자와·노보리토·신유리가오카·마치다·사가미오노 방면"
+      "停車駅："+jpList,
+      "Stops: "+enList,
+      "停靠站："+jpList,
+      "停靠站："+jpList,
+      "정차역: "+jpList
     ];
-    return[lastStr+nthOf(dArr,lang),lastSp+"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおのです。",""];
-  }
-  if(tr.tp==="Express"){
-    const dArr=[
-      "停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘・町田方面",
-      "Stops: Yoyogi-Uehara, Shimokitazawa, Kyodo, Seijogakuen-mae, Noborito & Shin-Yurigaoka",
-      "停靠站：代代木上原・下北澤・經堂・成城學園前・登戶・向丘遊園・新百合丘・町田方向",
-      "停靠站：代代木上原・下北泽・经堂・成城学园前・登户・向丘游园・新百合丘・町田方向",
-      "정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토·신유리가오카 방면"
-    ];
-    return[lastStr+nthOf(dArr,lang),lastSp+"停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか、まちだです。",""];
+    let spTxt=lastSp+"停車駅は、"+spList+"です。";
+    if(info.allAfter){
+      const endYomi=YOMI[info.allAfter]||info.allAfter;
+      spTxt=lastSp+"停車駅は、"+spList+"から先、終点、"+endYomi+"まで、各駅に停まります。";
+    }
+    return[lastStr+nthOf(dArr,lang),spTxt,""];
   }
   if(tr.tp==="SemiExpress"||tr.tp==="CommuterSemiExpress"){
     const dArr=[
@@ -384,7 +465,7 @@ function updateScrollMetric(sb,sw){
   if(over>4){
     sb.style.setProperty("--dx","-"+(over+16)+"px");
     if(!sb.classList.contains("scr")){
-      sb.style.animationDuration=Math.max(8,Math.min(18,Math.round((over+130)/40)))+"s";
+      sb.style.animationDuration=Math.max(8,Math.min(20,Math.round((over+130)/40)))+"s";
       sb.className="sb scr";
     }
   }else{
