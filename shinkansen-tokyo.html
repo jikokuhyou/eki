@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>東京駅 新幹線 発車標（東海道・山陽新幹線 停車時刻対応版）</title>
+<title>東京駅 新幹線 発車標（東海道・山陽新幹線 停車時刻・音声対応版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -73,6 +73,7 @@ const HDR_NM=["東京駅（新幹線）","Tokyo (Shinkansen)","東京站（新�
 const HDR_DR=["▼ 東海道・山陽新幹線 14〜19番線（名古屋・新大阪・広島・博多方面）","▼ Tokaido & Sanyo Shinkansen Tracks 14-19 (For Nagoya, Shin-Osaka, Hiroshima & Hakata)","▼ 東海道・山陽新幹線 14〜19號月台（往 名古屋・新大阪・廣島・博多方向）","▼ 东海道・山阳新干线 14〜19号站台（往 名古屋・新大阪・广岛・博多方向）","▼ 도카이도·산요 신칸센 14~19번선 (나고야·신오사카·히로시마·하카타 방면)"];
 const DIA_ALL=["毎日運転","Daily","每日行駛","每日开行","매일 운행"],DIA_WE=["土休日","Holiday","假日","假日","휴일"];
 const LAST_BADGE=["最終","Last Train","末班車","末班车","막차"],AP_MSG=["★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다"];
+const TERM_TAG=["終点 ","Terminus: ","終點 ","终点 ","종점 "];
 
 const TP={
   NOZOMI:{c:"t-nozomi",t:["のぞみ","NOZOMI","希望號","希望号","노조미"],yomi:"のぞみ",car:["自由席 1〜3号車","Non-Reserved: Cars 1-3","自由席 1〜3號車","自由席 1〜3号车","자유석 1~3호차"],carSp:"自由席は、1ごうしゃから3ごうしゃです。"},
@@ -155,7 +156,6 @@ function getStopsForTrain(tr){
   return b.concat(["小倉","博多"]);
 }
 
-// 圧縮ダイヤデータ [時刻,種別,号数,行先,番線,備考]
 const COMP_TT=[
 ["06:00","NOZOMI",1,"Hakata","18","山陽新幹線直通（先着）"],["06:09","NOZOMI",201,"ShinOsaka","17",""],
 ["06:15","NOZOMI",3,"Hakata","19","山陽新幹線直通"],["06:21","HIKARI",501,"ShinOsaka","16","静岡・浜松・岐阜羽島・米原停車"],
@@ -238,6 +238,7 @@ const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 const fmtTime=(base,add)=>{const tot=(base+add)%1440;return p(Math.floor(tot/60))+":"+p(tot%60);};
+const fmtTimeSp=(base,add)=>{const tot=(base+add)%1440;return Math.floor(tot/60)+"時"+(tot%60)+"分";};
 
 function showControls(){
   const c=document.getElementById("ctrls");
@@ -277,14 +278,23 @@ function init(){
     const colIdx=(it.tp==="NOZOMI")?6:((it.tp==="HIKARI")?7:8);
     const stopArr=[0,1,2,3,4].map(l=>{
       const pre=nthOf(["停車駅：","Stops: ","停靠站：","停靠站：","정차역: "],l);
-      const list=stops.map(st=>{
-        const inf=ST_INFO[st];
-        return inf?(inf[l]+"("+fmtTime(sm,inf[colIdx])+")"):st;
+      const list=stops.map((st,idx)=>{
+        const inf=ST_INFO[st],isEnd=(idx===stops.length-1),tTag=isEnd?nthOf(TERM_TAG,l):"";
+        return inf?(tTag+inf[l]+"("+fmtTime(sm,inf[colIdx])+")"):(tTag+st);
       }).join("・");
       return pre+list+"（"+nthOf(tpInfo.car,l)+"）";
     });
-    const yomiStops=stops.map(st=>ST_INFO[st]?ST_INFO[st][5]:st);
-    const stopSp=(it.tp==="KODAMA")?("終点まで各駅に停まります。"+tpInfo.carSp):("停車駅は、"+yomiStops.join("、")+"、です。"+tpInfo.carSp);
+    const lastSt=stops[stops.length-1],lastInf=ST_INFO[lastSt];
+    const lastYomi=lastInf?lastInf[5]:lastSt;
+    const lastTimeSp=lastInf?fmtTimeSp(sm,lastInf[colIdx]):"";
+    const midStopsSp=stops.slice(0,-1).map(st=>{
+      const inf=ST_INFO[st];
+      return inf?(fmtTimeSp(sm,inf[colIdx])+"、"+inf[5]):st;
+    });
+    const endSp="終点、"+lastYomi+"は、"+lastTimeSp+"に到着いたします。";
+    const stopSp=(it.tp==="KODAMA")
+      ? ("終点、"+lastYomi+"まで、各駅に停まります。"+endSp+tpInfo.carSp)
+      : ("停車駅は、"+(midStopsSp.length?midStopsSp.join("、")+"、":"")+endSp+tpInfo.carSp);
     return{t:it.t,sm:sm,tp:it.tp,no:it.no,dKey:it.d,c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,dArr:dArr,p:it.p,ex:it.ex,stopArr:stopArr,stopSp:stopSp,isLast:false,lastTxt:null,lastSp:""};
   });
   let lastByDest={},lastAll=0;
