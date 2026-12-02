@@ -114,6 +114,10 @@ const trkLabel=(pl,l)=>l===1?"Track "+pl:(l===2?pl+"號月台":(l===3?pl+"号站
 const formatRem=(m,l)=>m<=0?nthOf(["発車中","Departing","發車中","发车中","발차 중"],l):nthOf(["あと"+m+"分","in "+m+"m","還有"+m+"分","还有"+m+"分",m+"분 후"],l);
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
 
+function normalizeSpeechText(txt){
+  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"きゅうこう");
+}
+
 function getCarsCount(tr){
   if(!tr.isY&&tr.tp==="Local"&&(tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Motosumiyoshi"||tr.dKey==="Hiyoshi")){
     return 8;
@@ -252,8 +256,9 @@ function speakParts(parts){
     const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
     window.speechSynthesis.cancel();
     parts.forEach((txt,idx)=>{
-      if(!txt)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
+      const fixed=normalizeSpeechText(txt);
+      if(!fixed)return;
+      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+fixed);
       u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.02;u.pitch=1.32;
       window.speechSynthesis.speak(u);
     });
