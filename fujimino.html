@@ -107,7 +107,7 @@ const RW_YOMI={"Tobu.Tojo":"とうぶとうじょうせん","TokyoMetro.Yurakuch
 let wd=[],hd=[],wkFukuWd=[],wkFukuHd=[],wkMetroWd=[],wkMetroHd=[],wkTobuWd=[],wkTobuHd=[],sjMaruWd=[],sjMaruHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let ttMapWd={},ttMapHd={},lastStructSig="",lastTickerTxt="";
 let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=-1,hideTimer=null;
-let activeDelays={}; // { "Tobu.Tojo": "人身事故", ... }
+let activeDelays={};
 
 const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -186,7 +186,6 @@ function setTicker(txt,isAlert){
 }
 setTicker(DEFAULT_TICKER,false);
 
-// 運行情報テキストから遅延原因を抽出
 function extractDelayCause(info,txTxt){
   const cObj=info["odpt:trainInformationCause"];
   if(cObj){
@@ -219,7 +218,6 @@ function checkTrainInfo(){
   }).catch(()=>{});
 }
 
-// 列車に関係する路線の遅延アナウンス文を生成
 function buildDelaySpeechForTrain(tr,egk){
   let keys=["Tobu.Tojo"];
   if(tr.isFuku||egk){
@@ -377,7 +375,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
     }
   }else egkSp=tr.spNote;
   const pre=isApproaching
-    ? ("まもなく出発いたします。この電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行きです。")
+    ? ("出発の時間が迫っております。この電車は、"+h+"時"+m+"分発、"+cleanL+"、"+readD+"行きです。")
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+cleanL+"、"+readD+"行き、この電車は、"+cars+"両編成です、到着のホームは、"+tr.p+"番線になります。");
   return[pre,tr.lastSp||"",egkSp,delaySp];
 }
