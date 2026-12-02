@@ -33,7 +33,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .ord{font-size:clamp(.88rem,1.48vw,1.25rem);color:#bbb;font-weight:bold;text-align:center;white-space:nowrap}
 .row.top1 .ord{color:#ffd700}
 .rt{font-size:clamp(.86rem,1.42vw,1.25rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;color:#fff;white-space:nowrap;overflow:hidden}
-.ry{background:#b5945b}.rf{background:#9c5e31}
+.ry{background:#b5945b}.rf{background:#9c5e31}.rs{background:#0068b7}
 .bg{font-size:clamp(.98rem,1.7vw,1.5rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}.t-fl{background:#009944;border:1.5px solid #f90}.t-st{background:#b8860b;border:1.5px solid #ffd700}
 .dp{font-size:clamp(1.6rem,2.9vw,2.55rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
@@ -79,7 +79,11 @@ const DIA_WD=["平日","Weekday","平日","平日","평일"],DIA_WE=["土休日"
 const LAST_BADGE=["最終","Last Train","末班車","末班车","막차"];
 const ORDS=[["先発","次発","次々発","4本目","5本目"],["1st","2nd","3rd","4th","5th"],["首班","次班","第3班","第4班","第5班"],["首班","次班","第3班","第4班","第5班"],["선발","차발","차차발","4번째","5번째"]];
 const SP_ORD_PREFIX=["次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、"];
-const RT_NM={Y:["有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"],F:["副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선"]};
+const RT_NM={
+  Y:["有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"],
+  F:["副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선"],
+  S:["西武有楽町線","Seibu Yurakucho Line","西武有樂町線","西武有乐町线","세이부유라쿠초선"]
+};
 const AP_MSG=["★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다"];
 const TP={
   Local:{c:"t-lc",t:["各駅停車","Local","各站停車","各站停车","각역정차"]},
@@ -131,7 +135,7 @@ const formatRem=(m,l)=>m<=0?nthOf(["発車中","Departing","發車中","发车�
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
 
 function getCarsCount(tr){
-  if(tr.isSeibu&&tr.tp==="Local"&&/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/.test(tr.dKey)){
+  if(tr.isSeibu&&tr.tp==="Local"&&/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(tr.dKey)){
     return 8;
   }
   return 10;
@@ -321,25 +325,33 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
   return[part1,info[1],info[2],delaySp];
 }
 
-async function tryH(h,tk){
-  const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
-  const ids=[
-    "odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
-    "odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
-    "odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
+async function fetchAllTimetables(){
+  const queries=[
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
   ];
-  const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  return rs.flat();
+  let merged=[];
+  for(const q of queries){
+    let got=[];
+    for(const h of HOSTS){
+      for(const tk of TKS){
+        try{
+          const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
+          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length){got=j;break;}}
+        }catch(e){}
+      }
+      if(got.length)break;
+    }
+    merged=merged.concat(got);
+  }
+  return merged;
 }
 
 async function load(){
   const b=document.getElementById("bd");
   try{
-    let data=[];
-    for(const h of HOSTS){
-      for(const tk of TKS){const r=await tryH(h,tk);if(r.length){data=r;break}}
-      if(data.length)break;
-    }
+    const data=await fetchAllTimetables();
     wd=[];hd=[];
     let seenWd={},seenHd={};
     data.forEach(tb=>{
@@ -354,7 +366,7 @@ async function load(){
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();
         if(!dKey||dKey==="KotakeMukaihara")return null;
-        if(dKey==="ShinKiba"||dKey==="Toyosu"||dKey==="Ikebukuro"||dKey==="ShinjukuSanchome"||dKey==="Shibuya"||dKey==="Yokohama"||dKey==="MotomachiChukagai")return null;
+        if(/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dKey))return null;
         const seibu=isSeibuRw||isSeibuDest(dRaw,dKey);
         if(!isY&&tp==="RapidExpress"&&seibu)tp="F-Liner";
         const dedupKey=t+"_"+dKey+"_"+tp;
@@ -362,8 +374,9 @@ async function load(){
         seenMap[dedupKey]=true;
         const tpInfo=TP[tp]||TP.Local,dArr=DS[dKey]||[dKey||"和光市",dKey||"Wakoshi",dKey||"和光市",dKey||"和光市",dKey||"와코시"];
         const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]),plat=seibu?"4":"3";
-        const useY=(isY&&!seibu);
-        return{t:t,sm:(h<3?h+24:h)*60+m,isY:useY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:useY?RT_NM.Y:RT_NM.F,rc:useY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+        const rtObj=isSeibuRw?RT_NM.S:(isY?RT_NM.Y:RT_NM.F);
+        const rcCls=isSeibuRw?"rs":(isY?"ry":"rf");
+        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtObj,rc:rcCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
       }).filter(x=>x!==null);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
@@ -421,7 +434,7 @@ function draw(){
     return{tr:tr,ap:ap,cars:cars,txt:ap?nthOf(AP_MSG,lang):info[0],rem:formatRem(diffMin,lang)};
   });
 
-  const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.isY+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars).join("|");
+  const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.rc+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars).join("|");
   const ordList=nthOf(ORDS,lang);
 
   if(structSig!==lastStructSig){
