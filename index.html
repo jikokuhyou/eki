@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・女性音声切替＆5言語ローテーション付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・言語固定＆音声案内付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -18,7 +18,8 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;dis
 .sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px}
 .sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
 .vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#442233;border:1px solid #ff88bb;color:#ffccdd;margin-left:5px;font-weight:bold;cursor:pointer}
-.lg{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#222;border:1px solid #666;color:#ffd700;margin-left:6px;font-weight:bold}
+.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
@@ -57,7 +58,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd by">Y03</div><div class="bd bf">F03</div>
     <div>
-      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:女性</span><span class="lg" id="lgb">JP</span></div>
+      <div><span class="nm" id="stnm">地下鉄赤塚駅</span><span class="db" id="dia">読込中</span><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:女性</span><span class="lg" id="lgb">AUTO:JP</span></div>
       <div class="dr" id="stdr">▲ 1番線（池袋・新木場・渋谷・横浜方面）</div>
     </div>
   </div>
@@ -120,7 +121,7 @@ const DS={
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
-let jaVoicesList=new Array(),selectedVoiceIdx=0;
+let jaVoicesList=new Array(),selectedVoiceIdx=0,lockedLang=-1;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
@@ -132,7 +133,6 @@ function refreshJaVoices(){
     const all=window.speechSynthesis.getVoices()||new Array();
     const ja=all.filter(function(v){return /ja/i.test(v.lang||"");});
     if(!ja.length)return;
-    // Android Google TTS女性ID(jab/htm/f00)やiOS/Win女性名(Kyoko/Haruka/Nanami/Ayumi/Sayaka/O-Ren)を優先順でソート
     const femaleRe=/Google 日本語|ja-jp-x-jab|ja-jp-x-htm|f00|Kyoko|Haruka|Nanami|Ayumi|Sayaka|O-Ren|Mizuki|female|woman|女/i;
     const maleRe=/ja-jp-x-jac|ja-jp-x-jad|m00|Ichiro|Otoya|Keita|Takumi|Hattori|Naoki|male|man|男/i;
     ja.sort(function(a,b){
@@ -187,7 +187,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="各列車の行をタップすると詳細案内をお知らせします。ヘッダーの「声:女性」をタップすると端末内の音声エンジンを順番に切り替えて試聴できます。";
+const DEFAULT_TICKER="各列車の行をタップすると詳細案内をお知らせします。ヘッダーの「AUTO:JP」ボタンをタップすると表示言語を固定・切替できます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -400,13 +400,20 @@ async function load(){
 function draw(){
   const n=new Date(),w=n.getDay(),we=(w===0||w===6);
   const slot=Math.floor(n.getSeconds()/5)%6;
-  const lang=nthOf(LANG_SEQ,slot);
+  const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,slot);
   const wStr="日月火水木金土".charAt(w);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+wStr+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
   document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
   document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
-  document.getElementById("lgb").textContent=nthOf(LANG_TAG,lang);
+  const lgb=document.getElementById("lgb");
+  if(lockedLang>=0){
+    lgb.textContent="固定:"+nthOf(LANG_TAG,lockedLang);
+    lgb.className="lg lock";
+  }else{
+    lgb.textContent="AUTO:"+nthOf(LANG_TAG,lang);
+    lgb.className="lg";
+  }
   if(!ok)return;
   const d=document.getElementById("dia");
   d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
@@ -446,7 +453,7 @@ function draw(){
       speakParts(buildAnnounceParts(tr,false,fullList,i));
     };
     r.appendChild(el("ord",nthOf(ordList,i)));
-    r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
+    r.appendChild(el("bg "+tr.c,nthOf(tr.rtArr,lang)));
     r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
     r.appendChild(el(ap?"dp bl":"dp",tr.t));
     const dw=el("dbox","");
@@ -467,6 +474,11 @@ function draw(){
     }
   });
 }
+document.getElementById("lgb").addEventListener("click",function(ev){
+  ev.stopPropagation();
+  lockedLang=(lockedLang>=4)?-1:(lockedLang+1);
+  draw();
+});
 document.getElementById("vcb").addEventListener("click",function(ev){
   ev.stopPropagation();
   refreshJaVoices();
