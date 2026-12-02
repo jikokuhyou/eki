@@ -269,7 +269,7 @@ function speakParts(parts){
     parts.forEach((txt,idx)=>{
       if(!txt)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
-      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.03;u.pitch=1.04;
+      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.06;u.pitch=1.16;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
