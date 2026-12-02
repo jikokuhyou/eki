@@ -92,12 +92,12 @@ const DS={
 const ST_INFO={
   "品川":["品川","Shinagawa","品川","品川","시나가와","しながわ",7,7,7],
   "新横浜":["新横浜","Shin-Yokohama","新橫濱","新横滨","신요코하마","しんよこはま",18,18,18],
-  "小田原":["小田原","Odawara","小田原","小田原","오다와라","おだわら",33,33,35],
+  "小田原":["小田原","Odawara","小田原","小田原","오다와라","お다와라",33,33,35],
   "熱海":["熱海","Atami","熱海","热海","아타미","あたみ",44,44,48],
   "三島":["三島","Mishima","三島","三岛","미시마","みしま",52,52,56],
   "新富士":["新富士","Shin-Fuji","新富士","新富士","신후지","しんふじ",64,64,70],
   "静岡":["静岡","Shizuoka","靜岡","静冈","시즈오카","しずおか",58,60,82],
-  "掛川":["掛川","Kakegawa","掛川","挂川","가케가와","かけがわ",75,75,98],
+  "掛川":["掛川","Kakegawa","掛川","掛川","가케가와","かけがわ",75,75,98],
   "浜松":["浜松","Hamamatsu","濱松","滨松","하마마쓰","はままつ",73,76,112],
   "豊橋":["豊橋","Toyohashi","豐橋","丰桥","도요하시","とよはし",84,86,127],
   "三河安城":["三河安城","Mikawa-Anjo","三河安城","三河安城","미카와안조","みかわあんじょう",98,98,142],
@@ -284,17 +284,14 @@ function init(){
       }).join("・");
       return pre+list+"（"+nthOf(tpInfo.car,l)+"）";
     });
-    const lastSt=stops[stops.length-1],lastInf=ST_INFO[lastSt];
-    const lastYomi=lastInf?lastInf[5]:lastSt;
-    const lastTimeSp=lastInf?fmtTimeSp(sm,lastInf[colIdx]):"";
-    const midStopsSp=stops.slice(0,-1).map(st=>{
-      const inf=ST_INFO[st];
-      return inf?(inf[5]+"、"+fmtTimeSp(sm,inf[colIdx])):st;
-    });
-    const endSp="終点、"+lastYomi+"は、"+lastTimeSp+"に到着いたします。";
+    const stopsSp=stops.map((st,idx)=>{
+      const inf=ST_INFO[st],isEnd=(idx===stops.length-1),tTag=isEnd?"終点、":"";
+      return inf?(tTag+inf[5]+"、"+fmtTimeSp(sm,inf[colIdx])):(tTag+st);
+    }).join("、");
+    const lastInf=ST_INFO[stops[stops.length-1]],lastYomi=lastInf?lastInf[5]:stops[stops.length-1];
     const stopSp=(it.tp==="KODAMA")
-      ? ("終点、"+lastYomi+"まで、各駅に停まります。"+endSp+tpInfo.carSp)
-      : ("停車駅は、"+(midStopsSp.length?midStopsSp.join("、")+"、":"")+endSp+tpInfo.carSp);
+      ? ("終点、"+lastYomi+"まで、各駅に停まります。各駅の到着時間は、"+stopsSp+"です。"+tpInfo.carSp)
+      : ("停車駅と各駅の到着時間は、"+stopsSp+"です。"+tpInfo.carSp);
     return{t:it.t,sm:sm,tp:it.tp,no:it.no,dKey:it.d,c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,dArr:dArr,p:it.p,ex:it.ex,stopArr:stopArr,stopSp:stopSp,isLast:false,lastTxt:null,lastSp:""};
   });
   let lastByDest={},lastAll=0;
