@@ -83,7 +83,7 @@ const ORDS=new Array(
   new Array("首班","次班","第3班","第4班","第5班"),
   new Array("선발","차발","차차발","4번째","5번째")
 );
-const SP_ORD_PREFIX=new Array("次の新幹線は、","その次の新幹線は、","3本目の新幹線は、","4本目の新幹線は、","5本目の新幹線は、");
+const SP_ORD_PREFIX=new Array("次のしんかんせんは、","その次のしんかんせんは、","3本目のしんかんせんは、","4本目のしんかんせんは、","5本目のしんかんせんは、");
 const AP_MSG=new Array("★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다");
 
 const TP={
@@ -163,7 +163,7 @@ const STOPS={
       "各站停车（品川・新横滨・小田原・热海・三岛・新富士・静岡・挂川・浜松・丰桥・名古屋方向）",
       "각역 정차 (시나가와·신요코하마·오다와라·아타미·미시마·시즈오카·하마마쓰·도요하시·나고야 방면)"
     ),
-    sp:"終点まで各駅に停まります。"
+    sp:"しゅうてんまで各駅に停まります。"
   }
 };
 
@@ -253,7 +253,7 @@ function buildSchedule(){
       const rDest=YOMI[dClean]||dClean;
       if(tr.destKey==="Mishima"){
         tr.lastTxt=new Array("東海道新幹線 最終","Last Shinkansen of the Day","東海道新幹線 末班車","东海道新干线 末班车","도카이도 신칸센 막차");
-        tr.lastSp="本日の、とうかいどうしんかんせん、最終列車です。";
+        tr.lastSp="本日の、とうかいどう、しんかんせん、最終列車です。";
       }else{
         tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");
         tr.lastSp=rDest+"行きの、最終列車です。";
