@@ -155,6 +155,10 @@ function toSm(tm){
   return (h<3?h+24:h)*60+m;
 }
 
+function isRomancecarType(rawType){
+  return /Limited|Romance|LtdExp/i.test(String(rawType||""));
+}
+
 function stNameLang(stKey,lang){
   const arr=DS[stKey];
   if(!arr)return stKey;
@@ -279,11 +283,7 @@ function speakParts(parts){
 function buildRomancecarMap(ttArr){
   leMapWd={};leMapHd={};
   ttArr.forEach(function(tt){
-    const tpKey=String(tt["odpt:trainType"]||"").split(".").pop();
-    if(tpKey!=="LimitedExpress")return;
-    const cal=String(tt["odpt:calendar"]||"");
-    const isH=/Holiday|Sunday|Saturday/.test(cal);
-    const tNum=String(tt["odpt:trainNumber"]||"");
+    const rawType=String(tt["odpt:trainType"]||"");
     const tNameObj=tt["odpt:trainName"];
     let tNameJa="",tNameEn="";
     if(tNameObj){
@@ -295,6 +295,10 @@ function buildRomancecarMap(ttArr){
         tNameEn=tNameJa;
       }
     }
+    if(!isRomancecarType(rawType)&&!tNameJa)return;
+    const cal=String(tt["odpt:calendar"]||"");
+    const isH=/Holiday|Sunday|Saturday/.test(cal);
+    const tNum=String(tt["odpt:trainNumber"]||"");
     const objs=tt["odpt:trainTimetableObject"]||new Array();
     let sjDep="",sjSm=0,passedSj=false,stops=new Array(),seenSt={};
     objs.forEach(function(stObj){
@@ -310,7 +314,7 @@ function buildRomancecarMap(ttArr){
       }
       if(!passedSj||!arrTm||seenSt[stKey])return;
       const stSm=toSm(arrTm);
-      if(stSm<sjSm||stSm>sjSm+150)return;
+      if(stSm<sjSm||stSm>sjSm+160)return;
       seenSt[stKey]=true;
       stops.push({st:stKey,tm:arrTm});
     });
@@ -324,7 +328,7 @@ function buildRomancecarMap(ttArr){
 }
 
 function getRomancecarInfo(tr,isWe){
-  if(tr.tpKey!=="LimitedExpress")return null;
+  if(!tr.isLE)return null;
   const target=isWe?leMapHd:leMapWd;
   if(tr.tNum&&target[tr.t+"_"+tr.tNum])return target[tr.t+"_"+tr.tNum];
   return target[tr.t]||null;
@@ -352,7 +356,6 @@ function getRomancecarDisplayAndSpeech(tr,leInfo,lang){
     const spTxt="全席指定制です。停車駅と到着時刻は、"+spStops.join("、")+"に到着いたします。";
     return{disp:dispTxt,sp:spTxt};
   }
-  // APIの列車時刻表が取れない場合の標準停車駅フォールバック
   if(tr.dKey==="HakoneYumoto"||tr.dKey==="Odawara"){
     return{
       disp:nthOf(new Array(
@@ -363,6 +366,28 @@ function getRomancecarDisplayAndSpeech(tr,leInfo,lang){
         "[전석지정] 주요 정차역: 신유리가오카·마치다·에비나·혼아쓰기·오다와라"
       ),lang),
       sp:"全席指定制です。主な停車駅は、しんゆりがおか、まちだ、えびな、ほんあつぎ、いせはら、はだの、おだわらです。"
+    };
+  }else if(tr.dKey==="HonAtsugi"||tr.dKey==="Ebina"){
+    return{
+      disp:nthOf(new Array(
+        "【全席指定】停車駅：新百合ヶ丘・町田・海老名・本厚木",
+        "[Reserved] Stops: Shin-Yurigaoka, Machida, Ebina, Hon-Atsugi",
+        "【全車對號座】停靠站：新百合丘・町田・海老名・本厚木",
+        "【全车对号座】停靠站：新百合丘・町田・海老名・本厚木",
+        "[전석지정] 정차역: 신유리가오카·마치다·에비나·혼아쓰기"
+      ),lang),
+      sp:"全席指定制です。停車駅は、しんゆりがおか、まちだ、えびな、ほんあつぎです。"
+    };
+  }else if(tr.dKey==="Hadano"){
+    return{
+      disp:nthOf(new Array(
+        "【全席指定】停車駅：新百合ヶ丘・町田・海老名・本厚木・伊勢原・秦野",
+        "[Reserved] Stops: Shin-Yurigaoka, Machida, Ebina, Hon-Atsugi, Isehara, Hadano",
+        "【全車對號座】停靠站：新百合丘・町田・海老名・本厚木・伊勢原・秦野",
+        "【全车对号座】停靠站：新百合丘・町田・海老名・本厚木・伊势原・秦野",
+        "[전석지정] 정차역: 신유리가오카·마치다·에비나·혼아쓰기·이세하라·하다노"
+      ),lang),
+      sp:"全席指定制です。停車駅は、しんゆりがおか、まちだ、えびな、ほんあつぎ、いせはら、はだのです。"
     };
   }else if(tr.dKey==="KataseEnoshima"||tr.dKey==="Fujisawa"){
     return{
@@ -430,7 +455,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
 
   let typeSp=tr.yomi;
   let stopSp=tr.stopSp;
-  if(tr.tpKey==="LimitedExpress"){
+  if(tr.isLE){
     const leInfo=getRomancecarInfo(tr,isWe);
     if(leInfo&&leInfo.nameJa)typeSp="特急ロマンスカー、"+leInfo.nameJa;
     stopSp=getRomancecarDisplayAndSpeech(tr,leInfo,0).sp;
@@ -479,7 +504,9 @@ async function load(){
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       const arr=objs.map(function(it){
         const t=String(it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00");
-        const tpKey=(it["odpt:trainType"]||"Local").split(".").pop();
+        const rawType=String(it["odpt:trainType"]||"Local");
+        const isLE=isRomancecarType(rawType);
+        const tpKey=isLE?"LimitedExpress":rawType.split(".").pop();
         const tpInfo=TP[tpKey]||TP.Local;
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
@@ -488,10 +515,10 @@ async function load(){
         const lineInfo=getLineTag(dRaw,dKey);
         const hm=t.split(":");
         const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
-        const defaultPlat=(tpKey==="LimitedExpress")?"2":((tpKey==="Local")?"8":"4");
+        const defaultPlat=isLE?"2":((tpKey==="Local")?"8":"4");
         const plat=String(it["odpt:platformNumber"]||defaultPlat);
         return{
-          t:t,sm:(h<3?h+24:h)*60+m,tpKey:tpKey,dKey:dKey,tNum:tNum,
+          t:t,sm:(h<3?h+24:h)*60+m,isLE:isLE,tpKey:tpKey,dKey:dKey,tNum:tNum,
           c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,dArr:dArr,
           lineArr:lineInfo?lineInfo.arr:null,lineSp:lineInfo?lineInfo.sp:"",
           stopArr:tpInfo.n,stopSp:tpInfo.sp,
@@ -545,7 +572,7 @@ function draw(){
     }
     let badgeTxt=nthOf(tr.lArr,lang);
     let stopDisp=nthOf(tr.stopArr,lang);
-    if(tr.tpKey==="LimitedExpress"){
+    if(tr.isLE){
       const leInfo=getRomancecarInfo(tr,we);
       if(leInfo&&leInfo.nameJa){
         badgeTxt=(lang===0)?leInfo.nameJa:(leInfo.nameEn||badgeTxt);
@@ -617,3 +644,4 @@ load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
 </body>
 </html>
+
