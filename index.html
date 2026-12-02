@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・行タップ音声＆5言語ローテーション付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・女性音声案内＆5言語ローテーション付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -87,7 +87,7 @@ const RT_NM={
   F:new Array("副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선")
 };
 const TRK_NM=new Array("1番線","Track 1","1號月台","1号站台","1번선");
-const AP_MSG=new Array("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将进站","★ 열차가 곧 도착합니다");
+const AP_MSG=new Array("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
 const TP={
   Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차")},
   SemiExpress:{c:"t-sm",t:new Array("準　急","Semi-Exp.","準急","准急","준급")},
@@ -118,11 +118,35 @@ const DS={
 };
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
-let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
+let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="",femaleVoice=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
+
+function pickFemaleJaVoice(){
+  try{
+    if(!("speechSynthesis" in window))return null;
+    const voices=window.speechSynthesis.getVoices()||new Array();
+    const jaVoices=voices.filter(function(v){return /ja/i.test(v.lang||"");});
+    if(!jaVoices.length)return null;
+    // 女性音声として知られる名前・エンジンを優先選択（Google 日本語 / Kyoko / Haruka / Nanami / Ayumi / Sayaka / O-Ren 等）
+    const femaleRe=/Google 日本語|Kyoko|Haruka|Nanami|Ayumi|Sayaka|O-Ren|Mizuki|female|woman|女/i;
+    const maleRe=/Ichiro|Otoya|Keita|Takumi|Hattori|Naoki|male|man|男/i;
+    for(var i=0;i<jaVoices.length;i++){
+      if(femaleRe.test(jaVoices[i].name))return jaVoices[i];
+    }
+    for(var j=0;j<jaVoices.length;j++){
+      if(!maleRe.test(jaVoices[j].name))return jaVoices[j];
+    }
+    return nthOf(jaVoices,0);
+  }catch(e){return null;}
+}
+if("speechSynthesis" in window){
+  femaleVoice=pickFemaleJaVoice();
+  window.speechSynthesis.onvoiceschanged=function(){femaleVoice=pickFemaleJaVoice();};
+}
+
 function formatRem(diffMin,lang){
   if(diffMin<=0)return nthOf(new Array("発車中","Departing","發車中","发车中","발차 중"),lang);
   return nthOf(new Array("あと"+diffMin+"分","in "+diffMin+"m","還有"+diffMin+"分","还有"+diffMin+"分",diffMin+"분 후"),lang);
@@ -223,14 +247,16 @@ function speakParts(parts){
   playChime();
   try{
     if(!("speechSynthesis" in window))return;
+    if(!femaleVoice)femaleVoice=pickFemaleJaVoice();
     window.speechSynthesis.cancel();
     parts.forEach(function(txt,idx){
       if(!txt)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
       u.lang="ja-JP";
+      if(femaleVoice)u.voice=femaleVoice;
       u.volume=1.0;
-      u.rate=1.0;
-      u.pitch=1.0;
+      u.rate=1.02;
+      u.pitch=1.18;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
