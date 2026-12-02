@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>地下鉄赤塚駅 発車標（1番線・行タップ音声＆5言語ローテーション付）</title>
+<title>地下鉄赤塚駅 発車標（1番線・メトロ風発車メロディ＆5言語音声付）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -118,7 +118,7 @@ const DS={
 };
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
-let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
+let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="",speechTimer=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
@@ -161,7 +161,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。上のヘッダー部分をタップすると全画面表示と自動音声案内（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。上のヘッダー部分をタップすると全画面表示と自動音声案内（ON／OFF・発車90秒前にメトロ風発車メロディ再生）を切り替えられます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -196,44 +196,103 @@ function checkTrainInfo(){
     }
   }).catch(function(){});
 }
+function ensureAudio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return null;
+  if(!audioCtx)audioCtx=new Ctx();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  return audioCtx;
+}
 function playChime(){
   try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(!Ctx)return;
-    if(!audioCtx)audioCtx=new Ctx();
-    if(audioCtx.state==="suspended")audioCtx.resume();
+    const ctx=ensureAudio();
+    if(!ctx)return;
     const notes=new Array(659.25,523.25);
     notes.forEach(function(freq,idx){
-      const osc=audioCtx.createOscillator();
-      const gain=audioCtx.createGain();
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
       osc.type="sine";
       osc.frequency.value=freq;
-      const start=audioCtx.currentTime+(idx*0.42);
+      const start=ctx.currentTime+(idx*0.42);
       gain.gain.setValueAtTime(0.001,start);
       gain.gain.exponentialRampToValueAtTime(0.25,start+0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001,start+0.85);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start(start);
       osc.stop(start+0.9);
     });
   }catch(e){}
 }
-function speakParts(parts){
-  playChime();
+function playMetroMelody(){
   try{
-    if(!("speechSynthesis" in window))return;
-    window.speechSynthesis.cancel();
-    parts.forEach(function(txt,idx){
-      if(!txt)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
-      u.lang="ja-JP";
-      u.volume=1.0;
-      u.rate=1.0;
-      u.pitch=1.0;
-      window.speechSynthesis.speak(u);
+    const ctx=ensureAudio();
+    if(!ctx)return;
+    // 東京メトロの駅メロディ風の軽快な電子オルゴール・アルペジオ（Gメジャー〜Cメジャーの明るい響き）
+    const seq=new Array(
+      {f:587.33,t:0.00,d:0.24}, // D5
+      {f:659.25,t:0.22,d:0.24}, // E5
+      {f:783.99,t:0.44,d:0.36}, // G5
+      {f:659.25,t:0.80,d:0.24}, // E5
+      {f:783.99,t:1.02,d:0.24}, // G5
+      {f:987.77,t:1.24,d:0.42}, // B5
+      {f:880.00,t:1.68,d:0.26}, // A5
+      {f:987.77,t:1.92,d:0.26}, // B5
+      {f:1174.66,t:2.16,d:0.85}, // D6
+      {f:783.99,t:2.16,d:0.85}  // G5（和音締め）
+    );
+    seq.forEach(function(n){
+      // 主音（オルゴール風の澄んだ音色）
+      const osc1=ctx.createOscillator();
+      const osc2=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc1.type="triangle";
+      osc2.type="sine";
+      osc1.frequency.value=n.f;
+      osc2.frequency.value=n.f*2; // 1オクターブ上の倍音でベル感を追加
+      const gain2=ctx.createGain();
+      gain2.gain.value=0.18;
+
+      const st=ctx.currentTime+n.t;
+      gain.gain.setValueAtTime(0.001,st);
+      gain.gain.exponentialRampToValueAtTime(0.24,st+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,st+n.d+0.35);
+
+      osc1.connect(gain);
+      osc2.connect(gain2);
+      gain2.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(st);
+      osc2.start(st);
+      osc1.stop(st+n.d+0.4);
+      osc2.stop(st+n.d+0.4);
     });
   }catch(e){}
+}
+function speakParts(parts,useMelody){
+  if(speechTimer){clearTimeout(speechTimer);speechTimer=null;}
+  if(useMelody){
+    playMetroMelody();
+  }else{
+    playChime();
+  }
+  const delayMs=useMelody?3100:250;
+  speechTimer=setTimeout(function(){
+    try{
+      if(!("speechSynthesis" in window))return;
+      window.speechSynthesis.cancel();
+      parts.forEach(function(txt,idx){
+        if(!txt)return;
+        const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
+        u.lang="ja-JP";
+        u.volume=1.0;
+        u.rate=1.0;
+        u.pitch=1.0;
+        window.speechSynthesis.speak(u);
+      });
+    }catch(e){}
+  },delayMs);
 }
 function findOvertake(tr,list){
   if(tr.isY||tr.tp!=="Local")return null;
@@ -325,7 +384,8 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   const info=getDisplayAndSpeech(tr,list,0);
   const prefix=isApproaching?"まもなく、1番線に電車がまいります。":nthOf(SP_ORD_PREFIX,rowIdx||0);
   const part1=prefix+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。";
-  return new Array(part1,nthOf(info,1),nthOf(info,2));
+  const closing=isApproaching?"1番線、ドアが閉まります。ご注意ください。":"";
+  return new Array(part1,nthOf(info,1),nthOf(info,2),closing);
 }
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
@@ -398,7 +458,7 @@ function draw(){
       const hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){
         spokenKey=key;
-        speakParts(buildAnnounceParts(tr,true,fullList,0));
+        speakParts(buildAnnounceParts(tr,true,fullList,0),true);
       }
     }
     const info=getDisplayAndSpeech(tr,fullList,lang);
@@ -414,7 +474,7 @@ function draw(){
     const r=el(i===0?"row top1":"row","");
     r.onclick=function(ev){
       ev.stopPropagation();
-      speakParts(buildAnnounceParts(tr,false,fullList,i));
+      speakParts(buildAnnounceParts(tr,ap,fullList,i),ap);
     };
     r.appendChild(el("ord",nthOf(ordList,i)));
     r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
@@ -450,11 +510,12 @@ document.getElementById("hd").addEventListener("click",function(){
     spb.textContent="音声ON";
     spb.className="sp on";
     const w=new Date().getDay();
-    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0),false);
   }else{
     voiceOn=false;
     spb.textContent="音声OFF";
     spb.className="sp";
+    if(speechTimer){clearTimeout(speechTimer);speechTimer=null;}
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
   }
 });
