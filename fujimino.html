@@ -108,29 +108,37 @@ const TP={
 };
 
 const DS={
-  Ikebukuro:new Array("池　袋","Ikebukuro","池袋","池袋","이케부쿠로"),
-  Wakoshi:new Array("和光市","Wakoshi","和光市","和光市","와코시"),
-  Shiki:new Array("志　木","Shiki","志木","志木","시키"),
-  Narimasu:new Array("成　増","Narimasu","成增","成增","나리마스"),
-  KamiItabashi:new Array("上板橋","Kami-Itabashi","上板橋","上板桥","가미이타바시"),
-  ShinKiba:new Array("新木場","Shin-kiba","新木場","新木场","신키바"),
-  Toyosu:new Array("豊　洲","Toyosu","豐洲","丰洲","도요스"),
-  ShinjukuSanchome:new Array("新宿三丁目","Shinjuku-sanchome","新宿三丁目","新宿三丁目","신주쿠산초메"),
-  Shibuya:new Array("渋　谷","Shibuya","澀谷","涩谷","시부야"),
-  Yokohama:new Array("横　浜","Yokohama","橫濱","横滨","요코하마"),
-  MotomachiChukagai:new Array("元町・中華街","Motomachi-Chukagai","元町・中華街","元町・中华街","모토마치·주카가이"),
-  Kikuna:new Array("菊　名","Kikuna","菊名","菊名","기쿠나"),
-  MusashiKosugi:new Array("武蔵小杉","Musashi-kosugi","武藏小杉","武藏小杉","무사시코스기"),
-  Motosumiyoshi:new Array("元住吉","Motosumiyoshi","元住吉","元住吉","모토스미요시"),
-  Hiyoshi:new Array("日　吉","Hiyoshi","日吉","日吉","히요시"),
-  Ebina:new Array("海老名","Ebina","海老名","海老名","에비나"),
-  Shonandai:new Array("湘南台","Shonandai","湘南台","湘南台","쇼난다이"),
-  Nishiya:new Array("西　谷","Nishiya","西谷","西谷","니시야"),
-  Futamatagawa:new Array("二俣川","Futamatagawa","二俁川","二俣川","후타마타가와"),
-  Yamato:new Array("大　和","Yamato","大和","大和","야마토"),
-  Kashiwadai:new Array("かしわ台","Kashiwadai","柏台","柏台","가시와다이"),
-  Izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노")
+  ikebukuro:new Array("池　袋","Ikebukuro","池袋","池袋","이케부쿠로"),
+  wakoshi:new Array("和光市","Wakoshi","和光市","和光市","와코시"),
+  shiki:new Array("志　木","Shiki","志木","志木","시키"),
+  narimasu:new Array("成　増","Narimasu","成增","成增","나리마스"),
+  kamiitabashi:new Array("上板橋","Kami-Itabashi","上板橋","上板桥","가미이타바시"),
+  shinkiba:new Array("新木場","Shin-kiba","新木場","新木场","신키바"),
+  toyosu:new Array("豊　洲","Toyosu","豐洲","丰洲","도요스"),
+  shinjukusanchome:new Array("新宿三丁目","Shinjuku-sanchome","新宿三丁目","新宿三丁目","신주쿠산초메"),
+  shibuya:new Array("渋　谷","Shibuya","澀谷","涩谷","시부야"),
+  yokohama:new Array("横　浜","Yokohama","橫濱","横滨","요코하마"),
+  motomachichukagai:new Array("元町・中華街","Motomachi-Chukagai","元町・中華街","元町・中华街","모토마치·주카가이"),
+  kikuna:new Array("菊　名","Kikuna","菊名","菊名","기쿠나"),
+  musashikosugi:new Array("武蔵小杉","Musashi-kosugi","武藏小杉","武藏小杉","무사시코스기"),
+  motosumiyoshi:new Array("元住吉","Motosumiyoshi","元住吉","元住吉","모토스미요시"),
+  hiyoshi:new Array("日　吉","Hiyoshi","日吉","日吉","히요시"),
+  ebina:new Array("海老名","Ebina","海老名","海老名","에비나"),
+  shonandai:new Array("湘南台","Shonandai","湘南台","湘南台","쇼난다이"),
+  nishiya:new Array("西　谷","Nishiya","西谷","西谷","니시야"),
+  futamatagawa:new Array("二俣川","Futamatagawa","二俁川","二俣川","후타마타가와"),
+  yamato:new Array("大　和","Yamato","大和","大和","야마토"),
+  kashiwadai:new Array("かしわ台","Kashiwadai","柏台","柏台","가시와다이"),
+  izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노")
 };
+function lookupDest(dKey){
+  const norm=String(dKey||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(DS[norm])return DS[norm];
+  if(norm.indexOf("motomachi")!==-1)return DS.motomachichukagai;
+  if(norm.indexOf("shinjuku")!==-1)return DS.shinjukusanchome;
+  if(norm.indexOf("musashi")!==-1)return DS.musashikosugi;
+  return new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
+}
 
 const YOMI={
   "池袋":"いけぶくろ","和光市":"わこうし","志木":"しき","成増":"なります","上板橋":"かみいたばし",
@@ -313,31 +321,32 @@ function speakParts(parts){
 }
 
 function getThruTag(dRaw,dKey,tpKey){
-  if(/Sotetsu/i.test(dRaw)||/^(Ebina|Shonandai|Nishiya|Futamatagawa|Yamato|Kashiwadai|Izumino)$/.test(dKey)){
+  const norm=String(dKey||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(/Sotetsu/i.test(dRaw)||/^(ebina|shonandai|nishiya|futamatagawa|yamato|kashiwadai|izumino)$/.test(norm)){
     return{
       arr:new Array("和光市から副都心線・東横線・相鉄線直通","Thru to Fukutoshin, Toyoko & Sotetsu Line","和光市起直通副都心線・東橫線・相鐵線","和光市起直通副都心线・东横线・相铁线","와코시부터 후쿠토신선·도요코선·소테쓰선 직통"),
       sp:"わこうしから、副都心線、とうよこせん、そうてつせんに直通いたします。"
     };
   }
-  if(/Tokyu|Minatomirai/i.test(dRaw)||/^(MotomachiChukagai|Yokohama|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi)$/.test(dKey)){
+  if(/Tokyu|Minatomirai/i.test(dRaw)||/^(motomachichukagai|yokohama|kikuna|musashikosugi|motosumiyoshi|hiyoshi)$/.test(norm)){
     return{
       arr:new Array("和光市から副都心線・東横線直通","Thru to Fukutoshin & Toyoko Line","和光市起直通副都心線・東橫線","和光市起直通副都心线・东横线","와코시부터 후쿠토신선·도요코선 직통"),
       sp:"わこうしから、副都心線、とうよこせんに直通いたします。"
     };
   }
-  if(/TokyoMetro/i.test(dRaw)||/^(Shibuya|ShinjukuSanchome)$/.test(dKey)){
+  if(/TokyoMetro/i.test(dRaw)||/^(shibuya|shinjukusanchome)$/.test(norm)){
     return{
       arr:new Array("和光市から東京メトロ副都心線直通","Thru to Tokyo Metro Fukutoshin Line","和光市起直通東京Metro副都心線","和光市起直通东京Metro副都心线","와코시부터 도쿄메트로 후쿠토신선 직통"),
       sp:"わこうしから、東京メトロ、副都心線に直通いたします。"
     };
   }
-  if(/^(ShinKiba|Toyosu)$/.test(dKey)){
+  if(/^(shinkiba|toyosu)$/.test(norm)){
     return{
       arr:new Array("和光市から東京メトロ有楽町線直通","Thru to Tokyo Metro Yurakucho Line","和光市起直通東京Metro有樂町線","和光市起直通东京Metro有乐町线","와코시부터 도쿄메트로 유라쿠초선 직통"),
       sp:"わこうしから、東京メトロ、有楽町線に直通いたします。"
     };
   }
-  if(dKey==="Ikebukuro"&&tpKey==="Local"){
+  if(norm==="ikebukuro"&&tpKey==="Local"){
     return{
       arr:new Array("4番線発（当駅始発または待避）","Track 4 (Starts at Fujimino / Local)","4號月台發車（本站始發或待避）","4号站台发车（本站始发或待避）","4번선 발차 (당역 시발 또는 대피)"),
       sp:"4番線から発車いたします。"
@@ -379,8 +388,8 @@ async function load(){
     }
     wd=new Array();hd=new Array();
     data.forEach(function(tb){
-      const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(dir.indexOf("Ogawamachi")!==-1||dir.indexOf("Shinrinkoen")!==-1||dir.indexOf("Kawagoeshi")!==-1)return;
+      const dir=String(tb["odpt:railDirection"]||"").toLowerCase(),cal=String(tb["odpt:calendar"]||"");
+      if(dir.indexOf("ogawamachi")!==-1||dir.indexOf("shinrinkoen")!==-1||dir.indexOf("kawagoeshi")!==-1)return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       const arr=objs.map(function(it){
@@ -388,17 +397,18 @@ async function load(){
         let tpKey=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
-        if(dKey==="Fujimino")return null;
-        const isMetroThru=/TokyoMetro|Tokyu|Minatomirai|Sotetsu/i.test(dRaw)||/^(ShinKiba|Toyosu|Shibuya|ShinjukuSanchome|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai|Nishiya|Futamatagawa|Yamato|Kashiwadai|Izumino)$/.test(dKey);
+        const norm=dKey.toLowerCase().replace(/[^a-z]/g,"");
+        if(norm==="fujimino")return null;
+        const isMetroThru=/TokyoMetro|Tokyu|Minatomirai|Sotetsu/i.test(dRaw)||/^(shinkiba|toyosu|shibuya|shinjukusanchome|yokohama|motomachichukagai|kikuna|musashikosugi|motosumiyoshi|hiyoshi|ebina|shonandai|nishiya|futamatagawa|yamato|kashiwadai|izumino)$/.test(norm);
         if(tpKey==="RapidExpress"&&isMetroThru)tpKey="F-Liner";
         const tpInfo=TP[tpKey]||TP.Local;
-        const dArr=DS[dKey]||new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
+        const dArr=lookupDest(dKey);
         const thruInfo=getThruTag(dRaw,dKey,tpKey);
         const hm=t.split(":");
         const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
         const plat=String(it["odpt:platformNumber"]||((tpKey==="Local"&&!isMetroThru)?"4":"3"));
         return{
-          t:t,sm:(h<3?h+24:h)*60+m,tpKey:tpKey,dKey:dKey,
+          t:t,sm:(h<3?h+24:h)*60+m,tpKey:tpKey,dKey:norm||dKey,
           c:tpInfo.c,lArr:tpInfo.t,yomi:tpInfo.yomi,dArr:dArr,
           thruArr:thruInfo?thruInfo.arr:null,thruSp:thruInfo?thruInfo.sp:"",
           stopArr:tpInfo.n,stopSp:tpInfo.sp,
