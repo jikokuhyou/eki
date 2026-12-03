@@ -99,13 +99,13 @@ const RT_NM={
 };
 const AP_MSG=new Array("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
 const SUBWAY_TOJO_WARN_DISP=new Array(
-  " ｜ これより先、東上線各駅にはまいりません（成増・上板橋・大山方面はお乗り換え）",
-  " | Does NOT stop at Tobu Tojo Line stations (Transfer for Narimasu, Kami-Itabashi & Oyama)",
-  " ｜ 前方不停靠東上線各站（往 成增・上板橋・大山方向請換乘）",
-  " ｜ 前方不停靠东上线各站（往 成增・上板桥・大山方向请换乘）",
-  " | 이 앞 도조선 각역에는 정차하지 않습니다 (나리마스·가미이타바시·오야마 방면 환승)"
+  " ｜ これより先、東上線各駅にはまいりません（成増・上板橋・大山方面はご注意ください）",
+  " | Does NOT stop at Tobu Tojo Line stations (Please take care if bound for Narimasu, Kami-Itabashi & Oyama)",
+  " ｜ 前方不停靠東上線各站（往 成增・上板橋・大山方向敬請留意）",
+  " ｜ 前方不停靠东上线各站（往 成增・上板桥・大山方向敬请留意）",
+  " | 이 앞 도조선 각역에는 정차하지 않습니다 (나리마스·가미이타바시·오야마 방면 주의하시기 바랍니다)"
 );
-const SUBWAY_TOJO_WARN_SP="これより先、とうじょうせん各駅にはまいりません。なります、かみいたばし、おおやま方面にお越しのかたは、お乗り換えください。";
+const SUBWAY_TOJO_WARN_SP="これより先、とうじょうせん各駅にはまいりません。なります、かみいたばし、おおやま方面にお越しのかたは、ご注意ください。";
 function getOriginSubwayDisp(tr,lang){
   const lineJp=tr.isY?"有楽町線":"副都心線";
   const lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line";
