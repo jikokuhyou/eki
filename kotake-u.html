@@ -290,8 +290,14 @@ function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
   if(tr.isY){
-    const dArr=["有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)"];
-    return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。",""];
+    const dArr=[
+      "有楽町線（永田町・豊洲方面｜新宿三丁目・渋谷方面にはまいりません）",
+      "Yurakucho Line (For Nagatacho & Toyosu / Does NOT go to Shinjuku-sanchome or Shibuya)",
+      "有樂町線（往 永田町・豐洲方向｜不經新宿三丁目・澀谷方向）",
+      "有乐町线（往 永田町・丰洲方向｜不经新宿三丁目・涩谷方向）",
+      "유라쿠초선 (나가타초·도요스 방면 | 신주쿠산초메·시부야 방면으로는 가지 않습니다)"
+    ];
+    return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。しんじゅくさんちょうめ、しぶや方面にはまいりません。",""];
   }
   const ov=findOvertake(tr,list),firstExp=isFirstArrivalExpress(tr,list);
   let dArr=null,baseSp="";
@@ -334,7 +340,7 @@ function getDisplayAndSpeech(tr,list,lang){
       "★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),
       "★Arrives First at Shinjuku-sanchome & Shibuya",
       "★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),
-      "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
+      "★先抵达新宿三丁目・澀谷 ｜ "+nthOf(dArr,3),
       "★신주쿠산초메·시부야에 먼저 도착"
     ];
     return[lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。"];
