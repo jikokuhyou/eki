@@ -162,6 +162,7 @@ const fmtTimeSp=(base,add)=>{const tot=(base+add)%1440;return Math.floor(tot/60)
 
 function normalizeSpeechText(txt){
   return String(txt||"")
+    .replace(/全車座席指定/g,"ぜんしゃ、ざせきしてい")
     .replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう")
     .replace(/([^川越])特急|^特急/g,(m,pre)=>(pre||"")+"、とっきゅう");
 }
@@ -458,7 +459,7 @@ function getDisplayAndSpeech(tr,lang){
       "全车对号座"+nameStr+"（需特急券） ｜ 停靠站："+dispList,
       "전석 지정석 (특급권 필요) ｜ 정차역: "+dispList
     ];
-    const spTxt=lastSp+"全車座席指定、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+"です。"+enoSp;
+    const spTxt=lastSp+"ぜんしゃ、ざせきしてい、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+"です。"+enoSp;
     return[lastStr+nthOf(dArr,lang)+enoDisp,spTxt,""];
   }
   const info=buildOdakyuStopInfo(tr.tp,tr.dKey,tr.dRaw);
