@@ -115,7 +115,7 @@ const formatRem=(m,l)=>m<=0?nthOf(["発車中","Departing","發車中","发车�
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
 
 function normalizeSpeechText(txt){
-  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"きゅうこう");
+  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう");
 }
 
 function getCarsCount(tr){
@@ -304,18 +304,18 @@ function getDisplayAndSpeech(tr,list,lang){
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
       dArr=["東横・相鉄線内 急行/特急","Exp./Ltd. Exp. on Toyoko/Sotetsu Line","東橫・相鐵線內 急行/特急","东横・相铁线内 急行/特急","도요코·소테쓰선 내 급행/특급"];
-      baseSp="副都心線内は急行、とうよこせん、そうてつせんないは急行または特急になります。";
+      baseSp="副都心線内は、急行、とうよこせん、そうてつせんないは、急行または特急になります。";
     }else{
       dArr=["東横線内 急行・相鉄線直通","Exp. on Toyoko Line / Thru to Sotetsu","東橫線內 急行・直通相鐵線","东横线内 急行・直通相铁线","도요코선 내 급행·소테쓰선 직통"];
-      baseSp="とうよこせんないは急行、そうてつせん直通になります。";
+      baseSp="とうよこせんないは、急行、そうてつせん直通になります。";
     }
   }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
       dArr=["副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東橫線內 特急","副都心急行・东横线内 特急","도요코선 내 특급"];
-      baseSp="副都心線内は急行、とうよこせんないは特急になります。";
+      baseSp="副都心線内は、急行、とうよこせんないは特急になります。";
     }else if(tr.tp==="CommuterExpress"){
       dArr=["副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東橫線內 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행"];
-      baseSp="副都心線内は通勤急行、とうよこせんないは急行になります。";
+      baseSp="副都心線内は通勤急行、とうよこせんないは、急行になります。";
     }else{
       dArr=["副都心・東横線内 各駅停車","Local on Toyoko Line","副都心・東橫線內 各站停車","副都心・东横线内 各站停车","도요코선 내 각역정차"];
       baseSp="副都心線、とうよこせんないともに各駅停車になります。";
@@ -340,7 +340,7 @@ function getDisplayAndSpeech(tr,list,lang){
       "★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),
       "★Arrives First at Shinjuku-sanchome & Shibuya",
       "★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),
-      "★先抵达新宿三丁目・澀谷 ｜ "+nthOf(dArr,3),
+      "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
       "★신주쿠산초메·시부야에 먼저 도착"
     ];
     return[lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。"];
@@ -502,7 +502,7 @@ document.getElementById("hd").addEventListener("click",()=>{
   showControls();const root=document.documentElement;
   if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
   else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
