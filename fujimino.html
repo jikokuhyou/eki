@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ふじみ野駅 発車標（新宿三丁目経由・東高円寺到達ナビ・行タップ音声付）</title>
+<title>ふじみ野駅 発車標（新宿三丁目経由・東高円寺到達ナビ・大原さやかさん風女性音声＆5言語AUTO版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -15,33 +15,37 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;dis
 .nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
 .db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #ffd700;color:#ffd700;margin-left:8px}
 .wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
+.ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}
+.ctrls.hide{opacity:0;pointer-events:none}
 .sp{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#222;border:1px solid #888;color:#ccc;margin-left:5px}
 .sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
-.lg{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#111;border:1px solid #ffd700;color:#ffd700;margin-left:5px;font-weight:bold}
+.vc{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#442233;border:1px solid #ff88bb;color:#ffccdd;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg{font-size:.75rem;padding:2px 6px;border-radius:4px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .7vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6vw 14.5vw 12.2vw 1fr 10.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer;transition:background .15s}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .8vw;gap:.4vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6.8vw 16vw 13.5vw 1fr 9.6vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .8vw;gap:.7vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
-.ord{font-size:clamp(.9rem,1.5vw,1.3rem);color:#bbb;font-weight:bold;text-align:center;white-space:nowrap}
+.ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
-.bg{font-size:clamp(1rem,1.75vw,1.55rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.bg{font-size:clamp(1.05rem,1.85vw,1.65rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .t-tj{background:#e60012;border:1.5px solid #ffd700}.t-kw{background:#0068b7}.t-rp{background:#003399}.t-ex{background:#e60012}.t-sm{background:#009944}.t-fl{background:#009944;border:1.5px solid #f90}.t-lc{background:#555}
-.dp{font-size:clamp(1.6rem,2.95vw,2.6rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dp{font-size:clamp(1.7rem,3.1vw,2.75rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:.65vw;overflow:hidden;white-space:nowrap}
-.ds{font-size:clamp(1.35rem,2.4vw,2.2rem);font-weight:bold;flex-shrink:0}
-.lst{background:#d60000;color:#fff;font-size:clamp(.82rem,1.35vw,1.2rem);font-weight:bold;padding:2px 6px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
-.egk{background:#e60012;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1.5px solid #fff;flex-shrink:0}
+.dbox{display:flex;align-items:center;gap:.8vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.4rem,2.5vw,2.3rem);font-weight:bold;flex-shrink:0}
+.lst{background:#d60000;color:#fff;font-size:clamp(.85rem,1.4vw,1.25rem);font-weight:bold;padding:2px 7px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
+.egk{background:#e60012;color:#fff;font-size:clamp(.88rem,1.45vw,1.3rem);font-weight:bold;padding:2px 8px;border-radius:5px;border:1.5px solid #fff;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.98rem,1.68vw,1.52rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{animation:pan 4.8s ease-in-out forwards}@keyframes pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--dx))}}
+.sb{display:inline-block;font-size:clamp(1.02rem,1.75vw,1.6rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{animation:pan 8s linear infinite}@keyframes pan{0%,18%{transform:translateX(0);opacity:1}82%,92%{transform:translateX(var(--dx));opacity:1}95%{transform:translateX(var(--dx));opacity:0}96%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 .tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.15}
-.tn{font-size:clamp(.82rem,1.38vw,1.18rem);font-weight:bold;color:#ddd;white-space:nowrap}
-.rem{font-size:clamp(.92rem,1.6vw,1.38rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.tn{font-size:clamp(.85rem,1.4vw,1.2rem);font-weight:bold;color:#ddd;white-space:nowrap}
+.rem{font-size:clamp(.92rem,1.58vw,1.35rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
 footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
@@ -55,7 +59,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="tj"><span style="font-size:.65rem">TJ</span><span style="font-size:1.15rem">18</span></div>
     <div>
-      <div><span class="nm" id="stnm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="sp" id="spb">音声OFF</span><span class="lg" id="lgb">JP</span></div>
+      <div><span class="nm" id="stnm">ふじみ野駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="lg" id="lgb">AUTO:JP</span></span></div>
       <div class="dr" id="stdr">▲ 上り（和光市・副都心線 新宿三丁目経由 ➔ 東高円寺方面）</div>
     </div>
   </div>
@@ -118,10 +122,49 @@ const MAJOR_YOMI={Shiki:"しき",Asakadai:"あさかだい",Wakoshi:"わこう�
 const RW_NAMES={"Tobu.Tojo":"東武東上線","TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","TokyoMetro.Marunouchi":"丸ノ内線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線"};
 let wd=new Array(),hd=new Array(),wkFukuWd=new Array(),wkFukuHd=new Array(),wkMetroWd=new Array(),wkMetroHd=new Array(),wkTobuWd=new Array(),wkTobuHd=new Array(),sjMaruWd=new Array(),sjMaruHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let ttMapWd={},ttMapHd={},lastRenderSig="",lastTickerTxt="";
+let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=-1,hideTimer=null;
 const p=function(n){return n<10?"0"+n:""+n};
 const el=function(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 function firstOf(v){return Array.isArray(v)?(v.length>0?v.slice(0,1).pop():""):(v||"");}
 function nthOf(arr,idx){return arr.slice(idx,idx+1).pop();}
+
+function showControls(){
+  const c=document.getElementById("ctrls");
+  if(c)c.className="ctrls";
+  if(hideTimer)clearTimeout(hideTimer);
+  hideTimer=setTimeout(function(){
+    const elC=document.getElementById("ctrls");
+    if(elC)elC.className="ctrls hide";
+  },6000);
+}
+showControls();
+document.addEventListener("touchstart",showControls,{passive:true});
+document.addEventListener("mousedown",showControls);
+
+function refreshJaVoices(){
+  try{
+    if(!("speechSynthesis" in window))return;
+    const all=window.speechSynthesis.getVoices()||new Array();
+    const ja=all.filter(function(v){return /ja/i.test(v.lang||"");});
+    if(!ja.length)return;
+    const femaleRe=/Google 日本語|ja-jp-x-jab|ja-jp-x-htm|f00|Kyoko|Haruka|Nanami|Ayumi|Sayaka|O-Ren|Mizuki|female|woman|女/i;
+    const maleRe=/ja-jp-x-jac|ja-jp-x-jad|m00|Ichiro|Otoya|Keita|Takumi|Hattori|Naoki|male|man|男/i;
+    ja.sort(function(a,b){
+      const sa=femaleRe.test(a.name+a.voiceURI)?0:(maleRe.test(a.name+a.voiceURI)?2:1);
+      const sb=femaleRe.test(b.name+b.voiceURI)?0:(maleRe.test(b.name+b.voiceURI)?2:1);
+      return sa-sb;
+    });
+    jaVoicesList=ja;
+    if(selectedVoiceIdx>=jaVoicesList.length)selectedVoiceIdx=0;
+    const vcb=document.getElementById("vcb");
+    if(vcb)vcb.textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
+  }catch(e){}
+}
+if("speechSynthesis" in window){
+  refreshJaVoices();
+  window.speechSynthesis.onvoiceschanged=refreshJaVoices;
+}
+
 function toSm(tm){
   const hm=tm.split(":");
   const h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
@@ -200,7 +243,7 @@ function markLastTrains(list){
     }
   });
 }
-const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。上の青いヘッダー部分をタップすると全画面表示と自動音声案内（ON／OFF）を切り替えられます。";
+const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語切替）が6秒間表示されます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
   lastTickerTxt=txt;
@@ -224,7 +267,7 @@ function checkTrainInfo(){
       const stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
       const txObj=info["odpt:trainInformationText"];
       const txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
-      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
+      if(txTxt&&txTxt.indexOf("平常") === -1&&txTxt.indexOf("お知らせはありません")===-1){
         alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);
       }
     });
@@ -262,14 +305,17 @@ function speakParts(parts){
   playChime();
   try{
     if(!("speechSynthesis" in window))return;
+    if(!jaVoicesList.length)refreshJaVoices();
+    const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
     window.speechSynthesis.cancel();
     parts.forEach(function(txt,idx){
       if(!txt)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
       u.lang="ja-JP";
+      if(v)u.voice=v;
       u.volume=1.0;
-      u.rate=1.0;
-      u.pitch=1.0;
+      u.rate=0.94;
+      u.pitch=1.10;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
@@ -568,14 +614,21 @@ async function load(){
 function draw(){
   const n=new Date(),w=n.getDay(),we=(w===0||w===6);
   const slot=Math.floor(n.getSeconds()/5)%6;
-  const lang=nthOf(LANG_SEQ,slot);
+  const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,slot);
   const wStr="日月火水木金土".charAt(w);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+wStr+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
   document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
   document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
   document.getElementById("wkb").textContent=nthOf(WKB_NM,lang);
-  document.getElementById("lgb").textContent=nthOf(LANG_TAG,lang);
+  const lgb=document.getElementById("lgb");
+  if(lockedLang>=0){
+    lgb.textContent="固定:"+nthOf(LANG_TAG,lockedLang);
+    lgb.className="lg lock";
+  }else{
+    lgb.textContent="AUTO:"+nthOf(LANG_TAG,lang);
+    lgb.className="lg";
+  }
   if(!ok)return;
   const d=document.getElementById("dia");
   d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
@@ -593,7 +646,7 @@ function draw(){
     const cached=getCachedStopInfo(tr,we);
     const wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
     const diff=(tr.sm*60)-baseSec,ap=diff<=90&&diff>=0;
-    const depDiffMin=Math.ceil(((tr.sm*60)-nowSec)/60);
+    const diffMin=Math.ceil(((tr.sm*60)-nowSec)/60);
     if(i===0&&ap&&voiceOn){
       const key=tr.t+"_"+nthOf(tr.lArr,0)+"_"+nthOf(tr.dArr,0);
       const hr=n.getHours();
@@ -647,7 +700,7 @@ function draw(){
     if(stopDisp)segs.push(stopDisp);
     else if(!egk)segs.push(baseNote);
     const dispNote=segs.join(" ｜ ");
-    return{tr:tr,ap:ap,egk:egk,txt:ap?apLabel(tr.p,lang):dispNote,rem:formatRem(depDiffMin,lang)};
+    return{tr:tr,ap:ap,egk:egk,txt:ap?apLabel(tr.p,lang):dispNote,rem:formatRem(diffMin,lang)};
   });
   const sig=lang+"|"+rowInfos.map(function(x){return x.tr.t+"_"+x.ap+"_"+(x.egk?x.egk.egkTm:"")+"_"+x.txt+"_"+x.rem}).join("|");
   if(sig===lastRenderSig)return;
@@ -659,6 +712,7 @@ function draw(){
     const r=el(i===0?"row top1":"row","");
     r.onclick=function(ev){
       ev.stopPropagation();
+      showControls();
       speakParts(buildAnnounceParts(tr,false,we,i));
     };
     r.appendChild(el("ord",nthOf(ordList,i)));
@@ -678,12 +732,32 @@ function draw(){
     const over=sb.scrollWidth-sw.clientWidth;
     if(over>4){
       sb.style.setProperty("--dx","-"+(over+16)+"px");
-      sb.style.animationDuration=(lang===0?"8.5s":"4.5s");
+      const dur=Math.max(6.5,Math.min(13,Math.round((over+120)/42)));
+      sb.style.animationDuration=dur+"s";
       sb.className="sb scr";
     }
   });
 }
+document.getElementById("lgb").addEventListener("click",function(ev){
+  ev.stopPropagation();
+  showControls();
+  lockedLang=(lockedLang>=4)?-1:(lockedLang+1);
+  draw();
+});
+document.getElementById("vcb").addEventListener("click",function(ev){
+  ev.stopPropagation();
+  showControls();
+  refreshJaVoices();
+  if(jaVoicesList.length>0){
+    selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;
+    document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
+  }else{
+    document.getElementById("vcb").textContent="声:標準";
+  }
+  speakParts(new Array("ふじみ野駅、音声を切り替えました。"));
+});
 document.getElementById("hd").addEventListener("click",function(){
+  showControls();
   const root=document.documentElement;
   if(!document.fullscreenElement){
     if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
