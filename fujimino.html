@@ -80,6 +80,8 @@ const LAST_BADGE=["最終","Last Train","末班車","末班车","막차"],WKB_NM
 const ORDS=[["先発","次発","次々発","4本目","5本目"],["1st","2nd","3rd","4th","5th"],["首班","次班","第3班","第4班","第5班"],["首班","次班","第3班","第4班","第5班"],["선발","차발","차차발","4번째","5번째"]];
 const SP_ORD_PREFIX=["次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、"];
 const AP_MSG=["★ いま出発で間に合う","★ Leave Now to Catch!","★ 現在出發剛好趕上","★ 现在出发刚好赶上","★ 지금 출발하면 탑승 가능"];
+const DOWN_RE=/Ogawamachi|Kawagoeshi|Shinrinkoen|Yorii|Sakado|Takasaka|HigashiMatsuyama|MusashiRanzan|Tsukinowa|Kawagoe|Shingashi|Down/i;
+
 const TP={
   "TJ-Liner":{c:"t-tj",t:["TJライナー","TJ Liner","TJ Liner","TJ Liner","TJ 라이너"],n:["座席指定・和光市通過","Reserved / Skips Wakoshi","對號座・不停和光市","对号座・不停和光市","좌석지정·와코시 통과"],sp:"座席指定制、わこうしは通過いたします。"},
   "KawagoeLimitedExpress":{c:"t-kw",t:["川越特急","Kawagoe Ltd. Exp.","川越特急","川越特急","가와고에 특급"],n:["和光市通過・次は朝霞台","Skips Wakoshi / Next: Asakadai","不停和光市・下站朝霞台","不停和光市・下站朝霞台","와코시 통과·다음 아사카다이"],sp:"わこうしは通過いたします。"},
@@ -287,7 +289,7 @@ async function fetchApiMulti(path){
 function buildTrainTimetableMap(ttArr){
   ttMapWd={};ttMapHd={};
   ttArr.forEach(tt=>{
-    if(/Down|Ogawamachi|Kawagoeshi|Shinrinkoen/.test(String(tt["odpt:railDirection"]||"")))return;
+    if(DOWN_RE.test(String(tt["odpt:railDirection"]||"")))return;
     const isH=/Holiday|Sunday|Saturday/.test(String(tt["odpt:calendar"]||""));
     const tNum=String(tt["odpt:trainNumber"]||""),cars=Number(tt["odpt:carComposition"]||0),objs=tt["odpt:trainTimetableObject"]||[];
     let fjDep="",fjSm=0,passedFj=false,majors=[],spList=[],wkArrMin=0,wkTm="",endKey="",endTm="",seenSt={};
@@ -425,12 +427,14 @@ async function load(){
     wkTobuWd=[];wkTobuHd=[];
     wkTobuRaw.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
-      if(/Ogawamachi|Kawagoeshi|Shinrinkoen|Down/.test(dir))return;
+      if(DOWN_RE.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+        const dKey=String(firstOf(it["odpt:destinationStation"])).split(".").pop();
+        if(!dKey||dKey==="Wakoshi"||DOWN_RE.test(dKey))return null;
         return{t:t,sm:toSm(t),tp:(it["odpt:trainType"]||"Local").split(".").pop()};
-      });
+      }).filter(x=>x!==null);
       if(isH)wkTobuHd=wkTobuHd.concat(arr);else wkTobuWd=wkTobuWd.concat(arr);
     });
     wkTobuWd.sort((a,b)=>a.sm-b.sm);wkTobuHd.sort((a,b)=>a.sm-b.sm);
@@ -451,19 +455,22 @@ async function load(){
     wd=[];hd=[];
     fjRaw.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
-      if(/Ogawamachi|Kawagoeshi|Shinrinkoen|Down/.test(dir))return;
+      if(DOWN_RE.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",sm=toSm(t);
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const tNum=String(it["odpt:trainNumber"]||""),rawDest=String(firstOf(it["odpt:destinationStation"]));
+        const rawKey=rawDest.split(".").pop();
+        if(!rawKey||rawKey==="Fujimino"||DOWN_RE.test(rawKey))return null;
         const dest=resolveDest(rawDest,tNum,isH,sm,tp);
+        if(!dest.dKey||dest.dKey==="Fujimino"||DOWN_RE.test(dest.dKey))return null;
         const isToyoko=(/Tokyu|Minatomirai/.test(dest.dRaw)||dest.dKey==="MotomachiChukagai"||dest.dKey==="Yokohama"||dest.dKey==="Kikuna"||dest.dKey==="MusashiKosugi");
         if(tp==="RapidExpress"&&isToyoko)tp="F-Liner";
         const ti=TP[tp]||TP.Local,dArr=DS[dest.dKey]||[dest.dKey||"池　袋",dest.dKey||"Ikebukuro",dest.dKey||"池袋",dest.dKey||"池袋",dest.dKey||"이케부쿠로"];
         const plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):(tp==="Local"?"4":"3");
         return{t:t,sm:sm,tp:tp,tNum:tNum,dKey:dest.dKey,isFuku:dest.isFuku,isMetro:dest.isMetro,lArr:ti.t,c:ti.c,nArr:ti.n,sp:ti.sp,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
-      });
+      }).filter(x=>x!==null);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
     wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);
