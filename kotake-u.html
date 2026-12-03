@@ -115,7 +115,9 @@ const formatRem=(m,l)=>m<=0?nthOf(["発車中","Departing","發車中","发车�
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
 
 function normalizeSpeechText(txt){
-  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう");
+  return String(txt||"")
+    .replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう")
+    .replace(/([^川越])特急|^特急/g,(m,pre)=>(pre||"")+"、とっきゅう");
 }
 
 function getCarsCount(tr){
@@ -312,7 +314,7 @@ function getDisplayAndSpeech(tr,list,lang){
   }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
       dArr=["副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東橫線內 特急","副都心急行・东横线内 特急","도요코선 내 특급"];
-      baseSp="副都心線内は、急行、とうよこせんないは特急になります。";
+      baseSp="副都心線内は、急行、とうよこせんないは、特急になります。";
     }else if(tr.tp==="CommuterExpress"){
       dArr=["副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東橫線內 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행"];
       baseSp="副都心線内は通勤急行、とうよこせんないは、急行になります。";
@@ -502,7 +504,7 @@ document.getElementById("hd").addEventListener("click",()=>{
   showControls();const root=document.documentElement;
   if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
   else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
