@@ -106,6 +106,24 @@ const SUBWAY_TOJO_WARN_DISP=new Array(
   " | 이 앞 도조선 각역에는 정차하지 않습니다 (나리마스·가미이타바시·오야마 방면 환승)"
 );
 const SUBWAY_TOJO_WARN_SP="これより先、とうじょうせん各駅にはまいりません。なります、かみいたばし、おおやま方面にお越しのかたは、お乗り換えください。";
+function getOriginSubwayDisp(tr,lang){
+  const lineJp=tr.isY?"有楽町線":"副都心線";
+  const lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line";
+  const lineTc=tr.isY?"有樂町線":"副都心線";
+  const lineSc=tr.isY?"有乐町线":"副都心线";
+  const lineKr=tr.isY?"유라쿠초선":"후쿠토신선";
+  return nthOf(new Array(
+    " ｜ 【当駅始発】この電車は東京メトロ"+lineJp+"です。東武東上線各駅にはまいりませんのでご注意ください",
+    " | [Starting Here] This is the Tokyo Metro "+lineEn+". Does NOT stop at Tobu Tojo Line stations",
+    " ｜ 【本站始發】本列車為東京Metro地鐵"+lineTc+"，不停靠東武東上線各站，敬請留意",
+    " ｜ 【本站始发】本列车为东京Metro地铁"+lineSc+"，不停靠东武东上线各站，敬请留意",
+    " | [당역 출발] 이 열차는 도쿄메트로 "+lineKr+"입니다. 도부 도조선 각역에는 정차하지 않으므로 주의하시기 바랍니다"
+  ),lang);
+}
+function getOriginSubwaySp(tr){
+  const lineYomi=tr.isY?"ゆうらくちょうせん":"ふくとしんせん";
+  return "この電車は、とうきょうめとろ、"+lineYomi+"です。とうぶとうじょうせん各駅にはまいりませんので、ご注意ください。";
+}
 const TP={
   Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차")},
   TobuLocal:{c:"t-lc",t:new Array("普　通","Local","普通","普通","보통")},
@@ -435,7 +453,8 @@ function getDisplayAndSpeech(tr,list,lang){
     }
     return new Array(lastStr+nthOf(tArr,lang),lastSp+tSp,"");
   }
-  const subTojoDisp=nthOf(SUBWAY_TOJO_WARN_DISP,lang);
+  const subTojoDisp=tr.isOrigin?getOriginSubwayDisp(tr,lang):nthOf(SUBWAY_TOJO_WARN_DISP,lang);
+  const subTojoSp=tr.isOrigin?getOriginSubwaySp(tr):SUBWAY_TOJO_WARN_SP;
   if(tr.isY){
     const dArr=new Array(
       "有楽町線（池袋・永田町・豊洲方面｜新宿三丁目・渋谷方面にはまいりません）",
@@ -444,7 +463,7 @@ function getDisplayAndSpeech(tr,list,lang){
       "有乐町线（往 池袋・永田町・丰洲方向｜不经新宿三丁目・涩谷方向）",
       "유라쿠초선 (이케부쿠로·나가타초·도요스 방면 | 신주쿠산초메·시부야 방면으로는 가지 않습니다)"
     );
-    return new Array(lastStr+nthOf(dArr,lang)+subTojoDisp,lastSp+"いけぶくろ、ながたちょう、とよす方面です。しんじゅくさんちょうめ、しぶや方面にはまいりません。"+SUBWAY_TOJO_WARN_SP,"");
+    return new Array(lastStr+nthOf(dArr,lang)+subTojoDisp,lastSp+"いけぶくろ、ながたちょう、とよす方面です。しんじゅくさんちょうめ、しぶや方面にはまいりません。"+subTojoSp,"");
   }
   var ov=findOvertake(tr,list);
   var firstExp=isFirstArrivalExpress(tr,list);
@@ -483,7 +502,7 @@ function getDisplayAndSpeech(tr,list,lang){
       ovName+"先抵达新宿三丁目・涩谷（于东新宿待避）",
       ovKr+"이 신주쿠산초메·시부야에 먼저 도착 (히가시신주쿠 통과 대기)"
     );
-    return new Array(lastStr+nthOf(ovArr,lang)+subTojoDisp,lastSp+baseSp+SUBWAY_TOJO_WARN_SP,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"が先に到着いたしますので、そちらをご利用ください。");
+    return new Array(lastStr+nthOf(ovArr,lang)+subTojoDisp,lastSp+baseSp+subTojoSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"が先に到着いたしますので、そちらをご利用ください。");
   }
   if(firstExp){
     var firstArr=new Array(
@@ -493,9 +512,9 @@ function getDisplayAndSpeech(tr,list,lang){
       "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
       "★신주쿠산초메·시부야에 먼저 도착"
     );
-    return new Array(lastStr+nthOf(firstArr,lang)+subTojoDisp,lastSp+baseSp+SUBWAY_TOJO_WARN_SP,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。");
+    return new Array(lastStr+nthOf(firstArr,lang)+subTojoDisp,lastSp+baseSp+subTojoSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。");
   }
-  return new Array(lastStr+nthOf(dArr,lang)+subTojoDisp,lastSp+baseSp+SUBWAY_TOJO_WARN_SP,"");
+  return new Array(lastStr+nthOf(dArr,lang)+subTojoDisp,lastSp+baseSp+subTojoSp,"");
 }
 
 function buildAnnounceParts(tr,isApproaching,list,rowIdx){
@@ -543,6 +562,9 @@ async function load(){
         if(dKey==="Wakoshi")return null;
         if(isT&&dKey!=="Ikebukuro")return null;
         if(isT&&tp==="Local")tp="TobuLocal";
+        const origRaw=it["odpt:originStation"];
+        const origStr=Array.isArray(origRaw)?origRaw.join(","):String(origRaw||"");
+        const isOrigin=(!isT)&&(!origStr||origStr.indexOf("Wakoshi")!==-1);
         const isToyoko=(/Tokyu|Minatomirai/.test(dRaw)||dKey==="MotomachiChukagai"||dKey==="Yokohama"||dKey==="Kikuna"||dKey==="MusashiKosugi");
         if(isF&&tp==="Express"&&isToyoko)tp="F-Liner";
         const tpInfo=TP[tp]||(isT?TP.TobuLocal:TP.Local);
@@ -553,7 +575,7 @@ async function load(){
         const plat=String(it["odpt:platformNumber"]||defaultPlat);
         const rtArr=isT?RT_NM.T:(isY?RT_NM.Y:RT_NM.F);
         const rc=isT?"rtb":(isY?"ry":"rf");
-        return{t:t,sm:(h<3?h+24:h)*60+m,isT:isT,isY:isY,isF:isF,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtArr,rc:rc,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+        return{t:t,sm:(h<3?h+24:h)*60+m,isT:isT,isY:isY,isF:isF,isOrigin:isOrigin,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtArr,rc:rc,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
       }).filter(function(x){return x!==null});
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
