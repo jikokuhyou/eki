@@ -84,13 +84,13 @@ const ORDS=[["先発","次発","次々発","4本目","5本目"],["1st","2nd","3r
 const SP_ORD_PREFIX=["次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、"];
 const AP_MSG=["★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다"];
 const ENO_WARN_DISP=[
-  " ｜ 小田原方面にはまいりません。ご注意ください。",
+  " ｜ 小田原方面にはまいりませんので、ご注意ください。",
   " | Does NOT go to Odawara. Please take care.",
   " ｜ 不往小田原方向行駛，敬請留意。",
   " ｜ 不往小田原方向行驶，敬请留意。",
   " | 오다와라 방면으로는 가지 않습니다. 주의하시기 바랍니다."
 ];
-const ENO_WARN_SP="おだわら方面にはまいりません。ご注意ください。";
+const ENO_WARN_SP="おだわら方面にはまいりませんので、ご注意ください。";
 
 const TP={
   Local:{c:"t-lc",t:["各駅停車","Local","各站停車","各站停车","각역정차"]},
@@ -162,7 +162,6 @@ const fmtTimeSp=(base,add)=>{const tot=(base+add)%1440;return Math.floor(tot/60)
 
 function normalizeSpeechText(txt){
   return String(txt||"")
-    .replace(/全車座席指定/g,"ぜんしゃ、ざせきしてい")
     .replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう")
     .replace(/([^川越])特急|^特急/g,(m,pre)=>(pre||"")+"、とっきゅう");
 }
@@ -459,7 +458,7 @@ function getDisplayAndSpeech(tr,lang){
       "全车对号座"+nameStr+"（需特急券） ｜ 停靠站："+dispList,
       "전석 지정석 (특급권 필요) ｜ 정차역: "+dispList
     ];
-    const spTxt=lastSp+"ぜんしゃ、ざせきしてい、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+"です。"+enoSp;
+    const spTxt=lastSp+"全車座席指定、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+"です。"+enoSp;
     return[lastStr+nthOf(dArr,lang)+enoDisp,spTxt,""];
   }
   const info=buildOdakyuStopInfo(tr.tp,tr.dKey,tr.dRaw);
