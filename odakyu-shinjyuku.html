@@ -465,7 +465,7 @@ function getDisplayAndSpeech(tr,lang){
   if(info.fullStops.length>0){
     const jpList=info.fullStops.join("・");
     const enList=info.fullStops.map(s=>ST_EN[s]||s).join(", ");
-    const spList=info.spStops.map(s=>YOMI[s]||s).join("、");
+    const spArr=info.spStops.map(s=>YOMI[s]||s);
     const dArr=[
       "停車駅："+jpList,
       "Stops: "+enList,
@@ -473,10 +473,14 @@ function getDisplayAndSpeech(tr,lang){
       "停靠站："+jpList,
       "정차역: "+jpList
     ];
-    let spTxt=lastSp+"停車駅は、"+spList+"です。"+enoSp;
+    let spTxt="";
     if(info.allAfter){
       const endYomi=YOMI[info.allAfter]||info.allAfter;
-      spTxt=lastSp+"停車駅は、"+spList+"から先、終点、"+endYomi+"まで、各駅に停まります。"+enoSp;
+      spTxt=lastSp+"停車駅は、"+spArr.join("、")+"から先、終点、"+endYomi+"まで、各駅に停まります。"+enoSp;
+    }else{
+      const lastSt=spArr.pop();
+      const headPart=spArr.length?(spArr.join("、")+"、"):"";
+      spTxt=lastSp+"停車駅は、"+headPart+"終点、"+lastSt+"です。"+enoSp;
     }
     return[lastStr+nthOf(dArr,lang)+enoDisp,spTxt,""];
   }
@@ -497,7 +501,8 @@ function getDisplayAndSpeech(tr,lang){
     "各站停车（往 南新宿・参宫桥・代代木八幡・代代木上原・下北泽方向）",
     "각역정차 (미나미신주쿠·산구바시·요요기하치만·요요기우에하라·시모키타자와 방면)"
   ];
-  return[lastStr+nthOf(dArr,lang)+enoDisp,lastSp+"終点まで各駅に停まります。"+enoSp,""];
+  const cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
+  return[lastStr+nthOf(dArr,lang)+enoDisp,lastSp+"終点、"+readD+"まで各駅に停まります。"+enoSp,""];
 }
 
 function buildAnnounceParts(tr,isApproaching,rowIdx){
