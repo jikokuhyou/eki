@@ -158,8 +158,8 @@ const DS={
   Izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노")
 };
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
-const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
-const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん","Sotetsu.Izumino":"そうてついずみのせん","Sotetsu.ShinYokohama":"そうてつしんよこはません"};
+const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Tobu.TobuTojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
+const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tobu.TobuTojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん","Sotetsu.Izumino":"そうてついずみのせん","Sotetsu.ShinYokohama":"そうてつしんよこはません"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastRenderSig="";
 let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
 const p=function(n){return n<10?"0"+n:""+n};
@@ -318,7 +318,7 @@ function checkTrainInfo(){
 }
 
 function buildDelaySpeechForTrain(tr){
-  let keys=new Array("Tobu.Tojo");
+  let keys=new Array("Tobu.Tojo","Tobu.TobuTojo");
   if(tr.isY){
     keys.push("TokyoMetro.Yurakucho");
   }else if(tr.isF){
@@ -530,28 +530,43 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   return new Array(part1,nthOf(info,1),nthOf(info,2),delaySp);
 }
 
-async function tryH(h,tk){
+async function fetchTimetableIds(h,tk,ids){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
-  const ids=new Array("odpt.Station:TokyoMetro.Yurakucho.Wakoshi","odpt.Station:TokyoMetro.Fukutoshin.Wakoshi","odpt.Station:Tobu.Tojo.Wakoshi");
-  const rs=await Promise.all(ids.map(function(s){return fetch(u+s+"&acl:consumerKey="+tk).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()})}));
+  const rs=await Promise.all(ids.map(function(s){
+    return fetch(u+s+"&acl:consumerKey="+tk).then(function(r){return r.ok?r.json():new Array()}).catch(function(){return new Array()});
+  }));
   return rs.flat();
 }
 
 async function load(){
   const b=document.getElementById("bd");
   try{
-    let data=new Array();
+    let metroData=new Array(),tobuData=new Array();
     for(const h of HOSTS){
-      for(const tk of TKS){const r=await tryH(h,tk);if(r.length){data=r;break}}
-      if(data.length)break;
+      for(const tk of TKS){
+        if(!metroData.length){
+          const mr=await fetchTimetableIds(h,tk,new Array("odpt.Station:TokyoMetro.Yurakucho.Wakoshi","odpt.Station:TokyoMetro.Fukutoshin.Wakoshi"));
+          if(mr.length)metroData=mr;
+        }
+        if(!tobuData.length){
+          const tr=await fetchTimetableIds(h,tk,new Array("odpt.Station:Tobu.Tojo.Wakoshi","odpt.Station:Tobu.TobuTojo.Wakoshi"));
+          if(tr.length)tobuData=tr;
+        }
+        if(metroData.length&&tobuData.length)break;
+      }
+      if(metroData.length&&tobuData.length)break;
     }
+    const data=metroData.concat(tobuData);
     wd=new Array();hd=new Array();
+    const seenSig={};
     data.forEach(function(tb){
-      const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";
-      if(dir.indexOf("Wakoshi")!==-1||dir.indexOf("Kawagoe")!==-1||dir.indexOf("Ogawamachi")!==-1||dir.indexOf("Shinrinkoen")!==-1||dir.indexOf("Shiki")!==-1||dir.indexOf("Narimasu")!==-1)return;
-      const isT=rw.indexOf("Tobu.Tojo")!==-1;
-      const isY=rw.indexOf("Yurakucho")!==-1;
-      const isF=rw.indexOf("Fukutoshin")!==-1;
+      const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+      const isT=(rw.indexOf("Tobu")!==-1);
+      const isY=(rw.indexOf("Yurakucho")!==-1);
+      const isF=(rw.indexOf("Fukutoshin")!==-1);
+      if(!isT&&!isY&&!isF)return;
+      if(!isT&&dir.indexOf("Wakoshi")!==-1)return;
+      if(isT&&/Kawagoe|Ogawamachi|Shinrinkoen|Shiki|Narimasu|Outbound/i.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
       const objs=tb["odpt:stationTimetableObject"]||new Array();
       const arr=objs.map(function(it){
@@ -559,7 +574,7 @@ async function load(){
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const dRaw=String(firstOf(it["odpt:destinationStation"]));
         const dKey=dRaw.split(".").pop();
-        if(dKey==="Wakoshi")return null;
+        if(!dKey||dKey==="Wakoshi")return null;
         if(isT&&dKey!=="Ikebukuro")return null;
         if(isT&&tp==="Local")tp="TobuLocal";
         const origRaw=it["odpt:originStation"];
@@ -575,6 +590,9 @@ async function load(){
         const plat=String(it["odpt:platformNumber"]||defaultPlat);
         const rtArr=isT?RT_NM.T:(isY?RT_NM.Y:RT_NM.F);
         const rc=isT?"rtb":(isY?"ry":"rf");
+        const dupKey=(isH?"H":"W")+"_"+(isT?"T":(isY?"Y":"F"))+"_"+t+"_"+tp+"_"+dKey;
+        if(seenSig[dupKey])return null;
+        seenSig[dupKey]=true;
         return{t:t,sm:(h<3?h+24:h)*60+m,isT:isT,isY:isY,isF:isF,isOrigin:isOrigin,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtArr,rc:rc,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
       }).filter(function(x){return x!==null});
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
