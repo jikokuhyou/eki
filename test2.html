@@ -85,7 +85,6 @@ const SP_ORD_PREFIX=new Array("次の電車は、","その次の電車は、","3
 const AP_MSG=new Array("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
 const ENO_WARN_DISP=new Array(" ｜ 小田原方面にはまいりませんので、ご注意ください。"," | Does NOT go to Odawara. Please take care."," ｜ 不往小田原方向行駛，敬請留意。"," ｜ 不往小田原方向行驶，敬请留意。"," | 오다와라 방면으로는 가지 않습니다. 주의하시기 바랍니다.");
 const ENO_WARN_SP="おだわら方面にはまいりませんので、ご注意ください。";
-
 const TP={
   Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차")},
   SemiExpress:{c:"t-sm",t:new Array("準　急","Semi-Exp.","準急","准急","준급")},
@@ -105,7 +104,6 @@ const RC_NAMES={
   "ホームウェイ":new Array("特急ホームウェイ","Homeway","特急 Homeway","特急 Homeway","특급 홈웨이"),
   "モーニングウェイ":new Array("特急モーニングウェイ","Morningway","特急 Morningway","特急 Morningway","특급 모닝웨이")
 };
-
 const DS={
   Kyodo:new Array("経　堂","Kyodo","經堂","经堂","교도"),
   SeijogakuenMae:new Array("成城学園前","Seijogakuen-mae","成城學園前","成城学园前","세이조가쿠엔마에"),
@@ -273,7 +271,6 @@ const nthOf=(arr,idx)=>at(arr,idx)!==undefined?at(arr,idx):at(arr,0);
 const trkLabel=(pl,l)=>l===1?"Track "+pl:(l===2?pl+"號月台":(l===3?pl+"号站台":(l===4?pl+"번선":pl+"番線")));
 const formatRem=(m,l)=>m<=0?nthOf(new Array("発車中","Departing","發車中","发车中","발차 중"),l):nthOf(new Array("あと"+m+"分","in "+m+"m","還有"+m+"分","还有"+m+"分",m+"분 후"),l);
 const carsLabel=(cars,l)=>nthOf(new Array(cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"),l);
-
 function showControls(){
   const c=document.getElementById("ctrls");
   if(c)c.className="ctrls";
@@ -283,7 +280,6 @@ function showControls(){
 showControls();
 document.addEventListener("touchstart",showControls,{passive:true});
 document.addEventListener("mousedown",showControls);
-
 function refreshJaVoices(){
   try{
     if(!("speechSynthesis" in window))return;
@@ -299,7 +295,6 @@ function refreshJaVoices(){
   }catch(e){}
 }
 if("speechSynthesis" in window){refreshJaVoices();window.speechSynthesis.onvoiceschanged=refreshJaVoices;}
-
 function markLastTrains(list){
   let lastByDest={},lastAll=0;
   list.forEach(tr=>{
@@ -315,7 +310,6 @@ function markLastTrains(list){
     else{tr.lastTxt=null;tr.lastSp="";}
   });
 }
-
 const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
@@ -338,7 +332,6 @@ function extractDelayCause(info,txTxt){
   }
   return "";
 }
-
 function checkTrainInfo(){
   Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+at(TKS,0)).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()))).then(res=>{
     let alerts=new Array(),seenRw={},nextDelays={};
@@ -401,14 +394,12 @@ function speakParts(parts){
     });
   }catch(e){}
 }
-
 function getDisplayAndSpeech(tr,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
   const isEno=isEnoshimaLineDest(tr.dKey,tr.dRaw);
   const enoDisp=isEno?nthOf(ENO_WARN_DISP,lang):"";
   const enoSp=isEno?ENO_WARN_SP:"";
-
   if(tr.tp==="LimitedExpress"){
     const sched=getRomancecarSchedule(tr);
     const nick=tr.nick||"はこね号";
