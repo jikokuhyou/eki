@@ -392,8 +392,9 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
       const isSimple=(tr.tp==="Local"||tr.tp==="SemiExpress");
   const stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
-  return[part1,tr.lastSp,tr.sp,stopSp,egkSp,delaySp];
-}
+  if(activeDelays["Tobu.Tojo"]!==undefined){
+    return[part1,tr.lastSp,delaySp,tr.sp];
+  }
 
 function resolveDest(dRaw,tNum,isWe,sm,tp){
   let dKey=dRaw.split(".").pop();
