@@ -145,11 +145,11 @@ else if(k==="Hadano")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,�
 else if(k==="HonAtsugi")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45";
 return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});
 }
-let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=0,lockL=0,hideT=null,delays={};
+let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={};
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
-function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=0;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function speak(pts){
 try{
@@ -164,39 +164,39 @@ function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
   const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
   if(tr.tp==="LimitedExpress"){
-    const sc=rcSched(tr),nk=tr.nick||"はこね号",ns=tr.nickSp||nk,dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"駅には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"駅、"+fmtS(tr.sm,x.min))).join("、");
+    const sc=rcSched(tr),nk=tr.nick||"はこね号",ns=tr.nickSp||nk,dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
     return A(lS+"全車座席指定「"+nk+"」（特急券必要） ｜ 停車駅："+dL+eD,lP+"全車座席指定、特急、"+ns+"、特急券が必要です。停車駅と到着時間は、"+sL+eS);
   }
   if(tr.tp==="RapidExpress"){
     const enoD="・中央林間・大和・長後・湘南台・藤沢"+(tr.dKey==="KataseEnoshima"?"・片瀬江ノ島":"");
-    const enoS="、ちゅうおうりんかんえき、やまとえき、ちょうごえき、しょうなんだいえき、"+(tr.dKey==="KataseEnoshima"?"ふじさわえき、終点、かたせえのしまえき、です。":"終点、ふじさわえき、です。");
+    const enoS="、ちゅうおうりんかん、やまと、ちょうご、しょうなんだい、"+(tr.dKey==="KataseEnoshima"?"ふじさわ、終点、かたせえのしまです。":"終点、ふじさわです。");
     const odD=tr.dKey==="Ebina"?"・海老名":(tr.dKey==="HonAtsugi"?"・海老名・本厚木":"・海老名・本厚木から各駅停車");
-    const odS=tr.dKey==="Ebina"?"、終点、えびなえき、です。":(tr.dKey==="HonAtsugi"?"、えびなえき、終点、ほんあつぎえき、です。":"、えびなえき、ほんあつぎえきから先、終点、"+destYomi+"えきまで、各駅に停まります。");
-    return A(lS+"停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、のぼりとえき、しんゆりがおかえき、まちだえき、さがみおおのえき"+(eno?enoS:odS)+eS);
+    const odS=tr.dKey==="Ebina"?"、終点、えびなです。":(tr.dKey==="HonAtsugi"?"、えびな、終点、ほんあつぎです。":"、えびな、ほんあつぎから先、終点、"+destYomi+"まで、各駅に停まります。");
+    return A(lS+"停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの"+(eno?enoS:odS)+eS);
   }
   if(tr.tp==="Express"||tr.tp==="CommuterExpress"){
-    const kd=tr.tp==="Express"?"・経堂":"",kdS=tr.tp==="Express"?"きょうどうえき、":"";
+    const kd=tr.tp==="Express"?"・経堂":"",kdS=tr.tp==="Express"?"きょうどう、":"";
     if(tr.dKey==="Karakida"||tr.dKey==="OdakyuTamaCenter"){
       const tmD=tr.dKey==="Karakida"?"・栗平・小田急永山・小田急多摩センター・唐木田":"・栗平・小田急永山・小田急多摩センター";
-      const tmS=tr.dKey==="Karakida"?"、くりひらえき、おだきゅうながやまえき、おだきゅうたませんたーえき、終点、からきだえき、です。":"、くりひらえき、おだきゅうながやまえき、終点、おだきゅうたませんたーえき、です。";
-      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+tmD+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、むこうがおかゆうえんえき、しんゆりがおかえき"+tmS+eS);
+      const tmS=tr.dKey==="Karakida"?"、くりひら、おだきゅうながやま、おだきゅうたませんたー、終点、からきだです。":"、くりひら、おだきゅうながやま、終点、おだきゅうたませんたーです。";
+      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+tmD+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、"+kdS+"せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか"+tmS+eS);
     }
     if(tr.dKey==="ShinYurigaoka"||tr.dKey==="MukogaokaYuen"){
-      const endS=tr.dKey==="ShinYurigaoka"?"むこうがおかゆうえんえき、終点、しんゆりがおかえき、です。":"終点、むこうがおかゆうえんえき、です。";
-      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園"+(tr.dKey==="ShinYurigaoka"?"・新百合ヶ丘":"")+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、"+endS+eS);
+      const endS=tr.dKey==="ShinYurigaoka"?"むこうがおかゆうえん、終点、しんゆりがおかです。":"終点、むこうがおかゆうえんです。";
+      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園"+(tr.dKey==="ShinYurigaoka"?"・新百合ヶ丘":"")+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、"+kdS+"せいじょうがくえんまえ、のぼりと、"+endS+eS);
     }
     const enoD="・町田・相模大野・中央林間・大和・長後・湘南台・藤沢"+(tr.dKey==="KataseEnoshima"?"・片瀬江ノ島":"");
-    const enoS="、まちだえき、さがみおおのえき、ちゅうおうりんかんえき、やまとえき、ちょうごえき、しょうなんだいえき、"+(tr.dKey==="KataseEnoshima"?"ふじさわえき、終点、かたせえのしまえき、です。":"終点、ふじさわえき、です。");
+    const enoS="、まちだ、さがみおおの、ちゅうおうりんかん、やまと、ちょうご、しょうなんだい、"+(tr.dKey==="KataseEnoshima"?"ふじさわ、終点、かたせえのしまです。":"終点、ふじさわです。");
     const odD=tr.dKey==="Machida"?"・町田":(tr.dKey==="SagamiOno"?"・町田・相模大野":(tr.dKey==="Ebina"?"・町田・相模大野・海老名":(tr.dKey==="HonAtsugi"?"・町田・相模大野・海老名・本厚木":"・町田・相模大野・海老名・本厚木から各駅停車")));
-    const odS=tr.dKey==="Machida"?"、終点、まちだえき、です。":(tr.dKey==="SagamiOno"?"、まちだえき、終点、さがみおおのえき、です。":(tr.dKey==="Ebina"?"、まちだえき、さがみおおのえき、終点、えびなえき、です。":(tr.dKey==="HonAtsugi"?"、まちだえき、さがみおおのえき、えびなえき、終点、ほんあつぎえき、です。":"、まちだえき、さがみおおのえき、えびなえき、ほんあつぎえきから先、終点、"+destYomi+"えきまで、各駅に停まります。")));
-    return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、むこうがおかゆうえんえき、しんゆりがおかえき"+(eno?enoS:odS)+eS);
+    const odS=tr.dKey==="Machida"?"、終点、まちだです。":(tr.dKey==="SagamiOno"?"、まちだ、終点、さがみおおのです。":(tr.dKey==="Ebina"?"、まちだ、さがみおおの、終点、えびなです。":(tr.dKey==="HonAtsugi"?"、まちだ、さがみおおの、えびな、終点、ほんあつぎです。":"、まちだ、さがみおおの、えびな、ほんあつぎから先、終点、"+destYomi+"まで、各駅に停まります。")));
+    return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、"+kdS+"せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか"+(eno?enoS:odS)+eS);
   }
-  if(/SemiExpress/.test(tr.tp))return A(lS+"代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）"+eD,lP+"よよぎうえはらえきまで各駅に停まり、その先は準急になります。"+eS);
-  return A(lS+"各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）"+eD,lP+"終点、"+destYomi+"えきまで各駅に停まります。"+eS);
+  if(/SemiExpress/.test(tr.tp))return A(lS+"代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）"+eD,lP+"よよぎうえはらまで各駅に停まり、その先は準急になります。"+eS);
+  return A(lS+"各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）"+eD,lP+"終点、"+destYomi+"まで各駅に停まります。"+eS);
 }
 function ann(tr,ap,i){
-const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
-return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行き、"+tr.cars+"両編成、"+tr.p+"番線です。"),at(inf,1),dS);
+  const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
+  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行きです。"+tr.cars+"両編成、"+tr.p+"番線です。"),at(inf,1),dS);
 }
 async function load(){
 try{
