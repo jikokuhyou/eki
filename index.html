@@ -261,34 +261,178 @@ function speakParts(parts){
   }catch(e){}
 }
 
-function findOvertake(tr,list){
-  if(tr.isY||tr.tp!=="Local"||tr.dKey==="Ikebukuro"||tr.dKey==="KotakeMukaihara")return null;
+function getShinjukuArrivalSm(tr,list){
+  if(tr.isY){
+    const ktkArr=tr.sm+7;
+    let best=null;
+    for(let i=0;i<list.length;i++){
+      const c=list[i];
+      if(!c.isY&&c.dKey!=="Ikebukuro"&&c.dKey!=="KotakeMukaihara"&&c.sm>=tr.sm+1&&c.sm<=tr.sm+14){
+        const cKtkDep=c.sm+7;
+        if(cKtkDep>=ktkArr+1){
+          const ride=(c.tp==="Express"||c.tp==="CommuterExpress"||c.tp==="F-Liner")?11:15;
+          const arr=cKtkDep+ride;
+          if(!best||arr<best.arr)best={arr:arr,conn:c,ktkDep:cKtkDep};
+        }
+      }
+    }
+    return best;
+  }else{
+    if(tr.dKey==="Ikebukuro"||tr.dKey==="KotakeMukaihara")return null;
+    const ktkDep=tr.sm+7;
+    const isExp=(tr.tp==="Express"||tr.tp==="CommuterExpress"||tr.tp==="F-Liner");
+    const directArr=ktkDep+(isExp?11:15);
+    let best={arr:directArr,conn:null,ktkDep:ktkDep};
+    if(!isExp){
+      for(let i=0;i<list.length;i++){
+        const nx=list[i];
+        if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress"||nx.tp==="F-Liner")&&nx.sm>tr.sm&&nx.sm<=tr.sm+8){
+          const nxArr=(nx.sm+7)+11;
+          if(nxArr<best.arr)best={arr:nxArr,conn:nx,ktkDep:nx.sm+7};
+        }
+      }
+    }
+    return best;
+  }
+}
+
+function judgeShinjukuPriority(tr,list){
+  const cur=getShinjukuArrivalSm(tr,list);
+  if(!cur)return{type:"NONE"};
+  let earliestLater=null;
   for(let i=0;i<list.length;i++){
     const nx=list[i];
-    if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress"||nx.tp==="F-Liner")){
-      const gap=nx.sm-tr.sm;if(gap>=2&&gap<=7)return nx;
+    if(nx.sm>tr.sm&&nx.sm<=tr.sm+15){
+      const res=getShinjukuArrivalSm(nx,list);
+      if(res&&(!earliestLater||res.arr<earliestLater.arr))earliestLater={tr:nx,res:res};
     }
   }
-  return null;
-}
-function isFirstArrivalExpress(tr,list){
-  if(tr.isY||(tr.tp!=="Express"&&tr.tp!=="CommuterExpress"&&tr.tp!=="F-Liner"))return false;
-  for(let i=0;i<list.length;i++){
-    const prev=list[i];
-    if(!prev.isY&&prev.tp==="Local"&&prev.dKey!=="Ikebukuro"&&prev.dKey!=="KotakeMukaihara"){
-      const gap=tr.sm-prev.sm;if(gap>=2&&gap<=7)return true;
-    }
+  if(earliestLater&&earliestLater.res.arr<cur.arr){
+    return{type:"LATER_FAST",cur:cur,later:earliestLater};
   }
-  return false;
+  if(tr.isY&&cur.conn){
+    const isConnExp=(cur.conn.tp==="Express"||cur.conn.tp==="CommuterExpress"||cur.conn.tp==="F-Liner");
+    return{type:isConnExp?"Y_CONN_EXP":"Y_CONN_LC",cur:cur};
+  }
+  if(!tr.isY&&cur.conn){
+    return{type:"F_OVERTAKE",cur:cur};
+  }
+  if(!tr.isY&&(tr.tp==="Express"||tr.tp==="CommuterExpress"||tr.tp==="F-Liner")){
+    return{type:"F_FIRST_EXP",cur:cur};
+  }
+  if(!tr.isY&&earliestLater&&cur.arr<=earliestLater.res.arr){
+    return{type:"F_FIRST_LC",cur:cur};
+  }
+  return{type:"NONE"};
 }
 
 function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
+  const jd=judgeShinjukuPriority(tr,list);
+  const p2=n=>n<10?"0"+n:""+n;
+  const fmtSm=sm=>p2(Math.floor(sm/60)%24)+":"+p2(sm%60);
+  const fmtSp=sm=>(Math.floor(sm/60)%24)+"時"+(sm%60)+"分";
+
   if(tr.isY){
-    const dArr=["有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)"];
-    return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。",""];
+    const yBase=nthOf(["有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)"],lang);
+    if(jd.type==="Y_CONN_EXP"){
+      const c=jd.cur.conn,cNm=c.tp==="CommuterExpress"?"通勤急行":"急行",cEn=c.tp==="CommuterExpress"?"Com.Exp":"Exp",cKr=c.tp==="CommuterExpress"?"통근급행":"급행";
+      const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
+      const dArr=[
+        "★新宿三丁目・渋谷へ先着（小竹向原"+kTm+"発 副都心"+cNm+"乗換）",
+        "★1st to Shinjuku-3 & Shibuya (Transfer at Kotake "+kTm+" "+cEn+")",
+        "★先抵達新宿三丁目・澀谷（小竹向原"+kTm+"開"+cNm+"轉乘）",
+        "★先抵达新宿三丁目・涩谷（小竹向原"+kTm+"开"+cNm+"换乘）",
+        "★신주쿠3가·시부야 선착 (고타케무카이하라 "+kTm+"발 "+cKr+" 환승)"
+      ];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","途中、こたけむかいはら駅で、"+kSp+"発の副都心線"+cNm+"にお乗り換えいただきますと、しんじゅくさんちょうめ、しぶや方面へ先に到着いたします。"];
+    }
+    if(jd.type==="LATER_FAST"){
+      const lt=jd.later.tr,lNm=lt.isY?"有楽町線":(lt.tp==="CommuterExpress"?"副都心線通勤急行":(lt.tp==="Express"||lt.tp==="F-Liner"?"副都心線急行":"副都心線"));
+      const dArr=[
+        yBase+" ｜ 新宿三丁目・渋谷は後続"+lt.t+"発が先着",
+        yBase+" | Later "+lt.t+" arrives 1st at Shinjuku-3",
+        yBase+" ｜ 往新宿三丁目・澀谷搭"+lt.t+"班次較快",
+        yBase+" ｜ 往新宿三丁目・涩谷搭"+lt.t+"班次较快",
+        yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착"
+      ];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+lt.t.split(":")[0]+"時"+Number(lt.t.split(":")[1])+"分発、"+lNm+"が先に到着いたします。"];
+    }
+    if(jd.type==="Y_CONN_LC"){
+      const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
+      const dArr=[
+        yBase+"（小竹向原"+kTm+"発 副都心線乗換可）",
+        yBase+" (Transfer at Kotake "+kTm+" for Fukutoshin)",
+        yBase+"（可於小竹向原轉乘"+kTm+"開副都心線）",
+        yBase+"（可于小竹向原换乘"+kTm+"开副都心线）",
+        yBase+" (고타케무카이하라 "+kTm+"발 후쿠토신선 환승 가능)"
+      ];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでの方は、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
+    }
+    return[lastStr+yBase,lastSp+"ながたちょう、とよす方面です。",""];
   }
+
+  let dArr=null,baseSp="";
+  if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
+    if(tr.tp==="Express"||tr.tp==="F-Liner"){
+      dArr=["東横・相鉄線内 急行/特急","Exp./Ltd. Exp. on Toyoko/Sotetsu Line","東橫・相鐵線內 急行/特急","东横・相铁线内 急行/特急","도요코·소테쓰선 내 급행/특급"];
+      baseSp="副都心線内は急行、とうよこせん、そうてつせんないは急行または特急になります。";
+    }else{
+      dArr=["東横線内 急行・相鉄線直通","Exp. on Toyoko Line / Thru to Sotetsu","東橫線內 急行・直通相鐵線","东横线内 急行・直通相铁线","도요코선 내 급행·소테쓰선 직통"];
+      baseSp="とうよこせんないは急行、そうてつせん直通になります。";
+    }
+  }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
+    if(tr.tp==="Express"||tr.tp==="F-Liner"){
+      dArr=["副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東橫線內 特急","副都心急行・东横线内 特急","도요코선 내 특급"];
+      baseSp="副都心線内は急行、とうよこせんないは特急になります。";
+    }else if(tr.tp==="CommuterExpress"){
+      dArr=["副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東橫線內 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행"];
+      baseSp="副都心線内は通勤急行、とうよこせんないは急行になります。";
+    }else{
+      dArr=["副都心・東横線内 各駅停車","Local on Toyoko Line","副都心・東橫線內 各站停車","副都心・东横线内 各站停车","도요코선 내 각역정차"];
+      baseSp="副都心線、とうよこせんないともに各駅停車になります。";
+    }
+  }else{
+    dArr=["副都心線（新宿三丁目・渋谷方面）","Fukutoshin Line (For Shinjuku & Shibuya)","副都心線（往 新宿三丁目・澀谷方向）","副都心线（往 新宿三丁目・涩谷方向）","후쿠토신선 (신주쿠산초메·시부야 방면)"];
+    baseSp="しんじゅくさんちょうめ、しぶや方面です。";
+  }
+
+  if(jd.type==="F_OVERTAKE"&&jd.cur.conn){
+    const ov=jd.cur.conn,ovName=ov.tp==="CommuterExpress"?"通勤急行":"急行",ovEn=ov.tp==="CommuterExpress"?"Commuter Express":"Express",ovKr=ov.tp==="CommuterExpress"?"통근급행":"급행";
+    const ovArr=[
+      "東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",
+      ovEn+" arrives first at Shinjuku-sanchome & Shibuya (Pass at Higashi-shinjuku)",
+      ovName+"先抵達新宿三丁目・澀谷（於東新宿待避）",
+      ovName+"先抵达新宿三丁目・涩谷（于东新宿待避）",
+      ovKr+"이 신주쿠산초메·시부야에 먼저 도착 (히가시신주쿠 통과 대기)"
+    ];
+    return[lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovName+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovName+"が先に到着いたしますので、そちらをご利用ください。"];
+  }
+  if(jd.type==="LATER_FAST"){
+    const lt=jd.later.tr,lNm=lt.isY?"有楽町線（小竹向原乗換）":(lt.tp==="CommuterExpress"?"通勤急行":"急行");
+    const ovArr=[
+      "新宿三丁目・渋谷は後続"+lt.t+"発が先着 ｜ "+nthOf(dArr,0),
+      "Later "+lt.t+" arrives 1st at Shinjuku-3 ｜ "+nthOf(dArr,1),
+      "往新宿三丁目・澀谷搭"+lt.t+"班次較快 ｜ "+nthOf(dArr,2),
+      "往新宿三丁目・涩谷搭"+lt.t+"班次较快 ｜ "+nthOf(dArr,3),
+      "신주쿠3가·시부야는 후속 "+lt.t+"발 선착 ｜ "+nthOf(dArr,4)
+    ];
+    return[lastStr+nthOf(ovArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+lt.t.split(":")[0]+"時"+Number(lt.t.split(":")[1])+"分発、"+lNm+"が先に到着いたします。"];
+  }
+  if(jd.type==="F_FIRST_EXP"||jd.type==="F_FIRST_LC"){
+    const firstArr=[
+      "★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),
+      "★Arrives First at Shinjuku-sanchome & Shibuya",
+      "★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),
+      "★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),
+      "★신주쿠산초메·시부야에 먼저 도착"
+    ];
+    return[lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。"];
+  }
+  return[lastStr+nthOf(dArr,lang),lastSp+baseSp,""];
+  }
+  
   const ov=findOvertake(tr,list),firstExp=isFirstArrivalExpress(tr,list);
   let dArr=null,baseSp="";
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
