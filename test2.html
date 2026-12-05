@@ -199,7 +199,7 @@ if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
 });
 A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let byD={};l.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});});
 ok=1;draw();
-fetch("https://odpt.org"+at(TKS,0)).then(r=>r.json()).then(res=>{
+fetch("https://api." + "odpt.org/api/v4/odpt:TrainInformation?acl:consumerKey=" + at(TKS, 0)).then(r=>r.json()).then(res=>{
 let al=A();delays={};
 res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Odakyu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
 const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
@@ -215,7 +215,7 @@ document.getElementById("stnm").textContent=at(HDR_NM,l);document.getElementById
 const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
 if(!ok)return;
 const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#66ccff";
-const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha60+n.getMinutes(),cs=ha3600+n.getMinutes()60+n.getSeconds();
+const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
 const ls=(we?hd:wd).filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
 if(!ls.length){if(lSig!=="E"){lSig="E";topTr=null;b.innerHTML="";b.appendChild(el("ms","本日の小田急線（新宿駅発・下り）の運転は終了しました"));}return;}
 topTr=at(ls,0);
@@ -236,7 +236,7 @@ const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+
 const rows=Array.from(b.children);
 ls.forEach((tr,i)=>{
 const r=at(rows,i);if(!r)return;
-const dS=tr.sm60-cs,m=Math.ceil(dS/60),ap=dS<=90&&dS>=0;
+const dS=tr.sm*60-cs,m=Math.ceil(dS/60),ap=dS<=90&&dS>=0;
 if(i===0&&ap&&vOn){const k=tr.t+"-"+tr.tp,hr=n.getHours();if(spKey!==k&&hr>=6&&hr<23){spKey=k;speak(ann(tr,true,0));}}
 r.querySelector(".ord").textContent=at(at(ORDS,l),i);r.querySelector(".bg").textContent=at(tr.lArr,l);r.querySelector(".ds").textContent=at(tr.dArr,l);
 const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?at(AP_MSG,l):at(getInfo(tr),0);
