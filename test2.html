@@ -145,7 +145,8 @@ function getRc(it,sm,k,r){
   }
   const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
   const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
-  return{nick:fj,sp:gn?(nk+"、"+gn+"号"):(nk+"号"),la};
+  const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
+  return{nick:fj,sp:gn?(nkSp+gn+"号"):(nkSp+"号"),la};
 }
 function rcSched(tr){
 const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
