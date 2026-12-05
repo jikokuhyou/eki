@@ -387,9 +387,8 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
       egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";
     }
   }
-  const part1=isApproaching
-     ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。")
-        ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。")
+    const part1=isApproaching
+    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。")
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   if(activeDelays["Tobu.Tojo"]!==undefined){
     return[part1,tr.lastSp,delaySp,tr.sp];
@@ -399,7 +398,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   return[part1,tr.lastSp,tr.sp,stopSp,egkSp,delaySp];
 }
 
-function resolveDest(dRaw,tNum)
+function resolveDest(dRaw,tNum,isWe,sm,tp){
   let dKey=dRaw.split(".").pop();
   const isMetroByNum=/[SKT]$/i.test(tNum)||/TokyoMetro|Tokyu|Minatomirai|Sotetsu/.test(dRaw);
   if(dKey==="Wakoshi"&&isMetroByNum){
