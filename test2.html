@@ -161,18 +161,38 @@ pts.forEach((t,i)=>{if(!t)return;const fx=t.replace(/([^通勤快速])急行|^�
 }catch(e){}
 }
 function getInfo(tr){
-const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
-if(tr.tp==="LimitedExpress"){
-const sc=rcSched(tr),nk=tr.nick||"はこね号",ns=tr.nickSp||nk,dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
-return A(lS+"全車座席指定「"+nk+"」（特急券必要） ｜ 停車駅："+dL+eD,lP+"全車座席指定、特急、"+ns+"、特急券が必要です。停車駅と到着時間は、"+sL+eS);
-}
-if(tr.tp==="RapidExpress")return A(lS+"停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野"+(eno?"・中央林間・大和・長後・湘南台・藤沢・片瀬江ノ島":"・海老名・本厚木から各駅停車")+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの"+(eno?"、ちゅうおうりんかん、やまと、ちょうご、しょうなんだい、ふじさわ、かたせえのしまです。":"、えびな、ほんあつぎから先、各駅に停まります。")+eS);
-if(tr.tp==="Express"||tr.tp==="CommuterExpress"){
-const kd=tr.tp==="Express"?"・経堂":"";
-return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+(tr.dKey==="Karakida"?"・栗平・小田急永山・多摩センター・唐木田":(eno?"・町田・相模大野・中央林間・大和・長後・湘南台・藤沢":"・町田・相模大野・海老名・本厚木から各駅停車"))+eD,lP+"停車駅は、よよぎうえはら、しもきたざわ、"+(tr.tp==="Express"?"きょうどう、":"")+"せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおかから先、主要駅に停まります。"+eS);
-}
-if(/SemiExpress/.test(tr.tp))return A(lS+"代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）"+eD,lP+"よよぎうえはらまで各駅に停まり、その先は準急になります。"+eS);
-return A(lS+"各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）"+eD,lP+"終点、"+ymOf(at(tr.dArr,0).replace(/\s+/g,""))+"まで各駅に停まります。"+eS);
+  const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
+  const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
+  if(tr.tp==="LimitedExpress"){
+    const sc=rcSched(tr),nk=tr.nick||"はこね号",ns=tr.nickSp||nk,dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"駅には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"駅、"+fmtS(tr.sm,x.min))).join("、");
+    return A(lS+"全車座席指定「"+nk+"」（特急券必要） ｜ 停車駅："+dL+eD,lP+"全車座席指定、特急、"+ns+"、特急券が必要です。停車駅と到着時間は、"+sL+eS);
+  }
+  if(tr.tp==="RapidExpress"){
+    const enoD="・中央林間・大和・長後・湘南台・藤沢"+(tr.dKey==="KataseEnoshima"?"・片瀬江ノ島":"");
+    const enoS="、ちゅうおうりんかんえき、やまとえき、ちょうごえき、しょうなんだいえき、"+(tr.dKey==="KataseEnoshima"?"ふじさわえき、終点、かたせえのしまえき、です。":"終点、ふじさわえき、です。");
+    const odD=tr.dKey==="Ebina"?"・海老名":(tr.dKey==="HonAtsugi"?"・海老名・本厚木":"・海老名・本厚木から各駅停車");
+    const odS=tr.dKey==="Ebina"?"、終点、えびなえき、です。":(tr.dKey==="HonAtsugi"?"、えびなえき、終点、ほんあつぎえき、です。":"、えびなえき、ほんあつぎえきから先、終点、"+destYomi+"えきまで、各駅に停まります。");
+    return A(lS+"停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、のぼりとえき、しんゆりがおかえき、まちだえき、さがみおおのえき"+(eno?enoS:odS)+eS);
+  }
+  if(tr.tp==="Express"||tr.tp==="CommuterExpress"){
+    const kd=tr.tp==="Express"?"・経堂":"",kdS=tr.tp==="Express"?"きょうどうえき、":"";
+    if(tr.dKey==="Karakida"||tr.dKey==="OdakyuTamaCenter"){
+      const tmD=tr.dKey==="Karakida"?"・栗平・小田急永山・小田急多摩センター・唐木田":"・栗平・小田急永山・小田急多摩センター";
+      const tmS=tr.dKey==="Karakida"?"、くりひらえき、おだきゅうながやまえき、おだきゅうたませんたーえき、終点、からきだえき、です。":"、くりひらえき、おだきゅうながやまえき、終点、おだきゅうたませんたーえき、です。";
+      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+tmD+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、むこうがおかゆうえんえき、しんゆりがおかえき"+tmS+eS);
+    }
+    if(tr.dKey==="ShinYurigaoka"||tr.dKey==="MukogaokaYuen"){
+      const endS=tr.dKey==="ShinYurigaoka"?"むこうがおかゆうえんえき、終点、しんゆりがおかえき、です。":"終点、むこうがおかゆうえんえき、です。";
+      return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園"+(tr.dKey==="ShinYurigaoka"?"・新百合ヶ丘":"")+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、"+endS+eS);
+    }
+    const enoD="・町田・相模大野・中央林間・大和・長後・湘南台・藤沢"+(tr.dKey==="KataseEnoshima"?"・片瀬江ノ島":"");
+    const enoS="、まちだえき、さがみおおのえき、ちゅうおうりんかんえき、やまとえき、ちょうごえき、しょうなんだいえき、"+(tr.dKey==="KataseEnoshima"?"ふじさわえき、終点、かたせえのしまえき、です。":"終点、ふじさわえき、です。");
+    const odD=tr.dKey==="Machida"?"・町田":(tr.dKey==="SagamiOno"?"・町田・相模大野":(tr.dKey==="Ebina"?"・町田・相模大野・海老名":(tr.dKey==="HonAtsugi"?"・町田・相模大野・海老名・本厚木":"・町田・相模大野・海老名・本厚木から各駅停車")));
+    const odS=tr.dKey==="Machida"?"、終点、まちだえき、です。":(tr.dKey==="SagamiOno"?"、まちだえき、終点、さがみおおのえき、です。":(tr.dKey==="Ebina"?"、まちだえき、さがみおおのえき、終点、えびなえき、です。":(tr.dKey==="HonAtsugi"?"、まちだえき、さがみおおのえき、えびなえき、終点、ほんあつぎえき、です。":"、まちだえき、さがみおおのえき、えびなえき、ほんあつぎえきから先、終点、"+destYomi+"えきまで、各駅に停まります。")));
+    return A(lS+"停車駅：代々木上原・下北沢"+kd+"・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘"+(eno?enoD:odD)+eD,lP+"停車駅は、よよぎうえはらえき、しもきたざわえき、"+kdS+"せいじょうがくえんまええき、のぼりとえき、むこうがおかゆうえんえき、しんゆりがおかえき"+(eno?enoS:odS)+eS);
+  }
+  if(/SemiExpress/.test(tr.tp))return A(lS+"代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）"+eD,lP+"よよぎうえはらえきまで各駅に停まり、その先は準急になります。"+eS);
+  return A(lS+"各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）"+eD,lP+"終点、"+destYomi+"えきまで各駅に停まります。"+eS);
 }
 function ann(tr,ap,i){
 const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
