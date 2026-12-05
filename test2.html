@@ -123,8 +123,8 @@ function getRc(it,sm,k,r){
   if(/スーパーはこね|Super/i.test(bs))nk="スーパーはこね";
   else if(/はこね|Hakone/i.test(bs))nk="はこね";
   else if(/さがみ|Sagami/i.test(bs))nk="さがみ";
-  else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
-else if(/ふじさん|Fuji|あさぎり/i.test(bs))nk="ふじさん";
+    else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
+  else if(/ふじさん|Fuji|あさぎり/i.test(bs))nk="ふじさん";
 else if(/ホームウェイ|Homeway/i.test(bs))nk="ホームウェイ";
 else if(/モーニングウェイ|Morningway/i.test(bs))nk="モーニングウェイ";
 else if(bs)nk=bs;
@@ -199,7 +199,7 @@ if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
 });
 A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let byD={};l.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});});
 ok=1;draw();
-fetch("odpt.org"+at(TKS,0)).then(r=>r.json()).then(res=>{
+fetch("https://odpt.org"+at(TKS,0)).then(r=>r.json()).then(res=>{
 let al=A();delays={};
 res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Odakyu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
 const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
