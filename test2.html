@@ -228,6 +228,33 @@ function ann(tr,ap,i){
   }
   return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行き、"+tr.cars+"両編成、"+tr.p+"番線です。"),at(inf,1),dS);
 }
+  function mergeSplitRc(list){
+  list.sort((a,b)=>a.sm-b.sm);
+  let out=A();
+  for(let i=0;i<list.length;i++){
+    const cur=list[i];
+    if(cur.tp==="LimitedExpress"&&i+1<list.length){
+      const nx=list[i+1];
+      if(nx.tp==="LimitedExpress"&&nx.sm===cur.sm&&nx.dKey!==cur.dKey){
+        const main=isEno(cur.dKey,cur.dRaw)?nx:cur;
+        const sub=isEno(cur.dKey,cur.dRaw)?cur:nx;
+        main.isSplit=true;main.sub=sub;main.cars=10;
+        out.push(main);i++;continue;
+      }
+    }
+    if(cur.tp==="LimitedExpress"&&cur.dRaw2){
+      const dKey2=cur.dRaw2.split(".").pop();
+      if(dKey2&&dKey2!==cur.dKey){
+        const dArr2=ST[dKey2]?ST[dKey2].slice(0,5):A(dKey2,dKey2,dKey2,dKey2,dKey2);
+        const goM=cur.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
+        const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:cur.dRaw2,dKey:dKey2,dArr:dArr2,nick:"えのしま"+goS,nickSp:"えのしま、"+goS,lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima","特急 江之島","特急 江之岛","특급 에노시마")};
+        cur.isSplit=true;cur.sub=sub;cur.cars=10;
+      }
+    }
+    out.push(cur);
+  }
+  return out;
+}
 async function load(){
   try{
     let d=A();
