@@ -146,7 +146,7 @@ function getRc(it,sm,k,r){
   const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
   const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
   const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
-  return{nick:fj,sp:gn?(nkSp+gn+"号"):(nkSp+"号"),la};
+  return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la};
 }
 function rcSched(tr){
 const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
@@ -187,19 +187,19 @@ function speak(pts){
 function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
   const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
-    if(tr.tp==="LimitedExpress"){
+      if(tr.tp==="LimitedExpress"){
     const tkMsg="全車座席指定、こちらの特急列車にお乗りの際は、特急券が必要です。";
     if(tr.isSplit&&tr.sub){
       const sc1=rcSched(tr),sc2=rcSched(tr.sub);
       const nk1=tr.nick||"はこね号",nk2=tr.sub.nick||"えのしま号";
-      const ns1=tr.nickSp||nk1,ns2=tr.sub.nickSp||nk2;
+      const ns1=tr.nickSp||nk1.replace("号","ごう"),ns2=tr.sub.nickSp||nk2.replace("号","ごう");
       const d1=at(tr.dArr,0).replace(/\s+/g,""),d2=at(tr.sub.dArr,0).replace(/\s+/g,"");
       const dL1=sc1.map((x,i)=>(i===sc1.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・");
-      const dL2=sc2.filter(x=>x.st!=="新百合ヶ丘").map((x,i,a)=>(i===a.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・");
+      const dL2=sc2.filter(x=>x.st!=="新百合ヶ丘"&&x.st!=="相模大野").map((x,i,a)=>(i===a.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・");
       const sL1=sc1.map((x,i)=>i===sc1.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
-      const sL2=sc2.filter(x=>x.st!=="新百合ヶ丘").map((x,i,a)=>i===a.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
-      const dispTxt=lS+"前6両「"+nk1+"」("+d1+"行)："+dL1+" ／ 後4両「"+nk2+"」("+d2+"行)：相模大野で切離し・"+dL2;
-      const spTxt=lP+tkMsg+"途中の、さがみおおので切り離しを行います。前6両、特急、"+ns1+"、"+ymOf(d1)+"行きの停車駅は、"+sL1+"後ろ4両、特急、"+ns2+"、"+ymOf(d2)+"行きの停車駅は、さがみおおの、"+sL2;
+      const sL2=sc2.filter(x=>x.st!=="新百合ヶ丘"&&x.st!=="相模大野").map((x,i,a)=>i===a.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
+      const dispTxt=lS+"前6両「"+nk1+"」("+d1+"行)："+dL1+" ／ 後4両「"+nk2+"」("+d2+"行)：相模大野より先・"+dL2;
+      const spTxt=lP+tkMsg+"途中の、さがみおおので切り離しを行います。前6両、特急、"+ns1+"、"+ymOf(d1)+"行きの停車駅は、"+sL1+"後ろ4両、特急、"+ns2+"、"+ymOf(d2)+"行きの停車駅は、さがみおおのより先、"+sL2;
       return A(dispTxt,spTxt);
     }
     const sc=rcSched(tr),nk=tr.nick||"はこね号",dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
@@ -234,11 +234,11 @@ function getInfo(tr){
 }
 
 function ann(tr,ap,i){
-  const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
+  const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"ハコネごう")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
   if(tr.isSplit&&tr.sub){
-    const rD2=ymOf(at(tr.sub.dArr,0).replace(/\s+/g,"")),tS2="特急、"+(tr.sub.nickSp||"えのしま号");
-    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。前6両は、"+rD+"行き、後ろ4両は、"+rD2+"行きです。"+tail);
+    const rD2=ymOf(at(tr.sub.dArr,0).replace(/\s+/g,"")),tS2="特急、"+(tr.sub.nickSp||"エノシマごう");
+    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行き、"+tS2+"、"+rD2+"行きです。前6両は、"+rD+"行き、後ろ4両は、"+rD2+"行きです。"+tail);
     return A(p1,at(inf,1),dS);
   }
   return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS);
@@ -253,6 +253,12 @@ function ann(tr,ap,i){
       if(nx.tp==="LimitedExpress"&&nx.sm===cur.sm&&nx.dKey!==cur.dKey){
         const main=isEno(cur.dKey,cur.dRaw)?nx:cur;
         const sub=isEno(cur.dKey,cur.dRaw)?cur:nx;
+        const goM=main.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
+        if(!/[0-9]/.test(sub.nick)){
+          sub.nick="えのしま"+goS;
+          sub.nickSp="エノシマ"+goS.replace("号","ごう");
+          sub.lArr=A("特急 えのしま"+goS,"Ltd.Exp. Enoshima"+(goM?" No."+goM[1].replace("号",""):""),"特急 江之島"+goS.replace("号","號"),"特急 江之岛"+goS,"특급 에노시마"+goS.replace("号","호"));
+        }
         main.isSplit=true;main.sub=sub;main.cars=10;
         out.push(main);i++;continue;
       }
@@ -262,7 +268,7 @@ function ann(tr,ap,i){
       if(dKey2&&dKey2!==cur.dKey){
         const dArr2=ST[dKey2]?ST[dKey2].slice(0,5):A(dKey2,dKey2,dKey2,dKey2,dKey2);
         const goM=cur.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
-        const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:cur.dRaw2,dKey:dKey2,dArr:dArr2,nick:"えのしま"+goS,nickSp:"えのしま、"+goS,lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima","特急 江之島","特急 江之岛","특급 에노시마")};
+        const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:cur.dRaw2,dKey:dKey2,dArr:dArr2,nick:"えのしま"+goS,nickSp:"エノシマ"+goS.replace("号","ごう"),lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima"+(goM?" No."+goM[1].replace("号",""):""),"特急 江之島"+goS.replace("号","號"),"特急 江之岛"+goS,"특급 에노시마"+goS.replace("号","호"))};
         cur.isSplit=true;cur.sub=sub;cur.cars=10;
       }
     }
