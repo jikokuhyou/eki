@@ -262,7 +262,7 @@ function ann(tr,ap,i){
       if(dKey2&&dKey2!==cur.dKey){
         const dArr2=ST[dKey2]?ST[dKey2].slice(0,5):A(dKey2,dKey2,dKey2,dKey2,dKey2);
         const goM=cur.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
-        const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:cur.dRaw2,dKey:dKey2,dArr:dArr2,nick:"えのしま"+goS,nickSp:"えのしま、"+goS,lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima","特急 江之島","特急 江之岛","특급 에노시마")};
+        const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:cur.dRaw2,dKey:dKey2,dArr:dArr2,nick:"えのしま"+goS,nickSp:"エノシマ"+goS,lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima","特急 江之島","特急 江之岛","특급 에노시마")};
         cur.isSplit=true;cur.sub=sub;cur.cars=10;
       }
     }
