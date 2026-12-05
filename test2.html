@@ -152,13 +152,22 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function speak(pts){
-try{
-const C=window.AudioContext||window.webkitAudioContext;
-if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();A(587.33,739.99,880).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.24,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.78);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.82);});}
-if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
-const v=jaV.length?at(jaV,vIdx):null;window.speechSynthesis.cancel();
-pts.forEach((t,i)=>{if(!t)return;const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/^特急/g,"、とっきゅう"),u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);u.lang="ja-JP";if(v)u.voice=v;u.rate=1.01;u.pitch=1.25;window.speechSynthesis.speak(u);});
-}catch(e){}
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();A(587.33,739.99,880).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.24,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.78);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.82);});}
+    if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
+    const v=jaV.length?at(jaV,vIdx):null;window.speechSynthesis.cancel();
+    let chunks=A();
+    pts.forEach(t=>{if(t)String(t).split("。").forEach(s=>{if(s.trim())chunks.push(s.trim()+"。");});});
+    chunks.forEach((t,i)=>{
+      const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/^特急/g,"、とっきゅう");
+      const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);
+      u.lang="ja-JP";if(v)u.voice=v;u.rate=1.01;u.pitch=1.25;
+      window.speechSynthesis.speak(u);
+    });
+  }catch(e){
+      }
+  
 }
 function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
