@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>発車標 検証用シミュレーター（仮駅・仮列車モード）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#1a2639,#004a8f);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f6;flex-shrink:0}
+.st{display:flex;align-items:center;gap:.8vw}
+.bd{padding:0 8px;height:36px;border-radius:8px;background:#0f6;color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.95rem}
+.nm{font-size:clamp(1.1rem,2.2vw,1.75rem);font-weight:bold}
+.ctrl-bar{background:#181b26;border-bottom:2px solid #333;padding:6px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.82rem;flex-shrink:0}
+select,button{background:#262b3d;color:#fff;border:1px solid #556;border-radius:5px;padding:4px 9px;font-size:.82rem;cursor:pointer;font-weight:bold}
+button:hover{background:#363e59}
+button.act{background:#b00;border-color:#f66}
+button.sp-on{background:#0055aa;border-color:#66ccff}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.5vh .8vw;gap:.45vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6vw 16.5vw 11.5vw 1fr 10vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .7vw;gap:.6vw;min-height:0;cursor:pointer}
+.row.top1{background:#1c202e;border:2px solid #ffd700}
+.ord{font-size:clamp(.9rem,1.5vw,1.3rem);color:#bbb;font-weight:bold;text-align:center}
+.row.top1 .ord{color:#ffd700}
+.bg{font-size:clamp(.95rem,1.6vw,1.45rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;white-space:nowrap}
+.bg-sub{display:flex;flex-direction:column;line-height:1.08;font-size:clamp(.75rem,1.25vw,1.1rem)}
+.t-tj{background:#e60012;border:1.5px solid #ffd700}.t-ex{background:#e60012}.t-sm{background:#009944}.t-lc{background:#0068b7}.t-le{background:#b8860b;border:1.5px solid #ffd700}.t-fl{background:#009944;border:1.5px solid #f90}
+.dp{font-size:clamp(1.6rem,2.9vw,2.55rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
+.dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.3rem,2.3vw,2.1rem);font-weight:bold;flex-shrink:0}
+.ds-sub{display:flex;flex-direction:column;line-height:1.05;font-size:clamp(.98rem,1.7vw,1.5rem);font-weight:bold;flex-shrink:0}
+.lst{background:#d60000;color:#fff;font-size:.85rem;font-weight:bold;padding:2px 6px;border-radius:5px;border:1px solid #ffd700;flex-shrink:0}
+.sb-wrap{flex:1;overflow:hidden;white-space:nowrap}
+.sb{display:inline-block;font-size:clamp(.95rem,1.55vw,1.4rem);color:#ffcc33;font-weight:bold}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.15}
+.tn{font-size:.9rem;font-weight:bold;color:#ddd}.cr{font-size:.75rem;color:#ffcc66}.rem{font-size:.95rem;font-weight:bold;color:#66ccff}
+footer{background:#11131a;border-top:2px solid #444;padding:.6vh 1vw;font-size:1.1rem;font-weight:bold;color:#fd5;white-space:nowrap;overflow:hidden}
+footer.alert{background:#7a0000;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="st"><div class="bd">DEMO</div><div><div class="nm" id="stnm">仮駅シミュレーター</div><div style="font-size:.82rem;color:#ffd700" id="stdr">検証用プリセット切替モード</div></div></div>
+  <div style="text-align:right"><div style="font-size:.85rem;color:#ccc" id="sim-mode">仮ダイヤ検証中</div><div style="font-size:1.6rem;font-weight:bold" id="tm">07:15:00</div></div>
+</header>
+<div class="ctrl-bar">
+  <span>仮駅プリセット：</span>
+  <select id="preset" onchange="render()">
+    <option value="odakyu">① 小田急新宿（併結ロマンスカー・藤沢行検証）</option>
+    <option value="tobu">② ふじみ野（TJライナー全席指定・準急省略検証）</option>
+    <option value="metro">③ 地下鉄赤塚（小竹向原乗換先着・Fライナー検証）</option>
+  </select>
+  <button id="btn-delay" onclick="toggleDelay()">疑似遅延：OFF</button>
+  <button id="btn-lang" onclick="cycleLang()">言語：JP</button>
+  <button id="btn-vc" onclick="cycleVoice()">声：1</button>
+  <span style="color:#aaa;font-size:.76rem">※行をタップすると音声テスト再生</span>
+</div>
+<main id="bd"></main>
+<footer id="ft">【検証モード】API通信を行わず、仮列車データで表示と音声合成を即座にテストできます。</footer>
+<script>
+const LANGS=["JP","EN","繁體","简体","한국어"];
+let langIdx=0,isDelay=false,jaV=[],vIdx=0,aCtx=null;
+function refV(){if(!("speechSynthesis" in window))return;jaV=(window.speechSynthesis.getVoices()||[]).filter(v=>/ja/i.test(v.lang||""));if(jaV.length){if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("btn-vc").textContent="声:"+(vIdx+1)+"/"+jaV.length;}}
+if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+
+const SCENARIOS={
+  odakyu:{
+    nm:["小田急新宿駅（仮）","Odakyu Shinjuku (Demo)","小田急新宿站","小田急新宿站","오다큐 신주쿠역"],
+    dr:"▼ 小田原線・江ノ島線（併結ロマンスカー・江ノ島線誤乗防止テスト）",tm:"09:38:00",
+    delayMsg:"ただいま、おだきゅうおだわらせん内で起きた、車両点検の為、ダイヤが乱れております。",
+    trains:[
+      {t:"09:40",ap:true,c:"t-le",isSplit:true,l1:["特急 はこね11号","Ltd.Exp. Hakone 11","特急 箱根11號","特急 箱根11号","특급 하코네 11호"],l2:["特急 えのしま11号","Ltd.Exp. Enoshima 11","特急 江之島11號","特急 江之岛11号","특급 에노시마 11호"],d1:["箱根湯本","Hakone-Yumoto","箱根湯本","箱根汤本","하코네유모토"],d2:["片瀬江ノ島","Katase-Enoshima","片瀨江之島","片濑江之岛","가타세에노시마"],p:"2番線",cars:"10両編成",rem:"あと2分",
+       info:["前6両「はこね11号」：しんゆりがおか・まちだ・おだわら・終点 はこねゆもと ／ 後4両「えのしま11号」：相模大野より先・やまと・ふじさわ・終点 かたせえのしま","All Reserved Split Train (Detaches at Sagami-Ono)","前6節箱根11號・後4節江之島11號（相模大野分離）","前6节箱根11号・后4节江之岛11号（相模大野分离）","전6량 하코네11호·후4량 에노시마11호 (사가미오노 분리)"],
+       sp:["次の電車は、9時40分発、特急、ハコネ11ごう、はこねゆもと行き、特急、エノシマ11ごう、かたせえのしま行きです。前6両は、はこねゆもと行き、後ろ4両は、かたせえのしま行きです。この電車は、10両編成です。到着のホームは、2番線になります。","全車座席指定、こちらの特急列車にお乗りの際は、特急券が必要です。途中の、さがみおおので切り離しを行います。前6両、特急、ハコネ11ごう、はこねゆもと行きの停車駅は、しんゆりがおか、10時01分、まちだ、10時10分、おだわら、10時50分、終点、はこねゆもとには、11時06分到着です。後ろ4両、特急、エノシマ11ごう、かたせえのしま行きの停車駅は、さがみおおのより先、やまと、10時22分、ふじさわ、10時35分、終点、かたせえのしまには、10時45分到着です。"]},
+      {t:"09:42",ap:false,c:"t-rx",l1:["快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행"],d1:["藤　沢","Fujisawa","藤澤","藤泽","후지사와"],p:"4番線",cars:"10両編成",rem:"あと4分",
+       info:["停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野・中央林間・大和・長後・湘南台・藤沢 ｜ 小田原方面にはまいりません","Stops: Yoyogi-Uehara, Shimokitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Chuo-Rinkan, Yamato, Chogo, Shonandai, Fujisawa","停靠站：藤澤方向（不往小田原）","停靠站：藤泽方向（不往小田原）","정차역: 후지사와 방면 (오다와라 방면 안 감)"],
+       sp:["その次の電車は、9時42分発、快速急行、ふじさわ行きです。この電車は、10両編成です。到着のホームは、4番線になります。","停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの、ちゅうおうりんかん、やまと、ちょうご、しょうなんだい、終点、ふじさわです。おだわら方面にはまいりませんので、ご注意ください。"]},
+      {t:"09:50",ap:false,c:"t-ex",l1:["急　行","Express","急行","急行","급행"],d1:["伊勢原","Isehara","伊勢原","伊势原","이세하라"],p:"5番線",cars:"10両編成",rem:"あと12分",isLast:true,
+       info:["【最終】 停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘・町田・相模大野・海老名・本厚木から各駅停車","Last Train for Isehara","伊勢原方向末班車","伊势原方向末班车","이세하라행 막차"],
+       sp:["3本目の電車は、9時50分発、急行、いせはら行きです。この電車は、10両編成です。到着のホームは、5番線になります。","いせはら行きの、最終電車です。停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか、まちだ、さがみおおの、えびな、ほんあつぎから先、終点、いせはらまで、各駅に停まります。"]}
+    ]
+  },
+  tobu:{
+    nm:["ふじみ野駅（仮）","Fujimino Sta. (Demo)","富士見野站","富士见野站","후지미노역"],
+    dr:"▲ 上り（TJライナー全席指定・準急省略・遅延時順番入替テスト）",tm:"07:13:00",
+    delayMsg:"ただいま、とうぶとうじょうせん内で起きた、信号装置点検の為、ダイヤが乱れております。",
+    trains:[
+      {t:"07:15",ap:true,c:"t-tj",l1:["TJライナー","TJ Liner","TJ Liner","TJ Liner","TJ 라이너"],d1:["池　袋","Ikebukuro","池袋","池袋","이케부쿠로"],p:"3番線",cars:"10両編成",rem:"あと12分",
+       info:["全席指定（座席指定券必要・次は終点池袋） ｜ 【着】池袋07:38","All Reserved (Seat Ticket Req. / Non-stop to Ikebukuro)","全車對號座（需座席指定券・直達終點池袋）","全车对号座（需座席指定券・直达终点池袋）","전석 지정석 (좌석지정권 필요·종점 이케부쿠로까지 무정차)"],
+       sp:["次の電車は、7時15分発、東武東上線、TJライナー、いけぶくろ行きです。この電車は、10両編成です。到着のホームは、3番線になります。","全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろまで停まりません。"],spShort:"全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろまで停まりません。"},
+      {t:"07:18",ap:false,c:"t-sm",l1:["準　急","Semi-Exp.","準急","准急","준급"],d1:["池　袋","Ikebukuro","池袋","池袋","이케부쿠로"],p:"3番線",cars:"10両編成",rem:"あと15分",
+       info:["成増まで各駅停車 ｜ 【着】和光市07:31・池袋07:50","Local until Narimasu | Arr. Wakoshi 07:31, Ikebukuro 07:50","成增前各站停車","成增前各站停车","나리마스까지 각역정차"],
+       sp:["その次の電車は、7時18分発、東武東上線、準急、いけぶくろ行きです。この電車は、10両編成です。到着のホームは、3番線になります。","なりますまで各駅に停まります。わこうしに7時31分、いけぶくろには7時50分に到着いたします。"],spShort:"なりますまで各駅に停まります。"},
+      {t:"07:21",ap:false,c:"t-lc",l1:["普　通","Local","普通","普通","보통"],d1:["元町・中華街","Motomachi-Chukagai","元町・中華街","元町・中华街","모토마치·주카가이"],p:"4番線",cars:"8両編成",rem:"あと18分",
+       info:["直通 ➔ 新宿三丁目08:05着（丸ノ内線乗換） ｜ 東高円寺 08:17着","Direct ➔ Shinjuku-3 08:05 | Higashi-koenji 08:17","直通新宿三丁目 ➔ 東高圓寺 08:17抵達","直通新宿三丁目 ➔ 东高圆寺 08:17抵达","직통 신주쿠3가 ➔ 히가시코엔지 08:17 도착"],
+       sp:["3本目の電車は、7時21分発、東武東上線、普通、もとまち・ちゅうかがい行きです。この電車は、8両編成です。到着のホームは、4番線になります。","各駅に停まります。わこうしに7時36分に到着いたします。直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、8時17分に到着いたします。"],spShort:"各駅に停まります。"}
+    ]
+  },
+  metro:{
+    nm:["地下鉄赤塚駅（仮）","Chikatetsu-akatsuka (Demo)","地下鐵赤塚站","地铁赤塚站","지하철아카쓰카역"],
+    dr:"▲ 1番線（小竹向原乗換先着・おいでのかた発音テスト）",tm:"08:10:00",
+    delayMsg:"ただいま、とうきょうめとろふくとしんせん内で起きた、車両点検の為、ダイヤが乱れております。",
+    trains:[
+      {t:"08:12",ap:true,c:"t-lc",l1:["各駅停車","Local","各站停車","各站停车","각역정차"],d1:["新木場","Shin-kiba","新木場","新木场","신키바"],p:"1番線",cars:"10両編成",rem:"あと2分",
+       info:["★新宿三丁目・渋谷へ先着（小竹向原08:21発 副都心急行乗換）","★1st to Shinjuku-3 & Shibuya (Transfer at Kotake 08:21 Exp)","★先抵達新宿三丁目・澀谷（小竹向原08:21開急行轉乘）","★先抵达新宿三丁目・涩谷（小竹向原08:21开急行换乘）","★신주쿠3가·시부야 선착 (고타케무카이하라 08:21발 급행 환승)"],
+       sp:["次の電車は、8時12分発、有楽町線、各駅停車、しんきば行きです。この電車は、10両編成です。到着のホームは、1番線になります。","ながたちょう、とよす方面です。途中、こたけむかいはら駅で、8時21分発の副都心線急行にお乗り換えいただきますと、しんじゅくさんちょうめ、しぶや方面へ先に到着いたします。"]},
+      {t:"08:15",ap:false,c:"t-lc",l1:["各駅停車","Local","各站停車","各站停车","각역정차"],d1:["豊　洲","Toyosu","豐洲","丰洲","도요스"],p:"1番線",cars:"10両編成",rem:"あと5分",
+       info:["有楽町線（永田町・豊洲方面）（小竹向原08:25発 副都心線にお乗り換えができます）","Yurakucho Line (Transfer at Kotake 08:25 for Fukutoshin)","有樂町線（可於小竹向原轉乘08:25開副都心線）","有乐町线（可于小竹向原换乘08:25开副都心线）","유라쿠초선 (고타케무카이하라 08:25발 후쿠토신선 환승 가능)"],
+       sp:["その次の電車は、8時15分発、有楽町線、各駅停車、とよす行きです。この電車は、10両編成です。到着のホームは、1番線になります。","ながたちょう、とよす方面です。しんじゅくさんちょうめ、しぶや方面へおいでのかたは、こたけむかいはら駅で、8時25分発の副都心線にお乗り換えください。"]}
+    ]
+  }
+};
+
+function speak(pts){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();new Array(587.33,739.99,880).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.24,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.78);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.82);});}
+    if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
+    const v=jaV.length?jaV[vIdx]:null;window.speechSynthesis.cancel();
+    let chunks=new Array();
+    pts.forEach(t=>{if(t)String(t).split("。").forEach(s=>{if(s.trim())chunks.push(s.trim()+"。");});});
+    chunks.forEach((t,i)=>{const u=new SpeechSynthesisUtterance((i===0?"、、":"")+t);u.lang="ja-JP";if(v)u.voice=v;u.rate=1.0;u.pitch=1.25;window.speechSynthesis.speak(u);});
+  }catch(e){}
+}
+
+function toggleDelay(){
+  isDelay=!isDelay;
+  const b=document.getElementById("btn-delay");
+  b.textContent="疑似遅延："+(isDelay?"ON":"OFF");
+  b.className=isDelay?"act":"";
+  const ft=document.getElementById("ft");
+  ft.className=isDelay?"alert":"";
+  ft.textContent=isDelay?"⚠ 検証用遅延テスト中 ⚠　ダイヤが乱れています（行をタップすると遅延時の音声割り込みをテストします）":"【検証モード】API通信を行わず、仮列車データで表示と音声合成を即座にテストできます。";
+}
+function cycleLang(){langIdx=(langIdx+1)%5;document.getElementById("btn-lang").textContent="言語："+LANGS[langIdx];render();}
+function cycleVoice(){refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("btn-vc").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(["検証モード、音声を切り替えました。"]);}
+
+function render(){
+  const key=document.getElementById("preset").value,sc=SCENARIOS[key];
+  document.getElementById("stnm").textContent=sc.nm[langIdx];
+  document.getElementById("stdr").textContent=sc.dr;
+  document.getElementById("tm").textContent=sc.tm;
+  const bd=document.getElementById("bd");bd.innerHTML="";
+  const ords=[["先発","次発","次々発"],["1st","2nd","3rd"],["首班","次班","第3班"],["首班","次班","第3班"],["선발","차발","차차발"]][langIdx];
+  sc.trains.forEach((tr,i)=>{
+    const r=document.createElement("div");r.className=i===0?"row top1":"row";
+    r.onclick=()=>{
+      if(isDelay&&key==="tobu")speak([tr.sp[0],sc.delayMsg,tr.spShort]);
+      else if(isDelay)speak([tr.sp[0],tr.sp[1],sc.delayMsg]);
+      else speak(tr.sp);
+    };
+    const ord=document.createElement("div");ord.className="ord";ord.textContent=ords[i];r.appendChild(ord);
+    if(tr.isSplit){
+      const bg=document.createElement("div");bg.className="bg "+tr.c+" bg-sub";
+      bg.innerHTML="<div>"+tr.l1[langIdx]+"</div><div>"+tr.l2[langIdx]+"</div>";r.appendChild(bg);
+    }else{
+      const bg=document.createElement("div");bg.className="bg "+tr.c;bg.textContent=tr.l1[langIdx];r.appendChild(bg);
+    }
+    const dp=document.createElement("div");dp.className=tr.ap?"dp bl":"dp";dp.textContent=tr.t;r.appendChild(dp);
+    const dw=document.createElement("div");dw.className="dbox";
+    if(tr.isSplit){
+      const ds=document.createElement("div");ds.className="ds-sub";
+      ds.innerHTML="<div>"+tr.d1[langIdx]+"</div><div>"+tr.d2[langIdx]+"</div>";dw.appendChild(ds);
+    }else{
+      const ds=document.createElement("div");ds.className="ds";ds.textContent=tr.d1[langIdx];dw.appendChild(ds);
+    }
+    if(tr.isLast){const ls=document.createElement("div");ls.className="lst";ls.textContent="最終";dw.appendChild(ls);}
+    const sb=document.createElement("div");sb.className="sb";sb.textContent=tr.info[langIdx];dw.appendChild(sb);
+    r.appendChild(dw);
+    const tk=document.createElement("div");tk.className="tk";
+    tk.innerHTML="<div class='tn'>"+tr.p+"</div><div class='cr'>"+tr.cars+"</div><div class='rem'>"+tr.rem+"</div>";
+    r.appendChild(tk);bd.appendChild(r);
+  });
+}
+render();
+</script>
+</body>
+</html>
