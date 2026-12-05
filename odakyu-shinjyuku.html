@@ -435,11 +435,12 @@ function getDisplayAndSpeech(tr,lang){
   const isEno=isEnoshimaLineDest(tr.dKey,tr.dRaw);
   const enoDisp=isEno?nthOf(ENO_WARN_DISP,lang):"";
   const enoSp=isEno?ENO_WARN_SP:"";
+  const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=YOMI[destJp]||destJp;
 
   if(tr.tp==="LimitedExpress"){
     const sched=getRomancecarSchedule(tr);
-    const nameStr=tr.trainName?("「"+tr.trainName+"」"):"";
-    const nameSp=tr.trainName?(tr.trainName+"、"):"";
+    const nick=tr.nick||"はこね号";
+    const nickSp=tr.nickSp||nick;
     const tTag=nthOf(TERM_TAG,lang);
     const dispList=sched.map((item,idx)=>{
       const isEnd=(idx===sched.length-1);
@@ -451,27 +452,58 @@ function getDisplayAndSpeech(tr,lang){
       const stYomi=YOMI[item.st]||item.st;
       return isEnd?("終点、"+stYomi+"には、"+fmtTimeSp(tr.sm,item.min)+"到着になります。"):(stYomi+"、"+fmtTimeSp(tr.sm,item.min));
     }).join("、");
-    const dArr=[
-      "全車座席指定"+nameStr+"（特急券必要） ｜ 停車駅："+dispList,
-      "All Reserved "+tr.trainName+" (Ticket Req.) ｜ Stops: "+dispList,
-      "全車對號座"+nameStr+"（需特急券） ｜ 停靠站："+dispList,
-      "全车对号座"+nameStr+"（需特急券） ｜ 停靠站："+dispList,
-      "전석 지정석 (특급권 필요) ｜ 정차역: "+dispList
-    ];
-    const spTxt=lastSp+"全車座席指定、特急ロマンスカー、"+nameSp+"ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+enoSp;
-    return[lastStr+nthOf(dArr,lang)+enoDisp,spTxt,""];
+    const dArr=new Array(
+      "全車座席指定「"+nick+"」（特急券必要） ｜ 停車駅："+dispList,
+      "All Reserved "+nick+" (Ticket Req.) ｜ Stops: "+dispList,
+      "全車對號座「"+nick+"」（需特急券） ｜ 停靠站："+dispList,
+      "全车对号座「"+nick+"」（需特急券） ｜ 停靠站："+dispList,
+      "전석 지정석 「"+nick+"」 (특급권 필요) ｜ 정차역: "+dispList
+    );
+    const spTxt=lastSp+"全車座席指定、特急、"+nickSp+"、ご乗車には、乗車券のほかに、特急券が必要です。停車駅と各駅の到着時間は、"+spList+enoSp;
+    return new Array(lastStr+nthOf(dArr,lang)+enoDisp,spTxt,"");
   }
   const info=buildOdakyuStopInfo(tr.tp,tr.dKey,tr.dRaw);
   if(info.fullStops.length>0){
     const jpList=info.fullStops.join("・");
     const enList=info.fullStops.map(s=>ST_EN[s]||s).join(", ");
     const spArr=info.spStops.map(s=>YOMI[s]||s);
-    const dArr=[
+    const dArr=new Array(
       "停車駅："+jpList,
       "Stops: "+enList,
       "停靠站："+jpList,
       "停靠站："+jpList,
       "정차역: "+jpList
+    );
+    let spTxt="";
+    if(info.allAfter){
+      const endYomi=YOMI[info.allAfter]||info.allAfter;
+      spTxt=lastSp+"停車駅は、"+spArr.join("、")+"から先、終点、"+endYomi+"まで、各駅に停まります。"+enoSp;
+    }else{
+      const lastSt=spArr.pop();
+      const headPart=spArr.length?(spArr.join("、")+"、"):"";
+      spTxt=lastSp+"停車駅は、"+headPart+"終点、"+lastSt+"です。"+enoSp;
+    }
+    return new Array(lastStr+nthOf(dArr,lang)+enoDisp,spTxt,"");
+  }
+  if(tr.tp==="SemiExpress"||tr.tp==="CommuterSemiExpress"){
+    const dArr=new Array(
+      "代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）",
+      "Semi-Express after Yoyogi-Uehara (For Seijogakuen-mae & Noborito)",
+      "代代木上原之後為準急（往 成城學園前・登戶方向）",
+      "代代木上原之后为准急（往 成城学园前・登户方向）",
+      "요요기우에하라 이후 준급 (세이조가쿠엔마에·노보리토 방면)"
+    );
+    return new Array(lastStr+nthOf(dArr,lang)+enoDisp,lastSp+"よよぎうえはらまで各駅に停まり、よよぎうえはらから先は準急になります。"+enoSp,"");
+  }
+  const dArr=new Array(
+    "各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）",
+    "Local (Minami-Shinjuku, Sangubashi, Yoyogi-Hachiman, Yoyogi-Uehara & Shimokitazawa)",
+    "各站停車（往 南新宿・參宮橋・代代木八幡・代代木上原・下北澤方向）",
+    "各站停车（往 南新宿・参宫桥・代代木八幡・代代木上原・下北泽方向）",
+    "각역정차 (미나미신주쿠·산구바시·요요기하치만·요요기우에하라·시모키타자와 방면)"
+  );
+  return new Array(lastStr+nthOf(dArr,lang)+enoDisp,lastSp+"終点、"+destYomi+"まで各駅に停まります。"+enoSp,"");
+}
     ];
     let spTxt="";
     if(info.allAfter){
