@@ -292,7 +292,7 @@ function buildTrainTimetableMap(ttArr){
     if(DOWN_RE.test(String(tt["odpt:railDirection"]||"")))return;
     const isH=/Holiday|Sunday|Saturday/.test(String(tt["odpt:calendar"]||""));
     const tNum=String(tt["odpt:trainNumber"]||""),cars=Number(tt["odpt:carComposition"]||0),objs=tt["odpt:trainTimetableObject"]||[];
-    let fjDep="",fjSm=0,passedFj=false,majors=[],spList=[],wkArrMin=0,wkTm="",endKey="",endTm="",seenSt={};
+    let fjDep="",fjSm=0,passedFj=false,majors=[],spList=[],spLocalList=[],wkArrMin=0,wkTm="",endKey="",endTm="",seenSt={};
     objs.forEach(stObj=>{
       const dSt=String(firstOf(stObj["odpt:departureStation"])).split(".").pop();
       const aSt=String(firstOf(stObj["odpt:arrivalStation"])).split(".").pop();
@@ -305,11 +305,21 @@ function buildTrainTimetableMap(ttArr){
       if(MAJOR_ST.indexOf(stKey)!==-1){
         majors.push({st:stKey,tm:arrTm});
         const thm=arrTm.split(":");
-        spList.push(MAJOR_YOMI[stKey]+(stKey==="Ikebukuro"?"には":"に")+Number(thm[0])+"時"+Number(thm[1])+"分");
+        const seg=MAJOR_YOMI[stKey]+(stKey==="Ikebukuro"?"には":"に")+Number(thm[0])+"時"+Number(thm[1])+"分";
+        spList.push(seg);
+        if(stKey==="Wakoshi"||stKey==="Ikebukuro")spLocalList.push(seg);
       }
     });
     if(fjDep){
-      const info={sp:spList.length?(spList.join("、")+"に到着いたします。"):"",wkMin:wkArrMin,wkTm:wkTm,endKey:endKey,endTm:endTm,majors:majors,cars:cars};
+      if(!spLocalList.length&&endKey&&endTm){
+        const ehm=endTm.split(":"),eClean=stNameLang(endKey,0),eYomi=YOMI[eClean]||eClean;
+        spLocalList.push(eYomi+"には"+Number(ehm[0])+"時"+Number(ehm[1])+"分");
+      }
+      const info={
+        sp:spList.length?(spList.join("、")+"に到着いたします。"):"",
+        spLocal:spLocalList.length?(spLocalList.join("、")+"に到着いたします。"):"",
+        wkMin:wkArrMin,wkTm:wkTm,endKey:endKey,endTm:endTm,majors:majors,cars:cars
+      };
       const target=isH?ttMapHd:ttMapWd;target[fjDep]=info;if(tNum)target[fjDep+"_"+tNum]=info;
     }
   });
@@ -380,7 +390,9 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const part1=isApproaching
     ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。")
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  return[part1,tr.lastSp,tr.sp,cached?cached.sp:"",egkSp,delaySp];
+      const isSimple=(tr.tp==="Local"||tr.tp==="SemiExpress");
+  const stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
+  return[part1,tr.lastSp,tr.sp,stopSp,egkSp,delaySp];
 }
 
 function resolveDest(dRaw,tNum,isWe,sm,tp){
