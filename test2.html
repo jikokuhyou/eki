@@ -118,22 +118,34 @@ const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 function getRc(it,sm,k,r){
   const o=it["odpt:trainName"],tn=String(it["odpt:trainNumber"]||"");
   let s=!o?"":(typeof o==="string"?o:(Array.isArray(o)&&o.length?(at(o,0).ja||at(o,0).en||String(at(o,0))):(o.ja||o.en||"")));
-  s=String(s).trim();let nm=s.match(/([0-9０-９]+)\s*号?$/),gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
-  if(!gn&&tn){const dg=tn.replace(/\D/g,"");if(dg){const nv=parseInt(dg.slice(-2),10);if(nv>0&&nv<100)gn=String(nv);}}
+  s=String(s).trim();
+  let nm=s.match(/([0-9０-９]+)\s*号?$/);
+  let gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
+  if(!gn&&tn){
+    const dg=tn.replace(/\D/g,"");
+    if(dg){
+      let nv=parseInt(dg.slice(-2),10);
+      if(nv===0&&dg.length>=3)nv=parseInt(dg.slice(0,-2),10);
+      if(nv>0&&nv<100)gn=String(nv);
+    }
+  }
   const bs=s.replace(/[0-9０-９]+\s*号?$/,"").replace(/号$/,"").trim();
   let nk="";
   if(/スーパーはこね|Super/i.test(bs))nk="スーパーはこね";
   else if(/はこね|Hakone/i.test(bs))nk="はこね";
   else if(/さがみ|Sagami/i.test(bs))nk="さがみ";
-    else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
+  else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
   else if(/ふじさん|Fuji|あさぎり/i.test(bs))nk="ふじさん";
-else if(/ホームウェイ|Homeway/i.test(bs))nk="ホームウェイ";
-else if(/モーニングウェイ|Morningway/i.test(bs))nk="モーニングウェイ";
-else if(bs)nk=bs;
-else{const h=Math.floor(sm/60)%24;nk=k==="Gotemba"?"ふじさん":(h>=17?"ホームウェイ":(h<10?"モーニングウェイ":(isEno(k,r)?"えのしま":(k==="HakoneYumoto"?"はこね":"さがみ"))));}
-const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
-const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
-return{nick:fj,sp:gn?(nk+"、"+gn+"号"):(nk+"号"),la};
+  else if(/ホームウェイ|Homeway/i.test(bs))nk="ホームウェイ";
+  else if(/モーニングウェイ|Morningway/i.test(bs))nk="モーニングウェイ";
+  else if(bs)nk=bs;
+  else{
+    const h=Math.floor(sm/60)%24;
+    nk=k==="Gotemba"?"ふじさん":(h>=17?"ホームウェイ":(h<10?"モーニングウェイ":(isEno(k,r)?"えのしま":(k==="HakoneYumoto"?"はこね":"さがみ"))));
+  }
+  const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
+  const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
+  return{nick:fj,sp:gn?(nk+"、"+gn+"号"):(nk+"号"),la};
 }
 function rcSched(tr){
 const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
@@ -221,7 +233,8 @@ function getInfo(tr){
 }
 
 function ann(tr,ap,i){
-  const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
+  const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,"")
+,inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
   if(tr.isSplit&&tr.sub){
     const rD2=ymOf(at(tr.sub.dArr,0).replace(/\s+/g,"")),tS2="特急、"+(tr.sub.nickSp||"えのしま号");
