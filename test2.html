@@ -221,12 +221,13 @@ function getInfo(tr){
 
 function ann(tr,ap,i){
   const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"はこね号")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
+  const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
   if(tr.isSplit&&tr.sub){
     const rD2=ymOf(at(tr.sub.dArr,0).replace(/\s+/g,"")),tS2="特急、"+(tr.sub.nickSp||"えのしま号");
-    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、前6両は、"+tS+"、"+rD+"行き、後ろ4両は、"+tS2+"、"+rD2+"行きです。10両編成、"+tr.p+"番線です。");
+    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、前6両は、"+tS+"、"+rD+"行き、後ろ4両は、"+tS2+"、"+rD2+"行きです。"+tail);
     return A(p1,at(inf,1),dS);
   }
-  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行き、"+tr.cars+"両編成、"+tr.p+"番線です。"),at(inf,1),dS);
+  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS);
 }
   function mergeSplitRc(list){
   list.sort((a,b)=>a.sm-b.sm);
