@@ -357,7 +357,7 @@ function getDisplayAndSpeech(tr,list,lang){
         yBase+" ｜ 往新宿三丁目・涩谷搭"+lt.t+"班次较快",
         yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착"
       ];
-      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+lt.t.slice(0,2)+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。"];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでの方は、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
     }
     if(jd.type==="Y_CONN_LC"){
       const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
