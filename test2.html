@@ -174,7 +174,8 @@ function speak(pts){
 function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
   const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
-  if(tr.tp==="LimitedExpress"){
+    if(tr.tp==="LimitedExpress"){
+    const tkMsg="全車座席指定、こちらの特急列車にお乗りの際は、特急券が必要です。";
     if(tr.isSplit&&tr.sub){
       const sc1=rcSched(tr),sc2=rcSched(tr.sub);
       const nk1=tr.nick||"はこね号",nk2=tr.sub.nick||"えのしま号";
@@ -185,11 +186,11 @@ function getInfo(tr){
       const sL1=sc1.map((x,i)=>i===sc1.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
       const sL2=sc2.filter(x=>x.st!=="新百合ヶ丘").map((x,i,a)=>i===a.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
       const dispTxt=lS+"前6両「"+nk1+"」("+d1+"行)："+dL1+" ／ 後4両「"+nk2+"」("+d2+"行)：相模大野で切離し・"+dL2;
-      const spTxt=lP+"この電車は、途中の、さがみおおので切り離しを行います。前6両、特急、"+ns1+"、"+ymOf(d1)+"行きの停車駅は、"+sL1+"後ろ4両、特急、"+ns2+"、"+ymOf(d2)+"行きの停車駅は、さがみおおの、"+sL2;
+      const spTxt=lP+tkMsg+"途中の、さがみおおので切り離しを行います。前6両、特急、"+ns1+"、"+ymOf(d1)+"行きの停車駅は、"+sL1+"後ろ4両、特急、"+ns2+"、"+ymOf(d2)+"行きの停車駅は、さがみおおの、"+sL2;
       return A(dispTxt,spTxt);
     }
-    const sc=rcSched(tr),nk=tr.nick||"はこね号",ns=tr.nickSp||nk,dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
-    return A(lS+"全車座席指定「"+nk+"」（特急券必要） ｜ 停車駅："+dL+eD,lP+"全車座席指定、特急、"+ns+"、特急券が必要です。停車駅と到着時間は、"+sL+eS);
+    const sc=rcSched(tr),nk=tr.nick||"はこね号",dL=sc.map((x,i)=>(i===sc.length-1?"終点 ":"")+x.st+"("+fmtT(tr.sm,x.min)+")").join("・"),sL=sc.map((x,i)=>i===sc.length-1?("終点、"+ymOf(x.st)+"には、"+fmtS(tr.sm,x.min)+"到着です。"):(ymOf(x.st)+"、"+fmtS(tr.sm,x.min))).join("、");
+    return A(lS+"全車座席指定「"+nk+"」（特急券必要） ｜ 停車駅："+dL+eD,lP+tkMsg+"停車駅と到着時間は、"+sL+eS);
   }
   if(tr.tp==="RapidExpress"){
     const enoD="・中央林間・大和・長後・湘南台・藤沢"+(tr.dKey==="KataseEnoshima"?"・片瀬江ノ島":"");
@@ -224,10 +225,10 @@ function ann(tr,ap,i){
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
   if(tr.isSplit&&tr.sub){
     const rD2=ymOf(at(tr.sub.dArr,0).replace(/\s+/g,"")),tS2="特急、"+(tr.sub.nickSp||"えのしま号");
-    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、前6両は、"+tS+"、"+rD+"行き、後ろ4両は、"+tS2+"、"+rD2+"行きです。"+tail);
+    const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行き、および、"+tS2+"、"+rD2+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、前6両は、"+tS+"、"+rD+"行き、後ろ4両は、"+tS2+"、"+rD2+"行きです。"+tail);
     return A(p1,at(inf,1),dS);
   }
-  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、小田急線、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS);
+  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS);
 }
   function mergeSplitRc(list){
   list.sort((a,b)=>a.sm-b.sm);
