@@ -336,17 +336,16 @@ function getDisplayAndSpeech(tr,list,lang){
 
   if(tr.isY){
     const yBase=nthOf(["有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)"],lang);
-    if(jd.type==="Y_CONN_EXP"){
-      const c=jd.cur.conn,cNm=c.tp==="CommuterExpress"?"通勤急行":"急行",cEn=c.tp==="CommuterExpress"?"Com.Exp":"Exp",cKr=c.tp==="CommuterExpress"?"통근급행":"급행";
+        if(jd.type==="Y_CONN_LC"){
       const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
       const dArr=[
-        "★新宿三丁目・渋谷へ先着（小竹向原"+kTm+"発 副都心"+cNm+"乗換）",
-        "★1st to Shinjuku-3 & Shibuya (Transfer at Kotake "+kTm+" "+cEn+")",
-        "★先抵達新宿三丁目・澀谷（小竹向原"+kTm+"開"+cNm+"轉乘）",
-        "★先抵达新宿三丁目・涩谷（小竹向原"+kTm+"开"+cNm+"换乘）",
-        "★신주쿠3가·시부야 선착 (고타케무카이하라 "+kTm+"발 "+cKr+" 환승)"
+        yBase+"（小竹向原"+kTm+"発 副都心線にお乗り換えができます）",
+        yBase+" (Transfer at Kotake "+kTm+" for Fukutoshin)",
+        yBase+"（可於小竹向原轉乘"+kTm+"開副都心線）",
+        yBase+"（可于小竹向原换乘"+kTm+"开副都心线）",
+        yBase+" (고타케무카이하라 "+kTm+"발 후쿠토신선 환승 가능)"
       ];
-      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","途中、こたけむかいはら駅で、"+kSp+"発の副都心線"+cNm+"にお乗り換えいただきますと、しんじゅくさんちょうめ、しぶや方面へ先に到着いたします。"];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでのかたは、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
     }
     if(jd.type==="LATER_FAST"){
       const lt=jd.later.tr,lNm=lt.isY?"有楽町線":(lt.tp==="CommuterExpress"?"副都心線通勤急行":(lt.tp==="Express"||lt.tp==="F-Liner"?"副都心線急行":"副都心線"));
@@ -357,7 +356,7 @@ function getDisplayAndSpeech(tr,list,lang){
         yBase+" ｜ 往新宿三丁目・涩谷搭"+lt.t+"班次较快",
         yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착"
       ];
-      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+lt.t.slice(0,2)+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。"];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでの方は、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
     }
     if(jd.type==="Y_CONN_LC"){
       const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
