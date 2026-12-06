@@ -613,8 +613,10 @@ function draw(){
     else if(!egk&&tr.tp!=="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
     return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
 
+     return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
+  });
+
   const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars+"_"+(x.egk?x.egk.egkTm:"")).join("|");
-  const ordList=nthOf(ORDS,lang);
 
   if(structSig!==lastStructSig){
     lastStructSig=structSig;
