@@ -66,20 +66,46 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
+  display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
-  <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(Fライナー・川越特急)</button>
-  <button onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日18:15(夕方ラッシュ)</button>
-  <button onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:50(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+  <button type="button" onclick="window.setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝)</button>
+  <button type="button" onclick="window.setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日09:35(昼)</button>
+  <button type="button" onclick="window.setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕)</button>
+  <button type="button" onclick="window.setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="window.shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="window.shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="window.shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="window.shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="window.toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="window.resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 <main id="bd"><div class="ms">和光市駅（3・4番線 上り：東武東上線・有楽町線・副都心線）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
+window.testOffsetMin=0;
+window.testWe=null;
+window.testDelayOn=false;
+window.getTestNow=function(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;};
+window.setTest=function(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);window.testOffsetMin=Math.round((t-now)/60000);window.testWe=isWe;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.shiftTest=function(add){window.testOffsetMin=(window.testOffsetMin||0)+add;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.toggleTestDelay=function(){
+  window.testDelayOn=!window.testDelayOn;
+  const b=document.getElementById("tdelay");
+  if(b){b.textContent="疑似遅延："+(window.testDelayOn?"ON":"OFF");b.style.background=window.testDelayOn?"#c00":"#422";}
+  if(window.testDelayOn){
+    if(typeof activeDelays!=="undefined")activeDelays={"Tobu.Tojo":"車両点検","TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検"};
+    if(typeof setTicker==="function")setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+  }else{
+    if(typeof activeDelays!=="undefined")activeDelays={};
+    if(typeof checkTrainInfo==="function")checkTrainInfo();
+  }
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
+window.resetTest=function(){window.testOffsetMin=0;window.testWe=null;if(window.testDelayOn)window.toggleTestDelay();if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4),LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
@@ -109,6 +135,7 @@ const SUBWAY_TOJO_WARN_DISP=new Array(
   " | 이 앞 도조선 각역에는 정차하지 않습니다 (나리마스·가미이타바시·오야마 방면 주의하시기 바랍니다)"
 );
 const SUBWAY_TOJO_WARN_SP="これより先、とうじょうせん各駅にはまいりません。なります、かみいたばし、おおやま方面にお越しのかたは、ご注意ください。";
+
 function getOriginSubwayDisp(tr,lang){
   const lineJp=tr.isY?"有楽町線":"副都心線",lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line",lineTc=tr.isY?"有樂町線":"副都心線",lineSc=tr.isY?"有乐町线":"副都心线",lineKr=tr.isY?"유라쿠초선":"후쿠토신선";
   return nthOf(new Array(
@@ -149,24 +176,9 @@ const DS={
 const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Tobu.TobuTojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tobu.TobuTojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん","Sotetsu.Izumino":"そうてついずみのせん","Sotetsu.ShinYokohama":"そうてつしんよこはません"};
-
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
 let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
-let testOffsetMin=0,testWe=null,testDelayOn=false;
-function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
-function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
-function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
-function toggleTestDelay(){
-  testDelayOn=!testDelayOn;
-  const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
-  if(testDelayOn){
-    activeDelays={"Tobu.Tojo":"車両点検","TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検"};
-    setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
-  }else{activeDelays={};checkTrainInfo();}
-}
-function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
+
 const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 const firstOf=v=>Array.isArray(v)?(v.length>0?nthOf(v,0):""):(v||"");
@@ -253,7 +265,7 @@ function extractDelayCause(info,txTxt){
   return "";
 }
 function checkTrainInfo(){
-  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
+  if(window.testDelayOn)return;
   Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()))).then(res=>{
     let alerts=new Array(),seenRw={},nextDelays={};
     res.flat().forEach(info=>{
@@ -393,10 +405,10 @@ function getDisplayAndSpeech(tr,list,lang){
     }
   }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
-      dArr=new Array("副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東橫線內 特急","副都心急行・东横线内 特急","도요코선 내 특급");
+      dArr=new Array("副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東横線内 特急","副都心急行・东横线内 特急","도요코선 내 특급");
       baseSp="副都心線内は|きゅうこう、とうよこせんないは特急になります。";
     }else if(tr.tp==="CommuterExpress"){
-      dArr=new Array("副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東橫線內 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행");
+      dArr=new Array("副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東横線内 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행");
       baseSp="副都心線内は通勤急行、とうよこせんないは|きゅうこうになります。";
     }else{
       dArr=new Array("副都心・東横線内 各駅停車","Local on Toyoko Line","副都心・東橫線內 各站停車","副都心・东横线内 各站停车","도요코선 내 각역정차");
@@ -417,16 +429,16 @@ function getDisplayAndSpeech(tr,list,lang){
   }
   return new Array(lastStr+nthOf(dArr,lang)+subTojoDisp,lastSp+baseSp+subTojoSp,"");
 }
-
 function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
   const cars=getCarsCount(tr);
   const info=getDisplayAndSpeech(tr,list,0);
   const delaySp=buildDelaySpeechForTrain(tr);
+  const origSp=tr.isOrigin?"当駅始発、":"";
   const part1=isApproaching
-    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。")
-    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
+    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+origSp+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。")
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+origSp+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   if(delaySp){
     const dirMsg="この電車は、"+nthOf(info,1);
     return new Array(part1,delaySp,dirMsg);
@@ -510,7 +522,7 @@ function updateScrollMetric(sb,sw){
 }
 
 function draw(){
-  const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6);
+  const n=window.getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6);
   const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
