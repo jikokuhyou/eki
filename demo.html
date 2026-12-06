@@ -489,6 +489,11 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
   const part1=isApproaching
     ? ("まもなく、1番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。")
     : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、1番線になります。");
+  const isMetroDelay=(activeDelays["TokyoMetro.Yurakucho"]!==undefined||activeDelays["TokyoMetro.Fukutoshin"]!==undefined);
+  if(isMetroDelay){
+    const dirMsg="この電車は、"+info[1];
+    return[part1,delaySp,dirMsg];
+  }
   return[part1,info[1],info[2],delaySp];
 }
 
