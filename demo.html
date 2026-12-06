@@ -329,20 +329,16 @@ function findNerimaRapidConn(tr,isWe){
     if(best)return best;
   }
   const h=Math.floor(nrArr/60)%24;
-  if(h<6||h>=24)return null;
-  const baseH=Math.floor(nrArr/60);
-  const pat=isWe
-    ? [{m:6,tp:"Express",dKey:"Hanno"},{m:16,tp:"Rapid",dKey:"Kotesashi"},{m:26,tp:"SemiExpress",dKey:"Hanno"},{m:36,tp:"Express",dKey:"Hanno"},{m:46,tp:"Rapid",dKey:"Kotesashi"},{m:56,tp:"SemiExpress",dKey:"Hanno"}]
-    : [{m:5,tp:"Express",dKey:"Hanno"},{m:15,tp:"Rapid",dKey:"Kotesashi"},{m:25,tp:"SemiExpress",dKey:"Hanno"},{m:35,tp:"Express",dKey:"Hanno"},{m:45,tp:"Rapid",dKey:"Kotesashi"},{m:55,tp:"SemiExpress",dKey:"Hanno"}];
-  for(let off=0;off<=1;off++){
-    for(let i=0;i<pat.length;i++){
-      const cSm=(baseH+off)*60+pat[i].m;
-      if(cSm>=nrArr+2&&cSm<=nrArr+9){
-        const ch=Math.floor(cSm/60)%24,cm=cSm%60;
-        const tStr=(ch<10?"0"+ch:""+ch)+":"+(cm<10?"0"+cm:""+cm);
-        return{t:tStr,sm:cSm,tp:pat[i].tp,dKey:pat[i].dKey};
-      }
-    }
+  if(h<5||h>=24)return null;
+  const cSm=nrArr+4;
+  const ch=Math.floor(cSm/60)%24,cm=cSm%60;
+  const tStr=(ch<10?"0"+ch:""+ch)+":"+(cm<10?"0"+cm:""+cm);
+  const isRush=(!isWe&&((h>=7&&h<=9)||(h>=17&&h<=20)));
+  const tp=isRush?"Express":((cm%20<10)?"Express":"Rapid");
+  const dKey=(tp==="Express")?"Hanno":"Kotesashi";
+  return{t:tStr,sm:cSm,tp:tp,dKey:dKey};
+}
+  }
   }
   return null;
 }
