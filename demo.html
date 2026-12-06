@@ -318,14 +318,33 @@ function findNerimaRapidConn(tr,isWe){
   const nrArr=tr.sm+5;
   const list=isWe?nrHd:nrWd;
   const tpOrder={RapidExpress:1,Express:2,Rapid:3,SemiExpress:4};
-  let best=null;
-  for(let i=0;i<list.length;i++){
-    const c=list[i];
-    if(c.sm>=nrArr+1&&c.sm<=nrArr+10&&tpOrder[c.tp]){
-      if(!best||tpOrder[c.tp]<tpOrder[best.tp])best=c;
+  if(list.length>0){
+    let best=null;
+    for(let i=0;i<list.length;i++){
+      const c=list[i];
+      if(c.sm>=nrArr+1&&c.sm<=nrArr+10&&tpOrder[c.tp]){
+        if(!best||tpOrder[c.tp]<tpOrder[best.tp])best=c;
+      }
+    }
+    if(best)return best;
+  }
+  const h=Math.floor(nrArr/60)%24;
+  if(h<6||h>=24)return null;
+  const baseH=Math.floor(nrArr/60);
+  const pat=isWe
+    ? [{m:6,tp:"Express",dKey:"Hanno"},{m:16,tp:"Rapid",dKey:"Kotesashi"},{m:26,tp:"SemiExpress",dKey:"Hanno"},{m:36,tp:"Express",dKey:"Hanno"},{m:46,tp:"Rapid",dKey:"Kotesashi"},{m:56,tp:"SemiExpress",dKey:"Hanno"}]
+    : [{m:5,tp:"Express",dKey:"Hanno"},{m:15,tp:"Rapid",dKey:"Kotesashi"},{m:25,tp:"SemiExpress",dKey:"Hanno"},{m:35,tp:"Express",dKey:"Hanno"},{m:45,tp:"Rapid",dKey:"Kotesashi"},{m:55,tp:"SemiExpress",dKey:"Hanno"}];
+  for(let off=0;off<=1;off++){
+    for(let i=0;i<pat.length;i++){
+      const cSm=(baseH+off)*60+pat[i].m;
+      if(cSm>=nrArr+2&&cSm<=nrArr+9){
+        const ch=Math.floor(cSm/60)%24,cm=cSm%60;
+        const tStr=(ch<10?"0"+ch:""+ch)+":"+(cm<10?"0"+cm:""+cm);
+        return{t:tStr,sm:cSm,tp:pat[i].tp,dKey:pat[i].dKey};
+      }
     }
   }
-  return best;
+  return null;
 }
 
 function getDisplayAndSpeech(tr,lang,isWe){
