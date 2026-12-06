@@ -119,29 +119,30 @@ const DS={
   Fujimino:new Array("ふじみ野","Fujimino","富士見野","富士见野","후지미노"),
   Kawagoe:new Array("川　越","Kawagoe","川越","川越","가와고에"),
   Kawagoeshi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
-KawagoeShi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
-Sakado:new Array("坂　戸","Sakado","坂戶","坂户","사카도"),
-Shinrinkoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
-ShinrinKoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
-Ogawamachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
-OgawaMachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
-Nerima:new Array("練　馬","Nerima","練馬","练马","네리마"),
-ShakujiiKoen:new Array("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔"),
-Hoya:new Array("保　谷","Hoya","保谷","保谷","호야"),
-Kiyose:new Array("清　瀬","Kiyose","清瀨","清濑","기요세"),
-Tokorozawa:new Array("所　沢","Tokorozawa","所澤","所泽","도코로자와"),
-Kotesashi:new Array("小手指","Kotesashi","小手指","小手指","고테사시"),
-Hanno:new Array("飯　能","Hanno","飯能","饭能","한노"),
-SeibuKyujoMae:new Array("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에")
+  KawagoeShi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
+  Sakado:new Array("坂　戸","Sakado","坂戶","坂户","사카도"),
+  Shinrinkoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
+  ShinrinKoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
+  Ogawamachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
+  OgawaMachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
+  Nerima:new Array("練　馬","Nerima","練馬","练马","네리마"),
+  ShakujiiKoen:new Array("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔"),
+  Hoya:new Array("保　谷","Hoya","保谷","保谷","호야"),
+  Kiyose:new Array("清　瀬","Kiyose","清瀨","清濑","기요세"),
+  Tokorozawa:new Array("所　沢","Tokorozawa","所澤","所泽","도코로자와"),
+  Kotesashi:new Array("小手指","Kotesashi","小手指","小手指","고테사시"),
+  Hanno:new Array("飯　能","Hanno","飯能","饭能","한노"),
+  SeibuKyujoMae:new Array("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에")
 };
 const YOMI={
-"和光市":"わこうし","志木":"しき","ふじみ野":"ふじみの","川越":"かわごえ","川越市":"かわごえし",
-"坂戸":"さかど","森林公園":"しんりんこうえん","小川町":"おがわまち","練馬":"ねりま",
-"石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ",
-"小手指":"こてさし","飯能":"はんのう","西武球場前":"せいぶきゅうじょうまえ"
+  "和光市":"わこうし","志木":"しき","ふじみ野":"ふじみの","川越":"かわごえ","川越市":"かわごえし",
+  "坂戸":"さかど","森林公園":"しんりんこうえん","小川町":"おがわまち","練馬":"ねりま",
+  "石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ",
+  "小手指":"こてさし","飯能":"はんのう","西武球場前":"せいぶきゅうじょうまえ"
 };
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線"};
 const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん"};
+
 let wd=new Array(),hd=new Array(),nrWd=new Array(),nrHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
 let jaVoicesList=new Array(),selectedVoiceIdx=4,lockedLang=0,hideTimer=null,activeDelays={};
 let testOffsetMin=0,testWe=null,testDelayOn=false;
@@ -495,118 +496,123 @@ async function load(){
         if(seenMap[dedupKey])return null;
         seenMap[dedupKey]=true;
         const tpInfo=TP[tp]||TP.Local,dArr=DS[dKey]||new Array(dKey||"和光市",dKey||"Wakoshi",dKey||"和光市",dKey||"和光市",dKey||"와코시");
-const hm=t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1)),plat=seibu?"4":"3";
-const rtObj=isSeibuRw?RT_NM.S:(isY?RT_NM.Y:RT_NM.F);
-const rcCls=isSeibuRw?"rs":(isY?"ry":"rf");
-return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtObj,rc:rcCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
-}).filter(x=>x!==null);
-if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
-});
-wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);
-markLastTrains(wd);markLastTrains(hd);
-ok=1;draw();checkTrainInfo();
-}catch(e){b.textContent="取得エラー: "+e.message}
+        const hm=t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1)),plat=seibu?"4":"3";
+        const rtObj=isSeibuRw?RT_NM.S:(isY?RT_NM.Y:RT_NM.F);
+        const rcCls=isSeibuRw?"rs":(isY?"ry":"rf");
+        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtObj,rc:rcCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+      }).filter(x=>x!==null);
+      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
+    });
+    wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);
+    markLastTrains(wd);markLastTrains(hd);
+    ok=1;draw();checkTrainInfo();
+  }catch(e){b.textContent="取得エラー: "+e.message}
 }
 function updateScrollMetric(sb,sw){
-const over=sb.scrollWidth-sw.clientWidth;
-if(over>4){
-sb.style.setProperty("--dx","-"+(over+16)+"px");
-if(!sb.classList.contains("scr")){
-sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";
-sb.className="sb scr";
+  const over=sb.scrollWidth-sw.clientWidth;
+  if(over>4){
+    sb.style.setProperty("--dx","-"+(over+16)+"px");
+    if(!sb.classList.contains("scr")){
+      sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";
+      sb.className="sb scr";
+    }
+  }else{
+    sb.className="sb";
+    sb.style.removeProperty("--dx");
+  }
 }
-}else{
-sb.className="sb";
-sb.style.removeProperty("--dx");
-}
-}
+
 function draw(){
-const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6);
-const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
-document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
-document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
-document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
-document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
-const lgb=document.getElementById("lgb");
-lgb.textContent=(lockedLang>=0?"固定:":"AUTO:")+nthOf(LANG_TAG,lang);
-lgb.className=lockedLang>=0?"lg lock":"lg";
-if(!ok)return;
-const d=document.getElementById("dia");
-d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
-d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
-const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha60+n.getMinutes(),cs=ha3600+n.getMinutes()60+n.getSeconds();
-const fullList=we?hd:wd;
-const ls=fullList.filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
-if(!ls.length){
-if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の和光市・森林公園・小手指方面の運転は終了しました"));}
-return;
+  const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6);
+  const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
+  document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
+  document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
+  document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
+  document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
+  const lgb=document.getElementById("lgb");
+  lgb.textContent=(lockedLang>=0?"固定:":"AUTO:")+nthOf(LANG_TAG,lang);
+  lgb.className=lockedLang>=0?"lg lock":"lg";
+  if(!ok)return;
+  const d=document.getElementById("dia");
+  d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
+  d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
+
+  const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
+  const fullList=we?hd:wd;
+  const ls=fullList.filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
+  if(!ls.length){
+    if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の和光市・森林公園・小手指方面の運転は終了しました"));}
+    return;
+  }
+  currentTop=nthOf(ls,0);
+  const rowInfos=ls.map((tr,i)=>{
+    const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=diffSec<=90&&diffSec>=0;
+    const cars=getCarsCount(tr);
+    if(i===0&&ap&&voiceOn){
+      const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();
+      if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,0,we));}
+    }
+    const info=getDisplayAndSpeech(tr,lang,we);
+    return{tr:tr,ap:ap,cars:cars,txt:ap?nthOf(AP_MSG,lang):nthOf(info,0),rem:formatRem(diffMin,lang)};
+  });
+
+  const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.rc+"*"+x.tr.tp+"*"+x.tr.dKey+"*"+x.ap+"*"+x.cars).join("|");
+  const ordList=nthOf(ORDS,lang);
+
+  if(structSig!==lastStructSig){
+    lastStructSig=structSig;
+    b.innerHTML="";
+    rowInfos.forEach((info,i)=>{
+      const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");
+      r.onclick=ev=>{ev.stopPropagation();showControls();speakParts(buildAnnounceParts(tr,false,i,we));};
+      r.appendChild(el("ord",nthOf(ordList,i)));
+      r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
+      r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
+      r.appendChild(el(ap?"dp bl":"dp",tr.t));
+      const dw=el("dbox","");
+      dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
+      if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
+      const sw=el("sb-wrap",""),sb=el("sb",info.txt);
+      sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
+      const tw=el("tk","");
+      tw.appendChild(el("tn",trkLabel(tr.p,lang)));
+      tw.appendChild(el("cr",carsLabel(info.cars,lang)));
+      tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
+      r.appendChild(tw);b.appendChild(r);
+      updateScrollMetric(sb,sw);
+    });
+  }else{
+    const rows=b.children;
+    rowInfos.forEach((info,i)=>{
+      const r=rows[i];if(!r)return;
+      const tr=info.tr,ap=info.ap;
+      const ordEl=r.querySelector(".ord");if(ordEl&&ordEl.textContent!==nthOf(ordList,i))ordEl.textContent=nthOf(ordList,i);
+      const rtEl=r.querySelector(".rt");if(rtEl&&rtEl.textContent!==nthOf(tr.rtArr,lang))rtEl.textContent=nthOf(tr.rtArr,lang);
+      const bgEl=r.querySelector(".bg");if(bgEl&&bgEl.textContent!==nthOf(tr.lArr,lang))bgEl.textContent=nthOf(tr.lArr,lang);
+      const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
+      const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
+      const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
+      if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
+      const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
+      const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
+      const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
+    });
+  }
 }
-currentTop=nthOf(ls,0);
-const rowInfos=ls.map((tr,i)=>{
-const diffSec=tr.sm60-cs,diffMin=Math.ceil(diffSec/60),ap=diffSec<=90&&diffSec>=0;
-const cars=getCarsCount(tr);
-if(i===0&&ap&&voiceOn){
-const key=tr.t+""+nthOf(tr.rtArr,0)+""+nthOf(tr.dArr,0),hr=n.getHours();
-if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,0,we));}
-}
-const info=getDisplayAndSpeech(tr,lang,we);
-return{tr:tr,ap:ap,cars:cars,txt:ap?nthOf(AP_MSG,lang):nthOf(info,0),rem:formatRem(diffMin,lang)};
-});
-const structSig=rowInfos.map(x=>x.tr.t+""+x.tr.rc+""+x.tr.tp+""+x.tr.dKey+""+x.ap+"_"+x.cars).join("|");
-const ordList=nthOf(ORDS,lang);
-if(structSig!==lastStructSig){
-lastStructSig=structSig;
-b.innerHTML="";
-rowInfos.forEach((info,i)=>{
-const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");
-r.onclick=ev=>{ev.stopPropagation();showControls();speakParts(buildAnnounceParts(tr,false,i,we));};
-r.appendChild(el("ord",nthOf(ordList,i)));
-r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
-r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
-r.appendChild(el(ap?"dp bl":"dp",tr.t));
-const dw=el("dbox","");
-dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
-if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
-const sw=el("sb-wrap",""),sb=el("sb",info.txt);
-sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
-const tw=el("tk","");
-tw.appendChild(el("tn",trkLabel(tr.p,lang)));
-tw.appendChild(el("cr",carsLabel(info.cars,lang)));
-tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
-r.appendChild(tw);b.appendChild(r);
-updateScrollMetric(sb,sw);
-});
-}else{
-const rows=b.children;
-rowInfos.forEach((info,i)=>{
-const r=rows[i];if(!r)return;
-const tr=info.tr,ap=info.ap;
-const ordEl=r.querySelector(".ord");if(ordEl&&ordEl.textContent!==nthOf(ordList,i))ordEl.textContent=nthOf(ordList,i);
-const rtEl=r.querySelector(".rt");if(rtEl&&rtEl.textContent!==nthOf(tr.rtArr,lang))rtEl.textContent=nthOf(tr.rtArr,lang);
-const bgEl=r.querySelector(".bg");if(bgEl&&bgEl.textContent!==nthOf(tr.lArr,lang))bgEl.textContent=nthOf(tr.lArr,lang);
-const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
-const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
-const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
-if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
-const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
-const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
-const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
-});
-}
-}
+
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showControls();lockedLang=(lockedLang>=4)?-1:(lockedLang+1);draw();});
 document.getElementById("vcb").addEventListener("click",ev=>{
-ev.stopPropagation();showControls();refreshJaVoices();
-if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}
-else{document.getElementById("vcb").textContent="声:標準";}
-speakParts(new Array("3番線、4番線、音声を切り替えました。"));
+  ev.stopPropagation();showControls();refreshJaVoices();
+  if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}
+  else{document.getElementById("vcb").textContent="声:標準";}
+  speakParts(new Array("3番線、4番線、音声を切り替えました。"));
 });
 document.getElementById("hd").addEventListener("click",()=>{
-showControls();const root=document.documentElement;
-if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
-const spb=document.getElementById("spb");
-if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0,(w===0||w===6)));}
-else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
+  showControls();const root=document.documentElement;
+  if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
+  const spb=document.getElementById("spb");
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0,(w===0||w===6)));}
+  else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
