@@ -140,8 +140,8 @@ const carsLabel=(cars,l)=>nthOf(new Array(cars+"両編成",cars+" Cars",cars+"�
 
 function normalizeSpeechText(txt){
   return String(txt||"")
-    .replace(/は、?急行/g,"は、きゅうこう")
-    .replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう");
+    .replace(/は、?急行/g,"は|きゅうこう")
+    .replace(/([^通勤快速|])急行|^急行/g,(m,pre)=>(pre||"")+"|きゅうこう");
 }
 
 function getCarsCount(tr){
@@ -285,10 +285,17 @@ function speakParts(parts){
     if(!jaVoicesList.length)refreshJaVoices();
     const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
     window.speechSynthesis.cancel();
-    parts.forEach((txt,idx)=>{
+    let chunks=new Array();
+    parts.forEach(txt=>{
       const fixed=normalizeSpeechText(txt);
       if(!fixed)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+fixed);
+      fixed.split("|").forEach(seg=>{
+        const s=seg.trim();
+        if(s)chunks.push(s);
+      });
+    });
+    chunks.forEach((seg,idx)=>{
+      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+seg);
       u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.06;u.pitch=1.16;
       window.speechSynthesis.speak(u);
     });
