@@ -598,8 +598,9 @@ function draw(){
         ],lang));
       }
     }
+        if(tr.tp==="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
     if(stopDisp)segs.push(stopDisp);
-    else if(!egk)segs.push(nthOf(tr.nArr,lang));
+    else if(!egk&&tr.tp!=="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
     return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
   });
 
