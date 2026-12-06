@@ -240,7 +240,8 @@ function extractDelayCause(info,txTxt){
 }
 
 function checkTrainInfo(){
-  Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TKS[0]).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(res=>{
+  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
+ 　 Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TKS[0]).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(res=>{
     let alerts=[],seenRw={},nextDelays={};
     res.flat().forEach(info=>{
       const rwKey=String(info["odpt:railway"]||"").split(":").pop();
@@ -258,18 +259,12 @@ function checkTrainInfo(){
 }
 
 function buildDelaySpeechForTrain(tr){
-  let keys=tr.isY?["TokyoMetro.Yurakucho","Tobu.Tojo","Seibu.Ikebukuro","Seibu.SeibuYurakucho"]:["TokyoMetro.Fukutoshin","Tobu.Tojo","Seibu.Ikebukuro","Seibu.SeibuYurakucho"];
-  if(!tr.isY){
-    if(/Tokyu|Minatomirai/.test(tr.dRaw)||tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Motosumiyoshi"||tr.dKey==="Hiyoshi"){
-      keys.push("Tokyu.Toyoko","Minatomirai.Minatomirai");
-    }
-    if(tr.dRaw.indexOf("Sotetsu")!==-1){
-      keys.push("Tokyu.Toyoko","Sotetsu.Main","Sotetsu.Izumino","Sotetsu.ShinYokohama");
-    }
-  }
+  let keys=["TokyoMetro.Yurakucho","TokyoMetro.Fukutoshin","Tobu.Tojo","Seibu.Ikebukuro","Seibu.SeibuYurakucho","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main","Sotetsu.Izumino","Sotetsu.ShinYokohama"];
   let msgs=[],seenCauses={};
   keys.forEach(k=>{
     if(activeDelays[k]!==undefined){
+      if(tr.isY&&/Fukutoshin|Toyoko|Minatomirai|Sotetsu/.test(k))return;
+      if(!tr.isY&&k==="TokyoMetro.Yurakucho")return;
       const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=activeDelays[k];
       const sig=cause||k;
       if(seenCauses[sig])return;
@@ -280,7 +275,6 @@ function buildDelaySpeechForTrain(tr){
   });
   return msgs.join("");
 }
-
 function playChime(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
