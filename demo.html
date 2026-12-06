@@ -408,46 +408,34 @@ async function fetchAllTimetables(){
   }
   return merged;
 }
-async function fetchNerimaTimetable(){
-  const queries=[
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.ShakujiiKoen"
-  ];
-  for(const q of queries){
-    for(const h of HOSTS){
-      for(const tk of TKS){
-        try{
-          const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
-          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return{isShakujii:q.indexOf("ShakujiiKoen")!==-1,data:j};}
-        }catch(e){}
-      }
-    }
-  }
-  return{isShakujii:false,data:new Array()};
-}
 
 async function load(){
   const b=document.getElementById("bd");
   try{
-    const [data,nrRes]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
+    const [data,seibuTt]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
     nrWd=new Array();nrHd=new Array();
-    const offset=nrRes.isShakujii?-4:0;
-    (nrRes.data||new Array()).forEach(tb=>{
-      const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/Ikebukuro|ShinKiba|Shibuya|Motomachi/.test(dir))return;
+    (seibuTt||new Array()).forEach(tt=>{
+      const dir=String(tt["odpt:railDirection"]||""),cal=String(tt["odpt:calendar"]||"");
+      if(/Inbound|Ikebukuro/.test(dir))return;
+      const tp=(tt["odpt:trainType"]||"Local").split(".").pop();
+      if(!/^(RapidExpress|Express|Rapid|SemiExpress)$/.test(tp))return;
+      const dKey=String(firstOf(tt["odpt:destinationStation"])).split(".").pop();
+      if(!dKey||dKey==="Nerima"||dKey==="Ikebukuro")return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||new Array()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
-        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dKey=String(firstOf(it["odpt:destinationStation"])).split(".").pop();
-        if(!dKey||dKey==="Nerima"||dKey==="Ikebukuro")return null;
-        const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]);
-        const sm=(h<3?h+24:h)*60+m+offset;
-        const nh=Math.floor(sm/60)%24,nm=sm%60;
-        const nTm=(nh<10?"0"+nh:""+nh)+":"+(nm<10?"0"+nm:""+nm);
-        return{t:nTm,sm:sm,tp:tp,dKey:dKey};
-      }).filter(x=>x!==null);
-      if(isH)nrHd=nrHd.concat(arr);else nrWd=nrWd.concat(arr);
+      const objs=tt["odpt:trainTimetableObject"]||new Array();
+      for(let i=0;i<objs.length;i++){
+        const st=String(objs[i]["odpt:departureStation"]||objs[i]["odpt:arrivalStation"]||"");
+        if(st.indexOf("Nerima")!==-1){
+          const t=objs[i]["odpt:departureTime"]||objs[i]["odpt:arrivalTime"];
+          if(t){
+            const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]);
+            const sm=(h<3?h+24:h)*60+m;
+            const item={t:t,sm:sm,tp:tp,dKey:dKey};
+            if(isH)nrHd.push(item);else nrWd.push(item);
+          }
+          break;
+        }
+      }
     });
     nrWd.sort((a,b)=>a.sm-b.sm);nrHd.sort((a,b)=>a.sm-b.sm);
     wd=[];hd=[];
