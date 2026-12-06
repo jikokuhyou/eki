@@ -66,8 +66,7 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header>
-　<div style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header><div style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
   <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
   <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(併結ロマンスカー等)</button>
@@ -371,7 +370,16 @@ function judgeShinjukuPriority(tr,list){
 function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
+  if(buildDelaySpeechForTrain(tr)){
+    const simpBase=tr.isY
+      ? nthOf(["有楽町線（永田町・豊洲方面）","Yurakucho Line (For Nagatacho & Toyosu)","有樂町線（往 永田町・豐洲方向）","有乐町线（往 永田町・丰洲方向）","유라쿠초선 (나가타초·도요스 방면)"],lang)
+      : nthOf(["副都心線（新宿三丁目・渋谷方面）","Fukutoshin Line (For Shinjuku & Shibuya)","副都心線（往 新宿三丁目・澀谷方向）","副都心线（往 新宿三丁目・涩谷方向）","후쿠토신선 (신주쿠산초메·시부야 방면)"],lang);
+    const simpSp=tr.isY?"ながたちょう、とよす方面です。":"しんじゅくさんちょうめ、しぶや方面です。";
+    const delayDisp=nthOf(["⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"],lang);
+    return[lastStr+simpBase+" ｜ "+delayDisp,simpSp,""];
+  }
   const jd=judgeShinjukuPriority(tr,list);
+
   const p2=n=>n<10?"0"+n:""+n;
   const fmtSm=sm=>p2(Math.floor(sm/60)%24)+":"+p2(sm%60);
   const fmtSp=sm=>(Math.floor(sm/60)%24)+"時"+(sm%60)+"分";
