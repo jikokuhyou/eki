@@ -98,6 +98,7 @@ window.cycleTrainMode=function(){
   const sps=A("全列車の表示に切り替えました。","特急ロマンスカー専用表示に切り替えました。","一般列車の表示に切り替えました。");
   if(vOn)speak(A(at(sps,window.trainFilterMode)));
 };
+
 const TKS=A("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const HOSTS=A("api.odpt.org","api-challenge.odpt.org");
 const L_SEQ=A(0,0,1,2,3,4),L_TAG=A("JP","EN","繁體","简体","한국어");
@@ -137,11 +138,12 @@ const ST={
   Isehara:A("伊勢原","Isehara","伊勢原","伊势原","이세하라","이세하라"),
   Hadano:A("秦　野","Hadano","秦野","秦野","하다노","はだの"),
   ShinMatsuda:A("新松田","Shin-Matsuda","新松田","新松田","신마쓰다","しんまつだ"),
-  Odawara:A("小田原","Odawara","小田原","小田原","오다와라","오다와라"),
+  Odawara:A("小田原","Odawara","小田原","小田原","오다와라","おだわら"),
   HakoneYumoto:A("箱根湯本","Hakone-Yumoto","箱根湯本","箱根汤本","하코네유모토","はこねゆもと"),
   Yamato:A("大　和","Yamato","大和","大和","야마토","やまと"),
   Chogo:A("長　後","Chogo","長後","长后","조고","ちょうご"),
   Fujisawa:A("藤　沢","Fujisawa","藤澤","藤泽","후지사와","후지사와"),
+  Enoshima:A("片瀬江ノ島","Katase-Enoshima","片瀨江之島","片濑江之岛","가타세에노시마","かたせえのしま"),
   KataseEnoshima:A("片瀬江ノ島","Katase-Enoshima","片瀨江之島","片濑江之岛","가타세에노시마","かたせえのしま"),
   OdakyuTamaCenter:A("小田急多摩センター","Tama-Center","小田急多摩中心","小田急多摩中心","오다큐 다마센터","おだきゅうたませんたー"),
   Karakida:A("唐木田","Karakida","唐木田","唐木田","가라키다","からきだ"),
@@ -196,7 +198,7 @@ function getRc(it,sm,k,r,ttRec){
     return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la};
   };
   const r1=parseOne(s1,k,r);
-  const r2=(s2||/えのしま/.test(s1)&&/はこね/.test(s1))?parseOne(s2||"えのしま","KataseEnoshima","Enoshima"):null;
+  const r2=(s2||(/えのしま/.test(s1)&&/はこね/.test(s1)))?parseOne(s2||"えのしま","KataseEnoshima","Enoshima"):null;
   return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
 }
 function rcSched(tr){
@@ -211,12 +213,15 @@ function rcSched(tr){
   else if(k==="HonAtsugi")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45";
   return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});
 }
-let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={};
+
+let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=3,lockL=0,hideT=null,delays={};
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
+
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -233,6 +238,7 @@ function speak(pts){
     });
   }catch(e){}
 }
+
 function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
   const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
@@ -312,7 +318,7 @@ function mergeSplitRc(list){
       }
     }
     if(cur.tp==="LimitedExpress"&&cur.dRaw2){
-      const dKey2=cur.dRaw2.split(".").pop();
+      const dKey2=cur.dRaw2.split(".").pop().replace(/^Enoshima$/,"KataseEnoshima");
       if(dKey2&&dKey2!==cur.dKey){
         const dArr2=ST[dKey2]?ST[dKey2].slice(0,5):A(dKey2,dKey2,dKey2,dKey2,dKey2);
         const goM=cur.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
@@ -389,7 +395,7 @@ function draw(){
   const ls=baseList.filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
   if(!ls.length){const em=window.trainFilterMode===1?"本日の特急ロマンスカー（新宿駅発・下り）の運転は終了しました":"本日の小田急線（新宿駅発・下り）の運転は終了しました";if(lSig!=="E"+window.trainFilterMode){lSig="E"+window.trainFilterMode;topTr=null;b.innerHTML="";b.appendChild(el("ms",em));}return;}
   topTr=at(ls,0);
-  const sig=window.trainFilterMode+"_"+ls.map(x=>x.t+"-"+x.tp+"-"+x.nick+"-"+x.dKey).join("|");
+  const sig=window.trainFilterMode+"_"+ls.map(x=>x.t+"-"+x.tp+"-"+x.nick+"-"+x.dKey+"-"+(x.isSplit?"1":"0")).join("|");
   if(sig!==lSig){
     lSig=sig;b.innerHTML="";
     ls.forEach((tr,i)=>{
