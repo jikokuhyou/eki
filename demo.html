@@ -386,22 +386,27 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
   return[part1,info[1],info[2]];
 }
 
-async function fetchNerimaTimetable(){
+async function fetchAllTimetables(){
   const queries=[
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.ShakujiiKoen"
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
   ];
+  let merged=new Array();
   for(const q of queries){
+    let got=new Array();
     for(const h of HOSTS){
       for(const tk of TKS){
         try{
           const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
-          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return{isShakujii:q.indexOf("ShakujiiKoen")!==-1,data:j};}
+          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length){got=j;break;}}
         }catch(e){}
       }
+      if(got.length)break;
     }
+    merged=merged.concat(got);
   }
-  return{isShakujii:false,data:new Array()};
+  return merged;
 }
 
 async function load(){
