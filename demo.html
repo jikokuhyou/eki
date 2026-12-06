@@ -451,7 +451,8 @@ async function fetchNerimaTimetable(){
 async function load(){
   const b=document.getElementById("bd");
   try{
-    const [data,seibuTt]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
+    const data=await fetchAllTimetables();
+    wd=new Array();hd=new Array();
     nrWd=new Array();nrHd=new Array();
     (seibuTt||new Array()).forEach(tt=>{
       const dir=String(tt["odpt:railDirection"]||""),cal=String(tt["odpt:calendar"]||"");
