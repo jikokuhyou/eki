@@ -409,6 +409,18 @@ async function fetchAllTimetables(){
   return merged;
 }
 
+async function fetchNerimaTimetable(){
+  const q="/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:Seibu.Ikebukuro";
+  for(const h of HOSTS){
+    for(const tk of TKS){
+      try{
+        const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
+        if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}
+      }catch(e){}
+    }
+  }
+  return new Array();
+}
 async function load(){
   const b=document.getElementById("bd");
   try{
