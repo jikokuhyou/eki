@@ -257,7 +257,7 @@ function checkTrainInfo(){
   }).catch(()=>{});
 }
 
-functionfunction buildDelaySpeechForTrain(tr){
+function buildDelaySpeechForTrain(tr){
   let keys=tr.isY?["TokyoMetro.Yurakucho","Tobu.Tojo","Seibu.Ikebukuro","Seibu.SeibuYurakucho"]:["TokyoMetro.Fukutoshin","Tobu.Tojo","Seibu.Ikebukuro","Seibu.SeibuYurakucho"];
   if(!tr.isY){
     if(/Tokyu|Minatomirai/.test(tr.dRaw)||tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Motosumiyoshi"||tr.dKey==="Hiyoshi"){
