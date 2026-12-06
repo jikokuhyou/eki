@@ -269,8 +269,8 @@ function buildDelaySpeechForTrain(tr){
       const sig=cause||k;
       if(seenCauses[sig])return;
       seenCauses[sig]=true;
-      if(cause)msgs.push("タダイマ、"+rwYomi+"内で起きた、"+cause+"の為、ダイヤが乱れております。");
-      else msgs.push("タダイマ、"+rwYomi+"内でダイヤが乱れております。");
+      if(cause)msgs.push("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。");
+      else msgs.push("タダイマ、"+rwYomi+"ないでダイヤが乱れております。");
     }
   });
   return msgs.join("");
