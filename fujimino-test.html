@@ -65,8 +65,7 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header>
-  <div style="background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header><div style="background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
   <button onclick="setTest(7,12,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:12(TJライナー)</button>
   <button onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日08:15(通勤ラッシュ)</button>
@@ -229,6 +228,7 @@ function extractDelayCause(info,txTxt){
 }
 
 function checkTrainInfo(){
+  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
   Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TKS[0]).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(res=>{
     let alerts=[],seenRw={},nextDelays={};
     res.flat().forEach(info=>{
@@ -255,15 +255,18 @@ function buildDelaySpeechForTrain(tr,egk){
   }
   if(egk)keys.push("TokyoMetro.Marunouchi");
 
-  let msgs=[];
+  let msgs=[],seenCauses={};
   keys.forEach(k=>{
     if(activeDelays[k]!==undefined){
       const rwYomi=RW_YOMI[k]||RW_NAMES[k];
       const cause=activeDelays[k];
+      const sig=cause||k;
+      if(seenCauses[sig])return;
+      seenCauses[sig]=true;
       if(cause){
-        msgs.push("ただいま、"+rwYomi+"内で起きた、"+cause+"の為、ダイヤが乱れております。");
+        msgs.push("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。");
       }else{
-        msgs.push("ただいま、"+rwYomi+"内でダイヤが乱れております。");
+        msgs.push("タダイマ、"+rwYomi+"ないでダイヤが乱れております。");
       }
     }
   });
@@ -564,9 +567,16 @@ function draw(){
       const key=tr.t+"_"+tr.lArr[0]+"_"+tr.dArr[0],hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,we,0));}
     }
-    const egk=calcHigashiKoenji(tr,we,wkMin),stopDisp=getStopTimeDisplay(tr,cached,lang);
+    const isTobuDelay=(activeDelays["Tobu.Tojo"]!==undefined);
+    const egk=isTobuDelay?null:calcHigashiKoenji(tr,we,wkMin);
+    const stopDisp=isTobuDelay?"":getStopTimeDisplay(tr,cached,lang);
     let segs=[];
     if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
+    if(isTobuDelay){
+      segs.push(nthOf(tr.nArr,lang));
+      segs.push(nthOf(["⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"],lang));
+      return{tr:tr,ap:ap,egk:null,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
+    }
     if(egk){
       if(egk.usedExp){
         const expName=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",expEn=egk.usedExp.tp==="CommuterExpress"?"Com.Exp":"Exp",expKr=egk.usedExp.tp==="CommuterExpress"?"통근급행":"급행";
@@ -598,10 +608,12 @@ function draw(){
         ],lang));
       }
     }
-        if(tr.tp==="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
+    if(tr.tp==="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
     if(stopDisp)segs.push(stopDisp);
     else if(!egk&&tr.tp!=="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
     return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
+
+     return{tr:tr,ap:ap,egk:egk,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
   });
 
   const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars+"_"+(x.egk?x.egk.egkTm:"")).join("|");
