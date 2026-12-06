@@ -307,14 +307,29 @@ function speakParts(parts){
       const fixed=normalizeSpeechText(txt);
       if(!fixed)return;
       const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+fixed);
-      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.06;u.pitch=1.16;
+            u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.06;u.pitch=1.16;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
 }
 
-function getDisplayAndSpeech(tr,lang){
-  const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
+function findNerimaRapidConn(tr,isWe){
+  if(!tr.isSeibu||tr.tp==="RapidExpress"||tr.tp==="F-Liner"||tr.tp==="Express")return null;
+  const nrArr=tr.sm+5;
+  const list=isWe?nrHd:nrWd;
+  const tpOrder={RapidExpress:1,Express:2,Rapid:3,SemiExpress:4};
+  let best=null;
+  for(let i=0;i<list.length;i++){
+    const c=list[i];
+    if(c.sm>=nrArr+1&&c.sm<=nrArr+10&&tpOrder[c.tp]){
+      if(!best||tpOrder[c.tp]<tpOrder[best.tp])best=c;
+    }
+  }
+  return best;
+}
+
+function getDisplayAndSpeech(tr,lang,isWe){
+const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
   if(buildDelaySpeechForTrain(tr)){
     const simpBase=tr.isSeibu
