@@ -386,33 +386,48 @@ function buildAnnounceParts(tr,isApproaching,rowIdx){
   return[part1,info[1],info[2]];
 }
 
-async function fetchAllTimetables(){
+async function fetchNerimaTimetable(){
   const queries=[
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.ShakujiiKoen"
   ];
-  let merged=[];
   for(const q of queries){
-    let got=[];
     for(const h of HOSTS){
       for(const tk of TKS){
         try{
           const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
-          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length){got=j;break;}}
+          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return{isShakujii:q.indexOf("ShakujiiKoen")!==-1,data:j};}
         }catch(e){}
       }
-      if(got.length)break;
     }
-    merged=merged.concat(got);
   }
-  return merged;
+  return{isShakujii:false,data:new Array()};
 }
 
 async function load(){
   const b=document.getElementById("bd");
   try{
-    const data=await fetchAllTimetables();
+    const [data,nrRes]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
+    nrWd=new Array();nrHd=new Array();
+    const offset=nrRes.isShakujii?-4:0;
+    (nrRes.data||new Array()).forEach(tb=>{
+      const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+      if(/Ikebukuro|ShinKiba|Shibuya|Motomachi/.test(dir))return;
+      const isH=/Holiday|Sunday|Saturday/.test(cal);
+      const arr=(tb["odpt:stationTimetableObject"]||new Array()).map(it=>{
+        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const dKey=String(firstOf(it["odpt:destinationStation"])).split(".").pop();
+        if(!dKey||dKey==="Nerima"||dKey==="Ikebukuro")return null;
+        const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]);
+        const sm=(h<3?h+24:h)*60+m+offset;
+        const nh=Math.floor(sm/60)%24,nm=sm%60;
+        const nTm=(nh<10?"0"+nh:""+nh)+":"+(nm<10?"0"+nm:""+nm);
+        return{t:nTm,sm:sm,tp:tp,dKey:dKey};
+      }).filter(x=>x!==null);
+      if(isH)nrHd=nrHd.concat(arr);else nrWd=nrWd.concat(arr);
+    });
+    nrWd.sort((a,b)=>a.sm-b.sm);nrHd.sort((a,b)=>a.sm-b.sm);
     wd=[];hd=[];
     let seenWd={},seenHd={};
     data.forEach(tb=>{
