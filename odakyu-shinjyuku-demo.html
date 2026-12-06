@@ -152,7 +152,7 @@ const ymOf=s=>{const c=String(s||"").replace(/\s+/g,"");if(YM[c])return YM[c];fo
 const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},fmtS=(b,a)=>{const t=(b+a)%1440;return Math.floor(t/60)+"時"+(t%60)+"分";};
 const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 
-ffunction getRc(it,sm,k,r,ttRec){
+function getRc(it,sm,k,r,ttRec){
   const o=(ttRec&&ttRec.name)||it["odpt:trainName"]||it["dc:title"];
   const tn=String((ttRec&&ttRec.no)||it["odpt:trainNumber"]||"");
   let s1="",s2="";
