@@ -392,36 +392,23 @@ function getStopTimeDisplay(tr,cached,lang){
   return "";
 }
 
-function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
-  const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]);
-  const cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
-  const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0;
-  const cars=getCarsCount(tr,cached);
-  const egk=calcHigashiKoenji(tr,isWe,wkMin);
-  const delaySp=buildDelaySpeechForTrain(tr,egk);
-  let egkSp="";
-  if(egk){
-    const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
-    if(egk.usedExp){
-      const expNm=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",xhm=egk.usedExp.t.split(":");
-      egkSp="わこうしで、"+Number(xhm[0])+"時"+Number(xhm[1])+"分発の副都心線"+expNm+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";
-    }else if(egk.usedFk){
-      const fhm=egk.usedFk.t.split(":"),fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="Express"?"急行":"各駅停車");
-      egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";
-    }else{
-      egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";
-    }
+function buildAnnounceParts(tr,isApproaching,list,rowIdx){
+  const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
+  const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
+  const cars=getCarsCount(tr);
+  const info=getDisplayAndSpeech(tr,list,0);
+  const delaySp=buildDelaySpeechForTrain(tr);
+  const origSp=tr.isOrigin?"当駅始発、":"";
+  const part1=isApproaching
+    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+origSp+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。")
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+origSp+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
+  if(delaySp){
+    const dirMsg="この電車は、"+nthOf(info,1);
+    return new Array(part1,delaySp,dirMsg);
   }
-    const part1=isApproaching
-    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。")
-    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  if(activeDelays["Tobu.Tojo"]!==undefined){
-    return[part1,tr.lastSp,delaySp,tr.sp];
-  }
-  const isSimple=(tr.tp==="Local"||tr.tp==="SemiExpress");
-  const stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
-  return[part1,tr.lastSp,tr.sp,stopSp,egkSp,delaySp];
+  return new Array(part1,nthOf(info,1),nthOf(info,2));
 }
+
 
 function resolveDest(dRaw,tNum,isWe,sm,tp){
   let dKey=dRaw.split(".").pop();
@@ -437,7 +424,6 @@ function resolveDest(dRaw,tNum,isWe,sm,tp){
   const isYura=(/Yurakucho/.test(dRaw)||dKey==="ShinKiba"||dKey==="Toyosu");
   return{dKey:dKey,dRaw:dRaw,isFuku:isFuku,isYura:isYura,isMetro:(isFuku||isYura||isMetroByNum)};
 }
-
 async function load(){
   const b=document.getElementById("bd");
   try{
