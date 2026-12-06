@@ -61,7 +61,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd by">Y06</div><div class="bd bf">F06</div>
     <div>
-      <div><span class="nm" id="stnm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
+      <div><span class="nm" id="stnm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
       <div class="dr" id="stdr">▲ 1・2番線（池袋・新木場・渋谷・横浜方面）</div>
     </div>
   </div>
@@ -114,7 +114,7 @@ const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"�
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん","Sotetsu.Izumino":"そうてついずみのせん","Sotetsu.ShinYokohama":"そうてつしんよこはません"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
-let jaVoicesList=new Array(),selectedVoiceIdx=4,lockedLang=0,hideTimer=null,activeDelays={};
+let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
 let testOffsetMin=0,testWe=null,testDelayOn=false;
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
@@ -139,7 +139,9 @@ const formatRem=(m,l)=>m<=0?nthOf(new Array("発車中","Departing","發車中",
 const carsLabel=(cars,l)=>nthOf(new Array(cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"),l);
 
 function normalizeSpeechText(txt){
-  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"きゅうこう");
+  return String(txt||"")
+    .replace(/は、?急行/g,"は、きゅうこう")
+    .replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"、きゅうこう");
 }
 
 function getCarsCount(tr){
@@ -203,6 +205,7 @@ function setTicker(txt,isAlert){
   document.getElementById("tkr").textContent=txt;
 }
 setTicker(DEFAULT_TICKER,false);
+
 function extractDelayCause(info,txTxt){
   const cObj=info["odpt:trainInformationCause"];
   if(cObj){
@@ -338,18 +341,18 @@ function getDisplayAndSpeech(tr,list,lang){
   if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
       dArr=new Array("1番線発 ｜ 東横・相鉄線内 急行/特急","Track 1 ｜ Exp./Ltd. Exp. on Toyoko/Sotetsu Line","1號月台發 ｜ 東橫・相鐵線內 急行/特急","1号站台发 ｜ 东横・相铁线内 急行/特急","1번선 발 ｜ 도요코·소테쓰선 내 급행/특급");
-      baseSp="副都心線内は急行、とうよこせん、そうてつせんないは急行または特急になります。";
+      baseSp="副都心線内は、きゅうこう、とうよこせん、そうてつせんないは、きゅうこう、または特急になります。";
     }else{
       dArr=new Array("1番線発 ｜ 東横線内 急行・相鉄線直通","Track 1 ｜ Exp. on Toyoko Line / Thru to Sotetsu","1號月台發 ｜ 東橫線內 急行・直通相鐵線","1号站台发 ｜ 东横线内 急行・直通相铁线","1번선 발 ｜ 도요코선 내 급행·소테쓰선 직통");
-      baseSp="とうよこせんないは急行、そうてつせん直通になります。";
+      baseSp="とうよこせんないは、きゅうこう、そうてつせん直通になります。";
     }
   }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
     if(tr.tp==="Express"||tr.tp==="F-Liner"){
       dArr=new Array("1番線発 ｜ 副都心急行・東横線内 特急","Track 1 ｜ Ltd. Express on Toyoko Line","1號月台發 ｜ 副都心急行・東橫線內 特急","1号站台发 ｜ 副都心急行・东横线内 特急","1번선 발 ｜ 도요코선 내 특급");
-      baseSp="副都心線内は急行、とうよこせんないは特急になります。";
+      baseSp="副都心線内は、きゅうこう、とうよこせんないは、特急になります。";
     }else if(tr.tp==="CommuterExpress"){
       dArr=new Array("1番線発 ｜ 副都心通勤急行・東横線内 急行","Track 1 ｜ Express on Toyoko Line","1號月台發 ｜ 副都心通勤急行・東橫線內 急行","1号站台发 ｜ 副都心通勤急行・东横线内 急行","1번선 발 ｜ 도요코선 내 급행");
-      baseSp="副都心線内は通勤急行、とうよこせんないは急行になります。";
+      baseSp="副都心線内は通勤急行、とうよこせんないは、きゅうこうになります。";
     }else{
       dArr=new Array("1番線発 ｜ 副都心・東横線内 各駅停車","Track 1 ｜ Local on Toyoko Line","1號月台發 ｜ 副都心・東橫線內 各站停車","1号站台发 ｜ 副都心・东横线内 各站停车","1번선 발 ｜ 도요코선 내 각역정차");
       baseSp="副都心線、とうよこせんないともに各駅停車になります。";
@@ -396,6 +399,8 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
     return new Array(part1,delaySp,dirMsg);
   }
   return new Array(part1,nthOf(info,1),nthOf(info,2));
+}
+
 }
 async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
