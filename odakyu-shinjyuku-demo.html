@@ -566,7 +566,7 @@ function getDisplayAndSpeech(tr,lang){
 function buildAnnounceParts(tr,isApproaching,rowIdx){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=tr.rm?tr.rm.spName:nthOf(tr.lArr,0).replace(/\s+/g,"");
-  const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
+  const cleanD=String((Array.isArray(tr.dArr)&&tr.dArr[0])||tr.dKey||"").replace(/\s+/g,"");
   const readD=(tr.rm&&tr.rm.isDual)?tr.rm.spDest:(YOMI[cleanD]||cleanD);
   const cars=getCarsCount(tr);
   const info=getDisplayAndSpeech(tr,0);
