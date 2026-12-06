@@ -63,20 +63,47 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
+  display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(6,0,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日06:00(始発ラッシュ)</button>
-  <button onclick="setTest(12,0,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日12:00(のぞみ・ひかり・こだま)</button>
-  <button onclick="setTest(21,24,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日21:24(新大阪・名古屋最終)</button>
-  <button onclick="setTest(22,40,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日22:40(三島最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+  <button type="button" onclick="window.setTest(6,0,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日06:00(始発)</button>
+  <button type="button" onclick="window.setTest(12,0,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日12:00(昼)</button>
+  <button type="button" onclick="window.setTest(21,24,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日21:24(新大阪最終)</button>
+  <button type="button" onclick="window.setTest(22,40,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日22:40(三島最終)</button>
+  <button type="button" onclick="window.shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="window.shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="window.shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="window.shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="window.toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="window.resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 <main id="bd"></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
+window.testOffsetMin=0;
+window.testWe=null;
+window.testDelayOn=false;
+function getTestNow(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;}
+window.setTest=function(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);window.testOffsetMin=Math.round((t-now)/60000);window.testWe=isWe;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.shiftTest=function(add){window.testOffsetMin=(window.testOffsetMin||0)+add;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.toggleTestDelay=function(){
+  window.testDelayOn=!window.testDelayOn;
+  const b=document.getElementById("tdelay");
+  if(b){b.textContent="疑似遅延："+(window.testDelayOn?"ON":"OFF");b.style.background=window.testDelayOn?"#c00":"#422";}
+  if(window.testDelayOn){
+    if(typeof activeDelays!=="undefined")activeDelays={"JR-Central.TokaidoShinkansen":"車両点検","JR-West.SanyoShinkansen":"車両点検"};
+    if(typeof setTicker==="function")setTicker("⚠ テスト遅延中 ⚠　東海道・山陽新幹線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+  }else{
+    if(typeof activeDelays!=="undefined")activeDelays={};
+    if(typeof checkTrainInfo==="function")checkTrainInfo();
+  }
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
+window.resetTest=function(){window.testOffsetMin=0;window.testWe=null;if(window.testDelayOn)window.toggleTestDelay();if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4),LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
@@ -86,7 +113,6 @@ const DIA_ALL=new Array("毎日運転","Daily","每日行駛","每日开行","�
 const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차"),AP_MSG=new Array("★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다");
 const TERM_TAG=new Array("終点 ","Terminus: ","終點 ","终点 ","종점 ");
 const SP_ORD_PREFIX=new Array("次の列車は、","その次の列車は、","3本目の列車は、","4本目の列車は、","5本目の列車は、");
-
 const TP={
   NOZOMI:{c:"t-nozomi",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ",car:new Array("自由席 1〜3号車","Non-Reserved: Cars 1-3","自由席 1〜3號車","自由席 1〜3号车","자유석 1~3호차"),carSp:"自由席は、1ごうしゃから3ごうしゃです。"},
   HIKARI:{c:"t-hikari",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり",car:new Array("自由席 1〜5号車","Non-Reserved: Cars 1-5","自由席 1〜5號車","自由席 1〜5号车","자유석 1~5호차"),carSp:"自由席は、1ごうしゃから5ごうしゃです。"},
@@ -120,7 +146,7 @@ const ST_INFO={
   "新大阪":new Array("新大阪","Shin-Osaka","新大阪","新大阪","신오사카","しんおおさか",145,165,226),
   "新神戸":new Array("新神戸","Shin-Kobe","新神戶","新神户","신고베","しんこうべ",158,180,240),
   "西明石":new Array("西明石","Nishi-Akashi","西明石","西明石","니시아카시","にしあかし",170,192,252),
-  "姫路":new Array("姫路","Himeji","姬路","姬路","히메지","ひめ지",177,202,265),
+  "姫路":new Array("姫路","Himeji","姬路","姬路","히메지","히메지",177,202,265),
   "岡山":new Array("岡山","Okayama","岡山","岡山","오카야마","おかやま",196,225,290),
   "福山":new Array("福山","Fukuyama","福山","福山","후쿠야마","ふくやま",213,242,312),
   "広島":new Array("広島","Hiroshima","廣島","广岛","히로시마","ひろしま",236,265,355),
@@ -130,8 +156,9 @@ const ST_INFO={
   "博多":new Array("博多","Hakata","博多","博多","하카타","はかた",301,335,455)
 };
 
-const YOMI={"博多":"はかた","広島":"ひろしま","岡山":"おかやま","姫路":"ひ메じ","新大阪":"しんおおさか","名古屋":"なごや","浜松":"はままつ","静岡":"しずおか","三島":"みしま"};
+const YOMI={"博多":"はかた","広島":"ひろしま","岡山":"おかやま","姫路":"ひめじ","新大阪":"しんおおさか","名古屋":"なごや","浜松":"はままつ","静岡":"しずおか","三島":"みしま"};
 const TOKAIDO_ALL=new Array("品川","新横浜","小田原","熱海","三島","新富士","静岡","掛川","浜松","豊橋","三河安城","名古屋","岐阜羽島","米原","京都","新大阪");
+
 function getStopsForTrain(tr){
   if(tr.tp==="KODAMA"){
     const map={ShinOsaka:"新大阪",Nagoya:"名古屋",Hamamatsu:"浜松",Shizuoka:"静岡",Mishima:"三島"};
@@ -166,7 +193,6 @@ function getStopsForTrain(tr){
   if(tr.ex.indexOf("新山口")!==-1)b.push("新山口");
   return b.concat(new Array("小倉","博多"));
 }
-
 const COMP_TT=new Array(
 new Array("06:00","NOZOMI",1,"Hakata","18","山陽新幹線直通（先着）"),new Array("06:09","NOZOMI",201,"ShinOsaka","17",""),
 new Array("06:15","NOZOMI",3,"Hakata","19","山陽新幹線直通"),new Array("06:21","HIKARI",501,"ShinOsaka","16","静岡・浜松・岐阜羽島・米原停車"),
@@ -205,6 +231,7 @@ new Array("13:21","NOZOMI",49,"Hakata","19","山陽新幹線直通（福山停�
 new Array("13:33","HIKARI",529,"ShinOsaka","16","豊橋・岐阜羽島・米原停車"),new Array("13:42","NOZOMI",51,"Hakata","18","山陽新幹線直通（徳山停車）"),
 new Array("13:51","NOZOMI",87,"Hiroshima","17","山陽新幹線直通（姫路・福山停車）"),new Array("13:57","KODAMA",731,"Nagoya","14","各駅停車")
 );
+
 const COMP_TT2=new Array(
 new Array("14:00","NOZOMI",53,"Hakata","19","山陽新幹線直通"),new Array("14:03","HIKARI",531,"Okayama","16","山陽新幹線直通（静岡・浜松停車）"),
 new Array("14:12","NOZOMI",231,"ShinOsaka","18",""),new Array("14:21","NOZOMI",55,"Hakata","17","山陽新幹線直通（福山・新山口停車）"),
@@ -246,21 +273,6 @@ new Array("22:48","KODAMA",767,"Mishima","15","三島行き最終こだま（東
 );
 let timetable=new Array(),voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
 let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
-let testOffsetMin=0,testWe=null,testDelayOn=false;
-function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
-function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
-function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
-function toggleTestDelay(){
-  testDelayOn=!testDelayOn;
-  const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
-  if(testDelayOn){
-    activeDelays={"JR-Central.TokaidoShinkansen":"車両点検","JR-West.SanyoShinkansen":"車両点検"};
-    setTicker("⚠ テスト遅延中 ⚠　東海道・山陽新幹線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
-  }else{activeDelays={};checkTrainInfo();}
-}
-function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
 
 const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -343,6 +355,7 @@ function init(){
     }
   });
 }
+
 const DEFAULT_TICKER="東海道・山陽新幹線 東京駅（14〜19番線 名古屋・新大阪・広島・博多方面）の発車案内を表示しています。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
@@ -367,7 +380,7 @@ function extractDelayCause(info,txTxt){
 }
 
 function checkTrainInfo(){
-  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
+  if(window.testDelayOn)return;
   Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()))).then(res=>{
     let alerts=new Array(),seenRw={},nextDelays={};
     res.flat().forEach(info=>{
@@ -387,7 +400,6 @@ function checkTrainInfo(){
     setTicker(alerts.length>0?("⚠ 新幹線 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：東海道新幹線・山陽新幹線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
   }).catch(()=>{});
 }
-
 function buildDelaySpeechForTrain(tr){
   const keys=Object.keys(activeDelays);
   if(!keys.length)return "";
@@ -458,6 +470,7 @@ function buildAnnounceParts(tr,isAp,rowIdx){
   }
   return new Array(pre,tr.lastSp,tr.stopSp);
 }
+
 function updateScrollMetric(sb,sw){
   const over=sb.scrollWidth-sw.clientWidth;
   if(over>4){
@@ -473,7 +486,7 @@ function updateScrollMetric(sb,sw){
 }
 
 function draw(){
-  const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6),lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
+  const n=getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6),lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
   document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
