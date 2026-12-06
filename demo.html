@@ -567,7 +567,7 @@ function draw(){
       const key=tr.t+"_"+tr.lArr[0]+"_"+tr.dArr[0],hr=n.getHours();
       if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,we,0));}
     }
-       const isTobuDelay=(activeDelays["Tobu.Tojo"]!==undefined);
+    const isTobuDelay=(activeDelays["Tobu.Tojo"]!==undefined);
     const egk=isTobuDelay?null:calcHigashiKoenji(tr,we,wkMin);
     const stopDisp=isTobuDelay?"":getStopTimeDisplay(tr,cached,lang);
     let segs=[];
