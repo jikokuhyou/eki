@@ -617,6 +617,7 @@ function draw(){
   });
 
   const structSig=rowInfos.map(x=>x.tr.t+"_"+x.tr.tp+"_"+x.tr.dKey+"_"+x.ap+"_"+x.cars+"_"+(x.egk?x.egk.egkTm:"")).join("|");
+  const ordList=nthOf(ORDS,lang);
 
   if(structSig!==lastStructSig){
     lastStructSig=structSig;
