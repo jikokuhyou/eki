@@ -418,6 +418,88 @@ function mergeDualRomancecar(rmA,rmB,sm){
     infoSp:"全席指定の特急ロマンスカーです。途中の、さがみおおので切り離しを行い、前の車両は、はこねゆもと行き、後ろの車両は、かたせえのしま行きとなります。主な到着時間は、まちだ、"+fmtRmTimeSp(sm,31)+"、ほんあつぎ、"+fmtRmTimeSp(sm,46)+"、おだわら、"+fmtRmTimeSp(sm,73)+"、はこねゆもと、"+fmtRmTimeSp(sm,88)+"、ふじさわ、"+fmtRmTimeSp(sm,57)+"、かたせえのしま、"+fmtRmTimeSp(sm,65)+"です。ご乗車には特急券が必要です。"
   };
 }
+function getDisplayAndSpeech(tr,lang){
+  const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
+  const lastSp=tr.lastSp||"";
+  if(buildDelaySpeechForTrain(tr)){
+    const simpBase=nthOf(new Array(
+      "小田原線・江ノ島線・多摩線（町田・本厚木・小田原・片瀬江ノ島方面）",
+      "Odakyu Lines (For Machida, Hon-Atsugi, Odawara & Katase-Enoshima)",
+      "小田急線（往 町田・本厚木・小田原・片瀨江之島方向）",
+      "小田急线（往 町田・本厚木・小田原・片濑江之岛方向）",
+      "오다큐선 (마치다·혼아쓰기·오다와라·가타세에노시마 방면)"
+    ),lang);
+    const simpSp="まちだ、ほんあつぎ、おだわら方面です。";
+    const delayDisp=nthOf(new Array("⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"),lang);
+    return new Array(lastStr+simpBase+" ｜ "+delayDisp,lastSp+simpSp,"");
+  }
+  if(tr.tp==="LimitedExpress"&&tr.rm){
+    const dArr=new Array(
+      tr.rm.infoDisp,
+      "All-Reserved Romancecar (Limited Express Ticket Required)",
+      "全席指定 特急浪漫特快（需另購特急券）",
+      "全席指定 特急浪漫特快（需另购特急券）",
+      "전석 지정 특급 로マンス카 (별도 특급권 필요)"
+    );
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+tr.rm.infoSp,"");
+  }
+  if(tr.tp==="RapidExpress"){
+    const dArr=new Array(
+      "停車駅：代々木上原・下北沢・登戸・新百合ヶ丘・町田・相模大野・海老名・本厚木・伊勢原〜小田原方面",
+      "Stops: Yoyogi-Uehara, Shimokitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Ebina, Hon-Atsugi & Odawara",
+      "停靠站：代代木上原・下北澤・登戶・新百合丘・町田・相模大野・海老名・本厚木・小田原方向",
+      "停靠站：代代木上原・下北泽・登户・新百合丘・町田・相模大野・海老名・本厚木・小田原方向",
+      "정차역: 요요기우에하라·시모키타자와·노보리토·신유리가오카·마치다·사가미오노·에비나·혼아쓰기·오다와라 방면"
+    );
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"停車駅は、よよぎうえはら、しもきたざわ、のぼりと、しんゆりがおか、まちだ、さがみおおの、えびな、ほんあつぎ、いせはら、いせはらから終点までは各駅に停まります。","");
+  }
+  if(tr.tp==="Express"||tr.tp==="CommuterExpress"){
+    const dArr=new Array(
+      "停車駅：代々木上原・下北沢・経堂・成城学園前・登戸・向ヶ丘遊園・新百合ヶ丘・町田・相模大野方面",
+      "Stops: Yoyogi-Uehara, Shimokitazawa, Kyodo, Seijogakuen-mae, Noborito, Shin-Yurigaoka, Machida & Sagami-Ono",
+      "停靠站：代代木上原・下北澤・經堂・成城學園前・登戶・向丘遊園・新百合丘・町田・相模大野方向",
+      "停靠站：代代木上原・下北泽・经堂・成城学园前・登户・向丘游园・新百合丘・町田・相模大野方向",
+      "정차역: 요요기우에하라·시모키타자와·교도·세이조가쿠엔마에·노보리토·무코가오카유엔·신유리가오카·마치다·사가미오노 방면"
+    );
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"停車駅は、よよぎうえはら、しもきたざわ、きょうどう、せいじょうがくえんまえ、のぼりと、むこうがおかゆうえん、しんゆりがおか、まちだ、さがみおおの方面です。","");
+  }
+  if(tr.tp==="SemiExpress"||tr.tp==="CommuterSemiExpress"){
+    const dArr=new Array(
+      "停車駅：代々木上原・下北沢・経堂・千歳船橋・祖師ヶ谷大蔵・成城学園前・登戸〜向ヶ丘遊園方面",
+      "Stops: Yoyogi-Uehara, Shimokitazawa, Kyodo, Chitose-Funabashi, Soshigaya-Okura, Seijogakuen-mae & Noborito",
+      "停靠站：代代木上原・下北澤・經堂・千歲船橋・祖師谷大藏・成城學園前・登戶〜向丘遊園方向",
+      "停靠站：代代木上原・下北泽・经堂・千岁船桥・祖师谷大藏・成城学园前・登户〜向丘游园方向",
+      "정차역: 요요기우에하라·시모키타자와·교도·지토세후나바시·소시가야오쿠라·세이조가쿠엔마에·노보리토~무코가오카유엔 방면"
+    );
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"よよぎうえはら、しもきたざわ、きょうどう、ちとせふなばし、そしがやおおくら、せいじょうがくえんまえ、のぼりと方面に停まります。","");
+  }
+  const dArr=new Array(
+    "各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂・成城学園前方面）",
+    "Local (Stops at all stations via Yoyogi-Uehara, Shimokitazawa & Seijogakuen-mae)",
+    "各站停車（經由 代代木上原・下北澤・成城學園前 沿途各站）",
+    "各站停车（经由 代代木上原・下北泽・成城学园前 沿途各站）",
+    "각역정차 (요요기우에하라·시모키타자와·세이조가쿠엔마에 방면 각역 정차)"
+  );
+  return new Array(lastStr+nthOf(dArr,lang),lastSp+"終点まで各駅に停まります。","");
+}
+
+function buildAnnounceParts(tr,isApproaching,rowIdx){
+  const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
+  const cleanL=tr.rm?tr.rm.spName:nthOf(tr.lArr,0).replace(/\s+/g,"");
+  const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
+  const readD=(tr.rm&&tr.rm.isDual)?tr.rm.spDest:(YOMI[cleanD]||cleanD);
+  const cars=getCarsCount(tr);
+  const info=getDisplayAndSpeech(tr,0);
+  const delaySp=buildDelaySpeechForTrain(tr);
+  const part1=isApproaching
+    ? ("まもなく、"+tr.p+"番線から、電車が発車いたします。この電車は、"+h+"時"+m+"分発、小田急線、"+cleanL+"、"+readD+"行きです。")
+    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、小田急線、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
+  if(delaySp){
+    const dirMsg="この電車は、"+nthOf(info,1);
+    return new Array(part1,delaySp,dirMsg);
+  }
+  return new Array(part1,nthOf(info,1),nthOf(info,2));
+}
 async function fetchOdakyuData(){
   const stUrls=new Array(
     "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Odakyu.Odawara.Shinjuku",
@@ -525,7 +607,6 @@ async function load(){
     ok=1;draw();checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message}
 }
-
 function updateScrollMetric(sb,sw){
   const over=sb.scrollWidth-sw.clientWidth;
   if(over>4){
@@ -563,6 +644,7 @@ function renderRowBadgeAndDest(r,tr,lang){
     if(dsEl){dsEl.className="ds";if(dsEl.textContent!==dsTxt)dsEl.textContent=dsTxt;}
   }
 }
+
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6);
   const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
