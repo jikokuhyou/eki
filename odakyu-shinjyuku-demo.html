@@ -366,7 +366,7 @@ function mergeSplitRc(list){
 
 async function load(){
   try{
-    let d=A();
+    let d=A(),ttMap={};
     for(const h of HOSTS){
       for(const tk of TKS){
         const r=await fetch("https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Odakyu.Odawara.Shinjuku&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());
@@ -374,15 +374,33 @@ async function load(){
       }
       if(d.length)break;
     }
+    for(const rw of A("Odakyu.Odawara","Odakyu.Enoshima")){
+      for(const h of HOSTS){
+        for(const tk of TKS){
+          const r=await fetch("https://"+h+"/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:"+rw+"&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());
+          if(Array.isArray(r)&&r.length){
+            r.forEach(tr=>{
+              const tno=String(tr["odpt:trainNumber"]||""),tid=String(tr["odpt:train"]||"");
+              const rec={name:tr["odpt:trainName"],dests:tr["odpt:destinationStation"],no:tno};
+              if(tno)ttMap[tno]=rec;
+              if(tid)ttMap[tid]=rec;
+            });
+            break;
+          }
+        }
+      }
+    }
     wd=A();hd=A();
-    const rmTimesW=new Set(),rmTimesH=new Set();
     d.forEach(tb=>{
       const isH=/Holiday|Sunday|Saturday/.test(String(tb["odpt:calendar"]||""));
       const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         if(tp==="Romancecar")tp="LimitedExpress";
-        const dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:(it["odpt:destinationStation"]?A(it["odpt:destinationStation"]):A());
+        const tno=String(it["odpt:trainNumber"]||""),tid=String(it["odpt:train"]||"");
+        const ttRec=ttMap[tid]||ttMap[tno]||null;
+        let dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:(it["odpt:destinationStation"]?A(it["odpt:destinationStation"]):A());
+        if(ttRec&&Array.isArray(ttRec.dests)&&ttRec.dests.length>dList.length)dList=ttRec.dests;
         const dRaw=String(at(dList,0)||""),dRaw2=dList.length>1?String(at(dList,1)||""):"";
         let dKey=dRaw.split(".").pop();
         if(dKey==="Enoshima")dKey="KataseEnoshima";
@@ -392,23 +410,19 @@ async function load(){
         const plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):pc.p;
         let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey),subRc=null;
         if(tp==="LimitedExpress"){
-          if(isH)rmTimesH.add(t);else rmTimesW.add(t);
-          const rc=getRc(it,sm,dKey,dRaw,t);
-          nick=rc.nick;nickSp=rc.sp;lArr=rc.la;dKey=rc.dKey;dArr=rc.dArr;subRc=rc.subRc;
+          const rc=getRc(it,sm,dKey,dRaw,ttRec);
+          nick=rc.nick;nickSp=rc.sp;lArr=rc.la;dKey=rc.dKey;dArr=rc.dArr;
+          if(dRaw2){
+            const dk2=dRaw2.split(".").pop().replace(/^Enoshima$/,"KataseEnoshima");
+            if(dk2&&dk2!==dKey){
+              const goM=nick.match(/([0-9]+)$/),gn2=goM?at(goM,1):"";
+              subRc=makeRcObj(isEno(dk2,dRaw2)?"えのしま":"はこね",gn2,dk2);
+            }
+          }
         }
         return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,subRc,isLast:false};
       }).filter(Boolean);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
-    });
-    A(A(wd,rmTimesW),A(hd,rmTimesH)).forEach(pair=>{
-      const list=at(pair,0),tSet=at(pair,1);
-      Object.keys(RM_TBL).forEach(t=>{
-        if(!tSet.has(t)){
-          const hm=t.split(":").map(Number),h=at(hm,0),m=at(hm,1),sm=(h<3?h+24:h)*60+m;
-          const rc=getRc({},sm,"KataseEnoshima","",t);
-          list.push({t,sm,tp:"LimitedExpress",dRaw:"",dRaw2:"",dKey:rc.dKey,lArr:rc.la,c:TP.LimitedExpress.c,dArr:rc.dArr,p:"2",cars:10,nick:rc.nick,nickSp:rc.sp,subRc:rc.subRc,isLast:false});
-        }
-      });
     });
     wd=mergeSplitRc(wd);hd=mergeSplitRc(hd);
     A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let byD={};l.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});});
