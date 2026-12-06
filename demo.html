@@ -56,13 +56,20 @@ footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
-<header id="hd">
-  <div class="st">
-    <div class="bd bt">TJ11</div><div class="bd by">Y01</div><div class="bd bf">F01</div>
-    <div>
-      <div><span class="nm" id="stnm">和光市駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
-      <div class="dr" id="stdr">▲ 3・4番線（東武東上線・有楽町線・副都心線 池袋・新木場・渋谷・横浜方面）</div>
-    </div>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+  <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
+  <button type="button" onclick="window.setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝)</button>
+  <button type="button" onclick="window.setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日09:35(昼)</button>
+  <button type="button" onclick="window.setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕)</button>
+  <button type="button" onclick="window.setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="window.shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="window.shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="window.shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="window.shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="window.toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="window.resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
+</div>
+
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
@@ -78,6 +85,60 @@ footer.alert .tc{color:#fff}
 <main id="bd"><div class="ms">和光市駅（3・4番線 上り：東武東上線・有楽町線・副都心線）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+window.testOffsetMin=0;
+window.testWe=null;
+window.testDelayOn=false;
+window.getTestNow=function(){
+  const d=new Date();
+  return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;
+};
+window.setTest=function(h,m,isWe){
+  const now=new Date(),t=new Date(now);
+  t.setHours(h,m,0,0);
+  window.testOffsetMin=Math.round((t-now)/60000);
+  window.testWe=isWe;
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
+window.shiftTest=function(add){
+  window.testOffsetMin=(window.testOffsetMin||0)+add;
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
+window.toggleTestDelay=function(){
+  window.testDelayOn=!window.testDelayOn;
+  const b=document.getElementById("tdelay");
+  if(b){
+    b.textContent="疑似遅延："+(window.testDelayOn?"ON":"OFF");
+    b.style.background=window.testDelayOn?"#c00":"#422";
+  }
+  if(window.testDelayOn){
+    if(typeof activeDelays!=="undefined"){
+      activeDelays={
+        "Tobu.Tojo":"車両点検",
+        "TokyoMetro.Yurakucho":"信号装置点検",
+        "TokyoMetro.Fukutoshin":"信号装置点検",
+        "Seibu.Ikebukuro":"車両点検",
+        "JR-Central.TokaidoShinkansen":"車両点検"
+      };
+    }
+    if(typeof setTicker==="function"){
+      setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+    }
+  }else{
+    if(typeof activeDelays!=="undefined")activeDelays={};
+    if(typeof checkTrainInfo==="function")checkTrainInfo();
+  }
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
+window.resetTest=function(){
+  window.testOffsetMin=0;
+  window.testWe=null;
+  if(window.testDelayOn)window.toggleTestDelay();
+  if(typeof lastStructSig!=="undefined")lastStructSig="";
+  if(typeof draw==="function")draw();
+};
 const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
 const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
 const LANG_SEQ=new Array(0,0,1,2,3,4);
