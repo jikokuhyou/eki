@@ -408,6 +408,23 @@ async function fetchAllTimetables(){
   }
   return merged;
 }
+async function fetchNerimaTimetable(){
+  const queries=[
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima",
+    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.ShakujiiKoen"
+  ];
+  for(const q of queries){
+    for(const h of HOSTS){
+      for(const tk of TKS){
+        try{
+          const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
+          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return{isShakujii:q.indexOf("ShakujiiKoen")!==-1,data:j};}
+        }catch(e){}
+      }
+    }
+  }
+  return{isShakujii:false,data:new Array()};
+}
 
 async function load(){
   const b=document.getElementById("bd");
