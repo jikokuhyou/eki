@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>小田急新宿駅 発車標</title>
+<title>小田急新宿駅 発車標（完全進化版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -139,7 +139,7 @@ const ST={
   SagamiOno:A("相模大野","Sagami-Ono","相模大野","相模大野","사가미오노","さがみおおの"),
   Ebina:A("海老名","Ebina","海老名","海老名","에비나","에비나"),
   HonAtsugi:A("本厚木","Hon-Atsugi","本厚木","本厚木","혼아쓰기","ほんあつぎ"),
-  Isehara:A("伊勢原","Isehara","伊勢原","伊势原","이세하라","いせはら"),
+  Isehara:A("伊勢原","Isehara","伊勢原","伊势原","이세하라","이세하라"),
   Hadano:A("秦　野","Hadano","秦野","秦野","하다노","はだの"),
   ShinMatsuda:A("新松田","Shin-Matsuda","新松田","新松田","신마쓰다","しんまつだ"),
   Odawara:A("小田原","Odawara","小田原","小田原","오다와라","おだわら"),
@@ -147,6 +147,7 @@ const ST={
   Yamato:A("大　和","Yamato","大和","大和","야마토","やまと"),
   Chogo:A("長　後","Chogo","長後","长后","조고","ちょうご"),
   Fujisawa:A("藤　沢","Fujisawa","藤澤","藤泽","후지사와","후지사와"),
+  Enoshima:A("片瀬江ノ島","Katase-Enoshima","片瀨江之島","片濑江之岛","가타세에노시마","かたせえのしま"),
   KataseEnoshima:A("片瀬江ノ島","Katase-Enoshima","片瀨江之島","片濑江之岛","가타세에노시마","かたせえのしま"),
   OdakyuTamaCenter:A("小田急多摩センター","Tama-Center","小田急多摩中心","小田急多摩中心","오다큐 다마센터","おだきゅうたませんたー"),
   Karakida:A("唐木田","Karakida","唐木田","唐木田","가라키다","からきだ"),
@@ -157,11 +158,15 @@ const ymOf=s=>{for(const k in ST)if(at(ST[k],0).replace(/\s+/g,"")===s)return at
 const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},fmtS=(b,a)=>{const t=(b+a)%1440;return Math.floor(t/60)+"時"+(t%60)+"分";};
 const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 
-function getRc(it,sm,k,r){
-  const o=it["odpt:trainName"],tn=String(it["odpt:trainNumber"]||"");
+function getRc(it,sm,k,r,ttRec){
+  const o=(ttRec&&ttRec.name)||it["odpt:trainName"]||it["dc:title"],tn=String(it["odpt:trainNumber"]||"");
+  const noteObj=(ttRec&&ttRec.note)||it["odpt:note"]||"";
+  const noteStr=typeof noteObj==="object"?(noteObj.ja||noteObj.en||""):String(noteObj||"");
   let s=!o?"":(typeof o==="string"?o:(Array.isArray(o)&&o.length?(at(o,0).ja||at(o,0).en||String(at(o,0))):(o.ja||o.en||"")));
   s=String(s).trim();
-  let nm=s.match(/([0-9０-９]+)\s*号?$/);
+  const full=s+" "+noteStr;
+  let nm=full.match(/([0-9０-９]+)\s*号/);
+  if(!nm)nm=s.match(/([0-9０-９]+)$/);
   let gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
   if(!gn&&tn){
     const dg=tn.replace(/\D/g,"");
@@ -188,26 +193,39 @@ function getRc(it,sm,k,r){
   const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
   const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
   const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
-  return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la};
+  return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la,note:noteStr};
 }
 function rcSched(tr){
   const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
   let s="新百合ヶ丘:21,町田:30,本厚木:43,小田原:70";
   if(k==="HakoneYumoto")s=ev?"新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67,小田原:85,箱根湯本:101":"新百合ヶ丘:21,町田:30,本厚木:43,小田原:70,箱根湯本:86";
   else if(k==="Odawara")s=ev?"新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67,新松田:76,小田原:86":"新百合ヶ丘:21,町田:30,本厚木:43,小田原:70";
-  else if(k==="KataseEnoshima")s="新百合ヶ丘:21,相模大野:32,大和:42,藤沢:55,片瀬江ノ島:65";
+  else if(k==="KataseEnoshima"||k==="Enoshima")s="新百合ヶ丘:21,相模大野:32,大和:42,藤沢:55,片瀬江ノ島:65";
   else if(k==="Fujisawa")s="新百合ヶ丘:21,相模大野:32,大和:42,藤沢:55";
   else if(k==="Gotemba")s="新百合ヶ丘:21,町田:30,本厚木:43,秦野:58,松田:69,御殿場:98";
   else if(k==="Hadano")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67";
   else if(k==="HonAtsugi")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45";
   return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});
 }
-let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=2,lockL=0,hideT=null,delays={};
+
+let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=0,lockL=0,hideT=null,delays={};
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
-function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+
+function refV(){
+  if(!("speechSynthesis" in window))return;
+  const all=window.speechSynthesis.getVoices()||A();
+  const ja=all.filter(v=>/ja/i.test(v.lang||""));
+  jaV=ja.length?ja:all;
+  if(!jaV.length){document.getElementById("vcb").textContent="声:標準";return;}
+  if(vIdx>=jaV.length)vIdx=0;
+  const cur=at(jaV,vIdx);
+  const shortNm=(cur&&cur.name)?cur.name.replace(/Microsoft |Google |Apple /g,"").slice(0,8):"";
+  document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length+(shortNm?"("+shortNm+")":"");
+}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -217,13 +235,14 @@ function speak(pts){
     let chunks=A();
     pts.forEach(t=>{if(t)String(t).split("。").forEach(s=>{if(s.trim())chunks.push(s.trim()+"。");});});
     chunks.forEach((t,i)=>{
-      const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/^特急/g,"、とっきゅう");
+      const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1きゅうこう");
       const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);
-      u.lang="ja-JP";if(v)u.voice=v;u.rate=1.01;u.pitch=1.25;
+      u.lang="ja-JP";if(v)u.voice=v;u.rate=1.0;u.pitch=1.05;
       window.speechSynthesis.speak(u);
     });
   }catch(e){}
 }
+
 function getInfo(tr){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
   const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
@@ -272,7 +291,6 @@ function getInfo(tr){
   if(/SemiExpress/.test(tr.tp))return A(lS+"代々木上原から先、準急（千歳船橋・祖師ヶ谷大蔵・成城学園前・狛江・登戸方面）"+eD,lP+"よよぎうえはらまで各駅に停まり、その先は準急になります。"+eS);
   return A(lS+"各駅停車（南新宿・参宮橋・代々木八幡・代々木上原・下北沢・経堂方面）"+eD,lP+"終点、"+destYomi+"まで各駅に停まります。"+eS);
 }
-
 function ann(tr,ap,i){
   const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"ハコネごう")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Odakyu.Odawara"]?("ただいま、おだきゅうせん内で"+delays["Odakyu.Odawara"]+"の為、ダイヤが乱れております。"):"";
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
@@ -312,27 +330,39 @@ function mergeSplitRc(list){
         cur.isSplit=true;cur.sub=sub;cur.cars=10;
       }
     }
+    if(cur.tp==="LimitedExpress"&&!cur.isSplit&&/えのしま併結|江ノ島線直通|分割/.test(cur.note||"")){
+      const goM=cur.nick.match(/([0-9]+号)/),goS=goM?at(goM,1):"号";
+      const sub={sm:cur.sm,tp:"LimitedExpress",dRaw:"odpt.Station:Odakyu.Enoshima.KataseEnoshima",dKey:"KataseEnoshima",dArr:ST.KataseEnoshima.slice(0,5),nick:"えのしま"+goS,nickSp:"エノシマ"+goS.replace("号","ごう"),lArr:A("特急 えのしま"+goS,"Ltd.Exp. Enoshima"+(goM?" No."+goM[1].replace("号",""):""),"特急 江之島"+goS.replace("号","號"),"特急 江之岛"+goS,"특급 에노시마"+goS.replace("号","호"))};
+      cur.isSplit=true;cur.sub=sub;cur.cars=10;
+    }
     out.push(cur);
   }
   return out;
 }
 async function load(){
   try{
-    let d=A();
+    let d=A(),ttMap={};
     for(const h of HOSTS){for(const tk of TKS){const r=await fetch("https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Odakyu.Odawara.Shinjuku&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());if(Array.isArray(r)&&r.length){d=r;break}}if(d.length)break;}
+    for(const rw of A("Odakyu.Odawara","Odakyu.Enoshima")){
+      for(const h of HOSTS){for(const tk of TKS){const r=await fetch("https://"+h+"/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:"+rw+"&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());if(Array.isArray(r)&&r.length){r.forEach(tr=>{const tno=String(tr["odpt:trainNumber"]||""),tid=String(tr["odpt:train"]||""),rec={name:tr["odpt:trainName"],note:tr["odpt:note"],dests:tr["odpt:destinationStation"]};if(tno)ttMap[tno]=rec;if(tid)ttMap[tid]=rec;});break;}}}
+    }
     wd=A();hd=A();
     d.forEach(tb=>{
       const isH=/Holiday|Sunday|Saturday/.test(String(tb["odpt:calendar"]||""));
       const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:A(it["odpt:destinationStation"]||"");
+        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+        let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        if(tp==="Romancecar")tp="LimitedExpress";
+        const tno=String(it["odpt:trainNumber"]||""),tid=String(it["odpt:train"]||""),ttRec=ttMap[tid]||ttMap[tno]||null;
+        let dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:(it["odpt:destinationStation"]?A(it["odpt:destinationStation"]):A());
+        if(ttRec&&Array.isArray(ttRec.dests)&&ttRec.dests.length>dList.length)dList=ttRec.dests;
         const dRaw=String(at(dList,0)||""),dRaw2=dList.length>1?String(at(dList,1)||""):"",dKey=dRaw.split(".").pop();
         if(!dKey||dKey==="Shinjuku")return null;
         const tpI=TP[tp]||TP.Local,dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey),hm=t.split(":").map(Number),h=at(hm,0),m=at(hm,1),sm=(h<3?h+24:h)*60+m;
         const pc=tp==="LimitedExpress"?{p:"2",c:10}:(/Express/.test(tp)?{p:"4",c:10}:{p:"8",c:8}),plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):pc.p;
-        let lArr=tpI.t,nick="",nickSp="";
-        if(tp==="LimitedExpress"){const rc=getRc(it,sm,dKey,dRaw);nick=rc.nick;nickSp=rc.sp;lArr=rc.la;}
-        return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,isLast:false};
+        let lArr=tpI.t,nick="",nickSp="",note="";
+        if(tp==="LimitedExpress"){const rc=getRc(it,sm,dKey,dRaw,ttRec);nick=rc.nick;nickSp=rc.sp;lArr=rc.la;note=rc.note;}
+        return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,note,isLast:false};
       }).filter(Boolean);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
@@ -414,7 +444,7 @@ function draw(){
 }
 document.getElementById("mdb").addEventListener("click",ev=>{ev.stopPropagation();showC();window.cycleTrainMode();});
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=(lockL>=4)?-1:(lockL+1);draw();});
-document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("小田急新宿駅、音声を切り替えました。"));});
+document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;const cur=at(jaV,vIdx),sn=(cur&&cur.name)?cur.name.replace(/Microsoft |Google |Apple /g,"").slice(0,8):"";document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length+(sn?"("+sn+")":"");}speak(A("小田急新宿駅、音声を切り替えました。"));});
 document.getElementById("hd").addEventListener("click",()=>{showC();const rt=document.documentElement;if(!document.fullscreenElement&&rt.requestFullscreen)rt.requestFullscreen().catch(()=>{});const spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topTr)speak(ann(topTr,false,0));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
 load();setInterval(draw,1000);
 </script>
