@@ -270,10 +270,13 @@ function buildDelaySpeechForTrain(tr){
       keys.push("Tokyu.Toyoko","Sotetsu.Main","Sotetsu.Izumino","Sotetsu.ShinYokohama");
     }
   }
-  let msgs=[];
+  let msgs=[],seenCauses={};
   keys.forEach(k=>{
     if(activeDelays[k]!==undefined){
       const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=activeDelays[k];
+      const sig=cause||k;
+      if(seenCauses[sig])return;
+      seenCauses[sig]=true;
       if(cause)msgs.push("ただいま、"+rwYomi+"内で起きた、"+cause+"の為、ダイヤが乱れております。");
       else msgs.push("ただいま、"+rwYomi+"内でダイヤが乱れております。");
     }
