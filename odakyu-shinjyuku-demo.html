@@ -241,11 +241,26 @@ function markLastTrains(list){
   list.forEach(tr=>{
     const isDL=(tr.sm===lastByDest[tr.dKey]),isAL=(tr.sm===lastAll),isRL=(tr.tp==="LimitedExpress"&&tr.sm===lastRm);
     tr.isLast=(isDL||isAL||isRL);
-    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,""),rDest=YOMI[dClean]||dClean;
-    if(isAL){tr.lastTxt=new Array("小田急新宿駅 最終電車","Last Train of the Day","小田急新宿站 末班車","小田急新宿站 末班车","오다큐 신주쿠역 막차");tr.lastSp="本日の、おだきゅうせん、最終電車です。";}
-    else if(isRL){tr.lastTxt=new Array("特急ロマンスカー 最終","Last Romancecar","特急浪漫特快 末班車","特急浪漫特快 末班车","특급 로マンス카 막차");tr.lastSp="本日の、特急ロマンスカー、最終電車です。";}
-    else if(isDL){tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");tr.lastSp=rDest+"行きの、最終電車です。";}
-    else{tr.lastTxt=null;tr.lastSp="";}
+    const d0=Array.isArray(tr.dArr)&&tr.dArr.length?tr.dArr[0]:(tr.dKey||"");
+    const dClean=String(d0||"").replace(/\s+/g,"");
+    const rDest=(tr.rm&&tr.rm.isDual)?tr.rm.spDest:(YOMI[dClean]||dClean);
+    if(isAL){
+      tr.lastTxt=new Array("小田急新宿駅 最終電車","Last Train of the Day","小田急新宿站 末班車","小田急新宿站 末班车","오다큐 신주쿠역 막차");
+      tr.lastSp="本日の、おだきゅうせん、最終電車です。";
+    }else if(isRL){
+      tr.lastTxt=new Array("特急ロマンスカー 最終","Last Romancecar","特急浪漫特快 末班車","特急浪漫特快 末班车","특급 로マンス카 막차");
+      tr.lastSp="本日の、特急ロマンスカー、最終電車です。";
+    }else if(isDL){
+      const d1=Array.isArray(tr.dArr)&&tr.dArr[1]?tr.dArr[1]:dClean;
+      const d2=Array.isArray(tr.dArr)&&tr.dArr[2]?tr.dArr[2]:dClean;
+      const d3=Array.isArray(tr.dArr)&&tr.dArr[3]?tr.dArr[3]:dClean;
+      const d4=Array.isArray(tr.dArr)&&tr.dArr[4]?tr.dArr[4]:dClean;
+      tr.lastTxt=new Array(dClean+"行 最終","Last for "+d1,"往"+d2+" 末班車","往"+d3+" 末班车",d4+"행 막차");
+      tr.lastSp=rDest+"行きの、最終電車です。";
+    }else{
+      tr.lastTxt=null;
+      tr.lastSp="";
+    }
   });
 }
 
