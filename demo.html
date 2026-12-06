@@ -134,13 +134,12 @@ function toggleTestDelay(){
   const b=document.getElementById("tdelay");
   b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
   b.style.background=testDelayOn?"#c00":"#422";
-  const delayObj={"Odakyu.Odawara":"車両点検","Odakyu.Enoshima":"車両点検","TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"信号装置点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故"};
   if(testDelayOn){
-    if(typeof activeDelays!=="undefined")activeDelays=delayObj;
+    if(typeof activeDelays!=="undefined")activeDelays={"Odakyu.Odawara":"車両点検","Odakyu.Enoshima":"車両点検","TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"信号装置点検"};
     if(typeof delays!=="undefined")delays={"Odakyu.Odawara":"車両点検"};
     const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
     if(ft)ft.className="alert";
-    if(tk)tk.textContent="⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）";
+    if(tk)tk.textContent="⚠ テスト遅延中 ⚠　各線でダイヤが乱れています";
   }else{
     if(typeof activeDelays!=="undefined")activeDelays={};
     if(typeof delays!=="undefined")delays={};
