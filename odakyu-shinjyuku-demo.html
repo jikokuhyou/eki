@@ -152,38 +152,52 @@ const ymOf=s=>{const c=String(s||"").replace(/\s+/g,"");if(YM[c])return YM[c];fo
 const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},fmtS=(b,a)=>{const t=(b+a)%1440;return Math.floor(t/60)+"時"+(t%60)+"分";};
 const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 
-function getRc(it,sm,k,r){
-  const o=it["odpt:trainName"],tn=String(it["odpt:trainNumber"]||"");
-  let s=!o?"":(typeof o==="string"?o:(Array.isArray(o)&&o.length?(at(o,0).ja||at(o,0).en||String(at(o,0))):(o.ja||o.en||"")));
-  s=String(s).trim();
-  let nm=s.match(/([0-9０-９]+)\s*号?$/);
-  let gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
-  if(!gn&&tn){
-    const dg=tn.replace(/\D/g,"");
-    if(dg){
-      let nv=parseInt(dg.slice(-2),10);
-      if(nv===0&&dg.length>=3)nv=parseInt(dg.slice(0,-2),10);
-      if(nv>0&&nv<100)gn=String(nv);
+ffunction getRc(it,sm,k,r,ttRec){
+  const o=(ttRec&&ttRec.name)||it["odpt:trainName"]||it["dc:title"];
+  const tn=String((ttRec&&ttRec.no)||it["odpt:trainNumber"]||"");
+  let s1="",s2="";
+  if(o){
+    if(typeof o==="string")s1=o;
+    else if(Array.isArray(o)){
+      const f0=at(o,0),f1=o.length>1?at(o,1):null;
+      s1=f0?(typeof f0==="object"?(f0.ja||f0.en||""):String(f0)):"";
+      s2=f1?(typeof f1==="object"?(f1.ja||f1.en||""):String(f1)):"";
+    }else if(typeof o==="object")s1=o.ja||o.en||"";
+  }
+  s1=String(s1).trim();s2=String(s2).trim();
+  const parseOne=(str,dk,raw)=>{
+    let nm=str.match(/([0-9０-９]+)\s*号?/);
+    let gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
+    if(!gn&&tn){
+      const dg=tn.replace(/\D/g,"");
+      if(dg){
+        let nv=parseInt(dg.slice(-2),10);
+        if(nv===0&&dg.length>=3)nv=parseInt(dg.slice(0,-2),10);
+        if(nv>0&&nv<100)gn=String(nv);
+      }
     }
-  }
-  const bs=s.replace(/[0-9０-９]+\s*号?$/,"").replace(/号$/,"").trim();
-  let nk="";
-  if(/スーパーはこね|Super/i.test(bs))nk="スーパーはこね";
-  else if(/はこね|Hakone/i.test(bs))nk="はこね";
-  else if(/さがみ|Sagami/i.test(bs))nk="さがみ";
-  else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
-  else if(/ふじさん|Fuji|あさぎり/i.test(bs))nk="ふじさん";
-  else if(/ホームウェイ|Homeway/i.test(bs))nk="ホームウェイ";
-  else if(/モーニングウェイ|Morningway/i.test(bs))nk="モーニングウェイ";
-  else if(bs)nk=bs;
-  else{
-    const h=Math.floor(sm/60)%24;
-    nk=k==="Gotemba"?"ふじさん":(h>=17?"ホームウェイ":(h<10?"モーニングウェイ":(isEno(k,r)?"えのしま":(k==="HakoneYumoto"?"はこね":"さがみ"))));
-  }
-  const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
-  const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
-  const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
-  return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la};
+    const bs=str.replace(/[0-9０-９]+\s*号?$/,"").replace(/号$/,"").trim();
+    let nk="";
+    if(/スーパーはこね|Super/i.test(bs))nk="スーパーはこね";
+    else if(/はこね|Hakone/i.test(bs))nk="はこね";
+    else if(/さがみ|Sagami/i.test(bs))nk="さがみ";
+    else if(/えのしま|Enoshima/i.test(bs))nk="えのしま";
+    else if(/ふじさん|Fuji|あさぎり/i.test(bs))nk="ふじさん";
+    else if(/ホームウェイ|Homeway/i.test(bs))nk="ホームウェイ";
+    else if(/モーニングウェイ|Morningway/i.test(bs))nk="モーニングウェイ";
+    else if(bs)nk=bs;
+    else{
+      const h=Math.floor(sm/60)%24;
+      nk=dk==="Gotemba"?"ふじさん":(h>=17?"ホームウェイ":(h<10?"モーニングウェイ":(isEno(dk,raw)?"えのしま":(dk==="HakoneYumoto"?"はこね":"さがみ"))));
+    }
+    const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
+    const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
+    const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
+    return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la};
+  };
+  const r1=parseOne(s1,k,r);
+  const r2=(s2||/えのしま/.test(s1)&&/はこね/.test(s1))?parseOne(s2||"えのしま","KataseEnoshima","Enoshima"):null;
+  return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
 }
 function rcSched(tr){
   const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
@@ -312,21 +326,37 @@ function mergeSplitRc(list){
 }
 async function load(){
   try{
-    let d=A();
+    let d=A(),ttMap={};
     for(const h of HOSTS){for(const tk of TKS){const r=await fetch("https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Odakyu.Odawara.Shinjuku&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());if(Array.isArray(r)&&r.length){d=r;break}}if(d.length)break;}
+    for(const rw of A("Odakyu.Odawara","Odakyu.Enoshima")){
+      for(const h of HOSTS){for(const tk of TKS){const r=await fetch("https://"+h+"/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:"+rw+"&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());if(Array.isArray(r)&&r.length){r.forEach(tr=>{const tno=String(tr["odpt:trainNumber"]||""),tid=String(tr["odpt:train"]||""),rec={name:tr["odpt:trainName"],dests:tr["odpt:destinationStation"],no:tno};if(tno)ttMap[tno]=rec;if(tid)ttMap[tid]=rec;});break;}}}
+    }
     wd=A();hd=A();
     d.forEach(tb=>{
       const isH=/Holiday|Sunday|Saturday/.test(String(tb["odpt:calendar"]||""));
       const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:A(it["odpt:destinationStation"]||"");
-        const dRaw=String(at(dList,0)||""),dRaw2=dList.length>1?String(at(dList,1)||""):"",dKey=dRaw.split(".").pop();
+        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+        let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        if(tp==="Romancecar")tp="LimitedExpress";
+        const tno=String(it["odpt:trainNumber"]||""),tid=String(it["odpt:train"]||""),ttRec=ttMap[tid]||ttMap[tno]||null;
+        let dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:(it["odpt:destinationStation"]?A(it["odpt:destinationStation"]):A());
+        if(ttRec&&Array.isArray(ttRec.dests)&&ttRec.dests.length>dList.length)dList=ttRec.dests;
+        const dRaw=String(at(dList,0)||""),dRaw2=dList.length>1?String(at(dList,1)||""):"";
+        let dKey=dRaw.split(".").pop();
+        if(dKey==="Enoshima")dKey="KataseEnoshima";
         if(!dKey||dKey==="Shinjuku")return null;
         const tpI=TP[tp]||TP.Local,dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey),hm=t.split(":").map(Number),h=at(hm,0),m=at(hm,1),sm=(h<3?h+24:h)*60+m;
         const pc=tp==="LimitedExpress"?{p:"2",c:10}:(/Express/.test(tp)?{p:"4",c:10}:{p:"8",c:8}),plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):pc.p;
-        let lArr=tpI.t,nick="",nickSp="";
-        if(tp==="LimitedExpress"){const rc=getRc(it,sm,dKey,dRaw);nick=rc.nick;nickSp=rc.sp;lArr=rc.la;}
-        return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,isLast:false};
+        let lArr=tpI.t,nick="",nickSp="",isSplit=false,sub=null;
+        if(tp==="LimitedExpress"){
+          const rc=getRc(it,sm,dKey,dRaw,ttRec);
+          nick=rc.nick;nickSp=rc.sp;lArr=rc.la;
+          if(rc.subRc&&!dRaw2){
+            isSplit=true;
+            sub={sm,tp:"LimitedExpress",dRaw:"KataseEnoshima",dKey:"KataseEnoshima",dArr:ST.KataseEnoshima.slice(0,5),nick:rc.subRc.nick,nickSp:rc.subRc.sp,lArr:rc.subRc.la};
+          }
+        }
+        return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,isSplit,sub,isLast:false};
       }).filter(Boolean);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
