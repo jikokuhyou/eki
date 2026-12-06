@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>小田急新宿駅 発車標（ロマンスカー／一般切替対応・最新統一仕様版）</title>
+<title>小田急新宿駅 発車標（ロマンスカー号数・2段併結表示対応・最新統一仕様版）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -27,13 +27,16 @@ header{background:linear-gradient(90deg,#002b5c,#0052a5);padding:.55vh 1.5vw;dis
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.2vw 14vw 12.2vw 1fr 10.5vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.6vw;min-height:0;cursor:pointer;transition:background .15s}
+.row{flex:1;display:grid;grid-template-columns:6.2vw 15vw 12.2vw 1fr 10.5vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.6vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.88rem,1.48vw,1.25rem);color:#bbb;font-weight:bold;text-align:center;white-space:nowrap}
 .row.top1 .ord{color:#ffd700}
-.bg{font-size:clamp(.98rem,1.7vw,1.5rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.bg{font-size:clamp(.95rem,1.65vw,1.45rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .t-lc{background:#0066cc}.t-sm{background:#009944}.t-cm{background:#e85298}.t-ex{background:#ff6600}.t-re{background:#e60012}.t-rm{background:#b8860b;border:1.5px solid #ffd700}
+.bg.dual,.ds.dual{display:flex;flex-direction:column;justify-content:center;line-height:1.12;padding:.12vh .15vw}
+.bg.dual span{font-size:clamp(.75rem,1.22vw,1.08rem);display:block}
+.ds.dual span{font-size:clamp(.98rem,1.65vw,1.48rem);display:block}
 .dp{font-size:clamp(1.6rem,2.9vw,2.55rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
 .dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
@@ -331,6 +334,64 @@ function speakParts(parts){
   }catch(e){}
 }
 
+function parseRomancecar(it,t,tp,dRaw,dKey){
+  if(tp!=="LimitedExpress")return null;
+  const nmObj=it["odpt:trainName"]||it["dc:title"]||"";
+  const nmJa=typeof nmObj==="object"?(nmObj.ja||nmObj.en||""):String(nmObj||"");
+  const nmEn=typeof nmObj==="object"?(nmObj.en||nmJa):String(nmObj||"");
+  const numRaw=String(it["odpt:trainNumber"]||"");
+  const numMatch=nmJa.match(/([0-9０-９]+)号/)||numRaw.match(/([0-9]+)$/);
+  const noStr=numMatch?String(numMatch[1]).replace(/[０-９]/g,s=>String.fromCharCode(s.charCodeAt(0)-0xFEE0)):"";
+  const destList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"].map(s=>String(s).split(".").pop()):new Array(dKey);
+  const hasHakone=/HakoneYumoto|Odawara/.test(destList.join(","))||/はこね|Hakone/i.test(nmJa+nmEn);
+  const hasEnoshima=/KataseEnoshima|Fujisawa/.test(destList.join(","))||/えのしま|Enoshima/i.test(nmJa+nmEn);
+  const hr=Number(t.split(":")[0]);
+
+  if(hasHakone&&hasEnoshima){
+    const hNo=noStr?noStr+"号":"";
+    return{
+      isDual:true,
+      line1Jp:"特急 はこね"+hNo,line2Jp:"特急 えのしま"+hNo,
+      line1En:"Hakone "+noStr,line2En:"Enoshima "+noStr,
+      dest1Jp:"箱根湯本",dest2Jp:"片瀬江ノ島",
+      dest1En:"Hakone-Yumoto",dest2En:"Katase-Enoshima",
+      spName:"特急、はこね"+hNo+"、および、特急、えのしま"+hNo,
+      spDest:"はこねゆもと、および、かたせえのしま",
+      infoDisp:"併結運転（相模大野で切り離し｜前6両：箱根湯本行／後4両：片瀬江ノ島行｜全席指定）",
+      infoSp:"全席指定の特急ロマンスカーです。途中の、さがみおおので切り離しを行い、前の車両は、はこねゆもと行き、後ろの車両は、かたせえのしま行きとなります。ご乗車には特急券が必要です。"
+    };
+  }
+  let nameJp="はこね",nameEn="Hakone",spNm="はこね";
+  if(/スーパーはこね|Super Hakone/i.test(nmJa+nmEn)){nameJp="スーパーはこね";nameEn="Super Hakone";spNm="スーパーはこね";}
+  else if(/メトロはこね|Metro Hakone/i.test(nmJa+nmEn)){nameJp="メトロはこね";nameEn="Metro Hakone";spNm="メトロはこね";}
+  else if(/ふじさん|Mt\.?\s*Fuji/i.test(nmJa+nmEn)||dKey==="Gotemba"){nameJp="ふじさん";nameEn="Mt. Fuji";spNm="ふじさん";}
+  else if(/えのしま|Enoshima/i.test(nmJa+nmEn)||hasEnoshima){nameJp="えのしま";nameEn="Enoshima";spNm="えのしま";}
+  else if(/モーニングウェイ|Morningway/i.test(nmJa+nmEn)||(hr>=6&&hr<=10&&/HonAtsugi|Ebina|SagamiOno|Machida/.test(dKey))){nameJp="モーニングウェイ";nameEn="Morningway";spNm="モーニングウェイ";}
+  else if(/ホームウェイ|Homeway/i.test(nmJa+nmEn)||(hr>=17&&/HonAtsugi|Ebina|SagamiOno|Machida|Karakida|Fujisawa|KataseEnoshima|Odawara|HakoneYumoto/.test(dKey))){nameJp="ホームウェイ";nameEn="Homeway";spNm="ホームウェイ";}
+  else if(/さがみ|Sagami/i.test(nmJa+nmEn)||/HonAtsugi|Ebina|SagamiOno|Machida|Odawara/.test(dKey)){nameJp="さがみ";nameEn="Sagami";spNm="さがみ";}
+
+  const goJp=noStr?(nameJp+noStr+"号"):nameJp;
+  const goEn=noStr?(nameEn+" "+noStr):nameEn;
+  let infoDisp="全席指定 特急ロマンスカー（別途特急券が必要です）";
+  let infoSp="全席指定の特急、"+spNm+(noStr?noStr+"号":"")+"です。ご乗車には、乗車券のほかに特急券が必要になります。";
+  if(nameJp.indexOf("はこね")!==-1){
+    infoDisp="停車駅：新百合ヶ丘・町田・相模大野・本厚木・秦野・小田原・箱根湯本方面（全席指定・特急券必要）";
+    infoSp="全席指定の特急、"+spNm+(noStr?noStr+"号":"")+"です。主な停車駅は、まちだ、ほんあつぎ、おだわら、終点、はこねゆもとです。ご乗車には特急券が必要になります。";
+  }else if(nameJp==="えのしま"){
+    infoDisp="停車駅：新百合ヶ丘・相模大野・大和・藤沢・片瀬江ノ島（全席指定・特急券必要）";
+    infoSp="全席指定の特急、えのしま"+(noStr?noStr+"号":"")+"です。停車駅は、しんゆりがおか、さがみおおの、やまと、ふじさわ、終点、かたせえのしまです。ご乗車には特急券が必要になります。";
+  }else if(nameJp==="ふじさん"){
+    infoDisp="JR御殿場線直通（停車駅：新百合ヶ丘・相模大野・本厚木・秦野・松田・駿河小山・御殿場｜全席指定）";
+    infoSp="全席指定の特急、ふじさん"+(noStr?noStr+"号":"")+"、じぇいあーる御殿場線直通です。ご乗車には特急券が必要になります。";
+  }
+  return{
+    isDual:false,
+    badgeArr:new Array("特急 "+goJp,"Ltd. Exp. "+goEn,"特急 "+goJp,"特急 "+goJp,"특급 "+goJp),
+    spName:"特急、"+spNm+(noStr?noStr+"号":""),
+    infoDisp:infoDisp,
+    infoSp:infoSp
+  };
+}
 function getDisplayAndSpeech(tr,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
@@ -346,29 +407,15 @@ function getDisplayAndSpeech(tr,lang){
     const delayDisp=nthOf(new Array("⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"),lang);
     return new Array(lastStr+simpBase+" ｜ "+delayDisp,lastSp+simpSp,"");
   }
-  if(tr.tp==="LimitedExpress"){
-    let rmInfoDisp="",rmInfoSp="";
-    if(tr.dKey==="HakoneYumoto"||tr.dKey==="Odawara"){
-      rmInfoDisp="特急はこね・スーパーはこね号（停車駅：新百合ヶ丘・町田・相模大野・本厚木・秦野・小田原・箱根湯本方面｜全席指定・別途特急券が必要）";
-      rmInfoSp="全席指定の特急ロマンスカー、はこね号です。主な停車駅は、まちだ、ほんあつぎ、おだわら、終点、はこねゆもとです。ご乗車には、乗車券のほかに特急券が必要になります。";
-    }else if(tr.dKey==="KataseEnoshima"||tr.dKey==="Fujisawa"){
-      rmInfoDisp="特急えのしま号（停車駅：新百合ヶ丘・相模大野・大和・藤沢・片瀬江ノ島｜全席指定・別途特急券が必要）";
-      rmInfoSp="全席指定の特急ロマンスカー、えのしま号です。停車駅は、しんゆりがおか、さがみおおの、やまと、ふじさわ、終点、かたせえのしまです。ご乗車には、乗車券のほかに特急券が必要になります。";
-    }else if(tr.dKey==="Gotemba"){
-      rmInfoDisp="特急ふじさん号（JR御殿場線直通｜停車駅：新百合ヶ丘・相模大野・本厚木・秦野・松田・駿河小山・御殿場｜全席指定）";
-      rmInfoSp="全席指定の特急ロマンスカー、ふじさん号、じぇいあーる御殿場線直通です。ご乗車には、乗車券のほかに特急券が必要になります。";
-    }else{
-      rmInfoDisp="特急ホームウェイ・モーニングウェイ号（全席指定・別途特急券が必要です）";
-      rmInfoSp="全席指定の特急ロマンスカーです。ご乗車には、乗車券のほかに特急券が必要になります。";
-    }
+  if(tr.tp==="LimitedExpress"&&tr.rm){
     const dArr=new Array(
-      rmInfoDisp,
+      tr.rm.infoDisp,
       "All-Reserved Romancecar (Limited Express Ticket Required)",
       "全席指定 特急浪漫特快（需另購特急券）",
       "全席指定 特急浪漫特快（需另购特急券）",
       "전석 지정 특급 로マンス카 (별도 특급권 필요)"
     );
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+rmInfoSp,"");
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+tr.rm.infoSp,"");
   }
   if(tr.tp==="RapidExpress"){
     const dArr=new Array(
@@ -412,7 +459,9 @@ function getDisplayAndSpeech(tr,lang){
 
 function buildAnnounceParts(tr,isApproaching,rowIdx){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
-  const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
+  const cleanL=tr.rm?tr.rm.spName:nthOf(tr.lArr,0).replace(/\s+/g,"");
+  const cleanD=nthOf(tr.dArr,0).replace(/\s+/g,"");
+  const readD=(tr.rm&&tr.rm.isDual)?tr.rm.spDest:(YOMI[cleanD]||cleanD);
   const cars=getCarsCount(tr);
   const info=getDisplayAndSpeech(tr,0);
   const delaySp=buildDelaySpeechForTrain(tr);
@@ -458,7 +507,8 @@ async function load(){
         const plat=String(it["odpt:platformNumber"]||(tp==="LimitedExpress"?"2":(tp==="Local"?"8":"4")));
         const dupKey=(isH?"H":"W")+"_"+t+"_"+tp+"_"+dKey;
         if(seenSig[dupKey])return null;seenSig[dupKey]=true;
-        return{t:t,sm:(h<3?h+24:h)*60+m,tp:tp,dRaw:dRaw,dKey:dKey,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+        const rm=parseRomancecar(it,t,tp,dRaw,dKey);
+        return{t:t,sm:(h<3?h+24:h)*60+m,tp:tp,rm:rm,dRaw:dRaw,dKey:dKey,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
       }).filter(x=>x!==null);
       if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
     });
@@ -479,6 +529,30 @@ function updateScrollMetric(sb,sw){
   }else{
     sb.className="sb";
     sb.style.removeProperty("--dx");
+  }
+}
+
+function renderRowBadgeAndDest(r,tr,lang){
+  const bgEl=r.querySelector(".bg");
+  const dsEl=r.querySelector(".ds");
+  if(tr.rm&&tr.rm.isDual){
+    if(bgEl){
+      bgEl.className="bg dual "+tr.c;
+      const h1=lang===1?tr.rm.line1En:tr.rm.line1Jp,h2=lang===1?tr.rm.line2En:tr.rm.line2Jp;
+      const html="<span>"+h1+"</span><span>"+h2+"</span>";
+      if(bgEl.innerHTML!==html)bgEl.innerHTML=html;
+    }
+    if(dsEl){
+      dsEl.className="ds dual";
+      const d1=lang===1?tr.rm.dest1En:tr.rm.dest1Jp,d2=lang===1?tr.rm.dest2En:tr.rm.dest2Jp;
+      const dhtml="<span>"+d1+"</span><span>"+d2+"</span>";
+      if(dsEl.innerHTML!==dhtml)dsEl.innerHTML=dhtml;
+    }
+  }else{
+    const bgTxt=tr.rm?nthOf(tr.rm.badgeArr,lang):nthOf(tr.lArr,lang);
+    if(bgEl){bgEl.className="bg "+tr.c;if(bgEl.textContent!==bgTxt)bgEl.textContent=bgTxt;}
+    const dsTxt=nthOf(tr.dArr,lang);
+    if(dsEl){dsEl.className="ds";if(dsEl.textContent!==dsTxt)dsEl.textContent=dsTxt;}
   }
 }
 
@@ -543,10 +617,10 @@ function draw(){
       const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");
       r.onclick=ev=>{ev.stopPropagation();showControls();speakParts(buildAnnounceParts(tr,false,i));};
       r.appendChild(el("ord",nthOf(ordList,i)));
-      r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
+      r.appendChild(el("bg "+tr.c,""));
       r.appendChild(el(ap?"dp bl":"dp",tr.t));
       const dw=el("dbox","");
-      dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
+      dw.appendChild(el("ds",""));
       if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
       const sw=el("sb-wrap",""),sb=el("sb",info.txt);
       sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
@@ -555,16 +629,16 @@ function draw(){
       tw.appendChild(el("cr",carsLabel(info.cars,lang)));
       tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
       r.appendChild(tw);b.appendChild(r);
+      renderRowBadgeAndDest(r,tr,lang);
       updateScrollMetric(sb,sw);
     });
   }else{
     const rows=b.children;
     rowInfos.forEach((info,i)=>{
       const r=rows[i];if(!r)return;
-      const tr=info.tr,ap=info.ap;
+      const tr=info.tr;
       const ordEl=r.querySelector(".ord");if(ordEl&&ordEl.textContent!==nthOf(ordList,i))ordEl.textContent=nthOf(ordList,i);
-      const bgEl=r.querySelector(".bg");if(bgEl&&bgEl.textContent!==nthOf(tr.lArr,lang))bgEl.textContent=nthOf(tr.lArr,lang);
-      const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
+      renderRowBadgeAndDest(r,tr,lang);
       const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
       const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
       if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
