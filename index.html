@@ -204,7 +204,7 @@ function setTicker(txt,isAlert){
   ft.className=isAlert?"alert":"";
   tkr.textContent=txt;
   requestAnimationFrame(function(){
-    const sec=Math.max(90,Math.round(tkr.scrollWidth/28));
+    const sec=Math.max(90,Math.round(tkr.scrollWidth/40));
     tkr.style.animation="none";
     void tkr.offsetWidth;
     tkr.style.animation="s "+sec+"s linear infinite";
