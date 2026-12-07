@@ -501,6 +501,30 @@ async function fetchAllTimetables(){
   return merged;
 }
 
+async function fetchFukutoshinTrainTypes(){
+  const q="/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:TokyoMetro.Fukutoshin";
+  let tpMap={};
+  for(const h of HOSTS){
+    for(const tk of TKS){
+      try{
+        const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
+        if(r.ok){
+          const j=await r.json();
+          if(Array.isArray(j)&&j.length){
+            j.forEach(tr=>{
+              const tp=(tr["odpt:trainType"]||"").split(".").pop();
+              const tno=String(tr["odpt:trainNumber"]||""),tid=String(tr["odpt:train"]||"");
+              if(tp){if(tno)tpMap[tno]=tp;if(tid)tpMap[tid]=tp;}
+            });
+            return tpMap;
+          }
+        }
+      }catch(e){}
+    }
+  }
+  return tpMap;
+}
+
 async function fetchNerimaTimetable(){
   const q="/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima";
   for(const h of HOSTS){
@@ -517,7 +541,7 @@ async function fetchNerimaTimetable(){
 async function load(){
   const b=document.getElementById("bd");
   try{
-    const [data,nrData]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
+    const [data,nrData,fTpMap]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable(),fetchFukutoshinTrainTypes()]);
     nrWd=new Array();nrHd=new Array();
     nrData.forEach(tb=>{
       const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
@@ -546,6 +570,11 @@ async function load(){
       const arr=(tb["odpt:stationTimetableObject"]||new Array()).map(it=>{
         const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const tno=String(it["odpt:trainNumber"]||""),tid=String(it["odpt:train"]||"");
+        if(!isY&&!isSeibuRw&&tp==="Local"){
+          const origTp=fTpMap[tid]||fTpMap[tno]||"";
+          if(origTp==="Express"||origTp==="F-Liner"||origTp==="CommuterExpress")tp=origTp;
+        }
         const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();
         if(!dKey||dKey==="KotakeMukaihara")return null;
         if(/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dKey))return null;
