@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>実務特化型 総合市況＆スポーツ速報ボード</title>
+  <title>実務特化型 総合市況＆スポーツ結果ボード</title>
   <style>
     body {
       margin: 0;
@@ -105,6 +105,17 @@
       font-weight: 400;
       flex: 1;
     }
+    .badge-result {
+      display: inline-block;
+      background-color: #2962ff;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 4px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: baseline;
+    }
     .news-time {
       font-size: 10px;
       color: #868993;
@@ -137,7 +148,7 @@
       </div>
     </div>
 
-    <!-- 中央カラム：上段(詳細チャート) / 下段(スポーツ結果・速報) -->
+    <!-- 中央カラム：上段(詳細チャート) / 下段(スポーツ結果重視) -->
     <div class="col-stack">
       <div class="panel" style="flex: 1.55;">
         <div class="panel-header">詳細チャート（日経先物 / NYダウ / 原油 / 金 切替可）</div>
@@ -145,25 +156,25 @@
       </div>
       <div class="panel" style="flex: 1;">
         <div class="panel-header">
-          <span>スポーツ試合結果・速報（野球・サッカー・相撲・ゴルフ他）</span>
-          <span style="color:#2962ff; font-size:11px;">自動更新</span>
+          <span>スポーツ試合結果・勝敗速報（結果重視抽出）</span>
+          <span style="color:#2962ff; font-size:11px;">結果優先フィルタON</span>
         </div>
         <div class="news-list" id="news-sports">読み込み中...</div>
       </div>
     </div>
 
-    <!-- 右カラム：為替・国内ニュース・海外ニュース -->
+    <!-- 右カラム：為替・国内ニュース（重複除外）・海外ニュース（統合） -->
     <div class="col-stack">
       <div class="panel" style="height: 145px; flex-shrink: 0;">
         <div class="panel-header">為替相場（主要通貨）</div>
         <div class="widget-box" id="tv-fx-mini"></div>
       </div>
       <div class="panel" style="flex: 1;">
-        <div class="panel-header">国内ニュース（テキスト一覧・最大30件）</div>
+        <div class="panel-header">国内ニュース（海外重複除外済）</div>
         <div class="news-list" id="news-domestic">読み込み中...</div>
       </div>
       <div class="panel" style="flex: 1;">
-        <div class="panel-header">海外ニュース（テキスト一覧・最大30件）</div>
+        <div class="panel-header">海外ニュース（国際統一）</div>
         <div class="news-list" id="news-world">読み込み中...</div>
       </div>
     </div>
@@ -306,48 +317,106 @@
       ]
     });
 
-    const apiBase = ["https:", "", "api.rss2json", "com"].join("/").replace("/com", ".com") + "/v1/api.json?count=30&rss_url=";
+    const apiBase = ["https:", "", "api.rss2json", "com"].join("/").replace("/com", ".com") + "/v1/api.json?count=40&rss_url=";
+    const nhkHost = ["https:", "", "news.web", "nhk"].join("/").replace("/nhk", ".nhk");
+    const domesticRss = nhkHost + "/n-data/conf/na/rss/cat0.xml";
+    const worldRss = nhkHost + "/n-data/conf/na/rss/cat6.xml";
+    const sportsRss = nhkHost + "/n-data/conf/na/rss/cat7.xml";
 
-    async function fetchTextNews(containerId, rssUrl) {
+    function formatTime(pubDateStr) {
+      const d = new Date(pubDateStr);
+      return isNaN(d) ? "" : d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderNewsItems(containerId, items, showResultBadge = false) {
       const container = document.getElementById(containerId);
+      if (!items || items.length === 0) {
+        container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">該当する記事がありません。</div>';
+        return;
+      }
+      container.innerHTML = "";
+      items.slice(0, 30).forEach(item => {
+        const a = document.createElement("a");
+        a.className = "news-item";
+        a.href = item.link;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const badge = (showResultBadge && item.isResult) ? '<span class="badge-result">結果</span>' : '';
+        a.innerHTML = `<span class="news-title">${badge}・${item.title}</span><span class="news-time">${formatTime(item.pubDate)}</span>`;
+        container.appendChild(a);
+      });
+    }
+
+    // 1. 国内・海外ニュースの同時取得＆重複記事を海外側へ統一
+    async function updateDomesticAndWorld() {
       try {
-        const res = await fetch(apiBase + encodeURIComponent(rssUrl));
+        const [resWorld, resDom] = await Promise.all([
+          fetch(apiBase + encodeURIComponent(worldRss)).then(r => r.json()),
+          fetch(apiBase + encodeURIComponent(domesticRss)).then(r => r.json())
+        ]);
+
+        const worldItems = (resWorld.status === "ok" && resWorld.items) ? resWorld.items : [];
+        const domItemsRaw = (resDom.status === "ok" && resDom.items) ? resDom.items : [];
+
+        // 海外ニュースに含まれるURLとタイトルをセット化
+        const worldLinks = new Set(worldItems.map(i => i.link));
+        const worldTitles = new Set(worldItems.map(i => i.title.trim()));
+
+        // 国内ニュースから海外ニュースと重複する記事を除外
+        const pureDomItems = domItemsRaw.filter(item => {
+          return !worldLinks.has(item.link) && !worldTitles.has(item.title.trim());
+        });
+
+        renderNewsItems("news-world", worldItems);
+        renderNewsItems("news-domestic", pureDomItems);
+      } catch (e) {
+        document.getElementById("news-domestic").innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
+        document.getElementById("news-world").innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
+      }
+    }
+
+    // 2. スポーツニュース（試合結果・スコア・勝敗重視の抽出＆優先表示）
+    async function updateSportsResults() {
+      const container = document.getElementById("news-sports");
+      try {
+        const res = await fetch(apiBase + encodeURIComponent(sportsRss));
         const data = await res.json();
         if (data.status !== "ok" || !data.items) {
           container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">データの取得に失敗しました。</div>';
           return;
         }
-        container.innerHTML = "";
-        data.items.slice(0, 30).forEach(item => {
-          const pubDate = new Date(item.pubDate);
-          const timeStr = isNaN(pubDate) ? "" : pubDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
 
-          const a = document.createElement("a");
-          a.className = "news-item";
-          a.href = item.link;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.innerHTML = `<span class="news-title">・${item.title}</span><span class="news-time">${timeStr}</span>`;
-          container.appendChild(a);
+        // 試合結果・スコア判定用の正規表現
+        const scorePattern = /[0-9０-９]+\s*[-－対]\s*[0-9０-９]+/;
+        const resultKeywords = /(勝利|敗れる|敗戦|優勝|準優勝|制す|連勝|連敗|突破|進出|敗退|決定|白星|黒星|逆転|引き分け|快勝|惜敗|完封|金メダル|銀メダル|銅メダル|日本新|世界新|達成|記録|順位|結果|成績|初V|連覇)/;
+
+        const scoredItems = data.items.map(item => {
+          const text = item.title + " " + (item.description || "");
+          const hasScore = scorePattern.test(item.title);
+          const hasKeyword = resultKeywords.test(text);
+          return {
+            ...item,
+            isResult: hasScore || hasKeyword,
+            priority: hasScore ? 2 : (hasKeyword ? 1 : 0)
+          };
         });
+
+        // 結果記事を上位に並べ替え（同優先度内は新着順を維持）
+        scoredItems.sort((a, b) => b.priority - a.priority);
+
+        renderNewsItems("news-sports", scoredItems, true);
       } catch (e) {
         container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
       }
     }
 
-    const nhkHost = ["https:", "", "news.web", "nhk"].join("/").replace("/nhk", ".nhk");
-    const domesticRss = nhkHost + "/n-data/conf/na/rss/cat0.xml"; // 国内主要
-    const worldRss = nhkHost + "/n-data/conf/na/rss/cat6.xml";    // 国際
-    const sportsRss = nhkHost + "/n-data/conf/na/rss/cat7.xml";   // スポーツ結果・速報
-
-    function updateAllNews() {
-      fetchTextNews("news-domestic", domesticRss);
-      fetchTextNews("news-world", worldRss);
-      fetchTextNews("news-sports", sportsRss);
+    function updateAll() {
+      updateDomesticAndWorld();
+      updateSportsResults();
     }
 
-    updateAllNews();
-    setInterval(updateAllNews, 10 * 60 * 1000);
+    updateAll();
+    setInterval(updateAll, 10 * 60 * 1000);
   </script>
 
 </body>
