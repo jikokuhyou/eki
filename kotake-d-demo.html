@@ -512,9 +512,22 @@ async function fetchFukutoshinTrainTypes(){
           const j=await r.json();
           if(Array.isArray(j)&&j.length){
             j.forEach(tr=>{
-              const tp=(tr["odpt:trainType"]||"").split(".").pop();
+              let tp=(tr["odpt:trainType"]||"").split(".").pop();
+              const objs=tr["odpt:trainTimetableObject"]||new Array();
+              const sts=objs.map(o=>String(o["odpt:departureStation"]||o["odpt:arrivalStation"]||"").split(".").pop());
+              const hasKt=sts.indexOf("KotakeMukaihara")!==-1;
+              const hasWk=sts.indexOf("Wakoshi")!==-1;
+              const hasMid=sts.some(s=>/^(Hikawadai|Heiwadai|ChikatetsuAkatsuka|ChikatetsuNarimasu)$/.test(s));
+              // 小竹向原→和光市を通過する列車は必ず急行（元がF-Linerなら維持、それ以外はExpress）
+              if(hasKt&&hasWk&&!hasMid&&tp!=="F-Liner")tp="Express";
               const tno=String(tr["odpt:trainNumber"]||""),tid=String(tr["odpt:train"]||"");
               if(tp){if(tno)tpMap[tno]=tp;if(tid)tpMap[tid]=tp;}
+              // 小竹向原の発車時刻＋カレンダーでも照合できるようキーを保存
+              const cal=String(tr["odpt:calendar"]||""),isH=/Holiday|Sunday|Saturday/.test(cal)?"H":"W";
+              const ktObj=objs.find(o=>String(o["odpt:departureStation"]||"").indexOf("KotakeMukaihara")!==-1);
+              if(ktObj&&ktObj["odpt:departureTime"]&&tp){
+                tpMap[isH+"_"+ktObj["odpt:departureTime"]]=tp;
+              }
             });
             return tpMap;
           }
@@ -572,7 +585,7 @@ async function load(){
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
         const tno=String(it["odpt:trainNumber"]||""),tid=String(it["odpt:train"]||"");
         if(!isY&&!isSeibuRw&&tp==="Local"){
-          const origTp=fTpMap[tid]||fTpMap[tno]||"";
+          const origTp=fTpMap[tid]||fTpMap[tno]||fTpMap[(isH?"H_":"W_")+t]||"";
           if(origTp==="Express"||origTp==="F-Liner"||origTp==="CommuterExpress")tp=origTp;
         }
         const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();
