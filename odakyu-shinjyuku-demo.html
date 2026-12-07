@@ -155,14 +155,48 @@ const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},f
 const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 
 const EXACT_RC={
-  // 平日・土休日共通（または特定時刻）の公式愛称・号数・行先マッピング
-  // 形式: "HH:MM": A("列車名1", 号数1, "行先1", "列車名2(併結時)", 号数2, "行先2")
- "11:20":A("はこね",23,"HakoneYumoto")
+  // 2026.3.14改正 小田急ロマンスカー公式ダイヤ（W_ = 平日）
+  "W_07:00":A("ふじさん",1,"Gotemba"),"W_07:10":A("さがみ",91,"Odawara"),"W_07:18":A("えのしま",1,"KataseEnoshima"),
+  "W_07:37":A("さがみ",93,"HakoneYumoto"),"W_08:11":A("はこね",41,"HakoneYumoto"),"W_08:31":A("はこね",21,"HakoneYumoto"),
+  "W_09:20":A("はこね",1,"HakoneYumoto"),"W_09:40":A("はこね",71,"Odawara"),"W_10:00":A("さがみ",51,"HakoneYumoto"),
+  "W_10:20":A("はこね",3,"HakoneYumoto"),"W_10:40":A("ふじさん",3,"Gotemba"),"W_11:00":A("はこね",5,"HakoneYumoto"),
+  "W_11:20":A("はこね",23,"HakoneYumoto"),"W_12:00":A("はこね",7,"HakoneYumoto"),"W_12:20":A("はこね",25,"HakoneYumoto"),
+  "W_13:00":A("はこね",9,"HakoneYumoto"),"W_13:20":A("はこね",27,"HakoneYumoto"),"W_14:00":A("はこね",11,"HakoneYumoto"),
+  "W_14:20":A("さがみ",53,"Odawara"),"W_14:40":A("ふじさん",5,"Gotemba"),"W_15:00":A("はこね",13,"HakoneYumoto"),
+  "W_15:20":A("さがみ",55,"Odawara"),"W_15:40":A("さがみ",57,"Odawara"),"W_16:00":A("はこね",29,"HakoneYumoto"),
+  "W_16:20":A("えのしま",3,"KataseEnoshima"),"W_16:40":A("さがみ",59,"Odawara"),"W_17:00":A("ホームウェイ",1,"HakoneYumoto"),
+  "W_17:20":A("ホームウェイ",81,"KataseEnoshima"),"W_17:40":A("ホームウェイ",3,"Odawara"),"W_18:00":A("ホームウェイ",5,"HakoneYumoto"),
+  "W_18:20":A("ホームウェイ",83,"KataseEnoshima"),"W_18:40":A("ホームウェイ",7,"Odawara"),"W_19:00":A("ホームウェイ",9,"HakoneYumoto"),
+  "W_19:20":A("ホームウェイ",85,"KataseEnoshima"),"W_19:40":A("ホームウェイ",11,"Odawara"),"W_20:00":A("ホームウェイ",13,"HakoneYumoto"),
+  "W_20:20":A("ホームウェイ",87,"KataseEnoshima"),"W_20:40":A("ホームウェイ",15,"Odawara"),"W_21:00":A("ホームウェイ",17,"HakoneYumoto"),
+  "W_21:20":A("ホームウェイ",89,"KataseEnoshima"),"W_21:40":A("ホームウェイ",19,"HakoneYumoto"),"W_22:00":A("ホームウェイ",21,"Odawara"),
+  "W_22:20":A("ホームウェイ",31,"Odawara"),"W_22:40":A("ホームウェイ",33,"Odawara"),"W_23:05":A("ホームウェイ",35,"Odawara"),
+
+  // 2026.3.14改正 小田急ロマンスカー公式ダイヤ（H_ = 土休日・併結2段対応）
+  "H_07:00":A("はこね",1,"HakoneYumoto"),"H_07:20":A("はこね",31,"HakoneYumoto","えのしま",31,"KataseEnoshima"),
+  "H_08:00":A("はこね",3,"HakoneYumoto"),"H_08:20":A("はこね",33,"HakoneYumoto","えのしま",33,"KataseEnoshima"),
+  "H_09:00":A("スーパーはこね",5,"HakoneYumoto"),"H_09:20":A("はこね",7,"HakoneYumoto"),"H_09:40":A("さがみ",11,"Odawara"),
+  "H_10:00":A("スーパーはこね",9,"HakoneYumoto"),"H_10:20":A("はこね",35,"HakoneYumoto","えのしま",35,"KataseEnoshima"),
+  "H_10:25":A("はこね",11,"HakoneYumoto"),"H_10:40":A("ふじさん",3,"Gotemba"),"H_11:00":A("はこね",13,"HakoneYumoto"),
+  "H_11:20":A("はこね",15,"HakoneYumoto"),"H_12:00":A("はこね",17,"HakoneYumoto"),
+  "H_12:20":A("はこね",37,"HakoneYumoto","えのしま",37,"KataseEnoshima"),"H_12:40":A("さがみ",61,"Odawara"),
+  "H_13:00":A("はこね",19,"HakoneYumoto"),"H_13:20":A("はこね",21,"HakoneYumoto"),"H_14:00":A("はこね",23,"HakoneYumoto"),
+  "H_14:20":A("はこね",39,"HakoneYumoto","えのしま",39,"KataseEnoshima"),"H_14:40":A("ふじさん",5,"Gotemba"),
+  "H_15:00":A("はこね",25,"HakoneYumoto"),"H_15:20":A("はこね",41,"HakoneYumoto","えのしま",41,"KataseEnoshima"),
+  "H_15:40":A("はこね",27,"HakoneYumoto"),"H_16:00":A("さがみ",51,"HakoneYumoto"),"H_16:20":A("はこね",29,"HakoneYumoto"),
+  "H_16:40":A("さがみ",53,"HakoneYumoto"),"H_17:00":A("ホームウェイ",1,"HakoneYumoto"),"H_17:20":A("ホームウェイ",81,"KataseEnoshima"),
+  "H_17:40":A("ホームウェイ",3,"HakoneYumoto"),"H_18:00":A("ホームウェイ",5,"HakoneYumoto"),"H_18:20":A("ホームウェイ",83,"KataseEnoshima"),
+  "H_18:40":A("ホームウェイ",7,"HakoneYumoto"),"H_19:00":A("ホームウェイ",9,"HakoneYumoto"),"H_19:20":A("ホームウェイ",85,"KataseEnoshima"),
+  "H_19:40":A("ホームウェイ",11,"HakoneYumoto"),"H_20:00":A("ホームウェイ",13,"HakoneYumoto"),"H_20:20":A("ホームウェイ",87,"KataseEnoshima"),
+  "H_20:40":A("ホームウェイ",15,"Odawara"),"H_21:00":A("ホームウェイ",17,"HakoneYumoto"),"H_21:20":A("ホームウェイ",89,"KataseEnoshima"),
+  "H_21:40":A("ホームウェイ",19,"Odawara"),"H_22:00":A("ホームウェイ",21,"Odawara"),"H_22:30":A("ホームウェイ",31,"Odawara"),
+  "H_23:07":A("ホームウェイ",35,"Odawara")
 };
 
-function getRc(it,sm,k,r,ttRec,tStr){
-  if(tStr&&EXACT_RC[tStr]){
-    const m=EXACT_RC[tStr];
+function getRc(it,sm,k,r,ttRec,tStr,isH){
+  const mKey=tStr?((isH?"H_":"W_")+tStr):"";
+  const m=(mKey&&EXACT_RC[mKey])||(tStr&&EXACT_RC[tStr])||null;
+  if(m){
     const build=(nk,gn,dk)=>{
       const fj=nk+gn+"号",ra=RC[nk];
       const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+gn+"号",at(ra,1)+" No."+gn,at(ra,2)+gn+"號",at(ra,3)+gn+"号",at(ra,4)+gn+"호"):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
@@ -171,7 +205,7 @@ function getRc(it,sm,k,r,ttRec,tStr){
     };
     const r1=build(at(m,0),String(at(m,1)),at(m,2));
     const r2=m.length>=6?build(at(m,3),String(at(m,4)),at(m,5)):null;
-    return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
+    return{nick:r1.nick,sp:r1.sp,la:r1.la,dKey:r1.dKey,dArr:r1.dArr,subRc:r2};
   }
   const o=(ttRec&&ttRec.name)||it["odpt:trainName"]||it["dc:title"];
   const tn=String((ttRec&&ttRec.no)||it["odpt:trainNumber"]||"");
@@ -217,7 +251,7 @@ function getRc(it,sm,k,r,ttRec,tStr){
   };
   const r1=parseOne(s1,k,r);
   const r2=(s2||(/えのしま/.test(s1)&&/はこね/.test(s1)))?parseOne(s2||"えのしま","KataseEnoshima","Enoshima"):null;
-  return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
+  return{nick:r1.nick,sp:r1.sp,la:r1.la,dKey:k,dArr:ST[k]?ST[k].slice(0,5):A(k,k,k,k,k),subRc:r2};
 }
 
 let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={};
