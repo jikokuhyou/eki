@@ -150,7 +150,6 @@ const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.
 let wd=new Array(),hd=new Array(),nrWd=new Array(),nrHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
 let jaVoicesList=new Array(),selectedVoiceIdx=4,lockedLang=0,hideTimer=null,activeDelays={};
 let testOffsetMin=0,testWe=null,testDelayOn=false;
-
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
@@ -231,7 +230,6 @@ function markLastTrains(list){
     else{tr.lastTxt=null;tr.lastSp="";}
   });
 }
-
 const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
 function setTicker(txt,isAlert){
   if(txt===lastTickerTxt)return;
@@ -390,16 +388,7 @@ function getDisplayAndSpeech(tr,lang,isWe){
       return new Array(lastStr+nthOf(dArr,lang)+connDisp,lastSp+"せいぶゆうらくちょうせん、いけぶくろせん直通、各駅停車です。",connSp);
     }
   }
-  if(tr.dKey==="Wakoshi"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 各駅停車（氷川台・平和台・地下鉄赤塚・地下鉄成増）","Track 3 ｜ Local to Wakoshi (Hikawadai, Heiwadai, Akatsuka & Narimasu)","3號月台發 ｜ 地鐵線內 各站停車（往 和光市方向）","3号站台发 ｜ 地铁线内 各站停车（往 和光市方向）","3번선 발 ｜ 지하철선 내 각역정차 (와코시 방면)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"終点わこうしまで各駅に停まります。","");
-  }
-    const tobuSubTp=tr.tp==="F-Liner"
-    ?new Array("快速急行","Rapid Express","快速急行","快速急行","쾌속급행","かいそくきゅうこう")
-    :(tr.tp==="Express"||tr.tp==="CommuterExpress"
-      ?new Array("急行","Express","急行","急行","급행","きゅうこう")
-      :new Array("普通（各駅停車）","Local","普通（各站停車）","普通（各站停车）","보통(각역정차)","ふつう"));
-    const dstJp=nthOf(tr.dArr,0).replace(/\s+/g,""),dstEn=nthOf(tr.dArr,1),dstTw=nthOf(tr.dArr,2),dstCn=nthOf(tr.dArr,3),dstKr=nthOf(tr.dArr,4),dstYm=YOMI[dstJp]||dstJp;
+  const dstJp=nthOf(tr.dArr,0).replace(/\s+/g,""),dstEn=nthOf(tr.dArr,1),dstTw=nthOf(tr.dArr,2),dstCn=nthOf(tr.dArr,3),dstKr=nthOf(tr.dArr,4),dstYm=YOMI[dstJp]||dstJp;
 
   if(tr.dKey==="Wakoshi"){
     const fComNote=tr.tp==="CommuterExpress"
@@ -652,7 +641,7 @@ function draw(){
       tw.appendChild(el("cr",carsLabel(info.cars,lang)));
       tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
       r.appendChild(tw);b.appendChild(r);
-　　　updateScrollMetric(sb,sw,tr.tp);
+      updateScrollMetric(sb,sw,tr.tp);
     });
   }else{
     const rows=b.children;
@@ -665,7 +654,7 @@ function draw(){
       const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
       const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
       const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
-　　　if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw,tr.tp);}
+      if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw,tr.tp);}
       const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
       const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
       const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
