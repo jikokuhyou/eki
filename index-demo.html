@@ -198,11 +198,13 @@ function markLastTrains(list){
 }
 
 const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
-function setTicker(txt,isAlert){
-  if(txt===lastTickerTxt)return;
-  lastTickerTxt=txt;
-  document.getElementById("ft").className=isAlert?"alert":"";
-  document.getElementById("tkr").textContent=txt;
+function setTicker(t,al){
+  if(t===lastTicker)return;
+  lastTicker=t;
+  document.getElementById("ft").className=al?"alert":"";
+  const tkr=document.getElementById("tkr");
+  tkr.textContent=t;
+  tkr.style.animationDuration=Math.max(19,Math.round(t.length*0.25))+"s";
 }
 setTicker(DEFAULT_TICKER,false);
 
