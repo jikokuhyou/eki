@@ -172,7 +172,8 @@ const EXACT_LAVIEW={
 };
 
 function getLaview(it,k,tStr,isH){
-  const mKey=tStr?((isH?"H_":"W_")+tStr):"";
+  const hm=String(tStr||"00:00").split(":").map(Number),hh=at(hm,0),mm=at(hm,1),normT=p(hh)+":"+p(mm);
+  const mKey=(isH?"H_":"W_")+normT;
   const m=(mKey&&EXACT_LAVIEW[mKey])||null;
   if(m){
     const nk=at(m,0),gn=String(at(m,1)),dk=at(m,2),fj=nk+gn+"号",ra=RC[nk];
@@ -184,10 +185,15 @@ function getLaview(it,k,tStr,isH){
   let s=!o?"":(typeof o==="string"?o:(Array.isArray(o)&&o.length?(at(o,0).ja||at(o,0).en||String(at(o,0))):(o.ja||o.en||"")));
   let nm=String(s).match(/([0-9０-９]+)\s*号?$/),gn=nm?at(nm,1).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)):"";
   let nk=/ドーム|Dome/i.test(s)||k==="SeibuKyujoMae"?"ドーム":(k==="Hanno"?"むさし":"ちちぶ");
-  const fj=nk+(gn?(gn+"号"):"号"),ra=RC[nk];
-  const la=ra?A("特急 "+nk+(gn?gn+"号":""),at(ra,1)+(gn?" No."+gn:""),at(ra,2)+(gn?gn+"號":"號"),at(ra,3)+(gn?gn+"号":"号"),at(ra,4)+(gn?gn+"호":"호")):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
+  if(!gn){
+    if(nk==="むさし")gn=String(hh<10?61:(63+(hh-16)*2+(mm>=30?1:0)));
+    else if(nk==="ちちぶ")gn=String(Math.max(1,(hh-6)*2+1));
+    else gn="91";
+  }
+  const fj=nk+gn+"号",ra=RC[nk];
+  const la=ra?A("特急 "+nk+gn+"号",at(ra,1)+" No."+gn,at(ra,2)+gn+"號",at(ra,3)+gn+"号",at(ra,4)+gn+"호"):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
   const nkSp=nk==="ちちぶ"?"チチブ":(nk==="むさし"?"ムサシ":"ドーム");
-  return{nick:fj,sp:gn?(nkSp+gn+"ごう"):(nkSp+"ごう"),la,dKey:k,dArr:ST[k]?ST[k].slice(0,5):A(k,k,k,k,k)};
+  return{nick:fj,sp:nkSp+gn+"ごう",la,dKey:k,dArr:ST[k]?ST[k].slice(0,5):A(k,k,k,k,k)};
 }
 
 function lvSched(tr){
