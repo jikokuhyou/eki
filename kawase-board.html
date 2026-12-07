@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マイ市況ボード</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131722;
+      color: #d1d4dc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* 上部ティッカーエリア */
+    .ticker-container {
+      width: 100%;
+      height: 46px;
+      border-bottom: 1px solid #2a2e39;
+    }
+    /* メインコンテンツエリア */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 12px;
+      padding: 12px;
+      flex: 1;
+      height: calc(100vh - 46px);
+      box-sizing: border-box;
+    }
+    .panel {
+      background-color: #1e222d;
+      border-radius: 6px;
+      border: 1px solid #2a2e39;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* スマホ・狭い画面対応 */
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .main-grid { grid-template-columns: 1fr; height: auto; }
+      .panel { height: 500px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 上部ティッカーテープ（電光掲示板） -->
+  <div class="ticker-container">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://tradingview.com" async>
+      {
+        "symbols": [
+          { "proName": "FX_IDC:USDJPY", "title": "ドル/円" },
+          { "proName": "INDEX:NKY", "title": "日経225" },
+          { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
+          { "proName": "FOREXCOM:NSXUSD", "title": "US 100" },
+          { "proName": "TVC:US10Y", "title": "米10年債利回り" },
+          { "proName": "BITSTAMP:BTCUSD", "title": "ビットコイン" },
+          { "proName": "TVC:GOLD", "title": "金 (GOLD)" }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "displayMode": "adaptive",
+        "colorTheme": "dark",
+        "locale": "ja"
+      }
+      </script>
+    </div>
+  </div>
+
+  <!-- 2. メイン画面（左：市況一覧 / 右：メインチャート） -->
+  <div class="main-grid">
+    
+    <!-- 左パネル：マーケット概要 -->
+    <div class="panel">
+      <div class="tradingview-widget-container" style="height:100%;width:100%">
+        <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+        <script type="text/javascript" src="https://tradingview.com" async>
+        {
+          "colorTheme": "dark",
+          "dateRange": "1D",
+          "showChart": true,
+          "locale": "ja",
+          "width": "100%",
+          "height": "100%",
+          "largeChartUrl": "",
+          "isTransparent": true,
+          "showSymbolLogo": true,
+          "showFloatingTooltip": false,
+          "tabs": [
+            {
+              "title": "指数・先物",
+              "symbols": [
+                { "s": "INDEX:NKY", "d": "日経平均" },
+                { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+                { "s": "FOREXCOM:NSXUSD", "d": "NASDAQ 100" },
+                { "s": "TVC:US10Y", "d": "米国10年債" }
+              ]
+            },
+            {
+              "title": "為替・仮想通貨",
+              "symbols": [
+                { "s": "FX_IDC:USDJPY", "d": "ドル/円" },
+                { "s": "FX_IDC:EURJPY", "d": "ユーロ/円" },
+                { "s": "BITSTAMP:BTCUSD", "d": "ビットコイン" },
+                { "s": "TVC:GOLD", "d": "金スポット" }
+              ]
+            }
+          ]
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- 右パネル：詳細チャート（初期表示：ドル/円） -->
+    <div class="panel">
+      <div class="tradingview-widget-container" style="height:100%;width:100%">
+        <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+        <script type="text/javascript" src="https://tradingview.com" async>
+        {
+          "autosize": true,
+          "symbol": "FX_IDC:USDJPY",
+          "interval": "15",
+          "timezone": "Asia/Tokyo",
+          "theme": "dark",
+          "style": "1",
+          "locale": "ja",
+          "enable_publishing": false,
+          "allow_symbol_change": true,
+          "calendar": false,
+          "support_host": "https://tradingview.com"
+        }
+        </script>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
