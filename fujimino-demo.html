@@ -167,7 +167,19 @@ function markLastTrains(list){
   });
 }
 const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細案内（東高円寺到着時刻・和光市乗換案内）を音声でお知らせします。画面をタップすると上部の操作ボタンが6秒間表示されます。";
-function setTicker(txt,isAlert){if(txt===lastTickerTxt)return;lastTickerTxt=txt;document.getElementById("ft").className=isAlert?"alert":"";document.getElementById("tkr").textContent=txt;}
+function setTicker(txt,isAlert){
+  if(txt===lastTickerTxt)return;
+  lastTickerTxt=txt;
+  const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");
+  ft.className=isAlert?"alert":"";
+  tkr.textContent=txt;
+  requestAnimationFrame(function(){
+    const sec=Math.max(30,Math.round(tkr.scrollWidth/85));
+    tkr.style.animation="none";
+    void tkr.offsetWidth;
+    tkr.style.animation="s "+sec+"s linear infinite";
+  });
+}
 setTicker(DEFAULT_TICKER,false);
 function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&m[1]){const clean=m[1].replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
 function checkTrainInfo(){
