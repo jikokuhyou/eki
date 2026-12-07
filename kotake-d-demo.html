@@ -57,6 +57,16 @@ footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
+<header id="hd">
+  <div class="st">
+    <div class="bd by">Y06</div><div class="bd bf">F06</div>
+    <div>
+      <div><span class="nm" id="stnm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
+      <div class="dr" id="stdr">▼ 3・4番線（和光市・森林公園・小手指・飯能方面）</div>
+    </div>
+  </div>
+  <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
+</header>
 <div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
   <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
@@ -69,18 +79,6 @@ footer.alert .tc{color:#fff}
   <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
   <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
   <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
-</div>
-  <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
-  display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
-  <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
-  <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(Fライナー・S-TRAIN)</button>
-  <button onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日18:15(夕方ラッシュ)</button>
-  <button onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:50(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
 </div>
 <main id="bd"><div class="ms">小竹向原駅（3・4番線 下り）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
@@ -342,7 +340,6 @@ function findNerimaConn(tr,isWe){
   }
   return best;
 }
-
 function getDisplayAndSpeech(tr,lang,isWe){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
@@ -402,16 +399,8 @@ function getDisplayAndSpeech(tr,lang,isWe){
     const nextLocal=list.find(x=>x.sm>tr.sm&&!x.isSeibu&&x.tp==="Local");
     let nlDisp="",nlSp="";
     if(nextLocal){
-      const nlRtJp=nthOf(nextLocal.rtArr,0);
-      const nlRtEn=nthOf(nextLocal.rtArr,1);
-      const nlRtTw=nthOf(nextLocal.rtArr,2);
-      const nlRtCn=nthOf(nextLocal.rtArr,3);
-      const nlRtKr=nthOf(nextLocal.rtArr,4);
-      const nlDsJp=nthOf(nextLocal.dArr,0).replace(/\s+/g,"");
-      const nlDsEn=nthOf(nextLocal.dArr,1);
-      const nlDsTw=nthOf(nextLocal.dArr,2);
-      const nlDsCn=nthOf(nextLocal.dArr,3);
-      const nlDsKr=nthOf(nextLocal.dArr,4);
+      const nlRtJp=nthOf(nextLocal.rtArr,0),nlRtEn=nthOf(nextLocal.rtArr,1),nlRtTw=nthOf(nextLocal.rtArr,2),nlRtCn=nthOf(nextLocal.rtArr,3),nlRtKr=nthOf(nextLocal.rtArr,4);
+      const nlDsJp=nthOf(nextLocal.dArr,0).replace(/\s+/g,""),nlDsEn=nthOf(nextLocal.dArr,1),nlDsTw=nthOf(nextLocal.dArr,2),nlDsCn=nthOf(nextLocal.dArr,3),nlDsKr=nthOf(nextLocal.dArr,4);
       const nlDsYomi=YOMI[nlDsJp]||nlDsJp;
       nlDisp=nthOf(new Array(
         " ｜ 各駅ご利用のお客様は次発の"+nlRtJp+" "+nlDsJp+"行きをご利用ください",
@@ -432,7 +421,13 @@ function getDisplayAndSpeech(tr,lang,isWe){
     const spMsg="地下鉄線内は急行、わこうしから東武東上線に直通いたします。次の停車駅は、わこうしに停まります。ひかわだい、へいわだい、ちかてつあかつか、ちかてつなりますには、とまりません。"+nlSp;
     return new Array(lastStr+nthOf(dArr,lang),lastSp+spMsg,"");
   }
-
+  if(tr.tp==="CommuterExpress"){
+    const dArr=new Array("3番線発 ｜ 地下鉄線内 通勤急行（和光市・川越・森林公園方面）","Track 3 ｜ Commuter Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 通勤急行（直通東武東上線）","3号站台发 ｜ 地铁线内 通勤急行（直通东武东上线）","3번선 발 ｜ 지하철선 내 통근급행 (도부 도조선 직통)");
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。","");
+  }
+  const dArr=new Array("3番線発 ｜ 和光市・東武東上線直通 各駅停車","Track 3 ｜ Local thru to Tobu Tojo Line (For Wakoshi & Shinrinkoen)","3號月台發 ｜ 直通和光市・東武東上線 各站停車","3号站台发 ｜ 直通和光市・东武东上线 各站停车","3번선 발 ｜ 와코시·도부 도조선 직통 각역정차");
+  return new Array(lastStr+nthOf(dArr,lang),lastSp+"わこうしから東武東上線に直通いたします。","");
+}
 function buildAnnounceParts(tr,isApproaching,rowIdx,isWe){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
   const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
@@ -641,7 +636,7 @@ document.getElementById("hd").addEventListener("click",()=>{
   showControls();const root=document.documentElement;
   if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0,(w===0||w===6)));}
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0,curWe));}
   else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
