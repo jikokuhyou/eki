@@ -398,16 +398,40 @@ function getDisplayAndSpeech(tr,lang,isWe){
     return new Array(lastStr+nthOf(dArr,lang),lastSp+"終点わこうしまで各駅に停まります。","");
   }
   if(tr.tp==="Express"||tr.tp==="F-Liner"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 急行（和光市・川越・森林公園方面）","Track 3 ｜ Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 急行（直通東武東上線 森林公園方向）","3号站台发 ｜ 地铁线内 急行（直通东武东上线 森林公园方向）","3번선 발 ｜ 지하철선 내 급행 (도부 도조선 직통)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は急行、わこうしから東武東上線に直通いたします。","");
+    const list=isWe?hd:wd;
+    const nextLocal=list.find(x=>x.sm>tr.sm&&!x.isSeibu&&x.tp==="Local");
+    let nlDisp="",nlSp="";
+    if(nextLocal){
+      const nlRtJp=nthOf(nextLocal.rtArr,0);
+      const nlRtEn=nthOf(nextLocal.rtArr,1);
+      const nlRtTw=nthOf(nextLocal.rtArr,2);
+      const nlRtCn=nthOf(nextLocal.rtArr,3);
+      const nlRtKr=nthOf(nextLocal.rtArr,4);
+      const nlDsJp=nthOf(nextLocal.dArr,0).replace(/\s+/g,"");
+      const nlDsEn=nthOf(nextLocal.dArr,1);
+      const nlDsTw=nthOf(nextLocal.dArr,2);
+      const nlDsCn=nthOf(nextLocal.dArr,3);
+      const nlDsKr=nthOf(nextLocal.dArr,4);
+      const nlDsYomi=YOMI[nlDsJp]||nlDsJp;
+      nlDisp=nthOf(new Array(
+        " ｜ 各駅ご利用のお客様は次発の"+nlRtJp+" "+nlDsJp+"行きをご利用ください",
+        " | For local stations, take the next "+nlRtEn+" train for "+nlDsEn,
+        " ｜ 往各站請搭乘下班"+nlRtTw+" 往"+nlDsTw+"列車",
+        " ｜ 往各站请搭乘下班"+nlRtCn+" 往"+nlDsCn+"列车",
+        " | 각역 이용 승객은 다음 "+nlRtKr+" "+nlDsKr+"행 열차를 이용하십시오"
+      ),lang);
+      nlSp="各駅をご利用のお客様は、つぎにまいります、"+nlRtJp+"、"+nlDsYomi+"行きをご利用ください。";
+    }
+    const dArr=new Array(
+      "3番線発 ｜ 次の停車駅は和光市（氷川台・平和台・地下鉄赤塚・地下鉄成増には停まりません）"+nlDisp,
+      "Track 3 ｜ Next stop: Wakoshi (Does NOT stop at Hikawadai, Heiwadai, Chikatetsu-akatsuka or Chikatetsu-narimasu)"+nlDisp,
+      "3號月台發 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地下鐵赤塚・地下鐵成增）"+nlDisp,
+      "3号站台发 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地铁赤塚・地铁成增）"+nlDisp,
+      "3번선 발 ｜ 다음 정차역은 와코시 (히카와다이·헤이와다이·지카테쓰아카쓰카·지카테쓰나리마스 미정차)"+nlDisp
+    );
+    const spMsg="地下鉄線内は急行、わこうしから東武東上線に直通いたします。次の停車駅は、わこうしに停まります。ひかわだい、へいわだい、ちかてつあかつか、ちかてつなりますには、とまりません。"+nlSp;
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+spMsg,"");
   }
-  if(tr.tp==="CommuterExpress"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 通勤急行（和光市・川越・森林公園方面）","Track 3 ｜ Commuter Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 通勤急行（直通東武東上線）","3号站台发 ｜ 地铁线内 通勤急行（直通东武东上线）","3번선 발 ｜ 지하철선 내 통근급행 (도부 도조선 직통)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。","");
-  }
-  const dArr=new Array("3番線発 ｜ 和光市・東武東上線直通 各駅停車","Track 3 ｜ Local thru to Tobu Tojo Line (For Wakoshi & Shinrinkoen)","3號月台發 ｜ 直通和光市・東武東上線 各站停車","3号站台发 ｜ 直通和光市・东武东上线 各站停车","3번선 발 ｜ 와코시·도부 도조선 직통 각역정차");
-  return new Array(lastStr+nthOf(dArr,lang),lastSp+"わこうしから東武東上線に直通いたします。","");
-}
 
 function buildAnnounceParts(tr,isApproaching,rowIdx,isWe){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
