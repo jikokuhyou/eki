@@ -217,14 +217,28 @@ function speak(pts){
     const C=window.AudioContext||window.webkitAudioContext;
     if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();A(587.33,739.99,880).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.24,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.78);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.82);});}
     if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
-    const v=jaV.length?at(jaV,vIdx):null;window.speechSynthesis.cancel();
+    const v=jaV.length?at(jaV,vIdx):null;
+    const allV=window.speechSynthesis.getVoices()||A();
+    const enV=allV.find(x=>/en-US|en-GB/i.test(x.lang||"")&&/Google|Samantha|Jenny|Aria|Victoria|Karen|Daniel|female/i.test(x.name+x.voiceURI))||allV.find(x=>/^en/i.test(x.lang||""))||null;
+    window.speechSynthesis.cancel();
     let chunks=A();
-    pts.forEach(t=>{if(t)String(t).split("。").forEach(s=>{if(s.trim())chunks.push(s.trim()+"。");});});
+    pts.forEach(t=>{
+      if(!t)return;
+      const s=String(t);
+      if(s.startsWith("EN:")){chunks.push(s);}
+      else{s.split("。").forEach(sub=>{if(sub.trim())chunks.push(sub.trim()+"。");});}
+    });
     chunks.forEach((t,i)=>{
-      const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/^特急/g,"、とっきゅう");
-      const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);
-      u.lang="ja-JP";if(v)u.voice=v;u.rate=1.01;u.pitch=1.25;
-      window.speechSynthesis.speak(u);
+      if(t.startsWith("EN:")){
+        const u=new SpeechSynthesisUtterance(t.slice(3));
+        u.lang="en-US";if(enV)u.voice=enV;u.rate=0.98;u.pitch=1.05;
+        window.speechSynthesis.speak(u);
+      }else{
+        const fx=t.replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/^特急/g,"、とっきゅう");
+        const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);
+        u.lang="ja-JP";if(v)u.voice=v;u.rate=1.01;u.pitch=1.25;
+        window.speechSynthesis.speak(u);
+      }
     });
   }catch(e){}
 }
@@ -256,10 +270,34 @@ function getInfo(tr){
   if(tr.dKey==="Toshimaen")return A(lS+"各駅停車（椎名町・東長崎・江古田・桜台・練馬・豊島園）",lP+"終点、としまえんまで各駅に停まります。");
   return A(lS+"各駅停車（椎名町・東長崎・江古田・桜台・練馬・中村橋方面）",lP+"終点、"+destYomi+"まで各駅に停まります。");
 }
+function buildEnAnn(tr,ap){
+  const destEn=at(tr.dArr,1)||tr.dKey;
+  const tpEnMap={
+    Local:"Local train",SemiExpress:"Semi-Express train",CommuterSemiExpress:"Commuter Semi-Express train",
+    Rapid:"Rapid train",Express:"Express train",CommuterExpress:"Commuter Express train",
+    RapidExpress:"Rapid Express train","S-TRAIN":"S-TRAIN"
+  };
+  let trainEn=tpEnMap[tr.tp]||"train";
+  let extraEn="";
+  if(tr.tp==="LimitedExpress"){
+    const goM=String(tr.nick||"").match(/([0-9]+)/),goNo=goM?(" number "+at(goM,1)):"";
+    const nmEn=tr.nick.indexOf("むさし")!==-1?"Musashi":(tr.nick.indexOf("ドーム")!==-1?"Dome":"Chichibu");
+    trainEn="Limited Express Laview, "+nmEn+goNo;
+    extraEn=" All seats are reserved. A limited express ticket is required.";
+  }else if(tr.tp==="S-TRAIN"){
+    extraEn=" All seats are reserved. A reserved seat ticket is required.";
+  }
+  if(ap){
+    return"EN:Attention please. The "+trainEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+extraEn;
+  }
+  return"EN:The "+trainEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+extraEn;
+}
+
 function ann(tr,ap,i){
   const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"チチブごう")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Seibu.Ikebukuro"]?("ただいま、せいぶいけぶくろせん内で"+delays["Seibu.Ikebukuro"]+"の為、ダイヤが乱れております。"):"";
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
-  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS);
+  const enMsg=buildEnAnn(tr,ap);
+  return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS,enMsg);
 }
 
 async function load(){
