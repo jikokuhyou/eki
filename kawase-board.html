@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マイ市況ボード Pro（4本値・出来高・NYダウ・ニュース）</title>
+  <title>総合市況＆ライブ情報ボード</title>
   <style>
     body {
       margin: 0;
       padding: 0;
       background-color: #131722;
       color: #d1d4dc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Meiryo", sans-serif;
       display: flex;
       flex-direction: column;
       height: 100vh;
@@ -18,25 +18,25 @@
     }
     .ticker-container {
       width: 100%;
-      height: 46px;
+      height: 44px;
       border-bottom: 1px solid #2a2e39;
+      flex-shrink: 0;
     }
-    /* 3カラム構成（左：4本値テーブルを広めに確保 / 中央：チャート / 右：ランキング＆ニュース） */
     .main-grid {
       display: grid;
-      grid-template-columns: 520px 1fr 340px;
-      gap: 10px;
-      padding: 10px;
+      grid-template-columns: 480px 1fr 370px;
+      gap: 8px;
+      padding: 8px;
       flex: 1;
-      height: calc(100vh - 46px);
+      height: calc(100vh - 44px);
       box-sizing: border-box;
     }
-    .right-column {
+    .col-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       height: 100%;
-      overflow: hidden;
+      min-height: 0;
     }
     .panel {
       background-color: #1e222d;
@@ -45,72 +45,151 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-    }
-    .panel-half {
-      flex: 1;
       min-height: 0;
     }
     .panel-header {
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: bold;
       background-color: #262b38;
       border-bottom: 1px solid #2a2e39;
       color: #e0e3eb;
       flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .widget-box {
       flex: 1;
       width: 100%;
       height: 100%;
       min-height: 0;
+      position: relative;
+    }
+    .news-list {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    .news-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .news-list::-webkit-scrollbar-thumb {
+      background: #363a45;
+      border-radius: 3px;
+    }
+    .news-item {
+      display: flex;
+      gap: 8px;
+      background-color: #171b26;
+      border: 1px solid #2a2e39;
+      border-radius: 4px;
+      padding: 6px;
+      text-decoration: none;
+      color: #d1d4dc;
+      transition: background-color 0.15s;
+    }
+    .news-item:hover {
+      background-color: #262b38;
+    }
+    .news-thumb {
+      width: 76px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 3px;
+      background-color: #2a2e39;
+      flex-shrink: 0;
+    }
+    .news-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      flex: 1;
+    }
+    .news-title {
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 500;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .news-meta {
+      font-size: 10px;
+      color: #868993;
+      margin-top: 3px;
+    }
+    .live-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
     }
     @media (max-width: 1200px) {
       body { height: auto; overflow: auto; }
       .main-grid { grid-template-columns: 1fr; height: auto; }
-      .right-column { height: auto; }
-      .panel { height: 500px; }
+      .col-stack { height: auto; }
+      .panel { height: 420px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. 上部ティッカーテープ -->
   <div class="ticker-container" id="tv-ticker"></div>
 
-  <!-- 2. メイン画面 -->
   <div class="main-grid">
     
-    <!-- 左パネル：旧指定銘柄・NYダウ・先物（4本値・出来高表示） -->
-    <div class="panel">
-      <div class="panel-header">旧指定銘柄・主要指数（前日比・始値・高値・安値・終値・出来高）</div>
-      <div class="widget-box" id="tv-quotes"></div>
-    </div>
-
-    <!-- 中央パネル：詳細チャート（初期表示：日経225先物） -->
-    <div class="panel">
-      <div class="panel-header">詳細チャート（左上の銘柄名からNYダウ等に切替可）</div>
-      <div class="widget-box" id="tv-chart"></div>
-    </div>
-
-    <!-- 右カラム：上下2分割（上：騰落率ランキング / 下：市況ニュース） -->
-    <div class="right-column">
-      <div class="panel panel-half">
+    <div class="col-stack">
+      <div class="panel" style="flex: 1.35;">
+        <div class="panel-header">旧指定銘柄・先物・原油・金（4本値・出来高）</div>
+        <div class="widget-box" id="tv-quotes"></div>
+      </div>
+      <div class="panel" style="flex: 1;">
         <div class="panel-header">日本株 上昇率・下落率上位</div>
         <div class="widget-box" id="tv-movers"></div>
       </div>
-      <div class="panel panel-half">
-        <div class="panel-header">最新 市況ニュース</div>
-        <div class="widget-box" id="tv-news"></div>
+    </div>
+
+    <div class="col-stack">
+      <div class="panel" style="flex: 1.35;">
+        <div class="panel-header">詳細チャート（日経先物 / NYダウ / 原油 / 金 切替可）</div>
+        <div class="widget-box" id="tv-chart"></div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">
+          <span>渋谷スクランブル交差点 ライブ映像（ANN/テレ朝）</span>
+          <span style="color:#f23645; font-size:11px;">● LIVE</span>
+        </div>
+        <div class="widget-box" id="live-cam-box"></div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="panel" style="height: 145px; flex-shrink: 0;">
+        <div class="panel-header">為替相場（主要通貨）</div>
+        <div class="widget-box" id="tv-fx-mini"></div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">国内ニュース（写真付き・自動更新）</div>
+        <div class="news-list" id="news-domestic">読み込み中...</div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">海外ニュース（写真付き・自動更新）</div>
+        <div class="news-list" id="news-world">読み込み中...</div>
       </div>
     </div>
 
   </div>
-
   <script>
-    const baseUrl = ["https:", "", "s3.tradingview", "com"].join("/").replace("/com", ".com") + "/external-embedding/";
+    const tvBase = ["https:", "", "s3.tradingview", "com"].join("/").replace("/com", ".com") + "/external-embedding/";
 
-    function loadWidget(containerId, scriptName, config) {
+    function loadTVWidget(containerId, scriptName, config) {
       const container = document.getElementById(containerId);
       const wrapper = document.createElement("div");
       wrapper.className = "tradingview-widget-container";
@@ -124,7 +203,7 @@
 
       const script = document.createElement("script");
       script.type = "text/javascript";
-      script.src = baseUrl + scriptName;
+      script.src = tvBase + scriptName;
       script.async = true;
       script.text = JSON.stringify(config);
 
@@ -133,15 +212,14 @@
       container.appendChild(wrapper);
     }
 
-    // 1. ティッカー（日経先物・NYダウ・日経平均・ドル円）
-    loadWidget("tv-ticker", "embed-widget-ticker-tape.js", {
+    loadTVWidget("tv-ticker", "embed-widget-ticker-tape.js", {
       "symbols": [
         { "proName": "CME:NKD1!", "title": "日経225先物" },
         { "proName": "FOREXCOM:DJI", "title": "NYダウ" },
-        { "proName": "INDEX:NKY", "title": "日経平均" },
+        { "proName": "TVC:USOIL", "title": "WTI原油先物" },
+        { "proName": "TVC:GOLD", "title": "金価格(GOLD)" },
         { "proName": "FX_IDC:USDJPY", "title": "ドル/円" },
-        { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
-        { "proName": "FOREXCOM:NSXUSD", "title": "NASDAQ 100" }
+        { "proName": "INDEX:NKY", "title": "日経平均" }
       ],
       "showSymbolLogo": true,
       "isTransparent": true,
@@ -150,11 +228,23 @@
       "locale": "ja"
     });
 
-    // 2. 左パネル：マーケットクォート（4本値・前日比・出来高の一覧表）
-    loadWidget("tv-quotes", "embed-widget-market-quotes.js", {
+    loadTVWidget("tv-quotes", "embed-widget-market-quotes.js", {
       "width": "100%",
       "height": "100%",
       "symbolsGroups": [
+        {
+          "name": "先物・商品・ダウ",
+          "originalName": "Commodities & Indices",
+          "symbols": [
+            { "name": "CME:NKD1!", "displayName": "日経225先物" },
+            { "name": "FOREXCOM:DJI", "displayName": "NYダウ" },
+            { "name": "TVC:USOIL", "displayName": "WTI原油先物" },
+            { "name": "TVC:UKOIL", "displayName": "ブレント原油" },
+            { "name": "TVC:GOLD", "displayName": "金スポット(USD)" },
+            { "name": "OANDA:XAUJPY", "displayName": "金価格(円建て)" },
+            { "name": "INDEX:NKY", "displayName": "日経平均株価" }
+          ]
+        },
         {
           "name": "旧指定銘柄 (12社)",
           "originalName": "Old Designated",
@@ -172,18 +262,6 @@
             { "name": "TSE:8031", "displayName": "8031 三井物産" },
             { "name": "TSE:8766", "displayName": "8766 東京海上" }
           ]
-        },
-        {
-          "name": "先物・NYダウ・指数",
-          "originalName": "Indices",
-          "symbols": [
-            { "name": "CME:NKD1!", "displayName": "日経225先物(CME)" },
-            { "name": "FOREXCOM:DJI", "displayName": "NYダウ" },
-            { "name": "INDEX:NKY", "displayName": "日経平均株価" },
-            { "name": "FOREXCOM:SPXUSD", "displayName": "S&P 500" },
-            { "name": "FOREXCOM:NSXUSD", "displayName": "NASDAQ 100" },
-            { "name": "FX_IDC:USDJPY", "displayName": "ドル/円" }
-          ]
         }
       ],
       "showSymbolLogo": false,
@@ -192,8 +270,19 @@
       "locale": "ja"
     });
 
-    // 3. 中央パネル：詳細チャート（日経先物 / NYダウ切替可）
-    loadWidget("tv-chart", "embed-widget-advanced-chart.js", {
+    loadTVWidget("tv-movers", "embed-widget-hotlists.js", {
+      "colorTheme": "dark",
+      "dateRange": "1D",
+      "exchange": "TSE",
+      "showChart": false,
+      "locale": "ja",
+      "width": "100%",
+      "height": "100%",
+      "isTransparent": true,
+      "showSymbolLogo": false
+    });
+
+    loadTVWidget("tv-chart", "embed-widget-advanced-chart.js", {
       "autosize": true,
       "symbol": "CME:NKD1!",
       "interval": "15",
@@ -206,35 +295,98 @@
       "watchlist": [
         "CME:NKD1!",
         "FOREXCOM:DJI",
-        "INDEX:NKY",
+        "TVC:USOIL",
+        "TVC:GOLD",
         "FX_IDC:USDJPY"
       ],
       "calendar": false
     });
 
-    // 4. 右上パネル：上昇率・下落率ランキング
-    loadWidget("tv-movers", "embed-widget-hotlists.js", {
+    loadTVWidget("tv-fx-mini", "embed-widget-market-overview.js", {
       "colorTheme": "dark",
       "dateRange": "1D",
-      "exchange": "TSE",
       "showChart": false,
       "locale": "ja",
       "width": "100%",
       "height": "100%",
       "isTransparent": true,
-      "showSymbolLogo": false
+      "showSymbolLogo": true,
+      "tabs": [
+        {
+          "title": "為替",
+          "symbols": [
+            { "s": "FX_IDC:USDJPY", "d": "米ドル/円" },
+            { "s": "FX_IDC:EURJPY", "d": "ユーロ/円" },
+            { "s": "FX_IDC:EURUSD", "d": "ユーロ/米ドル" }
+          ]
+        }
+      ]
     });
 
-    // 5. 右下パネル：市況ニュース（タイムライン）
-    loadWidget("tv-news", "embed-widget-timeline.js", {
-      "feedMode": "all_symbols",
-      "isTransparent": true,
-      "displayMode": "regular",
-      "width": "100%",
-      "height": "100%",
-      "colorTheme": "dark",
-      "locale": "ja"
-    });
+    (function loadLiveCam() {
+      const box = document.getElementById("live-cam-box");
+      const ytDomain = ["https:", "", "www.youtube", "com"].join("/").replace("/com", ".com");
+      const iframe = document.createElement("iframe");
+      iframe.className = "live-frame";
+      iframe.src = ytDomain + "/embed/5B4LmH4JbnY?autoplay=1&mute=1&playsinline=1";
+      iframe.title = "渋谷スクランブル交差点 ライブカメラ";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      box.appendChild(iframe);
+    })();
+
+    const apiBase = ["https:", "", "api.rss2json", "com"].join("/").replace("/com", ".com") + "/v1/api.json?rss_url=";
+    const fallbackImg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://w3.org" width="76" height="52"><rect width="100%" height="100%" fill="#2a2e39"/><text x="50%" y="50%" fill="#868993" font-size="10" dominant-baseline="middle" text-anchor="middle">NEWS</text></svg>'
+    );
+
+    async function fetchPhotoNews(containerId, rssUrl, sourceLabel) {
+      const container = document.getElementById(containerId);
+      try {
+        const res = await fetch(apiBase + encodeURIComponent(rssUrl));
+        const data = await res.json();
+        if (data.status !== "ok" || !data.items) {
+          container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">ニュースの取得に失敗しました。</div>';
+          return;
+        }
+        container.innerHTML = "";
+        data.items.slice(0, 12).forEach(item => {
+          let imgUrl = item.thumbnail || (item.enclosure && item.enclosure.link) || "";
+          if (!imgUrl && item.description) {
+            const match = item.description.match(/<img[^>]+src="([^">]+)"/);
+            if (match) imgUrl = match[1];
+          }
+          if (!imgUrl) imgUrl = fallbackImg;
+
+          const pubDate = new Date(item.pubDate);
+          const timeStr = isNaN(pubDate) ? "" : pubDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+
+          const a = document.createElement("a");
+          a.className = "news-item";
+          a.href = item.link;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<img class="news-thumb" src="${imgUrl}" onerror="this.src='${fallbackImg}'" alt="">` +
+            `<div class="news-content"><div class="news-title">${item.title}</div>` +
+            `<div class="news-meta">${sourceLabel} ・ ${timeStr}</div></div>`;
+          container.appendChild(a);
+        });
+      } catch (e) {
+        container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
+      }
+    }
+
+    const nhkHost = ["https:", "", "news.web", "nhk"].join("/").replace("/nhk", ".nhk");
+    const domesticRss = nhkHost + "/n-data/conf/na/rss/cat0.xml";
+    const worldRss = nhkHost + "/n-data/conf/na/rss/cat6.xml";
+
+    function updateAllNews() {
+      fetchPhotoNews("news-domestic", domesticRss, "NHK 国内・主要");
+      fetchPhotoNews("news-world", worldRss, "NHK 国際");
+    }
+
+    updateAllNews();
+    setInterval(updateAllNews, 10 * 60 * 1000);
   </script>
 
 </body>
