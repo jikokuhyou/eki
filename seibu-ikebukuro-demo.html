@@ -270,7 +270,7 @@ async function load(){
       const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
       ft.className=al.length?"alert":"";tk.textContent=al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";
     }).catch(()=>{document.getElementById("tkr").textContent="【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";});
-  }catch(e){document.getElementById("bd").textContent="エラー: "+e.message;}
+ }catch(e){document.getElementById("bd").textContent="エラー詳細: "+e.message+" / "+(e.stack||"");}
 }
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6),l=(lockL>=0)?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
