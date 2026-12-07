@@ -254,7 +254,7 @@ function getInfo(tr){
   if(tr.tp==="S-TRAIN")return A(lS+"全車座席指定（指定券必要） ｜ 停車駅：練馬・石神井公園・保谷・所沢・入間市・飯能",lP+"全車座席指定、S-TRAINです。ご乗車には指定券が必要です。停車駅は、ねりま、しゃくじいこうえん、ほうや、ところざわ、いるまし、終点、はんのうです。");
   if(tr.tp==="RapidExpress")return A(lS+"停車駅：所沢・入間市・飯能から各駅停車",lP+"停車駅は、ところざわ、いるまし、はんのうから先、終点、"+destYomi+"まで、各駅に停まります。");
   if(tr.tp==="Express"){
-    const aft=tr.dKey==="Tokorozawa"?"終点、ところざわです。":(tr.dKey==="Kotesashi"?"ところざわ、にしところざわ、終点、こてさしです。":"ところざわ、にしところざわ、こてさし、さやまがおか、むさしふじさわ、いなりやまこうえん、いるまし、ぶし、もとかじ、終点、はんのうです。");
+    const aft=tr.dKey==="Tokorozawa"?"終点、ところざわです。":"ところざわから先、終点、"+destYomi+"まで、各駅に停まります。";
     return A(lS+"停車駅：石神井公園・ひばりヶ丘・所沢から各駅停車",lP+"停車駅は、しゃくじいこうえん、ひばりがおか、"+aft);
   }
   if(tr.tp==="CommuterExpress")return A(lS+"停車駅：大泉学園・保谷・ひばりヶ丘・東久留米・所沢から各駅停車（石神井公園通過）",lP+"停車駅は、おおいずみがくえん、ほうや、ひばりがおか、ひがしくるめ、ところざわから先、終点、"+destYomi+"まで、各駅に停まります。しゃくじいこうえんには停まりませんのでご注意ください。");
@@ -270,6 +270,7 @@ function getInfo(tr){
   if(tr.dKey==="Toshimaen")return A(lS+"各駅停車（椎名町・東長崎・江古田・桜台・練馬・豊島園）",lP+"終点、としまえんまで各駅に停まります。");
   return A(lS+"各駅停車（椎名町・東長崎・江古田・桜台・練馬・中村橋方面）",lP+"終点、"+destYomi+"まで各駅に停まります。");
 }
+
 function buildEnAnn(tr,ap){
   const destEn=at(tr.dArr,1)||tr.dKey;
   const tpEnMap={
@@ -283,9 +284,24 @@ function buildEnAnn(tr,ap){
     const goM=String(tr.nick||"").match(/([0-9]+)/),goNo=goM?(" number "+at(goM,1)):"";
     const nmEn=tr.nick.indexOf("むさし")!==-1?"Musashi":(tr.nick.indexOf("ドーム")!==-1?"Dome":"Chichibu");
     trainEn="Limited Express Laview, "+nmEn+goNo;
-    extraEn=" All seats are reserved. A limited express ticket is required.";
+    const stopsEn=tr.dKey==="Hanno"?"Tokorozawa, Irumashi, and Hanno":(tr.dKey==="SeibuKyujoMae"?"Tokorozawa and Seibukyujo-mae":"Tokorozawa, Irumashi, Hanno, Yokoze, and Seibu-Chichibu");
+    extraEn=" All seats are reserved. A limited express ticket is required. Stopping at "+stopsEn+".";
   }else if(tr.tp==="S-TRAIN"){
-    extraEn=" All seats are reserved. A reserved seat ticket is required.";
+    extraEn=" All seats are reserved. A reserved seat ticket is required. Stopping at Nerima, Shakujii-koen, Hoya, Tokorozawa, Irumashi, and Hanno.";
+  }else if(tr.tp==="RapidExpress"){
+    extraEn=" Stopping at Tokorozawa, Irumashi, and all stations from Hanno.";
+  }else if(tr.tp==="Express"){
+    extraEn=tr.dKey==="Tokorozawa"?" Stopping at Shakujii-koen, Hibarigaoka, and Tokorozawa.":" Stopping at Shakujii-koen, Hibarigaoka, and all stations from Tokorozawa.";
+  }else if(tr.tp==="CommuterExpress"){
+    extraEn=" Stopping at Oizumi-gakuen, Hoya, Hibarigaoka, Higashi-Kurume, and all stations from Tokorozawa.";
+  }else if(tr.tp==="Rapid"){
+    extraEn=tr.dKey==="Tokorozawa"?" Stopping at Nerima, Shakujii-koen, Hibarigaoka, and Tokorozawa.":" Stopping at Nerima, Shakujii-koen, and all stations from Hibarigaoka.";
+  }else if(tr.tp==="CommuterSemiExpress"){
+    extraEn=" Stopping at Nerima, and all stations from Oizumi-gakuen.";
+  }else if(tr.tp==="SemiExpress"){
+    extraEn=tr.dKey==="ShakujiiKoen"?" Stopping at Nerima and Shakujii-koen.":" Stopping at Nerima, and all stations from Shakujii-koen.";
+  }else{
+    extraEn=" Stopping at all stations to "+destEn+".";
   }
   if(ap){
     return"EN:Attention please. The "+trainEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+extraEn;
