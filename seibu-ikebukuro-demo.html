@@ -55,7 +55,7 @@ footer.alert .tc{color:#fff}
         <span class="nm" id="stnm">西武池袋駅</span>
         <span class="db" id="dia">読込中</span>
         <span class="md" id="mdb" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();showC();window.cycleTrainMode();">表示:全列車</span>
-        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span></span>
+　　　　<span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span></span>
       </div>
       <div class="dr" id="stdr">▼ 西武池袋線・豊島線・狭山線・西武秩父線（練馬・石神井公園・所沢・飯能・西武秩父方面）</div>
     </div>
@@ -209,7 +209,8 @@ const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textConte
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
 
-function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;
+                document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 
 function speak(pts){
@@ -315,7 +316,7 @@ function buildEnAnn(tr,ap){
 function ann(tr,ap,i){
   const hm=tr.t.split(":").map(Number),h=at(hm,0),m=at(hm,1),rD=ymOf(at(tr.dArr,0).replace(/\s+/g,"")),tS=tr.tp==="LimitedExpress"?("特急、"+(tr.nickSp||"チチブごう")):at(tr.lArr,0).replace(/\s+/g,""),inf=getInfo(tr),dS=delays["Seibu.Ikebukuro"]?("ただいま、せいぶいけぶくろせん内で"+delays["Seibu.Ikebukuro"]+"の為、ダイヤが乱れております。"):"";
   const tail="この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。";
-  const enMsg=buildEnAnn(tr,ap);
+  const enMsg=enVoiceOn?buildEnAnn(tr,ap):"";
   return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS,enMsg);
 }
 
@@ -419,6 +420,18 @@ function draw(){
 document.getElementById("mdb").addEventListener("click",ev=>{ev.stopPropagation();showC();window.cycleTrainMode();});
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=(lockL>=4)?-1:(lockL+1);draw();});
 document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("西武池袋駅、音声を切り替えました。"));});
+let enVoiceOn=true;
+document.getElementById("enb").addEventListener("click",ev=>{
+  ev.stopPropagation();showC();
+  enVoiceOn=!enVoiceOn;
+  const enb=document.getElementById("enb");
+  enb.textContent=enVoiceOn?"日+英":"日のみ";
+  enb.style.background=enVoiceOn?"#1a3a2a":"#333";
+  enb.style.borderColor=enVoiceOn?"#0f6":"#888";
+  enb.style.color=enVoiceOn?"#9f9":"#ccc";
+  speak(enVoiceOn?A("英語音声を追加しました。","EN:English announcement is now enabled."):A("日本語のみの音声に切り替えました。"));
+});
+
 document.getElementById("hd").addEventListener("click",()=>{showC();const rt=document.documentElement;if(!document.fullscreenElement&&rt.requestFullscreen)rt.requestFullscreen().catch(()=>{});const spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topTr)speak(ann(topTr,false,0));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
 load();setInterval(draw,1000);
 </script>
