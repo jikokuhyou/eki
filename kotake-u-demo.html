@@ -201,7 +201,29 @@ async function load(){
     ok=1;draw();checkInfo();
   }catch(e){document.getElementById("bd").textContent="エラー:"+e.message;}
 }
-async function checkInfo(){if(testDel)return;try{const r=await fq("/api/v4/odpt:TrainInformation?dummy=1");let al=A(),nd={};r.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(RW_NM[k]){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push("【"+RW_NM[k]+"】"+tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);nd[k]=m?at(m,1):"";}}});delays=nd;setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：有楽町線・副都心線・直通各線は平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);}catch(e){}}
+async function checkInfo(){
+  if(testDel)return;
+  try{
+    let reqs=A();
+    HOSTS.forEach(h=>{TKS.forEach(tk=>{reqs.push(fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+tk).then(r=>r.ok?r.json():A()).catch(()=>A()));});});
+    const res=await Promise.all(reqs);
+    let al=A(),nd={},seen=A();
+    res.flat().forEach(i=>{
+      const k=String(i["odpt:railway"]||"").split(":").pop();
+      if(!RW_NM[k]||seen.indexOf(k)!==-1)return;
+      seen.push(k);
+      const txObj=i["odpt:trainInformationText"];
+      const tx=txObj?(txObj.ja||txObj.en||String(txObj)):"";
+      if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){
+        al.push("【"+RW_NM[k]+"】"+tx);
+        const m=tx.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);
+        nd[k]=m?at(m,1):"";
+      }
+    });
+    delays=nd;
+    setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：有楽町線・副都心線・東武東上線・西武線・直通各線は平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);
+  }catch(e){}
+}
 function draw(){
   const n=getNow(),w=n.getDay(),we=testWe!==null?testWe:(w===0||w===6),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
