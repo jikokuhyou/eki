@@ -397,8 +397,8 @@ function getDisplayAndSpeech(tr,list,lang){
       ];
       return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでのかたは、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
     }
-    if(jd.type==="LATER_FAST"){
-      const lt=jd.later.tr,lNm=lt.isY?"有楽町線":(lt.tp==="CommuterExpress"?"副都心線通勤急行":(lt.tp==="Express"||lt.tp==="F-Liner"?"副都心線急行":"副都心線"));
+       if(jd.type==="LATER_FAST"){
+      const lt=jd.later.tr,lNm=lt.isY?"有楽町線（小竹向原乗換）":(lt.tp==="CommuterExpress"?"副都心線通勤急行":(lt.tp==="Express"||lt.tp==="F-Liner"?"副都心線急行":"副都心線"));
       const dArr=[
         yBase+" ｜ 新宿三丁目・渋谷は後続"+lt.t+"発が先着",
         yBase+" | Later "+lt.t+" arrives 1st at Shinjuku-3",
@@ -406,7 +406,7 @@ function getDisplayAndSpeech(tr,list,lang){
         yBase+" ｜ 往新宿三丁目・涩谷搭"+lt.t+"班次较快",
         yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착"
       ];
-      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでの方は、こたけむかいはら駅で、"+kSp+"発の副都心線にお乗り換えください。"];
+      return[lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでの方は、あとの"+Number(lt.t.slice(0,2))+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。"];
     }
     if(jd.type==="Y_CONN_LC"){
       const kTm=fmtSm(jd.cur.ktkDep),kSp=fmtSp(jd.cur.ktkDep);
@@ -639,7 +639,7 @@ document.getElementById("hd").addEventListener("click",()=>{
   showControls();const root=document.documentElement;
   if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);if(currentTop)speakParts(buildAnnounceParts(currentTop,false,curWe?hd:wd,0));}
   else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
