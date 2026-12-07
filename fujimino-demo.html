@@ -65,15 +65,19 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div style="background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,12,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:12(TJライナー)</button>
-  <button onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日08:15(通勤ラッシュ)</button>
-  <button onclick="setTest(13,20,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日13:20(Fライナー)</button>
-  <button onclick="setTest(23,45,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:45(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+  <button type="button" onclick="setTest(7,12,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:12(TJライナー)</button>
+  <button type="button" onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日08:15(通勤ラッシュ)</button>
+  <button type="button" onclick="setTest(13,20,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日13:20(Fライナー)</button>
+  <button type="button" onclick="setTest(23,45,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:45(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 
 <main id="bd"><div class="ms">ふじみ野駅・和光市駅・新宿三丁目駅の時刻表を取得中...</div></main>
@@ -128,13 +132,14 @@ function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
 function toggleTestDelay(){
   testDelayOn=!testDelayOn;
   const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
-  if(testDelayOn){activeDelays={"Tobu.Tojo":"信号装置点検"};setTicker("⚠ テスト遅延中 ⚠　東武東上線内で信号装置点検のためダイヤが乱れています。",true);}
-  else{activeDelays={};checkTrainInfo();}
+  if(b){b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");b.style.background=testDelayOn?"#c00":"#422";}
+  if(testDelayOn){
+    activeDelays={"Tobu.Tojo":"信号装置点検","TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","TokyoMetro.Marunouchi":"車両点検","Tokyu.Toyoko":"人身事故","Minatomirai.Minatomirai":"人身事故","Sotetsu.Main":"車両点検"};
+    setTicker("⚠ テスト遅延中 ⚠　東武東上線・副都心線・丸ノ内線・直通各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+  }else{activeDelays={};checkTrainInfo();}
+  lastStructSig="";draw();
 }
 function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
-
 
 const p=n=>n<10?"0"+n:""+n;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -671,7 +676,7 @@ document.getElementById("hd").addEventListener("click",()=>{
   showControls();const root=document.documentElement;
   if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6),0));}
+  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);if(currentTop)speakParts(buildAnnounceParts(currentTop,false,curWe,0));}
   else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
