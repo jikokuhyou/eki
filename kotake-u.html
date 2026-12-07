@@ -66,16 +66,20 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
-  display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
-  <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(Fライナー)</button>
-  <button onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日18:15(夕方ラッシュ)</button>
-  <button onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:50(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+  <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
+  <button type="button" onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日09:35(Fライナー)</button>
+  <button type="button" onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕方ラッシュ)</button>
+  <button type="button" onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 <main id="bd"><div class="ms">小竹向原駅（1・2番線 上り）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
@@ -111,7 +115,7 @@ const DS={
   Yamato:new Array("大　和","Yamato","大和","大和","야마토"),Kashiwadai:new Array("かしわ台","Kashiwadai","柏台","柏台","가시와다이"),
   Izumino:new Array("いずみ野","Izumino","泉野","泉野","이즈미노")
 };
-const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたがわ","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
+const YOMI={"元町・中華街":"もとまち・ちゅうかがい","横浜":"よこはま","新木場":"しんきば","豊洲":"とよす","池袋":"いけぶくろ","小竹向原":"こたけむかいはら","新宿三丁目":"しんじゅくさんちょうめ","渋谷":"しぶや","菊名":"きくな","武蔵小杉":"むさしこすぎ","元住吉":"もとすみよし","日吉":"ひよし","海老名":"えびな","湘南台":"しょうなんだい","西谷":"にしや","二俣川":"ふたまたが와","大和":"やまと","かしわ台":"かしわだい","いずみ野":"いずみの"};
 const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線","Sotetsu.Izumino":"相鉄いずみ野線","Sotetsu.ShinYokohama":"相鉄新横浜線"};
 const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん","Sotetsu.Izumino":"そうてついずみのせん","Sotetsu.ShinYokohama":"そうてつしんよこはません"};
 let wd=new Array(),hd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
@@ -123,12 +127,12 @@ function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
 function toggleTestDelay(){
   testDelayOn=!testDelayOn;
   const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
+  if(b){b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");b.style.background=testDelayOn?"#c00":"#422";}
   if(testDelayOn){
-    activeDelays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検"};
-    setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+    activeDelays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故","Minatomirai.Minatomirai":"人身事故","Sotetsu.Main":"車両点検"};
+    setTicker("⚠ テスト遅延中 ⚠　有楽町線・副都心線・東武・西武・東急・相鉄各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
   }else{activeDelays={};checkTrainInfo();}
+  lastStructSig="";draw();
 }
 function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
 
@@ -180,7 +184,6 @@ function refreshJaVoices(){
   }catch(e){}
 }
 if("speechSynthesis" in window){refreshJaVoices();window.speechSynthesis.onvoiceschanged=refreshJaVoices;}
-
 function markLastTrains(list){
   let lastByDest={},lastY=0,lastF=0,lastAll=0;
   list.forEach(tr=>{
@@ -209,6 +212,7 @@ function setTicker(txt,isAlert){
   document.getElementById("tkr").textContent=txt;
 }
 setTicker(DEFAULT_TICKER,false);
+
 function extractDelayCause(info,txTxt){
   const cObj=info["odpt:trainInformationCause"];
   if(cObj){
@@ -316,6 +320,7 @@ function findOvertake(tr,list){
   }
   return null;
 }
+
 function isFirstArrivalExpress(tr,list){
   if(tr.isY||(tr.tp!=="Express"&&tr.tp!=="CommuterExpress"&&tr.tp!=="F-Liner"))return false;
   for(let i=0;i<list.length;i++){
@@ -533,28 +538,40 @@ function draw(){
       const bgEl=r.querySelector(".bg");if(bgEl&&bgEl.textContent!==nthOf(tr.lArr,lang))bgEl.textContent=nthOf(tr.lArr,lang);
       const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
       const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
-      const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
-      if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
-      const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
-      const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
+      const tnEl=r.querySelector(".tn");if(tnEl&&tnEl.textContent!==trkLabel(tr.p,lang))tnEl.textContent=trkLabel(tr.p,lang);
+      const crEl=r.querySelector(".cr");if(crEl&&crEl.textContent!==carsLabel(info.cars,lang))crEl.textContent=carsLabel(info.cars,lang);
       const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
+      const sbEl=r.querySelector(".sb"),swEl=r.querySelector(".sb-wrap");
+      if(sbEl&&swEl&&sbEl.textContent!==info.txt){sbEl.textContent=info.txt;updateScrollMetric(sbEl,swEl);}
     });
   }
 }
 
-document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showControls();lockedLang=(lockedLang>=4)?-1:(lockedLang+1);draw();});
+document.getElementById("lgb").addEventListener("click",ev=>{
+  ev.stopPropagation();showControls();
+  lockedLang=(lockedLang>=4)?-1:(lockedLang+1);
+  draw();
+});
 document.getElementById("vcb").addEventListener("click",ev=>{
   ev.stopPropagation();showControls();refreshJaVoices();
-  if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}
-  else{document.getElementById("vcb").textContent="声:標準";}
-  speakParts(new Array("1番線、2番線、音声を切り替えました。"));
+  if(jaVoicesList.length){
+    selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;
+    document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
+  }
+  speakParts(new Array("小竹向原駅、音声を切り替えました。"));
 });
 document.getElementById("hd").addEventListener("click",()=>{
-  showControls();const root=document.documentElement;
-  if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
+  showControls();
+  const root=document.documentElement;
+  if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});
   const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,(w===0||w===6)?hd:wd,0));}
-  else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
+  if(!voiceOn){
+    voiceOn=true;spb.textContent="音声ON";spb.className="sp on";
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,we?hd:wd,0));
+  }else{
+    voiceOn=false;spb.textContent="音声OFF";spb.className="sp";
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
 });
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
