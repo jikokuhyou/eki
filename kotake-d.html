@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>小竹向原駅 発車標（3・4番線 下り・練馬駅接続案内強化版）</title>
+<title>小竹向原駅 発車標（3・4番線 下り）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -17,24 +15,22 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;dis
 .db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #c1a470;color:#c1a470;margin-left:8px}
 .ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}
 .ctrls.hide{opacity:0;pointer-events:none}
-.sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px}
-.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
-.vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1d3557;border:1px solid #66ccff;color:#cce6ff;margin-left:5px;font-weight:bold;cursor:pointer}
-.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
-.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
+.sp,.vc,.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;margin-left:5px;font-weight:bold;cursor:pointer}
+.sp{background:#333;border:1px solid #888;color:#ccc}.sp.on{background:#0055aa;border-color:#66ccff;color:#fff}
+.vc{background:#1d3557;border:1px solid #66ccff;color:#cce6ff}
+.lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6.2vw 12vw 13vw 12.2vw 1fr 10.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer;transition:background .15s}
-.row:active{background:#2a3248}
+.row{flex:1;display:grid;grid-template-columns:6.2vw 12vw 13vw 12.2vw 1fr 10.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
-.ord{font-size:clamp(.88rem,1.48vw,1.25rem);color:#bbb;font-weight:bold;text-align:center;white-space:nowrap}
+.ord{font-size:clamp(.88rem,1.48vw,1.25rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
-.rt{font-size:clamp(.86rem,1.42vw,1.25rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;color:#fff;white-space:nowrap;overflow:hidden}
+.rt{font-size:clamp(.86rem,1.42vw,1.25rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;color:#fff}
 .ry{background:#b5945b}.rf{background:#9c5e31}.rs{background:#0068b7}
-.bg{font-size:clamp(.98rem,1.7vw,1.5rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.bg{font-size:clamp(.98rem,1.7vw,1.5rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px}
 .t-lc{background:#555}.t-sm{background:#009944}.t-ex{background:#e60012}.t-cm{background:#e85298}.t-fl{background:#009944;border:1.5px solid #f90}.t-st{background:#b8860b;border:1.5px solid #ffd700}
 .dp{font-size:clamp(1.6rem,2.9vw,2.55rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
@@ -45,15 +41,17 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .sb{display:inline-block;font-size:clamp(.92rem,1.52vw,1.38rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{animation:pan 10s linear infinite}@keyframes pan{0%,15%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 .tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.12}
-.tn{font-size:clamp(.8rem,1.3vw,1.1rem);font-weight:bold;color:#ddd;white-space:nowrap}
-.cr{font-size:clamp(.72rem,1.12vw,.96rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0;white-space:nowrap}
-.rem{font-size:clamp(.88rem,1.48vw,1.28rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tn{font-size:clamp(.8rem,1.3vw,1.1rem);font-weight:bold;color:#ddd}
+.cr{font-size:clamp(.72rem,1.12vw,.96rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0}
+.rem{font-size:clamp(.88rem,1.48vw,1.28rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
 .bl-rem{color:#ff6666}
-.ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+.ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 25s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
+#testbar{background:#1a1e2b;border-bottom:2px solid #0f6;padding:4px 8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.76rem;flex-shrink:0}
+#testbar button{color:#fff;padding:3px 7px;border-radius:4px;cursor:pointer;border:1px solid #668;background:#334}
 </style>
 </head>
 <body>
@@ -66,556 +64,157 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
-  display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
-  <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
-  <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(Fライナー・S-TRAIN)</button>
-  <button onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日18:15(夕方ラッシュ)</button>
-  <button onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:50(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+</header>
+<div id="testbar" onclick="event.stopPropagation()">
+  <span style="color:#0f6;font-weight:bold">【検証バー】</span>
+  <button type="button" onclick="setTest(7,30,false)">平日07:30(朝)</button>
+  <button type="button" onclick="setTest(9,35,true)">休日09:35(Fライナー)</button>
+  <button type="button" onclick="setTest(16,55,false)">平日16:55(16:59急行)</button>
+  <button type="button" onclick="setTest(23,50,false)">平日23:50(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324">-10分</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324">-1分</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243">+1分</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243">+10分</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222">現在時刻</button>
 </div>
 <main id="bd"><div class="ms">小竹向原駅（3・4番線 下り）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
-const nthOf=(arr,idx)=>arr.slice(idx,idx+1).pop();
-const TKS=new Array("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
-const HOSTS=new Array("api.odpt.org","api-challenge.odpt.org");
-const LANG_SEQ=new Array(0,0,1,2,3,4);
-const LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
-const HDR_NM=new Array("小竹向原駅","Kotake-mukaihara","小竹向原站","小竹向原站","고타케무카이하라역");
-const HDR_DR=new Array("▼ 3・4番線（和光市・森林公園・小手指・飯能方面）","▼ Tracks 3 & 4 (For Wakoshi, Shinrinkoen, Kotesashi & Hanno)","▼ 3・4號月台（往 和光市・森林公園・小手指・飯能方向）","▼ 3・4号站台（往 和光市・森林公园・小手指・饭能方向）","▼ 3·4번선 (와코시·신린코엔·고테사시·한노 방면)");
-const DIA_WD=new Array("平日","Weekday","平日","平日","평일");
-const DIA_WE=new Array("土休日","Holiday","假日","假日","휴일");
-const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차");
-const ORDS=new Array(
-  new Array("先発","次発","次々発","4本目","5本目"),
-  new Array("1st","2nd","3rd","4th","5th"),
-  new Array("首班","次班","第3班","第4班","第5班"),
-  new Array("首班","次班","第3班","第4班","第5班"),
-  new Array("선발","차발","차차발","4번째","5번째")
-);
-const SP_ORD_PREFIX=new Array("次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、");
-const RT_NM={
-  Y:new Array("有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"),
-  F:new Array("副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선"),
-  S:new Array("西武線","Seibu Line","西武線","西武线","세이부선")
-};
-const AP_MSG=new Array("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
-const TP={
-  Local:{c:"t-lc",t:new Array("各駅停車","Local","各站停車","各站停车","각역정차")},
-  SemiExpress:{c:"t-sm",t:new Array("準　急","Semi-Exp.","準急","准急","준급")},
-  Rapid:{c:"t-sm",t:new Array("快　速","Rapid","快速","快速","쾌속")},
-  Express:{c:"t-ex",t:new Array("急　行","Express","急行","急行","급행")},
-  RapidExpress:{c:"t-ex",t:new Array("快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행")},
-  CommuterExpress:{c:"t-cm",t:new Array("通勤急行","Com. Exp.","通勤急行","通勤急行","통근급행")},
-  "F-Liner":{c:"t-fl",t:new Array("Fライナー","F-Liner","F-Liner","F-Liner","F 라이너")},
-  "S-TRAIN":{c:"t-st",t:new Array("S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN")}
-};
-const DS={
-  Wakoshi:new Array("和光市","Wakoshi","和光市","和光市","와코시"),
-  Shiki:new Array("志　木","Shiki","志木","志木","시키"),
-  Fujimino:new Array("ふじみ野","Fujimino","富士見野","富士见野","후지미노"),
-  Kawagoe:new Array("川　越","Kawagoe","川越","川越","가와고에"),
-  Kawagoeshi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
-  KawagoeShi:new Array("川越市","Kawagoeshi","川越市","川越市","가와고에시"),
-  Sakado:new Array("坂　戸","Sakado","坂戶","坂户","사카도"),
-  Shinrinkoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
-  ShinrinKoen:new Array("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),
-  Ogawamachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
-  OgawaMachi:new Array("小川町","Ogawamachi","小川町","小川町","오가와마치"),
-  Nerima:new Array("練　馬","Nerima","練馬","练马","네리마"),
-  ShakujiiKoen:new Array("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔"),
-  Hoya:new Array("保　谷","Hoya","保谷","保谷","호야"),
-  Kiyose:new Array("清　瀬","Kiyose","清瀨","清濑","기요세"),
-  Tokorozawa:new Array("所　沢","Tokorozawa","所澤","所泽","도코로자와"),
-  Kotesashi:new Array("小手指","Kotesashi","小手指","小手指","고테사시"),
-  Hanno:new Array("飯　能","Hanno","飯能","饭能","한노"),
-  SeibuKyujoMae:new Array("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에")
-};
-const YOMI={
-  "和光市":"わこうし","志木":"しき","ふじみ野":"ふじみの","川越":"かわごえ","川越市":"かわごえし",
-  "坂戸":"さかど","森林公園":"しんりんこうえん","小川町":"おがわまち","練馬":"ねりま",
-  "石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ",
-  "小手指":"こてさし","飯能":"はんのう","西武球場前":"せいぶきゅうじょうまえ"
-};
-const RW_NAMES={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線"};
-const RW_YOMI={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん"};
-
-let wd=new Array(),hd=new Array(),nrWd=new Array(),nrHd=new Array(),ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="";
-let jaVoicesList=new Array(),selectedVoiceIdx=4,lockedLang=0,hideTimer=null,activeDelays={};
-let testOffsetMin=0,testWe=null,testDelayOn=false;
-
-function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
-function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
-function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
-function toggleTestDelay(){
-  testDelayOn=!testDelayOn;
-  const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
-  if(testDelayOn){
-    activeDelays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検"};
-    setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
-  }else{activeDelays={};checkTrainInfo();}
-}
-function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
-
-const p=n=>n<10?"0"+n:""+n;
-const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
-const firstOf=v=>Array.isArray(v)?(v.length>0?nthOf(v,0):""):(v||"");
-const trkLabel=(pl,l)=>l===1?"Track "+pl:(l===2?pl+"號月台":(l===3?pl+"号站台":(l===4?pl+"번선":pl+"番線")));
-const formatRem=(m,l)=>m<=0?nthOf(new Array("発車中","Departing","發車中","发车中","발차 중"),l):nthOf(new Array("あと"+m+"分","in "+m+"m","還有"+m+"分","还有"+m+"分",m+"분 후"),l);
-const carsLabel=(cars,l)=>nthOf(new Array(cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"),l);
-
-function normalizeSpeechText(txt){
-  return String(txt||"").replace(/([^通勤快速])急行|^急行/g,(m,pre)=>(pre||"")+"きゅうこう");
-}
-function getCarsCount(tr){
-  if(tr.isSeibu&&tr.tp==="Local"&&/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(tr.dKey)){
-    return 8;
-  }
-  return 10;
-}
-function showControls(){
-  const c=document.getElementById("ctrls");
-  if(c)c.className="ctrls";
-  if(hideTimer)clearTimeout(hideTimer);
-  hideTimer=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);
-}
-showControls();
-document.addEventListener("touchstart",showControls,{passive:true});
-document.addEventListener("mousedown",showControls);
-
-function refreshJaVoices(){
-  try{
-    if(!("speechSynthesis" in window))return;
-    const ja=(window.speechSynthesis.getVoices()||new Array()).filter(v=>/ja/i.test(v.lang||""));
-    if(!ja.length)return;
-    const fRe=/Google 日本語|ja-jp-x-jab|ja-jp-x-htm|f00|Kyoko|Haruka|Nanami|Ayumi|Sayaka|O-Ren|Mizuki|female|woman|女/i;
-    const mRe=/ja-jp-x-jac|ja-jp-x-jad|m00|Ichiro|Otoya|Keita|Takumi|Hattori|Naoki|male|man|男/i;
-    ja.sort((a,b)=>(fRe.test(a.name+a.voiceURI)?0:(mRe.test(a.name+a.voiceURI)?2:1))-(fRe.test(b.name+b.voiceURI)?0:(mRe.test(b.name+b.voiceURI)?2:1)));
-    jaVoicesList=ja;
-    if(selectedVoiceIdx>=jaVoicesList.length)selectedVoiceIdx=jaVoicesList.length-1;
-    const vcb=document.getElementById("vcb");
-    if(vcb)vcb.textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;
-  }catch(e){}
-}
-if("speechSynthesis" in window){refreshJaVoices();window.speechSynthesis.onvoiceschanged=refreshJaVoices;}
-
-function isSeibuDest(dRaw,dKey){
-  if(/Seibu/i.test(dRaw))return true;
-  return /^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dKey);
-}
-function markLastTrains(list){
-  let lastByDest={},lastY=0,lastF=0,lastAll=0;
-  list.forEach(tr=>{
-    if(tr.sm>(lastByDest[tr.dKey]||0))lastByDest[tr.dKey]=tr.sm;
-    if(tr.isY&&tr.sm>lastY)lastY=tr.sm;
-    if(!tr.isY&&tr.sm>lastF)lastF=tr.sm;
-    if(tr.sm>lastAll)lastAll=tr.sm;
-  });
-  list.forEach(tr=>{
-    const isDL=(tr.sm===lastByDest[tr.dKey]),isYL=(tr.isY&&tr.sm===lastY),isFL=(!tr.isY&&tr.sm===lastF),isAL=(tr.sm===lastAll);
-    tr.isLast=(isDL||isYL||isFL||isAL);
-    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,""),rDest=YOMI[dClean]||dClean;
-    if(isAL){tr.lastTxt=new Array("3・4番線 最終電車","Last Train of the Day","3・4號月台 末班車","3・4号站台 末班车","3·4번선 막차");tr.lastSp="本日の、3番線、4番線、最終電車です。";}
-    else if(isYL){tr.lastTxt=new Array("有楽町線 最終","Last Yurakucho Line","有樂町線 末班車","有乐町线 末班车","유라쿠초선 막차");tr.lastSp="有楽町線の、最終電車です。";}
-    else if(isFL){tr.lastTxt=new Array("副都心線 最終","Last Fukutoshin Line","副都心線 末班車","副都心线 末班车","후쿠토신선 막차");tr.lastSp="副都心線の、最終電車です。";}
-    else if(isDL){tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");tr.lastSp=rDest+"行きの、最終電車です。";}
-    else{tr.lastTxt=null;tr.lastSp="";}
-  });
-}
-
-const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語固定）が6秒間表示されます。";
-function setTicker(txt,isAlert){
-  if(txt===lastTickerTxt)return;
-  lastTickerTxt=txt;
-  document.getElementById("ft").className=isAlert?"alert":"";
-  document.getElementById("tkr").textContent=txt;
-}
-setTicker(DEFAULT_TICKER,false);
-
-function extractDelayCause(info,txTxt){
-  const cObj=info["odpt:trainInformationCause"];
-  if(cObj){
-    const cStr=cObj.ja||cObj.en||String(cObj);
-    if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");
-  }
-  const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);
-  if(m&&nthOf(m,1)){
-    const clean=nthOf(m,1).replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");
-    if(clean.length>=2&&clean.length<=18)return clean;
-  }
-  return "";
-}
-function checkTrainInfo(){
-  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
-  Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+nthOf(TKS,0)).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()))).then(res=>{
-    let alerts=new Array(),seenRw={},nextDelays={};
-    res.flat().forEach(info=>{
-      const rwKey=String(info["odpt:railway"]||"").split(":").pop();
-      if(!RW_NAMES[rwKey]||seenRw[rwKey])return;seenRw[rwKey]=true;
-      const stObj=info["odpt:trainInformationStatus"],stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
-      const txObj=info["odpt:trainInformationText"],txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
-      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
-        alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);
-        nextDelays[rwKey]=extractDelayCause(info,txTxt);
-      }
-    });
-    activeDelays=nextDelays;
-    setTicker(alerts.length>0?("⚠ 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：有楽町線・副都心線・東武東上線・西武線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
-  }).catch(()=>{});
-}
-function buildDelaySpeechForTrain(tr){
-  let keys=new Array("Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");
-  if(tr.isY)keys.push("TokyoMetro.Yurakucho");
-  else keys.push("TokyoMetro.Fukutoshin");
-  if(tr.isSeibu)keys.push("Seibu.SeibuYurakucho","Seibu.Ikebukuro");
-  else if(tr.dKey!=="Wakoshi")keys.push("Tobu.Tojo");
-  let msgs=new Array(),seenCauses={};
-  keys.forEach(k=>{
-    if(activeDelays[k]!==undefined){
-      const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=activeDelays[k];
-      const sig=cause||k;
-      if(seenCauses[sig])return;
-      seenCauses[sig]=true;
-      if(cause)msgs.push("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。");
-      else msgs.push("タダイマ、"+rwYomi+"ないでダイヤが乱れております。");
-    }
-  });
-  return msgs.join("");
-}
-
-function playChime(){
-  try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;
-    if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();
-    new Array(659.25,523.25).forEach((freq,idx)=>{
-      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-      osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.42);
-      gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.25,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.85);
-      osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.9);
-    });
-  }catch(e){}
-}
-function speakParts(parts){
-  playChime();
-  try{
-    if(!("speechSynthesis" in window))return;
-    if(!jaVoicesList.length)refreshJaVoices();
-    const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
-    window.speechSynthesis.cancel();
-    parts.forEach((txt,idx)=>{
-      const fixed=normalizeSpeechText(txt);
-      if(!fixed)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+fixed);
-      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.06;u.pitch=1.16;
-      window.speechSynthesis.speak(u);
-    });
-  }catch(e){}
-}
-function findNerimaConn(tr,isWe){
-  if(!tr.isSeibu)return null;
-  const nrArr=tr.sm+4;
-  const list=isWe?nrHd:nrWd;
-  const tpRank={RapidExpress:1,"F-Liner":1,Express:2,Rapid:3,SemiExpress:4,Local:5};
-  const myRank=tpRank[tr.tp]||5;
-  let best=null;
-  for(let i=0;i<list.length;i++){
-    const c=nthOf(list,i);
-    if(c.sm>=nrArr+2&&c.sm<=nrArr+10){
-      const cRank=tpRank[c.tp]||5;
-      if(myRank>=4&&cRank<=4){
-        if(!best||cRank<(tpRank[best.tp]||5))best=c;
-      }else if(myRank<=2&&cRank===5&&/^(Hoya|Kiyose|Kotesashi|Hanno)$/i.test(c.dKey)){
-        if(!best)best=c;
-      }
-    }
-  }
-  return best;
-}
-
-function getDisplayAndSpeech(tr,lang,isWe){
-  const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
-  const lastSp=tr.lastSp||"";
-  if(buildDelaySpeechForTrain(tr)){
-    const simpBase=tr.isSeibu
-      ? nthOf(new Array("4番線発 ｜ 西武線方面","Track 4 ｜ For Seibu Line","4號月台發 ｜ 往西武線方向","4号站台发 ｜ 往西武线方向","4번선 발 ｜ 세이부선 방면"),lang)
-      : nthOf(new Array("3番線発 ｜ 和光市・東武東上線方面","Track 3 ｜ For Wakoshi & Tobu Tojo Line","3號月台發 ｜ 往和光市・東武東上線方向","3号站台发 ｜ 往和光市・东武东上线方向","3번선 발 ｜ 와코시·도부 도조선 방면"),lang);
-    const simpSp=tr.isSeibu?"せいぶゆうらくちょうせん、いけぶくろせん方面です。":"わこうし、とうぶとうじょうせん方面です。";
-    const delayDisp=nthOf(new Array("⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"),lang);
-    return new Array(lastStr+simpBase+" ｜ "+delayDisp,lastSp+simpSp,"");
-  }
+const A=(...x)=>x,at=(a,i)=>a[i]!==undefined?a[i]:a[0],p=n=>n<10?"0"+n:""+n;
+const TKS=A("9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6");
+const HOSTS=A("api.odpt.org","api-challenge.odpt.org");
+const L_SEQ=A(0,0,1,2,3,4),L_TAG=A("JP","EN","繁體","简体","한국어");
+const HDR_NM=A("小竹向原駅","Kotake-mukaihara","小竹向原站","小竹向原站","고타케무카이하라역");
+const HDR_DR=A("▼ 3・4番線（和光市・森林公園・小手指・飯能方面）","▼ Tracks 3 & 4 (For Wakoshi, Shinrinkoen, Kotesashi & Hanno)","▼ 3・4號月台（往 和光市・森林公園・小手指・飯能方向）","▼ 3・4号站台（往 和光市・森林公园・小手指・饭能方向）","▼ 3·4번선 (와코시·신린코엔·고테사시·한노 방면)");
+const ORDS=A(A("先発","次発","次々発","4本目","5本目"),A("1st","2nd","3rd","4th","5th"),A("首班","次班","第3班","第4班","第5班"),A("首班","次班","第3班","第4班","第5班"),A("선발","차발","차차발","4번째","5번째"));
+const SP_PRE=A("次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、");
+const RT_NM={Y:A("有楽町線","Yurakucho Line","有樂町線","有乐町线","유라쿠초선"),F:A("副都心線","Fukutoshin Line","副都心線","副都心线","후쿠토신선"),S:A("西武線","Seibu Line","西武線","西武线","세이부선")};
+const AP_MSG=A("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
+const TP={Local:{c:"t-lc",t:A("各駅停車","Local","各站停車","各站停车","각역정차")},SemiExpress:{c:"t-sm",t:A("準　急","Semi-Exp.","準急","准急","준급")},Rapid:{c:"t-sm",t:A("快　速","Rapid","快速","快速","쾌속")},Express:{c:"t-ex",t:A("急　行","Express","急行","急行","급행")},RapidExpress:{c:"t-ex",t:A("快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행")},CommuterExpress:{c:"t-cm",t:A("通勤急行","Com. Exp.","通勤急行","通勤急行","통근급행")},"F-Liner":{c:"t-fl",t:A("Fライナー","F-Liner","F-Liner","F-Liner","F 라이너")},"S-TRAIN":{c:"t-st",t:A("S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN")}};
+const DS={Wakoshi:A("和光市","Wakoshi","和光市","和光市","와코시"),Shiki:A("志　木","Shiki","志木","志木","시키"),Fujimino:A("ふじみ野","Fujimino","富士見野","富士见野","후지미노"),Kawagoe:A("川　越","Kawagoe","川越","川越","가와고에"),Kawagoeshi:A("川越市","Kawagoeshi","川越市","川越市","가와고에시"),KawagoeShi:A("川越市","Kawagoeshi","川越市","川越市","가와고에시"),Sakado:A("坂　戸","Sakado","坂戶","坂户","사카도"),Shinrinkoen:A("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),ShinrinKoen:A("森林公園","Shinrinkoen","森林公園","森林公园","신린코엔"),Ogawamachi:A("小川町","Ogawamachi","小川町","小川町","오가와마치"),OgawaMachi:A("小川町","Ogawamachi","小川町","小川町","오가와마치"),Nerima:A("練　馬","Nerima","練馬","练马","네리마"),ShakujiiKoen:A("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔"),Hoya:A("保　谷","Hoya","保谷","保谷","호야"),Kiyose:A("清　瀬","Kiyose","清瀨","清濑","기요세"),Tokorozawa:A("所　沢","Tokorozawa","所澤","所泽","도코로자와"),Kotesashi:A("小手指","Kotesashi","小手指","小手指","고테사시"),Hanno:A("飯　能","Hanno","飯能","饭能","한노"),SeibuKyujoMae:A("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에")};
+const YM={"和光市":"わこうし","志木":"しき","ふじみ野":"ふじみの","川越":"かわごえ","川越市":"かわごえし","坂戸":"さかど","森林公園":"しんりんこうえん","小川町":"おがわまち","練馬":"ねりま","石神井公園":"しゃくじいこうえん","保谷":"ほうや","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","飯能":"はんのう","西武球場前":"せいぶきゅうじょうまえ"};
+const RW_NM={"TokyoMetro.Yurakucho":"有楽町線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Seibu.Ikebukuro":"西武池袋線","Seibu.SeibuYurakucho":"西武有楽町線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線","Sotetsu.Main":"相鉄本線"};
+const RW_YM={"TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Seibu.Ikebukuro":"せいぶいけぶくろせん","Seibu.SeibuYurakucho":"せいぶゆうらくちょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん"};
+const EXACT_F_TP={"W_09:59":["Express","Kawagoeshi"],"W_10:59":["Express","Kawagoeshi"],"W_11:59":["Express","Kawagoeshi"],"W_12:59":["Express","Kawagoeshi"],"W_13:59":["Express","Kawagoeshi"],"W_14:59":["Express","Kawagoeshi"],"W_15:59":["Express","Kawagoeshi"],"W_16:59":["Express","Kawagoeshi"],"W_17:59":["Express","Shinrinkoen"],"W_18:58":["Express","Shinrinkoen"],"W_19:59":["Express","Shinrinkoen"],"W_20:59":["Express","Shinrinkoen"],"W_21:58":["Express","Shinrinkoen"],"W_10:28":["F-Liner","Shinrinkoen"],"W_11:28":["F-Liner","Shinrinkoen"],"W_12:28":["F-Liner","Shinrinkoen"],"W_13:28":["F-Liner","Shinrinkoen"],"W_14:28":["F-Liner","Shinrinkoen"],"W_15:28":["F-Liner","Shinrinkoen"],"W_16:28":["F-Liner","Shinrinkoen"],"W_07:21":["CommuterExpress","Shinrinkoen"],"W_07:45":["CommuterExpress","Kawagoeshi"],"W_08:12":["CommuterExpress","Shiki"],"W_08:35":["CommuterExpress","Shinrinkoen"],"W_08:59":["CommuterExpress","Kawagoeshi"],"W_09:20":["CommuterExpress","Shinrinkoen"],"W_09:40":["CommuterExpress","Shinrinkoen"],"W_18:17":["CommuterExpress","Shinrinkoen"],"W_18:38":["CommuterExpress","Shinrinkoen"],"W_19:17":["CommuterExpress","Shinrinkoen"],"W_19:37":["CommuterExpress","Shinrinkoen"],"W_20:17":["CommuterExpress","Shinrinkoen"],"W_20:39":["CommuterExpress","Shinrinkoen"],"W_21:17":["CommuterExpress","Shinrinkoen"],"W_21:37":["CommuterExpress","Shinrinkoen"],"W_22:14":["CommuterExpress","Shinrinkoen"],"H_07:59":["Express","Shinrinkoen"],"H_08:54":["Express","Shinrinkoen"],"H_09:58":["Express","Kawagoeshi"],"H_10:59":["Express","Kawagoeshi"],"H_11:59":["Express","Kawagoeshi"],"H_12:59":["Express","Kawagoeshi"],"H_13:59":["Express","Kawagoeshi"],"H_14:59":["Express","Kawagoeshi"],"H_15:59":["Express","Kawagoeshi"],"H_16:59":["Express","Shinrinkoen"],"H_17:59":["Express","Shinrinkoen"],"H_18:55":["Express","Shinrinkoen"],"H_19:56":["Express","Shinrinkoen"],"H_09:35":["F-Liner","Ogawamachi"],"H_10:28":["F-Liner","Shinrinkoen"],"H_11:28":["F-Liner","Shinrinkoen"],"H_12:28":["F-Liner","Shinrinkoen"],"H_13:28":["F-Liner","Shinrinkoen"],"H_14:28":["F-Liner","Shinrinkoen"],"H_15:28":["F-Liner","Shinrinkoen"],"H_16:28":["F-Liner","Shinrinkoen"],"H_17:28":["F-Liner","Shinrinkoen"],"H_18:31":["F-Liner","Shinrinkoen"],"H_19:31":["F-Liner","Shinrinkoen"]};
+const TOBU_RX={"W_09:59":1,"W_10:28":1,"W_11:28":1,"W_12:28":1,"W_13:28":1,"W_14:28":1,"W_15:28":1,"W_16:28":1,"H_07:59":1,"H_08:54":1,"H_09:35":1,"H_10:28":1,"H_11:28":1,"H_12:28":1,"H_13:28":1,"H_14:28":1,"H_15:28":1,"H_16:28":1,"H_17:28":1,"H_18:31":1,"H_19:31":1};
+let wd=A(),hd=A(),nrWd=A(),nrHd=A(),ok=0,voiceOn=false,spokenKey="",currentTop=null,aCtx=null,lastTicker="",lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={},testOff=0,testWe=null,testDel=false;
+const getNow=()=>{const d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;};
+function setTest(h,m,w){const n=new Date(),t=new Date(n);t.setHours(h,m,0,0);testOff=Math.round((t-n)/60000);testWe=w;lSig="";draw();}
+function shiftTest(a){testOff+=a;lSig="";draw();}
+function toggleTestDelay(){testDel=!testDel;const b=document.getElementById("tdelay");b.textContent="疑似遅延："+(testDel?"ON":"OFF");b.style.background=testDel?"#c00":"#422";if(testDel){delays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故"};setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています",true);}else{delays={};checkInfo();}lSig="";draw();}
+function resetTest(){testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
+const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
+function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
+showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
+function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+function setTicker(t,al){if(t===lastTicker)return;lastTicker=t;document.getElementById("ft").className=al?"alert":"";document.getElementById("tkr").textContent=t;}
+setTicker("各列車の行をタップすると詳細案内を音声でお知らせします。",false);
+function speak(pts){try{const C=window.AudioContext||window.webkitAudioContext;if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();A(659.25,523.25).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.42;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.25,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.85);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.9);});}if(!("speechSynthesis" in window))return;if(!jaV.length)refV();const v=jaV.length?at(jaV,vIdx):null;window.speechSynthesis.cancel();pts.forEach((t,i)=>{if(!t)return;const fx=String(t).replace(/([^通勤快速])急行|^急行/g,"$1きゅうこう");const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);u.lang="ja-JP";if(v)u.voice=v;u.rate=1.06;u.pitch=1.16;window.speechSynthesis.speak(u);});}catch(e){}}
+function getDelaySp(tr){let ks=A("Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main",tr.isY?"TokyoMetro.Yurakucho":"TokyoMetro.Fukutoshin");if(tr.isSeibu)ks.push("Seibu.SeibuYurakucho","Seibu.Ikebukuro");else if(tr.dKey!=="Wakoshi")ks.push("Tobu.Tojo");let ms=A(),sc={};ks.forEach(k=>{if(delays[k]!==undefined){const y=RW_YM[k]||RW_NM[k],c=delays[k],sg=c||k;if(!sc[sg]){sc[sg]=1;ms.push(c?("タダイマ、"+y+"ないで起きた、"+c+"の為、ダイヤが乱れております。"):("タダイマ、"+y+"ないでダイヤが乱れております。"));}}});return ms.join("");}
+function findNr(tr,we){if(!tr.isSeibu)return null;const arr=tr.sm+4,ls=we?nrHd:nrWd,rk={RapidExpress:1,"F-Liner":1,Express:2,Rapid:3,SemiExpress:4,Local:5},mr=rk[tr.tp]||5;let b=null;for(const c of ls){if(c.sm>=arr+2&&c.sm<=arr+10){const cr=rk[c.tp]||5;if(mr>=4&&cr<=4){if(!b||cr<(rk[b.tp]||5))b=c;}else if(mr<=2&&cr===5&&/^(Hoya|Kiyose|Kotesashi|Hanno)$/i.test(c.dKey)&&!b)b=c;}}return b;}
+function getInfo(tr,l,we){
+  const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"";
+  if(getDelaySp(tr))return A(lS+(tr.isSeibu?"4番線発 ｜ 西武線方面":"3番線発 ｜ 和光市・東武東上線方面")+" ｜ ⚠ ダイヤ乱れ",lP+(tr.isSeibu?"せいぶせん方面です。":"わこうし、とうぶとうじょうせん方面です。"),"");
   if(tr.isSeibu){
-    const nrConn=findNerimaConn(tr,isWe);
-    const tpMap={
-      RapidExpress:new Array("快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행"),
-      "F-Liner":new Array("Fライナー快速急行","F-Liner Rapid Exp.","Fライナー快速急行","Fライナー快速急行","F 라이너 쾌속급행"),
-      Express:new Array("急行","Express","急行","急行","급행"),
-      Rapid:new Array("快速","Rapid","快速","快速","쾌속"),
-      SemiExpress:new Array("準急","Semi-Exp.","準急","准急","준급"),
-      Local:new Array("各駅停車","Local","各站停車","各站停车","각역정차")
-    };
-    let connDisp="",connSp="";
-    if(nrConn&&tpMap[nrConn.tp]){
-      const cNm=nthOf(tpMap[nrConn.tp],lang);
-      const cDest=DS[nrConn.dKey]?nthOf(DS[nrConn.dKey],lang).replace(/\s+/g,""):nrConn.dKey;
-      const cDestYomi=YOMI[DS[nrConn.dKey]?nthOf(DS[nrConn.dKey],0).replace(/\s+/g,""):""]||cDest;
-      connDisp=nthOf(new Array(
-        " ｜ ★練馬 "+nrConn.t+"発 "+cNm+"("+cDest+"行)へ接続",
-        " | ★Conn. at Nerima "+nrConn.t+" "+cNm+" for "+cDest,
-        " ｜ ★練馬轉乘 "+nrConn.t+"開 "+cNm+"(往"+cDest+")",
-        " ｜ ★练马换乘 "+nrConn.t+"开 "+cNm+"(往"+cDest+")",
-        " | ★네리마 "+nrConn.t+"발 "+cNm+"("+cDest+"행) 환승 연결"
-      ),lang);
-      const cHm=nrConn.t.split(":");
-      connSp="途中、ねりま駅で、"+Number(nthOf(cHm,0))+"時"+Number(nthOf(cHm,1))+"分発の、"+nthOf(tpMap[nrConn.tp],0)+"、"+cDestYomi+"行きにお乗り換えができます。";
-    }
-    if(tr.tp==="F-Liner"||tr.tp==="RapidExpress"){
-      const dArr=new Array("4番線発 ｜ 西武線内 快速急行（練馬・石神井公園・所沢方面）","Track 4 ｜ Rapid Exp. on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 快速急行（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 快速急行（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 쾌속급행 (네리마·도코로자와 방면)");
-      return new Array(lastStr+nthOf(dArr,lang)+connDisp,lastSp+"せいぶせんないは快速急行になります。",connSp);
-    }else if(tr.tp==="Express"){
-      const dArr=new Array("4番線発 ｜ 西武線内 急行（練馬・石神井公園・所沢方面）","Track 4 ｜ Express on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 急行（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 急行（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 급행 (네리마·도코로자와 방면)");
-      return new Array(lastStr+nthOf(dArr,lang)+connDisp,lastSp+"せいぶせんないは急行になります。",connSp);
-    }else if(tr.tp==="SemiExpress"){
-      const dArr=new Array("4番線発 ｜ 西武線内 準急（練馬・石神井公園・所沢方面）","Track 4 ｜ Semi-Exp. on Seibu Line (For Nerima & Tokorozawa)","4號月台發 ｜ 西武線內 準急（往 練馬・所澤方向）","4号站台发 ｜ 西武线内 準急（往 练马・所泽方向）","4번선 발 ｜ 세이부선 내 준급 (네리마·도코로자와 방면)");
-      return new Array(lastStr+nthOf(dArr,lang)+connDisp,lastSp+"せいぶせんないは準急になります。",connSp);
-    }else{
-      const dArr=new Array("4番線発 ｜ 西武有楽町線・池袋線直通 各駅停車","Track 4 ｜ Local thru to Seibu Line (For Nerima & Kotesashi)","4號月台發 ｜ 直通西武線 各站停車（往 練馬・小手指方向）","4号站台发 ｜ 直通西武线 各站停车（往 练马・小手指方向）","4번선 발 ｜ 세이부선 직통 각역정차 (네리마·고테사시 방면)");
-      return new Array(lastStr+nthOf(dArr,lang)+connDisp,lastSp+"せいぶゆうらくちょうせん、いけぶくろせん直通、各駅停車です。",connSp);
-    }
+    const nc=findNr(tr,we),tm={RapidExpress:"快速急行","F-Liner":"Fライナー快速急行",Express:"急行",Rapid:"快速",SemiExpress:"準急",Local:"各駅停車"};let cd="",cs="";
+    if(nc&&tm[nc.tp]){const dN=DS[nc.dKey]?at(DS[nc.dKey],0).replace(/\s+/g,""):nc.dKey,hm=nc.t.split(":").map(Number);cd=" ｜ ★練馬 "+nc.t+"発 "+tm[nc.tp]+"("+dN+"行)へ接続";cs="途中、ねりま駅で、"+at(hm,0)+"時"+at(hm,1)+"分発の、"+tm[nc.tp]+"、"+(YM[dN]||dN)+"行きにお乗り換えができます。";}
+    const sNm=tr.tp==="F-Liner"||tr.tp==="RapidExpress"?"快速急行":(tr.tp==="Express"?"急行":(tr.tp==="SemiExpress"?"準急":"各駅停車"));
+    return A(lS+"4番線発 ｜ 西武線内 "+sNm+cd,lP+"せいぶせんないは"+sNm+"になります。",cs);
   }
-  if(tr.dKey==="Wakoshi"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 各駅停車（氷川台・平和台・地下鉄赤塚・地下鉄成増）","Track 3 ｜ Local to Wakoshi (Hikawadai, Heiwadai, Akatsuka & Narimasu)","3號月台發 ｜ 地鐵線內 各站停車（往 和光市方向）","3号站台发 ｜ 地铁线内 各站停车（往 和光市方向）","3번선 발 ｜ 지하철선 내 각역정차 (와코시 방면)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"終点わこうしまで各駅に停まります。","");
-  }
+  const dJ=at(tr.dArr,0).replace(/\s+/g,""),dY=YM[dJ]||dJ;
+  if(tr.dKey==="Wakoshi"){const nt=tr.tp==="CommuterExpress"?"（副都心線内 通勤急行・小竹向原から各駅停車）":"";return A(lS+"3番線発 ｜ 地下鉄線内 各駅停車"+nt+"（氷川台・平和台・地下鉄赤塚・地下鉄成増）",lP+(tr.tp==="CommuterExpress"?"この電車は、こたけむかいはらから、各駅停車になります。":"")+"終点、わこうしまで各駅に停まります。","");}
+  const rx=!!(tr.mKey&&TOBU_RX[tr.mKey]),tTp=rx?"快速急行":"普通（各駅停車）",tSp=rx?"かいそくきゅうこう":"ふつう";
+  const tbD=" ｜ 和光市より先 東武東上線内は"+tTp+" "+dJ+"行き",tbS="わこうしよりさき、とうぶとうじょうせんないは、"+tSp+"、"+dY+"行きになります。";
   if(tr.tp==="Express"||tr.tp==="F-Liner"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 急行（和光市・川越・森林公園方面）","Track 3 ｜ Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 急行（直通東武東上線 森林公園方向）","3号站台发 ｜ 地铁线内 急行（直通东武东上线 森林公园方向）","3번선 발 ｜ 지하철선 내 급행 (도부 도조선 직통)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は急行、わこうしから東武東上線に直通いたします。","");
+    const nx=(we?hd:wd).find(x=>x.sm>tr.sm&&!x.isSeibu&&x.tp!=="Express"&&x.tp!=="F-Liner");
+    let nd="",ns="";if(nx){const nR=at(nx.rtArr,0),nD=at(nx.dArr,0).replace(/\s+/g,"");nd=" ｜ 各駅をご利用のお客様は次発の"+nR+" "+nD+"行きをご利用ください";ns="各駅をご利用のお客様は、つぎにまいります、"+nR+"、"+(YM[nD]||nD)+"行きをご利用ください。";}
+    return A(lS+"3番線発 ｜ 次の停車駅は和光市（氷川台・平和台・地下鉄赤塚・地下鉄成増には停まりません）"+tbD+nd,lP+"地下鉄線内は急行、"+tbS+"次の停車駅は、わこうしに停まります。ひかわだい、　へいわだい、ちかてつあかつか、ちかてつなりますには、とまりません。"+ns,"");
   }
-  if(tr.tp==="CommuterExpress"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 通勤急行（和光市・川越・森林公園方面）","Track 3 ｜ Commuter Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 通勤急行（直通東武東上線）","3号站台发 ｜ 地铁线内 通勤急行（直通东武东上线）","3번선 발 ｜ 지하철선 내 통근급행 (도부 도조선 직통)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。","");
-  }
-  const dArr=new Array("3番線発 ｜ 和光市・東武東上線直通 各駅停車","Track 3 ｜ Local thru to Tobu Tojo Line (For Wakoshi & Shinrinkoen)","3號月台發 ｜ 直通和光市・東武東上線 各站停車","3号站台发 ｜ 直通和光市・东武东上线 各站停车","3번선 발 ｜ 와코시·도부 도조선 직통 각역정차");
-  return new Array(lastStr+nthOf(dArr,lang),lastSp+"わこうしから東武東上線に直通いたします。","");
+  if(tr.tp==="CommuterExpress")return A(lS+"3番線発 ｜ 小竹向原から各駅停車（氷川台・平和台・地下鉄赤塚・地下鉄成増・和光市）"+tbD,lP+"この電車は、こたけむかいはらから、各駅停車になります。ひかわだい、　へいわだい、ちかてつあかつか、ちかてつなります、わこうしまで各駅に停まります。"+tbS,"");
+  return A(lS+"3番線発 ｜ 地下鉄線内 各駅停車"+tbD,lP+tbS,"");
 }
-
-function buildAnnounceParts(tr,isApproaching,rowIdx,isWe){
-  const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
-  const cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
-  const cars=getCarsCount(tr);
-  const info=getDisplayAndSpeech(tr,0,isWe);
-  const delaySp=buildDelaySpeechForTrain(tr);
-  const part1=isApproaching
-    ? ("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。")
-    : (nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+cleanL+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  if(delaySp){
-    const dirMsg="この電車は、"+nthOf(info,1);
-    return new Array(part1,delaySp,dirMsg);
-  }
-  return new Array(part1,nthOf(info,1),nthOf(info,2));
-}
-
-async function fetchAllTimetables(){
-  const queries=new Array(
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara",
-    "/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"
-  );
-  let merged=new Array();
-  for(const q of queries){
-    let got=new Array();
-    for(const h of HOSTS){
-      for(const tk of TKS){
-        try{
-          const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
-          if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length){got=j;break;}}
-        }catch(e){}
-      }
-      if(got.length)break;
-    }
-    merged=merged.concat(got);
-  }
-  return merged;
-}
-
-async function fetchNerimaTimetable(){
-  const q="/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima";
-  for(const h of HOSTS){
-    for(const tk of TKS){
-      try{
-        const r=await fetch("https://"+h+q+"&acl:consumerKey="+tk);
-        if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}
-      }catch(e){}
-    }
-  }
-  return new Array();
-}
-
+function ann(tr,ap,i,we){const hm=tr.t.split(":").map(Number),inf=getInfo(tr,0,we),ds=getDelaySp(tr),dJ=at(tr.dArr,0).replace(/\s+/g,""),p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。"):(at(SP_PRE,i||0)+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");return ds?A(p1,ds,"この電車は、"+at(inf,1)):A(p1,at(inf,1),at(inf,2));}
+async function fq(q){for(const h of HOSTS)for(const t of TKS){try{const r=await fetch("https://"+h+q+"&acl:consumerKey="+t);if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}}catch(e){}}return A();}
 async function load(){
-  const b=document.getElementById("bd");
   try{
-    const [data,nrData]=await Promise.all([fetchAllTimetables(),fetchNerimaTimetable()]);
-    nrWd=new Array();nrHd=new Array();
-    nrData.forEach(tb=>{
-      const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/Ikebukuro|ShinKiba|Shibuya|Motomachi/.test(dir))return;
-      const isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||new Array()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
-        const tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dKey=String(firstOf(it["odpt:destinationStation"])).split(".").pop();
-        if(!dKey||dKey==="Nerima"||dKey==="Ikebukuro")return null;
-        const hm=t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
-        return{t:t,sm:(h<3?h+24:h)*60+m,tp:tp,dKey:dKey};
-      }).filter(x=>x!==null);
-      if(isH)nrHd=nrHd.concat(arr);else nrWd=nrWd.concat(arr);
-    });
-    nrWd.sort((a,b)=>a.sm-b.sm);nrHd.sort((a,b)=>a.sm-b.sm);
-    wd=new Array();hd=new Array();
-    let seenWd={},seenHd={};
-    data.forEach(tb=>{
-      const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
-      if(/ShinKiba|Shibuya|Motomachi|Ikebukuro/.test(dir))return;
-      const isSeibuRw=rw.indexOf("Seibu")!==-1;
-      const isY=rw.indexOf("Yurakucho")!==-1&&!isSeibuRw;
-      const isH=/Holiday|Sunday|Saturday/.test(cal);
-      const seenMap=isH?seenHd:seenWd;
-      const arr=(tb["odpt:stationTimetableObject"]||new Array()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";
+    const [d1,d2,d3,nr]=await Promise.all([fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima")]);
+    nrWd=A();nrHd=A();nr.forEach(tb=>{if(/Ikebukuro|ShinKiba|Shibuya|Motomachi/.test(tb["odpt:railDirection"]||""))return;const isH=/Holiday|Sunday|Saturday/.test(tb["odpt:calendar"]||"");(tb["odpt:stationTimetableObject"]||A()).forEach(it=>{const rawT=it["odpt:departureTime"]||"00:00",hm=rawT.split(":").map(Number),t=p(at(hm,0))+":"+p(at(hm,1)),dK=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||"").split(".").pop();if(!dK||dK==="Nerima"||dK==="Ikebukuro")return;(isH?nrHd:nrWd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),tp:(it["odpt:trainType"]||"Local").split(".").pop(),dKey:dK});});});
+    wd=A();hd=A();let sw={},sh={};
+    A(...d2,...d1,...d3).forEach(tb=>{
+      const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");if(/ShinKiba|Shibuya|Motomachi|Ikebukuro/.test(dir))return;
+      const isS=rw.indexOf("Seibu")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal),sm=isH?sh:sw;
+      (tb["odpt:stationTimetableObject"]||A()).forEach(it=>{
+        const rawT=it["odpt:departureTime"]||"00:00",hm=rawT.split(":").map(Number),t=p(at(hm,0))+":"+p(at(hm,1));
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();
-        if(!dKey||dKey==="KotakeMukaihara")return null;
-        if(/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dKey))return null;
-        const seibu=isSeibuRw||isSeibuDest(dRaw,dKey);
-        if(!isY&&tp==="RapidExpress"&&seibu)tp="F-Liner";
-        const dedupKey=t+"*"+dKey+"*"+tp;
-        if(seenMap[dedupKey])return null;
-        seenMap[dedupKey]=true;
-        const tpInfo=TP[tp]||TP.Local,dArr=DS[dKey]||new Array(dKey||"和光市",dKey||"Wakoshi",dKey||"和光市",dKey||"和光市",dKey||"와코시");
-        const hm=t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1)),plat=seibu?"4":"3";
-        const rtObj=isSeibuRw?RT_NM.S:(isY?RT_NM.Y:RT_NM.F);
-        const rcCls=isSeibuRw?"rs":(isY?"ry":"rf");
-        return{t:t,sm:(h<3?h+24:h)*60+m,isY:isY,isSeibu:seibu,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:rtObj,rc:rcCls,lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
-      }).filter(x=>x!==null);
-      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
+        let isY=rw.indexOf("Yurakucho")!==-1&&!isS;
+        const dR=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||""),dK=dR.split(".").pop();
+        if(!dK||dK==="KotakeMukaihara"||/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dK))return;
+        const sb=isS||/Seibu/i.test(dR)||/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dK);
+        if(sb&&tp==="Express"){tp="RapidExpress";}
+        if(!isY&&tp==="RapidExpress"&&sb){tp="F-Liner";}
+        const dk=t+"*"+sb;if(sm[dk])return;sm[dk]=1;
+        const ti=TP[tp]||TP.Local,cars=(sb&&tp==="Local")?8:10;
+        (isH?hd:wd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),isY,isSeibu:sb,tp,mKey:"",dKey:dK,rtArr:isS?RT_NM.S:(isY?RT_NM.Y:RT_NM.F),rc:isS?"rs":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:sb?"4":"3",cars,isLast:false});
+      });
     });
-    wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);
-    markLastTrains(wd);markLastTrains(hd);
-    ok=1;draw();checkTrainInfo();
-  }catch(e){b.textContent="取得エラー: "+e.message}
+    A(A(wd,"W_"),A(hd,"H_")).forEach(pair=>{
+      const list=pair[0],pre=pair[1];
+      Object.keys(EXACT_F_TP).forEach(mk=>{
+        if(!mk.startsWith(pre))return;
+        const t=mk.slice(2),info=EXACT_F_TP[mk],tp=info[0],dK=info[1],ti=TP[tp]||TP.Local,hm=t.split(":").map(Number);
+        const ex=list.find(x=>!x.isSeibu&&x.t===t);
+        if(ex){ex.tp=tp;ex.isY=false;ex.rtArr=RT_NM.F;ex.rc="rf";ex.lArr=ti.t;ex.c=ti.c;ex.dKey=dK;ex.dArr=DS[dK]||ex.dArr;}
+        else{list.push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),isY:false,isSeibu:false,tp,mKey:mk,dKey:dK,rtArr:RT_NM.F,rc:"rf",lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:"3",cars:10,isLast:false});}
+      });
+      list.sort((a,b)=>a.sm-b.sm);
+      let bd={};list.forEach(x=>{x.mKey=pre+x.t;if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});
+      list.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});
+    });
+    ok=1;draw();checkInfo();
+  }catch(e){document.getElementById("bd").textContent="エラー:"+e.message;}
 }
-function updateScrollMetric(sb,sw){
-  const over=sb.scrollWidth-sw.clientWidth;
-  if(over>4){
-    sb.style.setProperty("--dx","-"+(over+16)+"px");
-    if(!sb.classList.contains("scr")){
-      sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";
-      sb.className="sb scr";
-    }
-  }else{
-    sb.className="sb";
-    sb.style.removeProperty("--dx");
-  }
-}
-
+async function checkInfo(){if(testDel)return;try{const r=await fq("/api/v4/odpt:TrainInformation?dummy=1");let al=A(),nd={};r.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(RW_NM[k]){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push("【"+RW_NM[k]+"】"+tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);nd[k]=m?at(m,1):"";}}});delays=nd;setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：各線とも平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);}catch(e){}}
 function draw(){
-  const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6);
-  const lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
+  const n=getNow(),w=n.getDay(),we=testWe!==null?testWe:(w===0||w===6),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
-  document.getElementById("stnm").textContent=nthOf(HDR_NM,lang);
-  document.getElementById("stdr").textContent=nthOf(HDR_DR,lang);
-  const lgb=document.getElementById("lgb");
-  lgb.textContent=(lockedLang>=0?"固定:":"AUTO:")+nthOf(LANG_TAG,lang);
-  lgb.className=lockedLang>=0?"lg lock":"lg";
+  document.getElementById("stnm").textContent=at(HDR_NM,l);document.getElementById("stdr").textContent=at(HDR_DR,l);
+  const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
   if(!ok)return;
-  const d=document.getElementById("dia");
-  d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);
-  d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
-
+  const d=document.getElementById("dia");d.textContent=we?"土休日":"平日";d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
   const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
-  const fullList=we?hd:wd;
-  const ls=fullList.filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
-  if(!ls.length){
-    if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の和光市・森林公園・小手指方面の運転は終了しました"));}
-    return;
-  }
-  currentTop=nthOf(ls,0);
-  const rowInfos=ls.map((tr,i)=>{
-    const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=diffSec<=90&&diffSec>=0;
-    const cars=getCarsCount(tr);
-    if(i===0&&ap&&voiceOn){
-      const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();
-      if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,0,we));}
-    }
-    const info=getDisplayAndSpeech(tr,lang,we);
-    return{tr:tr,ap:ap,cars:cars,txt:ap?nthOf(AP_MSG,lang):nthOf(info,0),rem:formatRem(diffMin,lang)};
-  });
-
-  const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.rc+"*"+x.tr.tp+"*"+x.tr.dKey+"*"+x.ap+"*"+x.cars).join("|");
-  const ordList=nthOf(ORDS,lang);
-
-  if(structSig!==lastStructSig){
-    lastStructSig=structSig;
-    b.innerHTML="";
-    rowInfos.forEach((info,i)=>{
-      const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");
-      r.onclick=ev=>{ev.stopPropagation();showControls();speakParts(buildAnnounceParts(tr,false,i,we));};
-      r.appendChild(el("ord",nthOf(ordList,i)));
-      r.appendChild(el("rt "+tr.rc,nthOf(tr.rtArr,lang)));
-      r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)));
-      r.appendChild(el(ap?"dp bl":"dp",tr.t));
-      const dw=el("dbox","");
-      dw.appendChild(el("ds",nthOf(tr.dArr,lang)));
-      if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
-      const sw=el("sb-wrap",""),sb=el("sb",info.txt);
-      sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
-      const tw=el("tk","");
-      tw.appendChild(el("tn",trkLabel(tr.p,lang)));
-      tw.appendChild(el("cr",carsLabel(info.cars,lang)));
-      tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
+  const ls=(we?hd:wd).filter(x=>x.sm>=cm).slice(0,5),b=document.getElementById("bd");
+  if(!ls.length){if(lSig!=="E"){lSig="E";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の運転は終了しました"));}return;}
+  currentTop=at(ls,0);
+  const sig=ls.map(x=>x.t+x.rc+x.tp+x.dKey).join("|");
+  if(sig!==lSig){
+    lSig=sig;b.innerHTML="";
+    ls.forEach((tr,i)=>{
+      const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(tr,false,i,we));};
+      r.appendChild(el("ord",at(at(ORDS,l),i)));r.appendChild(el("rt "+tr.rc,at(tr.rtArr,l)));r.appendChild(el("bg "+tr.c,at(tr.lArr,l)));r.appendChild(el("dp",tr.t));
+      const dw=el("dbox","");dw.appendChild(el("ds",at(tr.dArr,l)));if(tr.isLast)dw.appendChild(el("lst","最終"));
+      const sw=el("sb-wrap",""),sb=el("sb",at(getInfo(tr,l,we),0));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
+      const tw=el("tk","");tw.appendChild(el("tn",tr.p+"番線"));tw.appendChild(el("cr",tr.cars+"両編成"));tw.appendChild(el("rem",""));
       r.appendChild(tw);b.appendChild(r);
-      updateScrollMetric(sb,sw);
-    });
-  }else{
-    const rows=b.children;
-    rowInfos.forEach((info,i)=>{
-      const r=rows[i];if(!r)return;
-      const tr=info.tr,ap=info.ap;
-      const ordEl=r.querySelector(".ord");if(ordEl&&ordEl.textContent!==nthOf(ordList,i))ordEl.textContent=nthOf(ordList,i);
-      const rtEl=r.querySelector(".rt");if(rtEl&&rtEl.textContent!==nthOf(tr.rtArr,lang))rtEl.textContent=nthOf(tr.rtArr,lang);
-      const bgEl=r.querySelector(".bg");if(bgEl&&bgEl.textContent!==nthOf(tr.lArr,lang))bgEl.textContent=nthOf(tr.lArr,lang);
-      const dsEl=r.querySelector(".ds");if(dsEl&&dsEl.textContent!==nthOf(tr.dArr,lang))dsEl.textContent=nthOf(tr.dArr,lang);
-      const lstEl=r.querySelector(".lst");if(lstEl&&lstEl.textContent!==nthOf(LAST_BADGE,lang))lstEl.textContent=nthOf(LAST_BADGE,lang);
-      const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
-      if(sb&&sw&&sb.textContent!==info.txt){sb.textContent=info.txt;updateScrollMetric(sb,sw);}
-      const tnEl=r.querySelector(".tn");if(tnEl){const tl=trkLabel(tr.p,lang);if(tnEl.textContent!==tl)tnEl.textContent=tl;}
-      const crEl=r.querySelector(".cr");if(crEl){const cl=carsLabel(info.cars,lang);if(crEl.textContent!==cl)crEl.textContent=cl;}
-      const remEl=r.querySelector(".rem");if(remEl&&remEl.textContent!==info.rem)remEl.textContent=info.rem;
     });
   }
+  Array.from(b.children).forEach((r,i)=>{
+    const tr=at(ls,i);if(!tr)return;const dS=tr.sm*60-cs,m=Math.ceil(dS/60),ap=dS<=90&&dS>=0;
+    if(i===0&&ap&&voiceOn){const k=tr.t+tr.dKey,hr=n.getHours();if(spokenKey!==k&&hr>=6&&hr<23){spokenKey=k;speak(ann(tr,true,0,we));}}
+    r.querySelector(".ord").textContent=at(at(ORDS,l),i);r.querySelector(".rt").textContent=at(tr.rtArr,l);r.querySelector(".bg").textContent=at(tr.lArr,l);r.querySelector(".ds").textContent=at(tr.dArr,l);
+    const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?at(AP_MSG,l):at(getInfo(tr,l,we),0);
+    if(sb.textContent!==nt)sb.textContent=nt;
+    const ov=sb.scrollWidth-sw.clientWidth;
+    if(ov>4){const add=(tr.tp==="F-Liner")?6:(tr.tp==="Express"?3:0),mx=(tr.tp==="F-Liner")?24:(tr.tp==="Express"?20:16),dur=Math.max(7+add,Math.min(mx,Math.round((ov+130)/40)+add))+"s";sb.style.setProperty("--dx","-"+(ov+16)+"px");if(!sb.classList.contains("scr")||sb.style.animationDuration!==dur){sb.style.animationDuration=dur;sb.className="sb scr";}}else sb.className="sb";
+    r.querySelector(".rem").textContent=m<=0?"発車中":"あと"+m+"分";
+  });
 }
-
-document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showControls();lockedLang=(lockedLang>=4)?-1:(lockedLang+1);draw();});
-document.getElementById("vcb").addEventListener("click",ev=>{
-  ev.stopPropagation();showControls();refreshJaVoices();
-  if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}
-  else{document.getElementById("vcb").textContent="声:標準";}
-  speakParts(new Array("3番線、4番線、音声を切り替えました。"));
-});
-document.getElementById("hd").addEventListener("click",()=>{
-  showControls();const root=document.documentElement;
-  if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}
-  const spb=document.getElementById("spb");
-  if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const w=new Date().getDay();if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0,(w===0||w===6)));}
-  else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}
-});
-load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
+document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=lockL>=4?-1:lockL+1;draw();});
+document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("3番線、4番線、音声を切り替えました。"));});
+document.getElementById("hd").addEventListener("click",()=>{showC();const rt=document.documentElement;if(!document.fullscreenElement&&rt.requestFullscreen)rt.requestFullscreen().catch(()=>{});const spb=document.getElementById("spb");if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const cw=getNow().getDay(),cwe=testWe!==null?testWe:(cw===0||cw===6);if(currentTop)speak(ann(currentTop,false,0,cwe));}else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
+load();setInterval(draw,1000);setInterval(checkInfo,60000);
 </script>
 </body>
 </html>
