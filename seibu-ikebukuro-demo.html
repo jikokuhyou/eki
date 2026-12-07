@@ -108,40 +108,9 @@ const HDR_RM=A("▼ 特急ラビュー専用案内（ちちぶ・むさし・ド
 const ORDS=A(A("先発","次発","次々発","4本目","5本目"),A("1st","2nd","3rd","4th","5th"),A("首班","次班","第3班","第4班","第5班"),A("首班","次班","第3班","第4班","第5班"),A("선발","차발","차차발","4번째","5번째"));
 const SP_PRE=A("次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、");
 const AP_MSG=A("★ まもなく電車がまいります","★ Train Approaching","★ 列車即將進站","★ 列车即将发车","★ 열차가 곧 도착합니다");
-const TP={
-  Local:{c:"t-lc",t:A("各駅停車","Local","各站停車","各站停车","각역정차")},
-  SemiExpress:{c:"t-sm",t:A("準　急","Semi-Exp.","準急","准急","준급")},
-  CommuterSemiExpress:{c:"t-sm",t:A("通勤準急","Com.Semi","通勤準急","通勤准急","통근준급")},
-  Rapid:{c:"t-rp",t:A("快　速","Rapid","快速","快速","쾌속")},
-  Express:{c:"t-ex",t:A("急　行","Express","急行","急行","급행")},
-  CommuterExpress:{c:"t-ce",t:A("通勤急行","Com.Exp.","通勤急行","通勤急行","통근급행")},
-  RapidExpress:{c:"t-rx",t:A("快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행")},
-  LimitedExpress:{c:"t-le",t:A("特急ちちぶ","Laview","特急 Laview","特急 Laview","특급 라뷰")},
-  "S-TRAIN":{c:"t-st",t:A("S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN")}
-};
-const RC={
-  "ちちぶ":A("特急 ちちぶ","Ltd.Exp. Chichibu","特急 秩父","特急 秩父","특급 지치부"),
-  "むさし":A("特急 むさし","Ltd.Exp. Musashi","特急 武藏","特急 武藏","특급 무사시"),
-  "ドーム":A("特急 ドーム","Ltd.Exp. Dome","特急 巨蛋","特急 巨蛋","특급 돔")
-};
-const ST={
-  Toshimaen:A("豊島園","Toshimaen","豐島園","丰岛园","도시마엔","としまえん"),
-  Nerima:A("練　馬","Nerima","練馬","练马","네리마","ねりま"),
-  ShakujiiKoen:A("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔","しゃくじいこうえん"),
-  OizumiGakuen:A("大泉学園","Oizumi-gakuen","大泉學園","大泉学园","오이즈미가쿠엔","おおいずみがくえん"),
-  Hoya:A("保　谷","Hoya","保谷","保谷","호야","ほう야"),
-  Hibarigaoka:A("ひばりヶ丘","Hibarigaoka","雲雀丘","云雀丘","히바리가오카","ひばりがおか"),
-  HigashiKurume:A("東久留米","Higashi-Kurume","東久留米","东久留米","히가시구루메","ひがしくる메"),
-  Kiyose:A("清　瀬","Kiyose","清瀨","清濑","기요세","きよせ"),
-  Tokorozawa:A("所　沢","Tokorozawa","所澤","所泽","도코로자와","ところざわ"),
-  Kotesashi:A("小手指","Kotesashi","小手指","小手指","고테사시","こてさし"),
-  Sayamagaoka:A("狭山ヶ丘","Sayamagaoka","狹山丘","狭山丘","사야마가오카","사야마가오카"),
-  Irumashi:A("入間市","Irumashi","入間市","入间市","이루마시","いるまし"),
-  Hanno:A("飯　能","Hanno","飯能","饭能","한노","はんのう"),
-  Yokoze:A("横　瀬","Yokoze","橫瀨","横濑","요코제","よこぜ"),
-  SeibuChichibu:A("西武秩父","Seibu-Chichibu","西武秩父","西武秩父","세이부 지치부","せいぶちちぶ"),
-  SeibuKyujoMae:A("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에","せいぶきゅうじょうまえ")
-};
+const TP={Local:{c:"t-lc",t:A("各駅停車","Local","各站停車","各站停车","각역정차")},SemiExpress:{c:"t-sm",t:A("準　急","Semi-Exp.","準急","准急","준급")},CommuterSemiExpress:{c:"t-sm",t:A("通勤準急","Com.Semi","通勤準急","通勤准急","통근준급")},Rapid:{c:"t-rp",t:A("快　速","Rapid","快速","快速","쾌속")},Express:{c:"t-ex",t:A("急　行","Express","急行","急行","급행")},CommuterExpress:{c:"t-ce",t:A("通勤急行","Com.Exp.","通勤急行","通勤急行","통근급행")},RapidExpress:{c:"t-rx",t:A("快速急行","Rapid Exp.","快速急行","快速急行","쾌속급행")},LimitedExpress:{c:"t-le",t:A("特急ちちぶ","Laview","特急 Laview","特急 Laview","특급 라뷰")},"S-TRAIN":{c:"t-st",t:A("S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN","S-TRAIN")}};
+const RC={"ちちぶ":A("特急 ちちぶ","Ltd.Exp. Chichibu","特急 秩父","特急 秩父","특급 지치부"),"むさし":A("特急 むさし","Ltd.Exp. Musashi","特急 武藏","特急 武藏","특급 무사시"),"ドーム":A("特急 ドーム","Ltd.Exp. Dome","特急 巨蛋","特急 巨蛋","특급 돔")};
+const ST={Toshimaen:A("豊島園","Toshimaen","豐島園","丰岛园","도시마엔","としまえん"),Nerima:A("練　馬","Nerima","練馬","练马","네리마","ねりま"),ShakujiiKoen:A("石神井公園","Shakujii-koen","石神井公園","石神井公园","샤쿠지이코엔","しゃくじいこうえん"),OizumiGakuen:A("大泉学園","Oizumi-gakuen","大泉學園","大泉学园","오이즈미가쿠엔","おおいずみがくえん"),Hoya:A("保　谷","Hoya","保谷","保谷","호야","ほう야"),Hibarigaoka:A("ひばりヶ丘","Hibarigaoka","雲雀丘","云雀丘","히바리가오카","ひばりがおか"),HigashiKurume:A("東久留米","Higashi-Kurume","東久留米","东久留米","히가시구루메","ひがしくるめ"),Kiyose:A("清　瀬","Kiyose","清瀨","清濑","기요세","きよせ"),Tokorozawa:A("所　沢","Tokorozawa","所澤","所泽","도코로자와","ところざわ"),Kotesashi:A("小手指","Kotesashi","小手指","小手指","고테사시","こてさし"),Sayamagaoka:A("狭山ヶ丘","Sayamagaoka","狹山丘","狭山丘","사야마가오카","사야마가오카"),Irumashi:A("入間市","Irumashi","入間市","入间市","이루마시","いるまし"),Hanno:A("飯　能","Hanno","飯能","饭能","한노","はんのう"),Yokoze:A("横　瀬","Yokoze","橫瀨","横濑","요코제","よこぜ"),SeibuChichibu:A("西武秩父","Seibu-Chichibu","西武秩父","西武秩父","세이부 지치부","せいぶちちぶ"),SeibuKyujoMae:A("西武球場前","Seibukyujo-mae","西武球場前","西武球场前","세이부큐조마에","せいぶきゅうじょうまえ")};
 const YM={"豊島園":"としまえん","練馬":"ねりま","石神井公園":"しゃくじいこうえん","大泉学園":"おおいずみがくえん","保谷":"ほうや","ひばりヶ丘":"ひばりがおか","東久留米":"ひがしくるめ","清瀬":"きよせ","所沢":"ところざわ","小手指":"こてさし","狭山ヶ丘":"さやまがおか","入間市":"いるまし","飯能":"はんのう","横瀬":"よこぜ","西武秩父":"せいぶちちぶ","西武球場前":"せいぶきゅうじょうまえ"};
 const ymOf=s=>{const c=String(s||"").replace(/\s+/g,"");if(YM[c])return YM[c];for(const k in ST)if(at(ST[k],0).replace(/\s+/g,"")===c&&at(ST[k],5))return at(ST[k],5);return c;};
 const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},fmtS=(b,a)=>{const t=(b+a)%1440;return Math.floor(t/60)+"時"+(t%60)+"分";};
@@ -177,7 +146,7 @@ function getLaview(k,tStr,isH){
   return{nick:fj,sp:nkSp+gn+"ごう",la,dKey:dk,dArr:ST[dk]?ST[dk].slice(0,5):A(dk,dk,dk,dk,dk)};
 }
 function lvSched(tr){const k=tr.dKey;let s="所沢:21,入間市:30,飯能:39,横瀬:73,西武秩父:78";if(k==="Hanno")s="所沢:22,入間市:31,飯能:41";else if(k==="SeibuKyujoMae")s="所沢:22,西武球場前:33";return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});}
-const PDF_W={
+const EMB_W={
   4:"小58",
   5:"飯12,豊22,清28,準急飯38,豊42,小51,豊58",
   6:"準急飯4,保8,豊14,準急飯19,石25,特急飯30,豊31,準急飯34,豊38,準急飯44,豊46,特急秩50,準急飯52,石54,豊58",
@@ -200,7 +169,7 @@ const PDF_W={
   23:"特急飯0,準急小2,小4,急行飯12,豊13,快速飯22,豊24,特急飯30,保32,準急飯39,保42,保50,準急飯52",
   0:"特急飯0,準急小2,保3,準急小14,保18"
 };
-const PDF_H={
+const EMB_H={
   4:"小58",
   5:"飯12,豊22,清29,準急飯38,豊42,石51,準急飯59",
   6:"小1,豊7,快速飯14,保16,豊24,準急飯30,小32,豊38,小42,準急飯45,石48,特急秩50,準急小56,豊57",
@@ -223,19 +192,20 @@ const PDF_H={
   23:"特急飯0,豊2,急行小5,石14,快速飯17,豊24,準急飯29,保33,準急飯40,保44,快速小50,保56",
   0:"保3,準急小14,保18"
 };
-function parsePdfDia(obj,isH){
-  const destMap={"秩":"SeibuChichibu","飯":"Hanno","小":"Kotesashi","球":"SeibuKyujoMae","所":"Tokorozawa","清":"Kiyose","保":"Hoya","石":"ShakujiiKoen","豊":"Toshimaen"};
-  const tpMap={"特急":"LimitedExpress","急行":"Express","快速":"Rapid","準急":"SemiExpress","":"Local"};
+function buildEmb(obj,isH){
+  const dm={"秩":"SeibuChichibu","飯":"Hanno","小":"Kotesashi","球":"SeibuKyujoMae","所":"Tokorozawa","清":"Kiyose","保":"Hoya","石":"ShakujiiKoen","豊":"Toshimaen"};
+  const tm={"特急":"LimitedExpress","急行":"Express","快速":"Rapid","準急":"SemiExpress"};
   let out=A();
   Object.keys(obj).forEach(hk=>{
     const h=Number(hk);
     obj[hk].split(",").forEach(tok=>{
-      const m=tok.match(/^(特急|急行|快速|準急)?([秩飯小球所清保石豊])(\d+)$/);if(!m)return;
-      const tp=tpMap[at(m,1)||""]||"Local",dKey=destMap[at(m,2)],mm=Number(at(m,3)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
+      let tp="Local",rest=tok;
+      Object.keys(tm).forEach(k=>{if(tok.indexOf(k)===0){tp=tm[k];rest=tok.slice(k.length);}});
+      const dKey=dm[rest.charAt(0)]||"Hanno",mm=Number(rest.slice(1)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
       const tpI=TP[tp]||TP.Local,pc=tp==="LimitedExpress"?{p:"7",c:8}:(/Express/.test(tp)||tp==="Rapid"?{p:"3",c:10}:{p:"1",c:8});
       let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey);
       if(tp==="LimitedExpress"){const lv=getLaview(dKey,t,isH);nick=lv.nick;nickSp=lv.sp;lArr=lv.la;dKey=lv.dKey;dArr=lv.dArr;}
-      out.push({t,sm,tp,dKey,lArr,c:tpI.c,dArr,p:pc.p,cars:pc.c,nick,nickSp,isLast:false});
+      out.push({t,sm,tp,dRaw:"",dKey,lArr,c:tpI.c,dArr,p:pc.p,cars:pc.c,nick,nickSp,isLast:false});
     });
   });
   out.sort((a,b)=>a.sm-b.sm);let byD={};out.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});out.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});
@@ -290,13 +260,16 @@ function ann(tr,ap,i){
   return A(ap?("まもなく、"+tr.p+"番線に電車がまいります。"+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"):(at(SP_PRE,i||0)+h+"時"+m+"分発、"+tS+"、"+rD+"行きです。"+tail),at(inf,1),dS,enMsg);
 }
 async function load(){
-  wd=parsePdfDia(PDF_W,false);hd=parsePdfDia(PDF_H,true);ok=1;draw();
-  fetch("https://odpt.org"+at(TKS,0)).then(r=>r.json()).then(res=>{
-    let al=A();delays={};
-    res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Seibu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
-    const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
-    ft.className=al.length?"alert":"";tk.textContent=al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";
-  }).catch(()=>{document.getElementById("tkr").textContent="【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";});
+  try{
+    wd=buildEmb(EMB_W,false);hd=buildEmb(EMB_H,true);ok=1;draw();
+    const iu="https://api."+"odpt.org/api/v4/odpt:TrainInformation?acl:consumerKey="+at(TKS,0);
+    fetch(iu).then(r=>r.json()).then(res=>{
+      let al=A();delays={};
+      res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Seibu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
+      const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
+      ft.className=al.length?"alert":"";tk.textContent=al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";
+    }).catch(()=>{document.getElementById("tkr").textContent="【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。";});
+  }catch(e){document.getElementById("bd").textContent="エラー: "+e.message;}
 }
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6),l=(lockL>=0)?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
