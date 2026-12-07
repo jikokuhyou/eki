@@ -321,33 +321,78 @@ function mergeSplitRc(list){
   }
   return out;
 }
-async function load(){
-  try{
-    let d=A();
-    for(const h of HOSTS){for(const tk of TKS){const r=await fetch("https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Odakyu.Odawara.Shinjuku&acl:consumerKey="+tk).then(x=>x.ok?x.json():A()).catch(()=>A());if(Array.isArray(r)&&r.length){d=r;break}}if(d.length)break;}
-    wd=A();hd=A();
-    d.forEach(tb=>{
-      const isH=/Holiday|Sunday|Saturday/.test(String(tb["odpt:calendar"]||""));
-      const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";let tp=(it["odpt:trainType"]||"Local").split(".").pop();const mKey=(isH?"H_":"W_")+t;
-        if(tp==="Romancecar"||EXACT_RC[mKey]||EXACT_RC[t])tp="LimitedExpress";
-        const dList=Array.isArray(it["odpt:destinationStation"])?it["odpt:destinationStation"]:A(it["odpt:destinationStation"]||""),dRaw=String(at(dList,0)||""),dRaw2=dList.length>1?String(at(dList,1)||""):"";let dKey=dRaw.split(".").pop();if(dKey==="Enoshima")dKey="KataseEnoshima";if(!dKey||dKey==="Shinjuku")return null;
-        const tpI=TP[tp]||TP.Local,hm=t.split(":").map(Number),h=at(hm,0),m=at(hm,1),sm=(h<3?h+24:h)*60+m,pc=tp==="LimitedExpress"?{p:"2",c:10}:(/Express/.test(tp)?{p:"4",c:10}:{p:"8",c:8}),plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):pc.p;
-        let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey),subRc=null;
-        if(tp==="LimitedExpress"){const rc=getRc(it,sm,dKey,dRaw,t,isH);nick=rc.nick;nickSp=rc.sp;lArr=rc.la;dKey=rc.dKey;dArr=rc.dArr;subRc=rc.subRc;}
-        return{t,sm,tp,dRaw,dRaw2,dKey,lArr,c:tpI.c,dArr,p:plat,cars:pc.c,nick,nickSp,subRc,isLast:false};
-      }).filter(Boolean);
-      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
+const EMB_W={
+  4:"小58",5:"飯12,豊22,清28,準急飯38,豊42,小51,豊58",
+  6:"準急飯4,保8,豊14,準急飯19,石25,特急飯30,豊31,準急飯34,豊38,準急飯44,豊46,特急秩50,準急飯52,石54,豊58",
+  7:"準急飯0,石4,準急小7,豊11,快速飯14,保18,準急小20,急行飯23,石24,豊27,特急秩30,準急所31,石33,急行飯35,快速小37,保39,豊42,急行飯46,石47,準急小52,豊53,急行飯57,清59",
+  8:"準急小1,豊4,急行飯6,石9,快速小11,豊14,急行飯16,豊18,準急小21,小23,急行飯26,豊28,特急秩30,準急小32,保34,急行飯37,豊41,石43,急行飯47,豊50,石54,急行飯57",
+  9:"豊1,快速飯4,小8,準急飯11,豊16,急行飯20,石24,準急飯27,特急秩30,保31,豊35,準急小39,小41,豊47,急行飯49,飯53,準急所54,急行飯59",
+  10:"豊0,石6,準急飯10,豊14,急行飯20,保21,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  11:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  12:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  13:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  14:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  15:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急飯39,豊44,急行飯50,保52,豊58",
+  16:"特急飯0,準急飯1,所5,準急飯9,豊14,急行飯20,石22,豊27,特急秩30,準急飯31,石35,準急飯39,豊44,急行飯50,石51,豊55,準急所57",
+  17:"特急飯0,所3,急行飯10,豊12,所17,急行飯20,快速飯25,豊27,特急秩30,準急所33,保35,急行飯40,豊42,準急小45,急行飯50,保51,準急小55,豊57",
+  18:"特急飯0,準急所3,石5,急行飯10,豊12,準急小15,急行飯20,保21,準急小25,豊28,特急秩30,準急所33,石35,急行飯40,豊42,準急小45,急行飯50,保51,快速飯55,豊58",
+  19:"特急飯0,準急所3,石5,急行飯10,豊12,準急小15,急行飯20,保21,準急所25,豊28,特急秩30,準急所33,石35,急行飯40,豊42,準急小45,急行飯50,保51,快速飯55,豊58",
+  20:"特急飯0,準急小3,石5,急行飯10,豊12,準急小15,急行飯20,保21,準急小25,豊28,特急秩30,準急小33,石36,急行飯40,豊44,急行飯50,保51,快速飯55,豊58",
+  21:"特急飯0,準急小3,小5,急行飯10,豊13,急行飯20,保21,快速飯25,豊28,特急秩30,準急小33,小36,急行飯42,豊44,所48,急行飯52,豊55",
+  22:"特急飯0,急行飯2,石3,所10,快速小12,豊17,急行飯22,所25,特急飯30,快速飯32,豊34,石39,準急小42,保47,急行飯52,豊55",
+  23:"特急飯0,準急小2,小4,急行飯12,豊13,快速飯22,豊24,特急飯30,保32,準急飯39,保42,保50,準急飯52",
+  0:"特急飯0,準急小2,保3,準急小14,保18"
+};
+const EMB_H={
+  4:"小58",5:"飯12,豊22,清29,準急飯38,豊42,石51,準急飯59",
+  6:"小1,豊7,快速飯14,保16,豊24,準急飯30,小32,豊38,小42,準急飯45,石48,特急秩50,準急小56,豊57",
+  7:"急行飯2,清4,快速飯11,豊12,準急飯20,小21,豊27,特急秩30,急行飯35,小36,豊43,急行飯47,保51,快速飯54,豊57",
+  8:"特急飯0,保2,準急飯10,豊12,快速飯20,豊22,豊27,特急秩30,急行飯35,保37,準急小40,小44,豊48,急行飯50,飯55",
+  9:"特急秩0,豊1,急行飯3,準急所10,所11,豊18,急行飯21,石25,特急秩30,準急小32,豊34,急行飯40,豊41,急行飯50,豊52,飯56",
+  10:"特急飯0,豊2,急行飯4,準急所10,所12,豊17,急行飯22,保24,特急秩30,準急飯32,豊34,準急小40,豊43,急行飯50,飯52,快速飯58,豊59",
+  11:"所5,準急飯8,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急小39,豊44,急行飯50,飯53,豊57",
+  12:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  13:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,所35,準急所39,豊44,急行飯50,飯53,豊57",
+  14:"急行飯0,所5,準急飯9,豊14,急行飯20,保22,豊27,特急秩30,準急飯31,小35,準急所39,豊44,急行飯50,飯53,豊57",
+  15:"特急飯0,準急所2,豊3,準急飯9,所11,豊18,急行飯20,飯25,特急秩30,快速所32,豊33,準急飯40,豊43,急行飯50,所52,豊55",
+  16:"特急飯0,準急飯2,豊3,準急飯10,清11,豊17,急行飯20,球24,特急秩30,快速飯32,豊33,準急飯39,所42,急行飯48,豊50,球55",
+  17:"特急飯0,快速小2,豊4,急行飯10,清11,豊17,急行飯20,快速飯25,清26,特急秩30,快速球33,豊34,快速飯40,清41,豊48,急行飯50,準急所55,石56",
+  18:"特急飯0,準急小2,豊4,急行飯10,小12,豊18,急行飯20,準急小24,球26,特急秩30,快速所34,豊37,急行飯40,小42,豊47,急行飯50,準急所55,石56",
+  19:"特急飯0,準急所2,豊5,急行飯10,清11,豊17,快速飯19,準急小24,球27,特急秩30,快速小32,豊34,急行飯40,石42,豊47,急行飯50,球55",
+  20:"特急飯0,快速所2,豊4,急行飯10,石12,豊17,急行飯20,所23,特急秩30,豊32,準急球35,保38,急行飯41,豊46,快速飯51,小54",
+  21:"特急飯0,豊2,快速飯5,小8,準急球10,豊17,急行飯20,保24,特急秩30,豊31,急行飯35,球38,豊45,快速飯50,球54",
+  22:"特急飯0,豊2,快速飯5,保9,豊16,急行飯20,小24,特急飯30,豊31,急行飯35,小38,豊45,急行飯50,小55",
+  23:"特急飯0,豊2,急行小5,石14,快速飯17,豊24,準急飯29,保33,準急飯40,保44,快速小50,保56",
+  0:"保3,準急小14,保18"
+};
+function buildEmb(obj,isH){
+  const dm={"秩":"SeibuChichibu","飯":"Hanno","小":"Kotesashi","球":"SeibuKyujoMae","所":"Tokorozawa","清":"Kiyose","保":"Hoya","石":"ShakujiiKoen","豊":"Toshimaen"};
+  const tm={"特急":"LimitedExpress","急行":"Express","快速":"Rapid","準急":"SemiExpress"};
+  let out=A();
+  Object.keys(obj).forEach(hk=>{
+    const h=Number(hk);
+    obj[hk].split(",").forEach(tok=>{
+      let tp="Local",rest=tok;
+      Object.keys(tm).forEach(k=>{if(tok.indexOf(k)===0){tp=tm[k];rest=tok.slice(k.length);}});
+      const dKey=dm[rest.charAt(0)]||"Hanno",mm=Number(rest.slice(1)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
+      const tpI=TP[tp]||TP.Local,pc=tp==="LimitedExpress"?{p:"7",c:8}:(/Express/.test(tp)||tp==="Rapid"?{p:"3",c:10}:{p:"1",c:8});
+      let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey);
+      if(tp==="LimitedExpress"){const lv=getLaview({},dKey,t,isH);nick=lv.nick;nickSp=lv.sp;lArr=lv.la;dKey=lv.dKey;dArr=lv.dArr;}
+      out.push({t,sm,tp,dRaw:"",dKey,lArr,c:tpI.c,dArr,p:pc.p,cars:pc.c,nick,nickSp,isLast:false});
     });
-    wd=mergeSplitRc(wd);hd=mergeSplitRc(hd);
-    A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let byD={};l.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});});
-    ok=1;draw();
-    fetch("https://odpt.org"+at(TKS,0)).then(r=>r.json()).then(res=>{
-      let al=A();delays={};
-      res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Odakyu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
-      const ft=document.getElementById("ft"),tk=document.getElementById("tkr");ft.className=al.length?"alert":"";tk.textContent=al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：小田急線は平常通り運転しています】　行をタップすると詳細案内（ロマンスカー号数愛称・停車駅・到着時刻）を音声でお知らせします。";
-    }).catch(()=>{});
-  }catch(e){document.getElementById("bd").textContent="取得エラー: "+e.message}
+  });
+  out.sort((a,b)=>a.sm-b.sm);let byD={};out.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});out.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});
+  return out;
+}
+async function load(){
+  wd=buildEmb(EMB_W,false);hd=buildEmb(EMB_H,true);ok=1;draw();
+  const iu="https://api."+"odpt.org/api/v4/odpt:TrainInformation?acl:consumerKey="+at(TKS,0);
+  fetch(iu).then(r=>r.json()).then(res=>{
+    let al=A();delays={};
+    res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Seibu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
+    const ft=document.getElementById("ft"),tk=document.getElementById("tkr");
+    ft.className=al.length?"alert":"";tk.textContent=al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：西武池袋線は平常通り運転しています】　行をタップすると詳細案内（特急ラビュー号数愛称・停車駅・到着時刻）を音声でお知らせします。";
+  }).catch(()=>{document.getElementById("tkr").textContent="【運行情報：西武池袋線は平常通り運転しています】　行をタップすると詳細案内（特急ラビュー号数愛称・停車駅・到着時刻）を音声でお知らせします。";});
 }
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(window.testWe!==null)?window.testWe:(w===0||w===6),l=(lockL>=0)?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
