@@ -53,7 +53,12 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd"><span style="font-size:.58rem">OH</span><span style="font-size:1.1rem">01</span></div>
     <div>
-      <div><span class="nm" id="stnm">小田急新宿駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span><span class="md" id="mdb">表示:全列車</span></span></div>
+      <div>
+        <span class="nm" id="stnm">小田急新宿駅</span>
+        <span class="db" id="dia">読込中</span>
+        <span class="md" id="mdb" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();showC();window.cycleTrainMode();">表示:全列車</span>
+        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span></span>
+      </div>
       <div class="dr" id="stdr">▼ 小田原線・江ノ島線・多摩線（町田・本厚木・小田原・藤沢・唐木田方面）</div>
     </div>
   </div>
@@ -61,7 +66,6 @@ footer.alert .tc{color:#fff}
 </header>
 <div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【検証バー】</span>
-  <button type="button" onclick="window.cycleTrainMode()" style="background:#530;color:#ffd700;border:1px solid #fa0;padding:4px 8px;border-radius:4px;cursor:pointer;font-weight:bold">ロマンスカー/一般切替</button>
   <button type="button" onclick="window.setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝)</button>
   <button type="button" onclick="window.setTest(10,0,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日10:00(ロマンスカー)</button>
   <button type="button" onclick="window.setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕)</button>
