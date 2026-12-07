@@ -59,7 +59,7 @@
   </div>
 
   <script>
-    const baseUrl = "https://s3." + "https://tradingview.com";
+    const baseUrl = ["https:", "", "s3.tradingview", "com"].join("/").replace("/com", ".com") + "/external-embedding/";
 
     function loadWidget(containerId, scriptName, config) {
       const container = document.getElementById(containerId);
@@ -77,7 +77,7 @@
       script.type = "text/javascript";
       script.src = baseUrl + scriptName;
       script.async = true;
-      script.innerHTML = JSON.stringify(config);
+      script.text = JSON.stringify(config);
 
       wrapper.appendChild(widgetDiv);
       wrapper.appendChild(script);
