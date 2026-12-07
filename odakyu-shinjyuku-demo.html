@@ -53,7 +53,7 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="bd"><span style="font-size:.58rem">OH</span><span style="font-size:1.1rem">01</span></div>
     <div>
-      <div><span class="nm" id="stnm">小田急新宿駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:4</span><span class="lg lock" id="lgb">固定:JP</span><span class="md" id="mdb">表示:全列車</span></span></div>
+      <div><span class="nm" id="stnm">小田急新宿駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span><span class="md" id="mdb">表示:全列車</span></span></div>
       <div class="dr" id="stdr">▼ 小田原線・江ノ島線・多摩線（町田・本厚木・小田原・藤沢・唐木田方面）</div>
     </div>
   </div>
@@ -214,7 +214,7 @@ function rcSched(tr){
   return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});
 }
 
-let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=3,lockL=0,hideT=null,delays={};
+let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={};
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
