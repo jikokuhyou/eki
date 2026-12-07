@@ -210,7 +210,9 @@ async function load(){
 async function checkInfo(){
   if(testDel)return;
   try{
-    const res=await Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+at(TKS,0)).then(r=>r.ok?r.json():A()).catch(()=>A())));
+    let reqs=A();
+    HOSTS.forEach(h=>{TKS.forEach(tk=>{reqs.push(fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+tk).then(r=>r.ok?r.json():A()).catch(()=>A()));});});
+    const res=await Promise.all(reqs);
     let al=A(),nd={},seen=A();
     res.flat().forEach(i=>{
       const k=String(i["odpt:railway"]||"").split(":").pop();
@@ -225,7 +227,7 @@ async function checkInfo(){
       }
     });
     delays=nd;
-    setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：有楽町線・副都心線・東武東上線・西武線は平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);
+    setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：有楽町線・副都心線・東武東上線・西武線・直通各線は平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);
   }catch(e){}
 }
 function draw(){
