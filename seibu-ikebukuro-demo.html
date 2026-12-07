@@ -78,6 +78,7 @@ footer.alert .tc{color:#fff}
 <main id="bd"><div class="ms">西武池袋駅の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+window.onerror=function(m,u,l){document.getElementById("bd").textContent="原因判明(行"+l+"): "+m;};
 const A=(...x)=>x,at=(a,i)=>a.slice(i,i+1).pop(),p=n=>n<10?"0"+n:""+n;
 window.testOffsetMin=0;window.testWe=null;window.testDelayOn=false;window.trainFilterMode=0;
 function getTestNow(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;}
