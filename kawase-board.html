@@ -16,13 +16,11 @@
       height: 100vh;
       overflow: hidden;
     }
-    /* 上部ティッカーエリア */
     .ticker-container {
       width: 100%;
       height: 46px;
       border-bottom: 1px solid #2a2e39;
     }
-    /* メインコンテンツエリア */
     .main-grid {
       display: grid;
       grid-template-columns: 380px 1fr;
@@ -40,7 +38,6 @@
       display: flex;
       flex-direction: column;
     }
-    /* スマホ・狭い画面対応 */
     @media (max-width: 900px) {
       body { height: auto; overflow: auto; }
       .main-grid { grid-template-columns: 1fr; height: auto; }
@@ -50,7 +47,7 @@
 </head>
 <body>
 
-  <!-- 1. 上部ティッカーテープ（電光掲示板） -->
+  <!-- 1. 上部ティッカーテープ -->
   <div class="ticker-container">
     <div class="tradingview-widget-container">
       <div class="tradingview-widget-container__widget"></div>
@@ -75,7 +72,7 @@
     </div>
   </div>
 
-  <!-- 2. メイン画面（左：市況一覧 / 右：メインチャート） -->
+  <!-- 2. メイン画面 -->
   <div class="main-grid">
     
     <!-- 左パネル：マーケット概要 -->
@@ -119,7 +116,7 @@
       </div>
     </div>
 
-    <!-- 右パネル：詳細チャート（初期表示：ドル/円） -->
+    <!-- 右パネル：詳細チャート -->
     <div class="panel">
       <div class="tradingview-widget-container" style="height:100%;width:100%">
         <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
