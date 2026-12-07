@@ -118,7 +118,14 @@ function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrl
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
-function setTicker(t,al){if(t===lastTicker)return;lastTicker=t;document.getElementById("ft").className=al?"alert":"";document.getElementById("tkr").textContent=t;}
+function setTicker(t,al){
+  if(t===lastTicker)return;
+  lastTicker=t;
+  document.getElementById("ft").className=al?"alert":"";
+  const tkr=document.getElementById("tkr");
+  tkr.textContent=t;
+  tkr.style.animationDuration=Math.max(30,Math.round(t.length*0.38))+"s";
+}
 setTicker("各列車の行をタップすると詳細案内を音声でお知らせします。",false);
 function speak(pts){
   try{
