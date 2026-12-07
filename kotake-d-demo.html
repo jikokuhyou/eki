@@ -142,7 +142,7 @@ async function load(){
     const [d1,d2,d3,nr]=await Promise.all([fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.SeibuYurakucho.KotakeMukaihara"),fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Seibu.Ikebukuro.Nerima")]);
     nrWd=A();nrHd=A();nr.forEach(tb=>{if(/Ikebukuro|ShinKiba|Shibuya|Motomachi/.test(tb["odpt:railDirection"]||""))return;const isH=/Holiday|Sunday|Saturday/.test(tb["odpt:calendar"]||"");(tb["odpt:stationTimetableObject"]||A()).forEach(it=>{const rawT=it["odpt:departureTime"]||"00:00",hm=rawT.split(":").map(Number),t=p(at(hm,0))+":"+p(at(hm,1)),dK=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||"").split(".").pop();if(!dK||dK==="Nerima"||dK==="Ikebukuro")return;(isH?nrHd:nrWd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),tp:(it["odpt:trainType"]||"Local").split(".").pop(),dKey:dK});});});
     wd=A();hd=A();let sw={},sh={};
-    A(...d1,...d2,...d3).forEach(tb=>{
+    A(...d2,...d1,...d3).forEach(tb=>{
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");if(/ShinKiba|Shibuya|Motomachi|Ikebukuro/.test(dir))return;
       const isS=rw.indexOf("Seibu")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal),sm=isH?sh:sw;
       (tb["odpt:stationTimetableObject"]||A()).forEach(it=>{
@@ -151,17 +151,29 @@ async function load(){
         let isY=rw.indexOf("Yurakucho")!==-1&&!isS;
         const dR=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||""),dK=dR.split(".").pop();
         if(!dK||dK==="KotakeMukaihara"||/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dK))return;
-        const sb=isS||/Seibu/i.test(dR)||/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dK),mk=(isH?"H_":"W_")+t;
-        if(!sb&&EXACT_F_TP[mk]){tp=EXACT_F_TP[mk];isY=false;}
-        if(!sb&&(tp==="Express"||tp==="F-Liner"||tp==="CommuterExpress")){isY=false;}
+        const sb=isS||/Seibu/i.test(dR)||/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dK);
         if(sb&&tp==="Express"){tp="RapidExpress";}
         if(!isY&&tp==="RapidExpress"&&sb){tp="F-Liner";}
         const dk=t+"*"+sb;if(sm[dk])return;sm[dk]=1;
         const ti=TP[tp]||TP.Local,cars=(sb&&tp==="Local")?8:10;
-        (isH?hd:wd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),isY,isSeibu:sb,tp,mKey:mk,dKey:dK,rtArr:isS?RT_NM.S:(isY?RT_NM.Y:RT_NM.F),rc:isS?"rs":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:sb?"4":"3",cars,isLast:false});
+        (isH?hd:wd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),isY,isSeibu:sb,tp,mKey:"",dKey:dK,rtArr:isS?RT_NM.S:(isY?RT_NM.Y:RT_NM.F),rc:isS?"rs":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:sb?"4":"3",cars,isLast:false});
       });
     });
-    A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
+    // 最後に全リストへ決め打ち辞書を強制上書き（これで100%確実に反映される）
+    A(A(wd,"W_"),A(hd,"H_")).forEach(pair=>{
+      const list=pair[0],pre=pair[1];
+      list.sort((a,b)=>a.sm-b.sm);
+      let bd={};
+      list.forEach(x=>{
+        const mk=pre+x.t;x.mKey=mk;
+        if(!x.isSeibu&&EXACT_F_TP[mk]){
+          x.tp=EXACT_F_TP[mk];x.isY=false;x.rtArr=RT_NM.F;x.rc="rf";
+          const ti=TP[x.tp]||TP.Local;x.lArr=ti.t;x.c=ti.c;
+        }
+        if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;
+      });
+      list.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});
+    });
     ok=1;draw();checkInfo();
   }catch(e){document.getElementById("bd").textContent="エラー:"+e.message;}
 }
