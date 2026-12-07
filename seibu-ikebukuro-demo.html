@@ -202,7 +202,7 @@ function buildEmb(obj,isH){
     obj[hk].split(",").forEach(tok=>{
       let tp="Local",rest=tok;
       Object.keys(tm).forEach(k=>{if(tok.indexOf(k)===0){tp=tm[k];rest=tok.slice(k.length);}});
-      const dKey=dm[rest.charAt(0)]||"Hanno",mm=Number(rest.slice(1)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
+　　　let dKey=dm[rest.charAt(0)]||"Hanno",mm=Number(rest.slice(1)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
       const tpI=TP[tp]||TP.Local,pc=tp==="LimitedExpress"?{p:"7",c:8}:(/Express/.test(tp)||tp==="Rapid"?{p:"3",c:10}:{p:"1",c:8});
       let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey);
       if(tp==="LimitedExpress"){const lv=getLaview(dKey,t,isH);nick=lv.nick;nickSp=lv.sp;lArr=lv.la;dKey=lv.dKey;dArr=lv.dArr;}
