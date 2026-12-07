@@ -57,14 +57,19 @@ footer.alert .tc{color:#fff}
 </style>
 </head>
 <body>
-<header id="hd">
-  <div class="st">
-    <div class="bd by">Y06</div><div class="bd bf">F06</div>
-    <div>
-      <div><span class="nm" id="stnm">小竹向原駅</span><span class="db" id="dia">読込中</span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="lg lock" id="lgb">固定:JP</span></span></div>
-      <div class="dr" id="stdr">▼ 3・4番線（和光市・森林公園・小手指・飯能方面）</div>
-    </div>
-  </div>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+  <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
+  <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
+  <button type="button" onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日09:35(Fライナー・S-TRAIN)</button>
+  <button type="button" onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕方ラッシュ)</button>
+  <button type="button" onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
+</div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header><div ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
   display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
@@ -154,12 +159,12 @@ function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
 function toggleTestDelay(){
   testDelayOn=!testDelayOn;
   const b=document.getElementById("tdelay");
-  b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");
-  b.style.background=testDelayOn?"#c00":"#422";
+  if(b){b.textContent="疑似遅延："+(testDelayOn?"ON":"OFF");b.style.background=testDelayOn?"#c00":"#422";}
   if(testDelayOn){
-    activeDelays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検"};
-    setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
+    activeDelays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検","Seibu.SeibuYurakucho":"車両点検","Tokyu.Toyoko":"人身事故","Minatomirai.Minatomirai":"人身事故","Sotetsu.Main":"車両点検"};
+    setTicker("⚠ テスト遅延中 ⚠　有楽町線・副都心線・東武東上線・西武線・東急線各線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);
   }else{activeDelays={};checkTrainInfo();}
+  lastStructSig="";draw();
 }
 function resetTest(){testOffsetMin=0;testWe=null;if(testDelayOn)toggleTestDelay();lastStructSig="";draw();}
 
