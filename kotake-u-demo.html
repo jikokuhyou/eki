@@ -330,7 +330,7 @@ function isFirstArrivalExpress(tr,list){
   }
   return false;
 }
-}function getDisplayAndSpeech(tr,list,lang){
+function getDisplayAndSpeech(tr,list,lang){
   const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"";
   const lastSp=tr.lastSp||"";
   if(buildDelaySpeechForTrain(tr)){
@@ -414,7 +414,8 @@ function buildAnnounceParts(tr,isApproaching,list,rowIdx){
     return new Array(part1,delaySp,dirMsg);
   }
   return new Array(part1,nthOf(info,1),nthOf(info,2));
-}async function tryH(h,tk){
+}
+async function tryH(h,tk){
   const u="https://"+h+"/api/v4/odpt:StationTimetable?odpt:station=";
   const ids=new Array("odpt.Station:TokyoMetro.Yurakucho.KotakeMukaihara","odpt.Station:TokyoMetro.Fukutoshin.KotakeMukaihara");
   const rs=await Promise.all(ids.map(s=>fetch(u+s+"&acl:consumerKey="+tk).then(r=>r.ok?r.json():new Array())));
