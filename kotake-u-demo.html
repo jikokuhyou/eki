@@ -124,7 +124,7 @@ function setTicker(t,al){
   document.getElementById("ft").className=al?"alert":"";
   const tkr=document.getElementById("tkr");
   tkr.textContent=t;
-  tkr.style.animationDuration=Math.max(25,Math.round(t.length*0.32))+"s";
+  tkr.style.animationDuration=Math.max(19,Math.round(t.length*0.25))+"s";
 }
 setTicker("各列車の行をタップすると詳細案内を音声でお知らせします。",false);
 function speak(pts){
