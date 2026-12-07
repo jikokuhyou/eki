@@ -112,8 +112,7 @@ let wd=A(),hd=A(),ok=0,voiceOn=false,spokenKey="",currentTop=null,aCtx=null,last
 const getNow=()=>{const d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;};
 function setTest(h,m,w){const n=new Date(),t=new Date(n);t.setHours(h,m,0,0);testOff=Math.round((t-n)/60000);testWe=w;lSig="";draw();}
 function shiftTest(a){testOff+=a;lSig="";draw();}
-function toggleTestDelay(){testDel=!testDel;const b=document.getElementById("tdelay");b.textContent="疑似遅延："+(testDel?"ON":"OFF");b.style.background=testDel?"#c00":"#422";if(testDel){delays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tokyu.Toyoko":"人身事故","Minatomirai.Minatomirai":"人身事故","Sotetsu.Main":"車両点検"};setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています",true);}else{delays={};checkInfo();}lSig="";draw();}
-function resetTest(){testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
+function toggleTestDelay(){testDel=!testDel;const b=document.getElementById("tdelay");b.textContent="疑似遅延："+(testDel?"ON":"OFF");b.style.background=testDel?"#c00":"#422";if(testDel){delays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"信号装置点検","Seibu.SeibuYurakucho":"車両点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故","Minatomirai.Minatomirai":"人身事故","Sotetsu.Main":"車両点検"};setTicker("⚠ テスト遅延中 ⚠　有楽町線・副都心線・東武東上線・直通各線でダイヤが乱れています",true);}else{delays={};checkInfo();}lSig="";draw();}function resetTest(){testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
@@ -137,8 +136,7 @@ function speak(pts){
     });
   }catch(e){}
 }
-function getDelaySp(tr){let ks=tr.isY?A("TokyoMetro.Yurakucho"):A("TokyoMetro.Fukutoshin","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");let ms=A(),sc={};ks.forEach(k=>{if(delays[k]!==undefined){const y=RW_YM[k]||RW_NM[k],c=delays[k],sg=c||k;if(!sc[sg]){sc[sg]=1;ms.push(c?("タダイマ、"+y+"ないで起きた、"+c+"の為、ダイヤが乱れております。"):("タダイマ、"+y+"ないでダイヤが乱れております。"));}}});return ms.join("");}
-function getInfo(tr,l,we){
+　function getDelaySp(tr){let ks=tr.isY?A("TokyoMetro.Yurakucho","Tobu.Tojo","Seibu.SeibuYurakucho","Seibu.Ikebukuro"):A("TokyoMetro.Fukutoshin","Tobu.Tojo","Seibu.SeibuYurakucho","Seibu.Ikebukuro","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");let ms=A(),sc={};ks.forEach(k=>{if(delays[k]!==undefined){const y=RW_YM[k]||RW_NM[k],c=delays[k],sg=c||k;if(!sc[sg]){sc[sg]=1;ms.push(c?("タダイマ、"+y+"ないで起きた、"+c+"の為、ダイヤが乱れております。"):("タダイマ、"+y+"ないでダイヤが乱れております。"));}}});return ms.join("");}function getInfo(tr,l,we){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"";
   if(getDelaySp(tr))return A(lS+(tr.isY?"1番線発 ｜ 有楽町線（池袋・飯田橋・豊洲・新木場方面）":"2番線発 ｜ 副都心線（池袋・新宿三丁目・渋谷方面）")+" ｜ ⚠ ダイヤ乱れ",lP+(tr.isY?"いけぶくろ、いいだばし、しんきば方面です。":"いけぶくろ、しんじゅくさんちょうめ、しぶや方面です。"),"");
   const dJ=at(tr.dArr,0).replace(/\s+/g,""),dY=YM[dJ]||dJ;
