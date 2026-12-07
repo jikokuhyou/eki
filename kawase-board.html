@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マイ市況ボード</title>
+  <title>マイ市況ボード（日経先物・旧指定銘柄・騰落率）</title>
   <style>
     body {
       margin: 0;
@@ -23,9 +23,9 @@
     }
     .main-grid {
       display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 12px;
-      padding: 12px;
+      grid-template-columns: 360px 1fr 340px;
+      gap: 10px;
+      padding: 10px;
       flex: 1;
       height: calc(100vh - 46px);
       box-sizing: border-box;
@@ -38,10 +38,23 @@
       display: flex;
       flex-direction: column;
     }
-    @media (max-width: 900px) {
+    .panel-header {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      background-color: #262b38;
+      border-bottom: 1px solid #2a2e39;
+      color: #e0e3eb;
+    }
+    .widget-box {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+    @media (max-width: 1100px) {
       body { height: auto; overflow: auto; }
       .main-grid { grid-template-columns: 1fr; height: auto; }
-      .panel { height: 500px; }
+      .panel { height: 520px; }
     }
   </style>
 </head>
@@ -50,12 +63,27 @@
   <!-- 1. 上部ティッカーテープ -->
   <div class="ticker-container" id="tv-ticker"></div>
 
-  <!-- 2. メイン画面 -->
+  <!-- 2. メイン画面（3カラム構成） -->
   <div class="main-grid">
-    <!-- 左パネル：マーケット概要 -->
-    <div class="panel" id="tv-overview"></div>
-    <!-- 右パネル：詳細チャート -->
-    <div class="panel" id="tv-chart"></div>
+    
+    <!-- 左パネル：指数・旧指定銘柄リスト -->
+    <div class="panel">
+      <div class="panel-header">主要指数・旧指定銘柄12社</div>
+      <div class="widget-box" id="tv-overview"></div>
+    </div>
+
+    <!-- 中央パネル：日経225先物 詳細チャート -->
+    <div class="panel">
+      <div class="panel-header">日経225先物 チャート（CME）</div>
+      <div class="widget-box" id="tv-chart"></div>
+    </div>
+
+    <!-- 右パネル：東証 上昇率上位・下落率上位 -->
+    <div class="panel">
+      <div class="panel-header">日本株 上昇率・下落率ランキング</div>
+      <div class="widget-box" id="tv-movers"></div>
+    </div>
+
   </div>
 
   <script>
@@ -84,16 +112,15 @@
       container.appendChild(wrapper);
     }
 
-    // 1. ティッカーの読み込み
+    // 1. ティッカー（日経先物・指数・為替）
     loadWidget("tv-ticker", "embed-widget-ticker-tape.js", {
       "symbols": [
+        { "proName": "CME:NKD1!", "title": "日経225先物(CME)" },
+        { "proName": "INDEX:NKY", "title": "日経平均" },
         { "proName": "FX_IDC:USDJPY", "title": "ドル/円" },
-        { "proName": "INDEX:NKY", "title": "日経225" },
         { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
-        { "proName": "FOREXCOM:NSXUSD", "title": "US 100" },
-        { "proName": "TVC:US10Y", "title": "米10年債利回り" },
-        { "proName": "BITSTAMP:BTCUSD", "title": "ビットコイン" },
-        { "proName": "TVC:GOLD", "title": "金 (GOLD)" }
+        { "proName": "FOREXCOM:NSXUSD", "title": "NASDAQ 100" },
+        { "proName": "TVC:US10Y", "title": "米10年債利回り" }
       ],
       "showSymbolLogo": true,
       "isTransparent": true,
@@ -102,42 +129,52 @@
       "locale": "ja"
     });
 
-    // 2. マーケット概要の読み込み
+    // 2. 左パネル：旧指定銘柄12社＆主要指数
     loadWidget("tv-overview", "embed-widget-market-overview.js", {
       "colorTheme": "dark",
       "dateRange": "1D",
-      "showChart": true,
+      "showChart": false,
       "locale": "ja",
       "width": "100%",
       "height": "100%",
       "isTransparent": true,
-      "showSymbolLogo": true,
+      "showSymbolLogo": false,
       "tabs": [
         {
-          "title": "指数・先物",
+          "title": "旧指定銘柄(12社)",
           "symbols": [
-            { "s": "INDEX:NKY", "d": "日経平均" },
-            { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
-            { "s": "FOREXCOM:NSXUSD", "d": "NASDAQ 100" },
-            { "s": "TVC:US10Y", "d": "米国10年債" }
+            { "s": "TSE:8803", "d": "8803 平和不動産" },
+            { "s": "TSE:3402", "d": "3402 東レ" },
+            { "s": "TSE:3407", "d": "3407 旭化成" },
+            { "s": "TSE:5020", "d": "5020 ENEOS(旧日石)" },
+            { "s": "TSE:5802", "d": "5802 住友電気工業" },
+            { "s": "TSE:6701", "d": "6701 NEC" },
+            { "s": "TSE:6752", "d": "6752 パナソニックHD" },
+            { "s": "TSE:6758", "d": "6758 ソニーG" },
+            { "s": "TSE:7011", "d": "7011 三菱重工業" },
+            { "s": "TSE:7203", "d": "7203 トヨタ自動車" },
+            { "s": "TSE:8031", "d": "8031 三井物産" },
+            { "s": "TSE:8766", "d": "8766 東京海上HD" }
           ]
         },
         {
-          "title": "為替・仮想通貨",
+          "title": "先物・指数・為替",
           "symbols": [
+            { "s": "CME:NKD1!", "d": "日経225先物(CME)" },
+            { "s": "INDEX:NKY", "d": "日経平均株価" },
             { "s": "FX_IDC:USDJPY", "d": "ドル/円" },
-            { "s": "FX_IDC:EURJPY", "d": "ユーロ/円" },
-            { "s": "BITSTAMP:BTCUSD", "d": "ビットコイン" },
-            { "s": "TVC:GOLD", "d": "金スポット" }
+            { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+            { "s": "FOREXCOM:NSXUSD", "d": "NASDAQ 100" },
+            { "s": "TVC:US10Y", "d": "米国10年債利回り" }
           ]
         }
       ]
     });
 
-    // 3. 詳細チャートの読み込み
+    // 3. 中央パネル：日経225先物 詳細チャート
     loadWidget("tv-chart", "embed-widget-advanced-chart.js", {
       "autosize": true,
-      "symbol": "FX_IDC:USDJPY",
+      "symbol": "CME:NKD1!",
       "interval": "15",
       "timezone": "Asia/Tokyo",
       "theme": "dark",
@@ -146,6 +183,28 @@
       "enable_publishing": false,
       "allow_symbol_change": true,
       "calendar": false
+    });
+
+    // 4. 右パネル：上昇率上位・下落率上位（日本市場）
+    loadWidget("tv-movers", "embed-widget-hotlists.js", {
+      "colorTheme": "dark",
+      "dateRange": "1D",
+      "exchange": "TSE",
+      "showChart": false,
+      "locale": "ja",
+      "width": "100%",
+      "height": "100%",
+      "isTransparent": true,
+      "showSymbolLogo": false,
+      "plotLineColorGrowing": "rgba(41, 98, 255, 1)",
+      "plotLineColorFalling": "rgba(41, 98, 255, 1)",
+      "gridLineColor": "rgba(42, 46, 57, 0)",
+      "scaleFontColor": "rgba(209, 212, 220, 1)",
+      "belowLineFillColorGrowing": "rgba(41, 98, 255, 0.12)",
+      "belowLineFillColorFalling": "rgba(41, 98, 255, 0.12)",
+      "belowLineFillColorGrowingBottom": "rgba(41, 98, 255, 0)",
+      "belowLineFillColorFallingBottom": "rgba(41, 98, 255, 0)",
+      "symbolActiveColor": "rgba(41, 98, 255, 0.12)"
     });
   </script>
 
