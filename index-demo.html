@@ -66,16 +66,19 @@ footer.alert .tc{color:#fff}
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
-</header><div style="position:relative;z-index:999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:
-  flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日07:30(朝ラッシュ)</button>
-  <button onclick="setTest(9,35,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">休日09:35(併結ロマンスカー等)</button>
-  <button onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日18:15(夕方ホームウェイ等)</button>
-  <button onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px">平日23:50(最終)</button>
-  <button onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px">+10分進める</button>
-  <button id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px">疑似遅延：OFF</button>
-  <button onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px">現在時刻に戻す</button>
+  <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
+  <button type="button" onclick="setTest(10,30,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日10:30(日中・乗換)</button>
+  <button type="button" onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕方ラッシュ)</button>
+  <button type="button" onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 <main id="bd"><div class="ms">地下鉄赤塚駅（1番線）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
@@ -124,6 +127,7 @@ function setTest(h,m,isWe){
   draw();
 }
 function shiftTest(add){
+ function shiftTest(add){
   testOffsetMin+=add;
   if(typeof lastStructSig!=="undefined")lastStructSig="";
   if(typeof lSig!=="undefined")lSig="";
