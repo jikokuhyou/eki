@@ -394,6 +394,21 @@ function getDisplayAndSpeech(tr,lang,isWe){
     const dArr=new Array("3番線発 ｜ 地下鉄線内 各駅停車（氷川台・平和台・地下鉄赤塚・地下鉄成増）","Track 3 ｜ Local to Wakoshi (Hikawadai, Heiwadai, Akatsuka & Narimasu)","3號月台發 ｜ 地鐵線內 各站停車（往 和光市方向）","3号站台发 ｜ 地铁线内 各站停车（往 和光市方向）","3번선 발 ｜ 지하철선 내 각역정차 (와코시 방면)");
     return new Array(lastStr+nthOf(dArr,lang),lastSp+"終点わこうしまで各駅に停まります。","");
   }
+    const tobuSubTp=tr.tp==="F-Liner"
+    ?new Array("快速急行","Rapid Express","快速急行","快速急行","쾌속급행","かいそくきゅうこう")
+    :(tr.tp==="Express"||tr.tp==="CommuterExpress"
+      ?new Array("急行","Express","急行","急行","급행","きゅうこう")
+      :new Array("普通（各駅停車）","Local","普通（各站停車）","普通（各站停车）","보통(각역정차)","ふつう"));
+  const dstJp=nthOf(tr.dArr,0).replace(/\s+/g,""),dstEn=nthOf(tr.dArr,1),dstTw=nthOf(tr.dArr,2),dstCn=nthOf(tr.dArr,3),dstKr=nthOf(tr.dArr,4),dstYm=YOMI[dstJp]||dstJp;
+  const tobuDisp=nthOf(new Array(
+    " ｜ 和光市より先 東武東上線内は"+nthOf(tobuSubTp,0)+" "+dstJp+"行き",
+    " | Thru to Tobu Tojo Line as "+nthOf(tobuSubTp,1)+" for "+dstEn,
+    " ｜ 和光市起東武東上線內為"+nthOf(tobuSubTp,2)+" 往"+dstTw,
+    " ｜ 和光市起东武东上线内为"+nthOf(tobuSubTp,3)+" 往"+dstCn,
+    " | 와코시부터 도부 도조선 내 "+nthOf(tobuSubTp,4)+" "+dstKr+"행"
+  ),lang);
+  const tobuSp="わこうしよりさき、とうぶとうじょうせんないは、"+nthOf(tobuSubTp,5)+"、"+dstYm+"行きになります。";
+
   if(tr.tp==="Express"||tr.tp==="F-Liner"){
     const list=isWe?hd:wd;
     const nextLocal=list.find(x=>x.sm>tr.sm&&!x.isSeibu&&x.tp==="Local");
@@ -403,7 +418,7 @@ function getDisplayAndSpeech(tr,lang,isWe){
       const nlDsJp=nthOf(nextLocal.dArr,0).replace(/\s+/g,""),nlDsEn=nthOf(nextLocal.dArr,1),nlDsTw=nthOf(nextLocal.dArr,2),nlDsCn=nthOf(nextLocal.dArr,3),nlDsKr=nthOf(nextLocal.dArr,4);
       const nlDsYomi=YOMI[nlDsJp]||nlDsJp;
       nlDisp=nthOf(new Array(
-        " ｜ 各駅ご利用のお客様は次発の"+nlRtJp+" "+nlDsJp+"行きをご利用ください",
+        " ｜ 各駅をご利用のお客様は次発の"+nlRtJp+" "+nlDsJp+"行きをご利用ください",
         " | For local stations, take the next "+nlRtEn+" train for "+nlDsEn,
         " ｜ 往各站請搭乘下班"+nlRtTw+" 往"+nlDsTw+"列車",
         " ｜ 往各站请搭乘下班"+nlRtCn+" 往"+nlDsCn+"列车",
@@ -412,21 +427,21 @@ function getDisplayAndSpeech(tr,lang,isWe){
       nlSp="各駅をご利用のお客様は、つぎにまいります、"+nlRtJp+"、"+nlDsYomi+"行きをご利用ください。";
     }
     const dArr=new Array(
-      "3番線発 ｜ 次の停車駅は和光市（氷川台・平和台・地下鉄赤塚・地下鉄成増には停まりません）"+nlDisp,
-      "Track 3 ｜ Next stop: Wakoshi (Does NOT stop at Hikawadai, Heiwadai, Chikatetsu-akatsuka or Chikatetsu-narimasu)"+nlDisp,
-      "3號月台發 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地下鐵赤塚・地下鐵成增）"+nlDisp,
-      "3号站台发 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地铁赤塚・地铁成增）"+nlDisp,
-      "3번선 발 ｜ 다음 정차역은 와코시 (히카와다이·헤이와다이·지카테쓰아카쓰카·지카테쓰나리마스 미정차)"+nlDisp
+      "3番線発 ｜ 次の停車駅は和光市（氷川台・平和台・地下鉄赤塚・地下鉄成増には停まりません）"+tobuDisp+nlDisp,
+      "Track 3 ｜ Next stop: Wakoshi (Does NOT stop at Hikawadai, Heiwadai, Chikatetsu-akatsuka or Chikatetsu-narimasu)"+tobuDisp+nlDisp,
+      "3號月台發 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地下鐵赤塚・地下鐵成增）"+tobuDisp+nlDisp,
+      "3号站台发 ｜ 下一站停靠和光市（不停靠冰川台・平和台・地铁赤塚・地铁成增）"+tobuDisp+nlDisp,
+      "3번선 발 ｜ 다음 정차역은 와코시 (히카와다이·헤이와다이·지카테쓰아카쓰카·지카테쓰나리마스 미정차)"+tobuDisp+nlDisp
     );
-    const spMsg="地下鉄線内は急行、わこうしから東武東上線に直通いたします。次の停車駅は、わこうしに停まります。ひかわだい、へいわだい、ちかてつあかつか、ちかてつなりますには、とまりません。"+nlSp;
+    const spMsg="地下鉄線内は急行、"+tobuSp+"次の停車駅は、わこうしに停まります。ひかわだい、へいわだい、ちかてつあかつか、ちかてつなりますには、とまりません。"+nlSp;
     return new Array(lastStr+nthOf(dArr,lang),lastSp+spMsg,"");
   }
   if(tr.tp==="CommuterExpress"){
-    const dArr=new Array("3番線発 ｜ 地下鉄線内 通勤急行（和光市・川越・森林公園方面）","Track 3 ｜ Commuter Express to Wakoshi / Thru to Tobu Tojo Line","3號月台發 ｜ 地鐵線內 通勤急行（直通東武東上線）","3号站台发 ｜ 地铁线内 通勤急行（直通东武东上线）","3번선 발 ｜ 지하철선 내 통근급행 (도부 도조선 직통)");
-    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、わこうしから東武東上線に直通いたします。","");
+    const dArr=new Array("3番線発 ｜ 地下鉄線内 通勤急行"+tobuDisp,"Track 3 ｜ Commuter Express to Wakoshi"+tobuDisp,"3號月台發 ｜ 地鐵線內 通勤急行"+tobuDisp,"3号站台发 ｜ 地铁线内 通勤急行"+tobuDisp,"3번선 발 ｜ 지하철선 내 통근급행"+tobuDisp);
+    return new Array(lastStr+nthOf(dArr,lang),lastSp+"地下鉄線内は通勤急行、"+tobuSp,"");
   }
-  const dArr=new Array("3番線発 ｜ 和光市・東武東上線直通 各駅停車","Track 3 ｜ Local thru to Tobu Tojo Line (For Wakoshi & Shinrinkoen)","3號月台發 ｜ 直通和光市・東武東上線 各站停車","3号站台发 ｜ 直通和光市・东武东上线 各站停车","3번선 발 ｜ 와코시·도부 도조선 직통 각역정차");
-  return new Array(lastStr+nthOf(dArr,lang),lastSp+"わこうしから東武東上線に直通いたします。","");
+  const dArr=new Array("3番線発 ｜ 地下鉄線内 各駅停車"+tobuDisp,"Track 3 ｜ Local to Wakoshi"+tobuDisp,"3號月台發 ｜ 地鐵線內 各站停車"+tobuDisp,"3号站台发 ｜ 地铁线内 各站停车"+tobuDisp,"3번선 발 ｜ 지하철선 내 각역정차"+tobuDisp);
+  return new Array(lastStr+nthOf(dArr,lang),lastSp+tobuSp,"");
 }
 function buildAnnounceParts(tr,isApproaching,rowIdx,isWe){
   const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
