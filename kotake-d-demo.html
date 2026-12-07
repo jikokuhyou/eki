@@ -145,15 +145,17 @@ async function load(){
     A(...d1,...d2,...d3).forEach(tb=>{
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");if(/ShinKiba|Shibuya|Motomachi|Ikebukuro/.test(dir))return;
       const isS=rw.indexOf("Seibu")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal),sm=isH?sh:sw;
-      let isY=rw.indexOf("Yurakucho")!==-1&&!isS;
       (tb["odpt:stationTimetableObject"]||A()).forEach(it=>{
         const rawT=it["odpt:departureTime"]||"00:00",hm=rawT.split(":").map(Number),t=p(at(hm,0))+":"+p(at(hm,1));
         let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        let isY=rw.indexOf("Yurakucho")!==-1&&!isS;
         const dR=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||""),dK=dR.split(".").pop();
         if(!dK||dK==="KotakeMukaihara"||/^(ShinKiba|Toyosu|Ikebukuro|ShinjukuSanchome|Shibuya|Yokohama|MotomachiChukagai|Kikuna|MusashiKosugi|Motosumiyoshi|Hiyoshi|Ebina|Shonandai)$/i.test(dK))return;
         const sb=isS||/Seibu/i.test(dR)||/^(Nerima|ShakujiiKoen|Hoya|Kiyose|Tokorozawa|Kotesashi|Hanno|SeibuKyujoMae)$/i.test(dK),mk=(isH?"H_":"W_")+t;
         if(!sb&&EXACT_F_TP[mk]){tp=EXACT_F_TP[mk];isY=false;}
-        if(!isY&&tp==="RapidExpress"&&sb)tp="F-Liner";
+        if(!sb&&(tp==="Express"||tp==="F-Liner"||tp==="CommuterExpress")){isY=false;}
+        if(sb&&tp==="Express"){tp="RapidExpress";}
+        if(!isY&&tp==="RapidExpress"&&sb){tp="F-Liner";}
         const dk=t+"*"+sb;if(sm[dk])return;sm[dk]=1;
         const ti=TP[tp]||TP.Local,cars=(sb&&tp==="Local")?8:10;
         (isH?hd:wd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),isY,isSeibu:sb,tp,mKey:mk,dKey:dK,rtArr:isS?RT_NM.S:(isY?RT_NM.Y:RT_NM.F),rc:isS?"rs":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:sb?"4":"3",cars,isLast:false});
