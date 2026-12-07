@@ -154,7 +154,25 @@ const ymOf=s=>{const c=String(s||"").replace(/\s+/g,"");if(YM[c])return YM[c];fo
 const fmtT=(b,a)=>{const t=(b+a)%1440;return p(Math.floor(t/60))+":"+p(t%60);},fmtS=(b,a)=>{const t=(b+a)%1440;return Math.floor(t/60)+"時"+(t%60)+"分";};
 const isEno=(k,r)=>/Yamato|Chogo|Fujisawa|KataseEnoshima|Enoshima/i.test(k+r);
 
-function getRc(it,sm,k,r,ttRec){
+const EXACT_RC={
+  // 平日・土休日共通（または特定時刻）の公式愛称・号数・行先マッピング
+  // 形式: "HH:MM": A("列車名1", 号数1, "行先1", "列車名2(併結時)", 号数2, "行先2")
+ "11:20":A("はこね",23,"HakoneYumoto")
+};
+
+function getRc(it,sm,k,r,ttRec,tStr){
+  if(tStr&&EXACT_RC[tStr]){
+    const m=EXACT_RC[tStr];
+    const build=(nk,gn,dk)=>{
+      const fj=nk+gn+"号",ra=RC[nk];
+      const la=ra?A((nk==="スーパーはこね"?"スーパーはこね":"特急 "+nk)+gn+"号",at(ra,1)+" No."+gn,at(ra,2)+gn+"號",at(ra,3)+gn+"号",at(ra,4)+gn+"호"):A("特急 "+fj,"Ltd.Exp. "+fj,"特急 "+fj,"特急 "+fj,"특급 "+fj);
+      const nkSp=nk.replace(/はこね/g,"ハコネ").replace(/さがみ/g,"サガミ").replace(/えのしま/g,"エノシマ").replace(/ふじさん/g,"フジサン");
+      return{nick:fj,sp:nkSp+gn+"ごう",la,dKey:dk,dArr:ST[dk]?ST[dk].slice(0,5):A(dk,dk,dk,dk,dk)};
+    };
+    const r1=build(at(m,0),String(at(m,1)),at(m,2));
+    const r2=m.length>=6?build(at(m,3),String(at(m,4)),at(m,5)):null;
+    return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
+  }
   const o=(ttRec&&ttRec.name)||it["odpt:trainName"]||it["dc:title"];
   const tn=String((ttRec&&ttRec.no)||it["odpt:trainNumber"]||"");
   let s1="",s2="";
@@ -200,18 +218,6 @@ function getRc(it,sm,k,r,ttRec){
   const r1=parseOne(s1,k,r);
   const r2=(s2||(/えのしま/.test(s1)&&/はこね/.test(s1)))?parseOne(s2||"えのしま","KataseEnoshima","Enoshima"):null;
   return{nick:r1.nick,sp:r1.sp,la:r1.la,subRc:r2};
-}
-function rcSched(tr){
-  const ev=(Math.floor(tr.sm/60)%24>=17||tr.nick.indexOf("ホームウェイ")!==-1),k=tr.dKey;
-  let s="新百合ヶ丘:21,町田:30,本厚木:43,小田原:70";
-  if(k==="HakoneYumoto")s=ev?"新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67,小田原:85,箱根湯本:101":"新百合ヶ丘:21,町田:30,本厚木:43,小田原:70,箱根湯本:86";
-  else if(k==="Odawara")s=ev?"新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67,新松田:76,小田原:86":"新百合ヶ丘:21,町田:30,本厚木:43,小田原:70";
-  else if(k==="KataseEnoshima")s="新百合ヶ丘:21,相模大野:32,大和:42,藤沢:55,片瀬江ノ島:65";
-  else if(k==="Fujisawa")s="新百合ヶ丘:21,相模大野:32,大和:42,藤沢:55";
-  else if(k==="Gotemba")s="新百合ヶ丘:21,町田:30,本厚木:43,秦野:58,松田:69,御殿場:98";
-  else if(k==="Hadano")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45,伊勢原:55,秦野:67";
-  else if(k==="HonAtsugi")s="新百合ヶ丘:21,町田:30,海老名:40,本厚木:45";
-  return s.split(",").map(x=>{const q=x.split(":");return{st:at(q,0),min:Number(at(q,1))};});
 }
 
 let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={};
@@ -355,7 +361,7 @@ async function load(){
         const pc=tp==="LimitedExpress"?{p:"2",c:10}:(/Express/.test(tp)?{p:"4",c:10}:{p:"8",c:8}),plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):pc.p;
         let lArr=tpI.t,nick="",nickSp="",isSplit=false,sub=null;
         if(tp==="LimitedExpress"){
-          const rc=getRc(it,sm,dKey,dRaw,ttRec);
+          const rc=getRc(it,sm,dKey,dRaw,ttRec,t);
           nick=rc.nick;nickSp=rc.sp;lArr=rc.la;
           if(rc.subRc&&!dRaw2){
             isSplit=true;
