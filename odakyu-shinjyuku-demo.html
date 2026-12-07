@@ -281,20 +281,28 @@ function getInfo(tr){
 }
 function buildEnAnnOdakyu(tr,ap){
   const destEn=at(tr.dArr,1)||tr.dKey,eno=isEno(tr.dKey,tr.dRaw);
+  const stEnMap={"新百合ヶ丘":"Shin-Yurigaoka","町田":"Machida","相模大野":"Sagami-Ono","海老名":"Ebina","本厚木":"Hon-Atsugi","伊勢原":"Isehara","秦野":"Hadano","新松田":"Shin-Matsuda","松田":"Matsuda","小田原":"Odawara","箱根湯本":"Hakone-Yumoto","大和":"Yamato","藤沢":"Fujisawa","片瀬江ノ島":"Katase-Enoshima","御殿場":"Gotemba"};
+  const fmtEnStops=sc=>sc.map(x=>stEnMap[x.st]||x.st).join(", ");
   const tpMap={Local:"Local train",SemiExpress:"Semi-Express train",CommuterSemiExpress:"Commuter Semi-Express train",Express:"Express train",CommuterExpress:"Commuter Express train",RapidExpress:"Rapid Express train"};
   let trainEn=tpMap[tr.tp]||"train",extra="";
   if(tr.tp==="LimitedExpress"){
     const goM=String(tr.nick||"").match(/([0-9]+)/),goNo=goM?(" number "+at(goM,1)):"";
     const nmEn=tr.nick.indexOf("スーパーはこね")!==-1?"Super Hakone":(tr.nick.indexOf("さがみ")!==-1?"Sagami":(tr.nick.indexOf("えのしま")!==-1?"Enoshima":(tr.nick.indexOf("ふじさん")!==-1?"Mt. Fuji":(tr.nick.indexOf("ホームウェイ")!==-1?"Homeway":(tr.nick.indexOf("モーニングウェイ")!==-1?"Morningway":"Hakone")))));
-    trainEn="Limited Express Romancecar, "+nmEn+goNo;extra=" All seats are reserved. A limited express ticket is required.";
-    if(tr.isSplit&&tr.sub)extra+=" Coupled with "+at(tr.sub.dArr,1)+" bound train, detaching at Sagami-Ono.";
+    trainEn="Limited Express Romancecar, "+nmEn+goNo;
+    extra=" All seats are reserved. A limited express ticket is required.";
+    if(tr.isSplit&&tr.sub){
+      const sc1=rcSched(tr),sc2=rcSched(tr.sub).filter(x=>x.st!=="新百合ヶ丘"&&x.st!=="相模大野");
+      extra+=" This train will detach at Sagami-Ono. Front 6 cars bound for "+destEn+" will stop at "+fmtEnStops(sc1)+". Rear 4 cars bound for "+at(tr.sub.dArr,1)+" will stop at "+fmtEnStops(sc2)+" after Sagami-Ono.";
+    }else{
+      extra+=" Stopping at "+fmtEnStops(rcSched(tr))+".";
+    }
   }else if(tr.tp==="RapidExpress"){
     extra=eno?" Stopping at Yoyogi-Uehara, Shimo-Kitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Chuo-Rinkan, Yamato, Chogo, Shonandai, and Fujisawa.":" Stopping at Yoyogi-Uehara, Shimo-Kitazawa, Noborito, Shin-Yurigaoka, Machida, Sagami-Ono, Ebina, and all stations from Hon-Atsugi.";
   }else if(tr.tp==="Express"||tr.tp==="CommuterExpress"){
     extra=" Stopping at Yoyogi-Uehara, Shimo-Kitazawa, "+(tr.tp==="Express"?"Kyodo, ":"")+"Seijogakuen-mae, Noborito, Mukogaoka-yuen, and Shin-Yurigaoka.";
   }else if(/SemiExpress/.test(tr.tp))extra=" Stopping at all stations to Yoyogi-Uehara, then Semi-Express.";
   else extra=" Stopping at all stations to "+destEn+".";
-  if(eno)extra+=" Please note this train does not go to Odawara.";
+  if(eno&&tr.tp!=="LimitedExpress")extra+=" Please note this train does not go to Odawara.";
   return ap?("EN:Attention please. The "+trainEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+extra):("EN:The "+trainEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+extra);
 }
 function ann(tr,ap,i){
