@@ -143,6 +143,85 @@ function speak(pts){
     });
   }catch(e){}
 }
+function getDelaySp(tr){let ks=tr.line==="T"?A("Tobu.Tojo"):(tr.line==="Y"?A("TokyoMetro.Yurakucho"):A("TokyoMetro.Fukutoshin","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main"));let ms=A(),sc={};ks.forEach(k=>{if(delays[k]!==undefined){const y=RW_YM[k]||RW_NM[k],c=delays[k],sg=c||k;if(!sc[sg]){sc[sg]=1;ms.push(c?("タダイマ、"+y+"ないで起きた、"+c+"の為、ダイヤが乱れております。"):("タダイマ、"+y+"ないでダイヤが乱れております。"));}}});return ms.join("");}
+function getInfo(tr,l,we){
+  const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"";
+  const dJ=at(tr.dArr,0).replace(/\s+/g,""),dY=YM[dJ]||dJ;
+  if(getDelaySp(tr))return A(lS+tr.p+"番線発 ｜ "+at(tr.rtArr,0)+" "+dJ+"行き ｜ ⚠ ダイヤ乱れ",lP+at(tr.rtArr,0)+"、"+dY+"行きです。","");
+  if(tr.line==="T"){
+    if(tr.tp==="Express")return A(lS+tr.p+"番線発 ｜ 東武東上線 急行（成増・終点 池袋）",lP+"東武東上線、きゅうこう、なります、終点、いけぶくろに停まります。","");
+    if(tr.tp==="SemiExpress")return A(lS+tr.p+"番線発 ｜ 東武東上線 準急（成増まで各駅停車・成増から先 池袋まで通過）",lP+"なりますまで各駅に停まり、なりますの次は、終点、いけぶくろに停まります。","");
+    return A(lS+tr.p+"番線発 ｜ 東武東上線 普通（成増・下赤塚・東武練馬・上板橋・ときわ台・中板橋・大山・下板橋・北池袋・池袋）",lP+"東武東上線内は、終点、"+dY+"まで各駅に停まります。","");
+  }
+  if(tr.line==="Y")return A(lS+tr.p+"番線発 ｜ 有楽町線 各駅停車（地下鉄成増・地下鉄赤塚・平和台・氷川台・小竹向原・池袋・飯田橋・豊洲・新木場方面）",lP+"有楽町線内は、終点、"+dY+"まで各駅に停まります。","");
+  if(tr.tp==="S-TRAIN")return A(lS+tr.p+"番線発 ｜ 全車座席指定（指定券必要・小竹向原・池袋・新宿三丁目・渋谷・横浜・元町・中華街方面）",lP+"全車座席指定、S-TRAINです。ご乗車には指定券が必要です。","");
+  const isSotetsu=/Sotetsu/i.test(tr.dRaw),isTokyu=/Tokyu|Minatomirai|MotomachiChukagai|Yokohama|Kikuna|MusashiKosugi|Hiyoshi/i.test(tr.dRaw+tr.dKey);
+  const thruD=isSotetsu?" ｜ 東横線内 急行・相鉄線直通":(isTokyu?((tr.tp==="Express"||tr.tp==="F-Liner")?" ｜ 東横線内 特急":(tr.tp==="CommuterExpress"?" ｜ 東横線内 急行":" ｜ 東横線内 各駅停車")):"");
+  const thruS=isSotetsu?"とうよこせんないは、きゅうこう、そうてつせん直通になります。":(isTokyu?((tr.tp==="Express"||tr.tp==="F-Liner")?"とうよこせんないは特急になります。":(tr.tp==="CommuterExpress"?"とうよこせんないは、きゅうこうになります。":"とうよこせんないも各駅に停まります。")):"");
+  if(tr.tp==="Express"||tr.tp==="F-Liner"){
+    const nx=(we?hd:wd).find(x=>x.sm>tr.sm&&x.line!=="T"&&x.tp!=="Express"&&x.tp!=="F-Liner");
+    let nd="",ns="";if(nx){const nR=at(nx.rtArr,0),nD=at(nx.dArr,0).replace(/\s+/g,"");nd=" ｜ 地下鉄成増・地下鉄赤塚・平和台・氷川台へは次発の"+nx.t+"発 "+nR+"("+nD+"行)をご利用ください";ns="ちかてつなります、ちかてつあかつか、へいわだい、ひかわだいへおいでのおきゃくさまは、つぎの"+nx.t.slice(0,2)+"時"+Number(nx.t.slice(3,5))+"分発、"+nR+"、"+(YM[nD]||nD)+"行きをご利用ください。";}
+    return A(lS+tr.p+"番線発 ｜ 副都心線 急行（小竹向原・池袋・新宿三丁目・渋谷に停車｜成増・赤塚・平和台・氷川台通過）"+thruD+nd,lP+"副都心線内は、きゅうこう、こたけむかいはら、いけぶくろ、しんじゅくさんちょうめ、しぶやに停まります。ちかてつなります、ちかてつあかつか、へいわだい、ひかわだいには停まりません。"+thruS,ns);
+  }
+  if(tr.tp==="CommuterExpress")return A(lS+tr.p+"番線発 ｜ 副都心線 通勤急行（小竹向原まで各駅停車・小竹向原から先 池袋・新宿三丁目・渋谷に停車）"+thruD,lP+"こたけむかいはらまで各駅に停まり、その先は通勤急行、いけぶくろ、しんじゅくさんちょうめ、しぶやに停まります。"+thruS,"");
+  const fukuLocalSp=(isTokyu||isSotetsu)?("副都心線内は、しぶやまで各駅に停まります。"+thruS):("副都心線内は、終点、"+dY+"まで各駅に停まります。");
+  return A(lS+tr.p+"番線発 ｜ 副都心線 各駅停車（地下鉄成増・地下鉄赤塚・平和台・氷川台・小竹向原・池袋・新宿三丁目・渋谷方面）"+thruD,lP+fukuLocalSp,"");
+}
+function buildEnAnnWakoshi(tr,ap){
+  const lineEn=at(tr.rtArr,1)||"Line",destEn=at(tr.dArr,1)||tr.dKey;
+  const tpMap={Local:"Local train",MetroLocal:"Local train",SemiExpress:"Semi-Express train",Express:"Express train",CommuterExpress:"Commuter Express train","F-Liner":"F-Liner Express train","S-TRAIN":"S-TRAIN"};
+  const trainEn=tpMap[tr.tp]||"train";
+  let extra="";
+  if(tr.line==="T"){
+    extra=tr.tp==="Express"?" Stopping at Narimasu and Ikebukuro.":(tr.tp==="SemiExpress"?" Stopping at all stations to Narimasu, then non-stop to Ikebukuro.":" Stopping at all stations to "+destEn+".");
+  }else if(tr.line==="Y"){
+    extra=" Stopping at all stations to "+destEn+".";
+  }else if(tr.tp==="Express"||tr.tp==="F-Liner"){
+    extra=" Stopping at Kotake-mukaihara, Ikebukuro, Shinjuku-sanchome, and Shibuya. Does not stop at Chikatetsu-narimasu, Chikatetsu-akatsuka, Heiwadai, or Hikawadai.";
+  }else if(tr.tp==="CommuterExpress"){
+    extra=" Stopping at all stations to Kotake-mukaihara, then Ikebukuro, Shinjuku-sanchome, and Shibuya.";
+  }else{
+    extra=" Stopping at all stations to "+destEn+".";
+  }
+  return ap?("EN:Attention please. The "+lineEn+" "+trainEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+extra):("EN:The "+lineEn+" "+trainEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+extra);
+}
+function ann(tr,ap,i,we){
+  const hm=tr.t.split(":").map(Number),inf=getInfo(tr,0,we),ds=getDelaySp(tr),dJ=at(tr.dArr,0).replace(/\s+/g,""),enMsg=enVoiceOn?buildEnAnnWakoshi(tr,ap):"";
+  const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。"):(at(SP_PRE,i||0)+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
+  return ds?A(p1,ds,"この電車は、"+at(inf,1),enMsg):A(p1,at(inf,1),at(inf,2),enMsg);
+}
+async function fq(q){for(const h of HOSTS)for(const t of TKS){try{const r=await fetch("https://"+h+q+"&acl:consumerKey="+t);if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}}catch(e){}}return A();}
+async function load(){
+  try{
+    const [dT,dY,dF]=await Promise.all([
+      fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Wakoshi"),
+      fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.Wakoshi"),
+      fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.Wakoshi")
+    ]);
+    wd.length=0;hd.length=0;let sw={},sh={};
+    A(...dT,...dY,...dF).forEach(tb=>{
+      const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+      if(/Ogawamachi|Shinrinkoen|Kawagoeshi|Shiki|Downbound/i.test(dir))return;
+      const isT=rw.indexOf("Tobu")!==-1,isY=rw.indexOf("Yurakucho")!==-1,line=isT?"T":(isY?"Y":"F");
+      const isH=/Holiday|Sunday|Saturday/.test(cal),sm=isH?sh:sw;
+      (tb["odpt:stationTimetableObject"]||A()).forEach(it=>{
+        const rawT=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",hm=rawT.split(":").map(Number),t=p(at(hm,0))+":"+p(at(hm,1));
+        let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const dR=String(Array.isArray(it["odpt:destinationStation"])?at(it["odpt:destinationStation"],0):it["odpt:destinationStation"]||""),dK=dR.split(".").pop();
+        if(!dK||dK==="Wakoshi"||/^(Asaka|Asakadai|Shiki|Fujimino|Kawagoe|Kawagoeshi|Sakado|Shinrinkoen|Ogawamachi)$/i.test(dK))return;
+        if(!isT&&tp==="Local")tp="MetroLocal";
+        const isToyoko=(/Tokyu|Minatomirai/.test(dR)||/^(MotomachiChukagai|Yokohama|Kikuna|MusashiKosugi|Hiyoshi)$/i.test(dK));
+        if(line==="F"&&tp==="Express"&&isToyoko)tp="F-Liner";
+        const dk=t+"*"+line+"*"+dK;if(sm[dk])return;sm[dk]=1;
+        const ti=TP[tp]||TP.Local,plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):(isY?"4":"3");
+        const cars=(line==="F"&&tp==="MetroLocal"&&isToyoko)?8:10;
+        (isH?hd:wd).push({t,sm:(at(hm,0)<3?at(hm,0)+24:at(hm,0))*60+at(hm,1),line,tp,dRaw:dR,dKey:dK,rtArr:RT_NM[line],rc:isT?"rtb":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:plat,cars,isLast:false});
+      });
+    });
+    A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
+    ok=1;lSig="";draw();checkInfo();
+  }catch(e){document.getElementById("bd").textContent="エラー:"+e.message;}
+}
 async function checkInfo(){if(testDel)return;try{const r=await fq("/api/v4/odpt:TrainInformation?dummy=1");let al=A(),nd={};r.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(RW_NM[k]){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push("【"+RW_NM[k]+"】"+tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);nd[k]=m?at(m,1):"";}}});delays=nd;setTicker(al.length?("⚠ 運行情報 ⚠　"+al.join(" ／ ")):"【運行情報：東武東上線・有楽町線・副都心線は平常通り運転しています】　行をタップすると詳細案内を音声でお知らせします。",al.length>0);}catch(e){}}
 function draw(){
   const n=getNow(),w=n.getDay(),we=testWe!==null?testWe:(w===0||w===6),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%6);
