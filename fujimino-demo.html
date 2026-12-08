@@ -27,11 +27,11 @@ header{background:linear-gradient(90deg,#003366,#0055aa);padding:.55vh 1.5vw;dis
 .dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}
 .tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.25vh .8vw;gap:.25vh;min-height:0;overflow:hidden}
-.row{flex:1 1 0;display:grid;grid-template-columns:6.8vw 16.5vw 13vw 1fr 10.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:0 .8vw;gap:.7vw;min-height:0;overflow:hidden;cursor:pointer;transition:background .15s}
+.row{flex:1 1 0;display:grid;grid-template-columns:6vw 20.5vw 12.2vw 1fr 10vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:0 .65vw;gap:.55vw;min-height:0;overflow:hidden;cursor:pointer;transition:background .15s}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.95rem,1.6vw,1.35rem);color:#bbb;font-weight:bold;text-align:center}
 .row.top1 .ord{color:#ffd700}
-.bg{font-size:clamp(1rem,1.75vw,1.55rem);font-weight:bold;text-align:center;padding:.4vh .2vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.bg{font-size:clamp(.82rem,1.35vw,1.22rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .t-tj{background:#e60012;border:1.5px solid #ffd700}.t-kw{background:#0068b7}.t-rp{background:#003399}.t-ex{background:#e60012}.t-sm{background:#009944}.t-fl{background:#009944;border:1.5px solid #f90}.t-lc{background:#555}
 .dp{font-size:clamp(1.7rem,3.1vw,2.75rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
@@ -142,11 +142,10 @@ const egkBadgeLang=(tm,l)=>l===1?"Higashi-koenji "+tm:(l===2?"東高圓寺 "+tm+
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
 function getCarsCount(tr,cached){if(cached&&cached.cars)return cached.cars;if(tr.tp==="Local"&&(tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Hiyoshi"))return 8;return 10;}
 function getTypeBadgeText(tr,l){
-  const base=nthOf(tr.lArr,l);
-  if(tr.tp==="F-Liner")return base;
-  if(tr.isYura)return l===1?base+" (Yurakucho)":(base+" 有楽町線");
-  if(tr.isFuku)return l===1?base+" (Fukutoshin)":(base+" 副都心線");
-  return base;
+  if(tr.tp==="F-Liner")return nthOf(tr.lArr,l);
+  if(tr.isYura)return l===1?"Local (Yurakucho)":"普　通　　有楽町線直通";
+  if(tr.isFuku)return l===1?"Local (Fukutoshin)":"普　通　　副都心線直通";
+  return nthOf(tr.lArr,l);
 }
 function markLastTrains(list){
   let lastByDest={},lastMetro=0,lastIkebukuro=0,lastAll=0;
@@ -240,7 +239,7 @@ function getStopTimeDisplay(tr,cached,lang){if(!cached)return "";if(tr.tp==="Loc
 function buildEnAnnFujimino(tr,isApproaching,egk){
   const destEn=tr.dArr[1]||tr.dKey;
   const tpEnMap={"TJ-Liner":"TJ Liner","KawagoeLimitedExpress":"Kawagoe Limited Express",RapidExpress:"Rapid Express train",Express:"Express train",SemiExpress:"Semi-Express train","F-Liner":"F-Liner Rapid Express train",Local:"Local train"};
-  const trainEn=tpEnMap[tr.tp]||"train";
+  const trainEn=(tr.isMetro&&tr.tp!=="F-Liner")?"Local train":(tpEnMap[tr.tp]||"train");
   const thruEn=tr.isYura?" through service to the Yurakucho Line,":(tr.isFuku?" through service to the Fukutoshin Line,":"");
   let egkEn="";
   if(egk){
@@ -254,8 +253,16 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]),cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
   const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0,cars=getCarsCount(tr,cached),egk=calcHigashiKoenji(tr,isWe,wkMin),delaySp=buildDelaySpeechForTrain(tr,egk);
   const enMsg=enVoiceOn?buildEnAnnFujimino(tr,isApproaching,egk):"";
-  const typeSp=(tr.tp==="F-Liner")?"エフライナー、かいそくきゅうこう":(cleanL==="普通"?"ふつう":(cleanL==="急行"?"きゅうこう":cleanL));
+  const isMetroLocal=(tr.isMetro&&tr.tp!=="F-Liner");
+  const typeSp=(tr.tp==="F-Liner")?"エフライナー、かいそくきゅうこう":(isMetroLocal||cleanL==="普通"?"ふつう":(cleanL==="急行"?"きゅうこう":cleanL));
   const thruSp=tr.isYura?"、ゆうらくちょうせん直通":(tr.isFuku?"、ふくとしんせん直通":"");
+  let metroLineTpSp="";
+  if(tr.isYura)metroLineTpSp="ゆうらくちょうせんないは各駅停車になります。";
+  else if(tr.isFuku&&tr.tp!=="F-Liner"){
+    if(tr.tp==="Express")metroLineTpSp="ふくとしんせんないは、きゅうこうになります。";
+    else if(tr.tp==="CommuterExpress")metroLineTpSp="ふくとしんせんないは通勤急行になります。";
+    else metroLineTpSp="ふくとしんせんないも各駅に停まります。";
+  }
   let egkSp="";
   if(egk){
     const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
@@ -265,8 +272,8 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   }
   const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   if(activeDelays["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
-  const isSimple=(tr.tp==="Local"||tr.tp==="SemiExpress"),stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
-  return[part1,tr.lastSp,tr.sp,stopSp,egkSp,delaySp,enMsg];
+  const isSimple=(isMetroLocal||tr.tp==="Local"||tr.tp==="SemiExpress"),stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
+  return[part1,tr.lastSp,tr.sp,metroLineTpSp,stopSp,egkSp,delaySp,enMsg];
 }
 function resolveDest(dRaw,tNum,isWe,sm,tp){
   let dKey=dRaw.split(".").pop();
@@ -362,7 +369,8 @@ function draw(){
     lastStructSig=structSig;b.innerHTML="";
     rowInfos.forEach((info,i)=>{
       const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showControls();speakParts(buildAnnounceParts(tr,false,we,i));};
-      r.appendChild(el("ord",nthOf(ordList,i)));r.appendChild(el("bg "+tr.c,getTypeBadgeText(tr,lang)));r.appendChild(el(ap?"dp bl":"dp",tr.t));
+      const bgCls=(tr.isMetro&&tr.tp!=="F-Liner")?"t-lc":tr.c;
+      r.appendChild(el("ord",nthOf(ordList,i)));r.appendChild(el("bg "+bgCls,getTypeBadgeText(tr,lang)));r.appendChild(el(ap?"dp bl":"dp",tr.t));
       const dw=el("dbox","");dw.appendChild(el("ds",nthOf(tr.dArr,lang)));if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));if(info.egk)dw.appendChild(el("egk",egkBadgeLang(info.egk.egkTm,lang)));
       const sw=el("sb-wrap",""),sb=el("sb",info.txt);sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
       const tw=el("tk","");tw.appendChild(el("tn",trkLabel(tr.p,lang)));tw.appendChild(el("cr",carsLabel(info.cars,lang)));tw.appendChild(el(ap?"rem bl-rem":"rem",info.rem));
