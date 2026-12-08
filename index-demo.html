@@ -257,31 +257,6 @@ function getDisplayAndSpeech(tr,list,lang){
   }
   return[lastStr+nthOf(dArr,lang),lastSp+baseSp,""];
 }
-  let dArr=null,baseSp="";
-  if(String(tr.dRaw).indexOf("Sotetsu")!==-1){
-    if(tr.tp==="Express"||tr.tp==="F-Liner"){dArr=["東横・相鉄線内 急行/特急","Exp./Ltd. Exp. on Toyoko/Sotetsu Line","東橫・相鐵線內 急行/特急","东横・相铁线内 急行/特急","도요코·소테쓰선 내 급행/특급"];baseSp="副都心線内は、きゅうこう、とうよこせん、そうてつせんないは急行または特急になります。";}
-    else{dArr=["東横線内 急行・相鉄線直通","Exp. on Toyoko Line / Thru to Sotetsu","東橫線內 急行・直通相鐵線","东横线内 急行・直通相铁线","도요코선 내 급행·소테쓰선 직통"];baseSp="とうよこせんないは、きゅうこう、そうてつせん直通になります。";}
-  }else if(/Tokyu|Minatomirai/.test(String(tr.dRaw))){
-    if(tr.tp==="Express"||tr.tp==="F-Liner"){dArr=["副都心急行・東横線内 特急","Ltd. Express on Toyoko Line","副都心急行・東橫線內 特急","副都心急行・东横线内 特急","도요코선 내 특급"];baseSp="副都心線内は、きゅうこう、とうよこせんないは特急になります。";}
-    else if(tr.tp==="CommuterExpress"){dArr=["副都心通勤急行・東横線内 急行","Express on Toyoko Line","副都心通勤急行・東橫線內 急行","副都心通勤急行・东横线内 急行","도요코선 내 급행"];baseSp="副都心線内は通勤急行、とうよこせんないは、きゅうこうになります。";}
-    else{dArr=["副都心・東横線内 各駅停車","Local on Toyoko Line","副都心・東橫線內 各站停車","副都心・东横线内 各站停车","도요코선 내 각역정차"];baseSp="副都心線、とうよこせんないともに各駅停車になります。";}
-  }else{dArr=["副都心線（新宿三丁目・渋谷方面）","Fukutoshin Line (For Shinjuku & Shibuya)","副都心線（往 新宿三丁目・澀谷方向）","副都心线（往 新宿三丁目・涩谷方向）","후쿠토신선 (신주쿠산초메·시부야 방면)"];baseSp="しんじゅくさんちょうめ、しぶや方面です。";}
-  if(jd.type==="F_OVERTAKE"&&jd.cur.conn){
-    const ov=jd.cur.conn,ovName=ov.tp==="CommuterExpress"?"通勤急行":(ov.tp==="F-Liner"?"Fライナー":"急行"),ovSp=ov.tp==="CommuterExpress"?"通勤急行":(ov.tp==="F-Liner"?"エフライナー":"きゅうこう"),ovEn=ov.tp==="CommuterExpress"?"Commuter Express":(ov.tp==="F-Liner"?"F-Liner":"Express"),ovKr=ov.tp==="CommuterExpress"?"통근급행":(ov.tp==="F-Liner"?"F라이너":"급행");
-    const ovArr=["東新宿で"+ovName+"通過待ち（新宿三丁目・渋谷は後続"+ovName+"が先着）",ovEn+" arrives first at Shinjuku-sanchome & Shibuya (Pass at Higashi-shinjuku)",ovName+"先抵達新宿三丁目・澀谷（於東新宿待避）",ovName+"先抵达新宿三丁目・涩谷（于东新宿待避）",ovKr+"이 신주쿠산초메·시부야에 먼저 도착 (히가시신주쿠 통과 대기)"];
-    return[lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがししんじゅく駅で、"+ovSp+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+ovSp+"が先に到着いたしますので、そちらをご利用ください。"];
-  }
-  if(jd.type==="LATER_FAST"){
-    const lt=jd.later.tr,lNm=lt.isY?"有楽町線（小竹向原乗換）":(lt.tp==="CommuterExpress"?"通勤急行":(lt.tp==="F-Liner"?"エフライナー":"きゅうこう"));
-    const ovArr=["新宿三丁目・渋谷は後続"+lt.t+"発が先着 ｜ "+nthOf(dArr,0),"Later "+lt.t+" arrives 1st at Shinjuku-3 ｜ "+nthOf(dArr,1),"往新宿三丁目・澀谷搭"+lt.t+"班次較快 ｜ "+nthOf(dArr,2),"往新宿三丁目・涩谷搭"+lt.t+"班次较快 ｜ "+nthOf(dArr,3),"신주쿠3가·시부야는 후속 "+lt.t+"발 선착 ｜ "+nthOf(dArr,4)];
-    return[lastStr+nthOf(ovArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+Number(lt.t.slice(0,2))+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。"];
-  }
-  if(jd.type==="F_FIRST_EXP"||jd.type==="F_FIRST_LC"){
-    const firstArr=["★新宿三丁目・渋谷へ先着 ｜ "+nthOf(dArr,0),"★Arrives First at Shinjuku-sanchome & Shibuya","★先抵達新宿三丁目・澀谷 ｜ "+nthOf(dArr,2),"★先抵达新宿三丁目・涩谷 ｜ "+nthOf(dArr,3),"★신주쿠산초메·시부야에 먼저 도착"];
-    return[lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へは、この電車が先に到着いたします。"];
-  }
-  return[lastStr+nthOf(dArr,lang),lastSp+baseSp,""];
-}
 function buildEnAnnAkatsuka(tr,isApproaching){
   const destEn=tr.dArr[1]||tr.dKey,lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line";
   const tpEnMap={"F-Liner":"F-Liner Express",Express:"Express",CommuterExpress:"Commuter Express",SemiExpress:"Semi-Express",Local:"Local"};
