@@ -275,10 +275,14 @@ function ann(tr,ap,i){
 }
 async function load(){
   try{
-    wd=parsePdfDia(PDF_W,false);hd=parsePdfDia(PDF_H,true);ok=1;draw();
+    wd.length=0;hd.length=0;
+    wd.push(...parsePdfDia(PDF_W,false));
+    hd.push(...parsePdfDia(PDF_H,true));
+    ok=1;draw();
     const u="https://api."+"odpt.org/api/v4/odpt:TrainInformation?acl:consumerKey="+at(TKS,0);
     fetch(u).then(r=>r.json()).then(res=>{
-      let al=A();delays={};
+      let al=A();
+      Object.keys(delays).forEach(k=>delete delays[k]);
       res.forEach(i=>{const k=String(i["odpt:railway"]||"").split(":").pop();if(/Seibu/.test(k)){const tx=i["odpt:trainInformationText"]?i["odpt:trainInformationText"].ja:"";if(tx&&!tx.includes("平常")&&!tx.includes("お知らせはありません")){al.push(tx);const m=tx.match(/([^\s、。]+?)(?:の影響|のため)/);delays[k]=m?at(m,1):"ダイヤ乱れ";}}});
       const ft=document.getElementById("ft");
       ft.className=al.length?"alert":"";setTickerSpeed(al.length?"⚠ 運行情報 ⚠　"+al.join(" ／ "):"【運行情報：西武池袋線は平常通り運転しています（2025.3.15改正 公式PDF完全同期）】　行をタップすると詳細案内を音声でお知らせします。");
