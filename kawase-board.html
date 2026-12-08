@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>実務特化型 総合市況ボード（日本株4本値独自取得版）</title>
+  <title>実務特化型 総合市況ボード（Yahoo!ファイナンス直結版）</title>
   <style>
     body {
       margin: 0;
@@ -75,8 +75,6 @@
       background: #363a45;
       border-radius: 3px;
     }
-
-    /* 独自日本株テーブルスタイル */
     .stock-table {
       width: 100%;
       border-collapse: collapse;
@@ -115,8 +113,6 @@
     .down { color: #f23645; font-weight: 600; }
     .flat { color: #d1d4dc; }
     .code-sub { color: #868993; font-size: 10px; margin-right: 4px; }
-
-    /* 騰落率2カラム分割 */
     .movers-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -142,9 +138,11 @@
       font-size: 11.5px;
       padding: 4px 6px;
       border-bottom: 1px solid #252934;
+      cursor: pointer;
     }
-
-    /* ニュースリスト */
+    .mover-row:hover {
+      background-color: #262b38;
+    }
     .news-list {
       overflow-y: auto;
       padding: 4px 6px;
@@ -201,7 +199,6 @@
       cursor: pointer;
     }
     .btn-reload:hover { background: #1e53e5; }
-
     @media (max-width: 1200px) {
       body { height: auto; overflow: auto; }
       .main-grid { grid-template-columns: 1fr; height: auto; }
@@ -215,19 +212,17 @@
   <div class="ticker-container" id="tv-ticker"></div>
 
   <div class="main-grid">
-    
-    <!-- 左カラム：上段(旧指定銘柄12社 4本値・出来高) / 下段(主力株 騰落率ランキング) -->
     <div class="col-stack">
       <div class="panel" style="flex: 1.45;">
         <div class="panel-header">
-          <span>旧指定銘柄12社（終値・前日比・始値・高値・安値・出来高）</span>
+          <span>旧指定銘柄12社（現在値・前日比・始値・高値・安値・出来高）</span>
           <div>
             <span id="jp-date-label" style="font-size:10px;color:#868993;margin-right:6px;">読込中...</span>
             <button class="btn-reload" onclick="fetchAllJpStocks()">更新</button>
           </div>
         </div>
         <div class="widget-box" id="jp-stocks-box">
-          <div style="padding:15px;font-size:12px;color:#868993;">日本株データを取得しています...</div>
+          <div style="padding:15px;font-size:12px;color:#868993;">Yahoo!ファイナンスから取得中...</div>
         </div>
       </div>
       <div class="panel" style="flex: 1;">
@@ -238,7 +233,6 @@
       </div>
     </div>
 
-    <!-- 中央カラム：上段(リアルタイム詳細チャート) / 下段(スポーツ試合結果重視) -->
     <div class="col-stack">
       <div class="panel" style="flex: 1.55;">
         <div class="panel-header">詳細チャート（日経225指数 / NYダウ / WTI原油 / 金 切替可）</div>
@@ -253,7 +247,6 @@
       </div>
     </div>
 
-    <!-- 右カラム：為替・国内ニュース（重複除外）・海外ニュース（統合） -->
     <div class="col-stack">
       <div class="panel" style="height: 145px; flex-shrink: 0;">
         <div class="panel-header">為替相場（主要通貨）</div>
@@ -268,7 +261,6 @@
         <div class="news-list" id="news-world">読み込み中...</div>
       </div>
     </div>
-
   </div>
   <script>
     const tvBase = ["https:", "", "s3.tradingview", "com"].join("/").replace("/com", ".com") + "/external-embedding/";
@@ -379,39 +371,42 @@
       { code: "9432", name: "NTT" }
     ];
 
-    const stooqHost = ["https:", "", "stooq", "com"].join("/").replace("/com", ".com");
     const proxyHost = ["https:", "", "api.allorigins", "win"].join("/").replace("/win", ".win") + "/raw?url=";
     const yfBase = ["https:", "", "finance.yahoo.co", "jp"].join("/").replace("/jp", ".jp") + "/quote/";
 
-    async function fetchSingleJpStock(stock) {
-      const d2 = new Date();
-      const d1 = new Date(d2.getTime() - 14 * 24 * 60 * 60 * 1000);
-      const fmt = d => d.toISOString().slice(0, 10).replace(/-/g, "");
-      const targetUrl = `${stooqHost}/q/d/l/?s=${stock.code}.jp&d1=${fmt(d1)}&d2=${fmt(d2)}&i=d`;
+    function parseNum(str) {
+      if (!str) return NaN;
+      return parseFloat(String(str).replace(/,/g, "").replace(/\+/g, ""));
+    }
 
+    async function fetchSingleJpStock(stock) {
+      const targetUrl = `${yfBase}${stock.code}.T`;
       try {
         const res = await fetch(proxyHost + encodeURIComponent(targetUrl));
-        const csv = await res.text();
-        const lines = csv.trim().split("\n").filter(l => l && !l.startsWith("Date") && !l.includes("No data"));
-        if (lines.length === 0) return null;
+        const html = await res.text();
 
-        const latest = lines[lines.length - 1].split(",");
-        const prev = lines.length >= 2 ? lines[lines.length - 2].split(",") : latest;
+        const priceMatch = html.match(/"price":"([0-9,.]+)"/);
+        const diffMatch = html.match(/"priceChange":"([+-]?[0-9,.]+)"/);
+        const pctMatch = html.match(/"priceChangeRate":"([+-]?[0-9,.]+)"/);
+        const openMatch = html.match(/"openPrice":"([0-9,.]+)"/);
+        const highMatch = html.match(/"highPrice":"([0-9,.]+)"/);
+        const lowMatch = html.match(/"lowPrice":"([0-9,.]+)"/);
+        const volMatch = html.match(/"volume":"([0-9,]+)"/);
 
-        const close = parseFloat(latest[4]);
-        const prevClose = parseFloat(prev[4]);
-        const diff = close - prevClose;
-        const pct = prevClose ? (diff / prevClose) * 100 : 0;
+        if (!priceMatch) return null;
+
+        const close = parseNum(priceMatch[1]);
+        const diff = diffMatch ? parseNum(diffMatch[1]) : 0;
+        const pct = pctMatch ? parseNum(pctMatch[1]) : 0;
 
         return {
           code: stock.code,
           name: stock.name,
-          date: latest[0],
-          open: parseFloat(latest[1]),
-          high: parseFloat(latest[2]),
-          low: parseFloat(latest[3]),
+          open: openMatch ? parseNum(openMatch[1]) : NaN,
+          high: highMatch ? parseNum(highMatch[1]) : NaN,
+          low: lowMatch ? parseNum(lowMatch[1]) : NaN,
           close: close,
-          volume: parseInt(latest[5], 10) || 0,
+          volume: volMatch ? parseInt(volMatch[1].replace(/,/g, ""), 10) : 0,
           diff: diff,
           pct: pct
         };
@@ -437,17 +432,21 @@
       const moversBox = document.getElementById("jp-movers-box");
       const dateLabel = document.getElementById("jp-date-label");
 
+      dateLabel.textContent = "Yahoo!取得中...";
+
       const oldResults = await Promise.all(oldDesignatedStocks.map(fetchSingleJpStock));
       const validOld = oldResults.filter(r => r !== null);
 
       if (validOld.length === 0) {
-        box.innerHTML = '<div style="padding:15px;font-size:12px;color:#f23645;">株価データの取得に失敗しました。右上の「更新」ボタンを押してください。</div>';
+        box.innerHTML = '<div style="padding:15px;font-size:12px;color:#f23645;">Yahoo!ファイナンスからの取得に失敗しました。右上の「更新」ボタンを押してください。</div>';
+        dateLabel.textContent = "取得エラー";
         return;
       }
 
-      dateLabel.textContent = "基準日: " + validOld[0].date;
+      const now = new Date();
+      dateLabel.textContent = "Yahoo!基準 " + now.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
 
-      let html = `<table class="stock-table"><thead><tr><th>銘柄</th><th>終値</th><th>前日比</th><th>始値</th><th>高値</th><th>安値</th><th>出来高</th></tr></thead><tbody>`;
+      let html = `<table class="stock-table"><thead><tr><th>銘柄</th><th>現在値</th><th>前日比</th><th>始値</th><th>高値</th><th>安値</th><th>出来高</th></tr></thead><tbody>`;
       validOld.forEach(s => {
         const cls = s.diff > 0 ? "up" : (s.diff < 0 ? "down" : "flat");
         const sign = s.diff > 0 ? "+" : "";
@@ -466,18 +465,17 @@
       gainers.forEach(s => {
         const sign = s.pct > 0 ? "+" : "";
         const cls = s.pct >= 0 ? "up" : "down";
-        moversHtml += `<div class="mover-row"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
+        moversHtml += `<div class="mover-row" onclick="window.open('${yfBase}${s.code}.T', '_blank')"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
       });
       moversHtml += '</div><div class="movers-col"><div class="movers-subhead down">▼ 下落率上位</div>';
       losers.forEach(s => {
         const sign = s.pct > 0 ? "+" : "";
         const cls = s.pct >= 0 ? "up" : "down";
-        moversHtml += `<div class="mover-row"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
+        moversHtml += `<div class="mover-row" onclick="window.open('${yfBase}${s.code}.T', '_blank')"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
       });
       moversHtml += '</div></div>';
       moversBox.innerHTML = moversHtml;
     }
-
     const apiBase = ["https:", "", "api.rss2json", "com"].join("/").replace("/com", ".com") + "/v1/api.json?count=40&rss_url=";
     const nhkHost = ["https:", "", "news.web", "nhk"].join("/").replace("/nhk", ".nhk");
     const domesticRss = nhkHost + "/n-data/conf/na/rss/cat0.xml";
@@ -555,6 +553,7 @@
     updateDomesticAndWorld();
     updateSportsResults();
     setInterval(() => {
+      fetchAllJpStocks();
       updateDomesticAndWorld();
       updateSportsResults();
     }, 10 * 60 * 1000);
