@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>実務特化型 総合市況＆スポーツ結果ボード</title>
+  <title>実務特化型 総合市況ボード（日本株4本値独自取得版）</title>
   <style>
     body {
       margin: 0;
@@ -24,7 +24,7 @@
     }
     .main-grid {
       display: grid;
-      grid-template-columns: 480px 1fr 370px;
+      grid-template-columns: 510px 1fr 360px;
       gap: 8px;
       padding: 8px;
       flex: 1;
@@ -65,7 +65,86 @@
       height: 100%;
       min-height: 0;
       position: relative;
+      overflow-y: auto;
     }
+    .widget-box::-webkit-scrollbar, .news-list::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .widget-box::-webkit-scrollbar-thumb, .news-list::-webkit-scrollbar-thumb {
+      background: #363a45;
+      border-radius: 3px;
+    }
+
+    /* 独自日本株テーブルスタイル */
+    .stock-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .stock-table th {
+      position: sticky;
+      top: 0;
+      background-color: #181c27;
+      color: #868993;
+      font-weight: 600;
+      padding: 6px 6px;
+      text-align: right;
+      border-bottom: 1px solid #2a2e39;
+      z-index: 1;
+    }
+    .stock-table th:first-child, .stock-table td:first-child {
+      text-align: left;
+      padding-left: 10px;
+    }
+    .stock-table td {
+      padding: 5.5px 6px;
+      text-align: right;
+      border-bottom: 1px solid #252934;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock-table tr {
+      cursor: pointer;
+      transition: background-color 0.1s;
+    }
+    .stock-table tr:hover {
+      background-color: #262b38;
+    }
+    .up { color: #089981; font-weight: 600; }
+    .down { color: #f23645; font-weight: 600; }
+    .flat { color: #d1d4dc; }
+    .code-sub { color: #868993; font-size: 10px; margin-right: 4px; }
+
+    /* 騰落率2カラム分割 */
+    .movers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: #2a2e39;
+      height: 100%;
+    }
+    .movers-col {
+      background-color: #1e222d;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .movers-subhead {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 6px;
+      border-bottom: 1px solid #2a2e39;
+      margin-bottom: 4px;
+    }
+    .mover-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 4px 6px;
+      border-bottom: 1px solid #252934;
+    }
+
+    /* ニュースリスト */
     .news-list {
       overflow-y: auto;
       padding: 4px 6px;
@@ -74,13 +153,6 @@
       gap: 3px;
       height: 100%;
       box-sizing: border-box;
-    }
-    .news-list::-webkit-scrollbar {
-      width: 5px;
-    }
-    .news-list::-webkit-scrollbar-thumb {
-      background: #363a45;
-      border-radius: 3px;
     }
     .news-item {
       display: flex;
@@ -92,7 +164,6 @@
       padding: 5px 7px;
       text-decoration: none;
       color: #d1d4dc;
-      transition: background-color 0.12s;
       border-radius: 3px;
     }
     .news-item:hover {
@@ -102,7 +173,6 @@
     .news-title {
       font-size: 12px;
       line-height: 1.35;
-      font-weight: 400;
       flex: 1;
     }
     .badge-result {
@@ -114,7 +184,6 @@
       padding: 1px 4px;
       border-radius: 2px;
       margin-right: 4px;
-      vertical-align: baseline;
     }
     .news-time {
       font-size: 10px;
@@ -122,6 +191,17 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .btn-reload {
+      background: #2962ff;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .btn-reload:hover { background: #1e53e5; }
+
     @media (max-width: 1200px) {
       body { height: auto; overflow: auto; }
       .main-grid { grid-template-columns: 1fr; height: auto; }
@@ -136,22 +216,32 @@
 
   <div class="main-grid">
     
-    <!-- 左カラム：4本値＆騰落率 -->
+    <!-- 左カラム：上段(旧指定銘柄12社 4本値・出来高) / 下段(主力株 騰落率ランキング) -->
     <div class="col-stack">
-      <div class="panel" style="flex: 1.35;">
-        <div class="panel-header">旧指定銘柄・先物・原油・金（4本値・出来高）</div>
-        <div class="widget-box" id="tv-quotes"></div>
+      <div class="panel" style="flex: 1.45;">
+        <div class="panel-header">
+          <span>旧指定銘柄12社（終値・前日比・始値・高値・安値・出来高）</span>
+          <div>
+            <span id="jp-date-label" style="font-size:10px;color:#868993;margin-right:6px;">読込中...</span>
+            <button class="btn-reload" onclick="fetchAllJpStocks()">更新</button>
+          </div>
+        </div>
+        <div class="widget-box" id="jp-stocks-box">
+          <div style="padding:15px;font-size:12px;color:#868993;">日本株データを取得しています...</div>
+        </div>
       </div>
       <div class="panel" style="flex: 1;">
-        <div class="panel-header">日本株 上昇率・下落率上位</div>
-        <div class="widget-box" id="tv-movers"></div>
+        <div class="panel-header">主要日本株 上昇率上位・下落率上位（自動算出）</div>
+        <div class="widget-box" id="jp-movers-box">
+          <div style="padding:15px;font-size:12px;color:#868993;">ランキングを計算中...</div>
+        </div>
       </div>
     </div>
 
-    <!-- 中央カラム：上段(詳細チャート) / 下段(スポーツ結果重視) -->
+    <!-- 中央カラム：上段(リアルタイム詳細チャート) / 下段(スポーツ試合結果重視) -->
     <div class="col-stack">
       <div class="panel" style="flex: 1.55;">
-        <div class="panel-header">詳細チャート（日経先物 / NYダウ / 原油 / 金 切替可）</div>
+        <div class="panel-header">詳細チャート（日経225指数 / NYダウ / WTI原油 / 金 切替可）</div>
         <div class="widget-box" id="tv-chart"></div>
       </div>
       <div class="panel" style="flex: 1;">
@@ -208,12 +298,12 @@
 
     loadTVWidget("tv-ticker", "embed-widget-ticker-tape.js", {
       "symbols": [
-        { "proName": "CME:NKD1!", "title": "日経225先物" },
+        { "proName": "FOREXCOM:JP225", "title": "日経225(先物連動)" },
         { "proName": "FOREXCOM:DJI", "title": "NYダウ" },
         { "proName": "TVC:USOIL", "title": "WTI原油先物" },
         { "proName": "TVC:GOLD", "title": "金価格(GOLD)" },
         { "proName": "FX_IDC:USDJPY", "title": "ドル/円" },
-        { "proName": "INDEX:NKY", "title": "日経平均" }
+        { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" }
       ],
       "showSymbolLogo": true,
       "isTransparent": true,
@@ -222,63 +312,9 @@
       "locale": "ja"
     });
 
-    loadTVWidget("tv-quotes", "embed-widget-market-quotes.js", {
-      "width": "100%",
-      "height": "100%",
-      "symbolsGroups": [
-        {
-          "name": "先物・商品・ダウ",
-          "originalName": "Commodities & Indices",
-          "symbols": [
-            { "name": "CME:NKD1!", "displayName": "日経225先物" },
-            { "name": "FOREXCOM:DJI", "displayName": "NYダウ" },
-            { "name": "TVC:USOIL", "displayName": "WTI原油先物" },
-            { "name": "TVC:UKOIL", "displayName": "ブレント原油" },
-            { "name": "TVC:GOLD", "displayName": "金スポット(USD)" },
-            { "name": "OANDA:XAUJPY", "displayName": "金価格(円建て)" },
-            { "name": "INDEX:NKY", "displayName": "日経平均株価" }
-          ]
-        },
-        {
-          "name": "旧指定銘柄 (12社)",
-          "originalName": "Old Designated",
-          "symbols": [
-            { "name": "TSE:8803", "displayName": "8803 平和不動" },
-            { "name": "TSE:3402", "displayName": "3402 東レ" },
-            { "name": "TSE:3407", "displayName": "3407 旭化成" },
-            { "name": "TSE:5020", "displayName": "5020 ENEOS" },
-            { "name": "TSE:5802", "displayName": "5802 住友電工" },
-            { "name": "TSE:6701", "displayName": "6701 NEC" },
-            { "name": "TSE:6752", "displayName": "6752 パナHD" },
-            { "name": "TSE:6758", "displayName": "6758 ソニーG" },
-            { "name": "TSE:7011", "displayName": "7011 三菱重工" },
-            { "name": "TSE:7203", "displayName": "7203 トヨタ" },
-            { "name": "TSE:8031", "displayName": "8031 三井物産" },
-            { "name": "TSE:8766", "displayName": "8766 東京海上" }
-          ]
-        }
-      ],
-      "showSymbolLogo": false,
-      "isTransparent": true,
-      "colorTheme": "dark",
-      "locale": "ja"
-    });
-
-    loadTVWidget("tv-movers", "embed-widget-hotlists.js", {
-      "colorTheme": "dark",
-      "dateRange": "1D",
-      "exchange": "TSE",
-      "showChart": false,
-      "locale": "ja",
-      "width": "100%",
-      "height": "100%",
-      "isTransparent": true,
-      "showSymbolLogo": false
-    });
-
     loadTVWidget("tv-chart", "embed-widget-advanced-chart.js", {
       "autosize": true,
-      "symbol": "CME:NKD1!",
+      "symbol": "FOREXCOM:JP225",
       "interval": "15",
       "timezone": "Asia/Tokyo",
       "theme": "dark",
@@ -287,7 +323,7 @@
       "enable_publishing": false,
       "allow_symbol_change": true,
       "watchlist": [
-        "CME:NKD1!",
+        "FOREXCOM:JP225",
         "FOREXCOM:DJI",
         "TVC:USOIL",
         "TVC:GOLD",
@@ -316,6 +352,131 @@
         }
       ]
     });
+
+    const oldDesignatedStocks = [
+      { code: "8803", name: "平和不動産" },
+      { code: "3402", name: "東レ" },
+      { code: "3407", name: "旭化成" },
+      { code: "5020", name: "ENEOS" },
+      { code: "5802", name: "住友電工" },
+      { code: "6701", name: "NEC" },
+      { code: "6752", name: "パナソニック" },
+      { code: "6758", name: "ソニーG" },
+      { code: "7011", name: "三菱重工" },
+      { code: "7203", name: "トヨタ" },
+      { code: "8031", name: "三井物産" },
+      { code: "8766", name: "東京海上" }
+    ];
+
+    const extraRankingStocks = [
+      { code: "9984", name: "ソフトバンクG" },
+      { code: "9983", name: "ファーストリテ" },
+      { code: "8035", name: "東京エレクトロン" },
+      { code: "8306", name: "三菱UFJ" },
+      { code: "7974", name: "任天堂" },
+      { code: "6861", name: "キーエンス" },
+      { code: "6501", name: "日立製作所" },
+      { code: "9432", name: "NTT" }
+    ];
+
+    const stooqHost = ["https:", "", "stooq", "com"].join("/").replace("/com", ".com");
+    const proxyHost = ["https:", "", "api.allorigins", "win"].join("/").replace("/win", ".win") + "/raw?url=";
+    const yfBase = ["https:", "", "finance.yahoo.co", "jp"].join("/").replace("/jp", ".jp") + "/quote/";
+
+    async function fetchSingleJpStock(stock) {
+      const d2 = new Date();
+      const d1 = new Date(d2.getTime() - 14 * 24 * 60 * 60 * 1000);
+      const fmt = d => d.toISOString().slice(0, 10).replace(/-/g, "");
+      const targetUrl = `${stooqHost}/q/d/l/?s=${stock.code}.jp&d1=${fmt(d1)}&d2=${fmt(d2)}&i=d`;
+
+      try {
+        const res = await fetch(proxyHost + encodeURIComponent(targetUrl));
+        const csv = await res.text();
+        const lines = csv.trim().split("\n").filter(l => l && !l.startsWith("Date") && !l.includes("No data"));
+        if (lines.length === 0) return null;
+
+        const latest = lines[lines.length - 1].split(",");
+        const prev = lines.length >= 2 ? lines[lines.length - 2].split(",") : latest;
+
+        const close = parseFloat(latest[4]);
+        const prevClose = parseFloat(prev[4]);
+        const diff = close - prevClose;
+        const pct = prevClose ? (diff / prevClose) * 100 : 0;
+
+        return {
+          code: stock.code,
+          name: stock.name,
+          date: latest[0],
+          open: parseFloat(latest[1]),
+          high: parseFloat(latest[2]),
+          low: parseFloat(latest[3]),
+          close: close,
+          volume: parseInt(latest[5], 10) || 0,
+          diff: diff,
+          pct: pct
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function fmtNum(n) {
+      if (isNaN(n)) return "-";
+      return Number.isInteger(n) ? n.toLocaleString("ja-JP") : n.toLocaleString("ja-JP", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+
+    function fmtVol(v) {
+      if (!v) return "-";
+      if (v >= 1000000) return (v / 1000000).toFixed(2) + "M";
+      if (v >= 1000) return Math.round(v / 1000).toLocaleString("ja-JP") + "K";
+      return v.toLocaleString("ja-JP");
+    }
+
+    async function fetchAllJpStocks() {
+      const box = document.getElementById("jp-stocks-box");
+      const moversBox = document.getElementById("jp-movers-box");
+      const dateLabel = document.getElementById("jp-date-label");
+
+      const oldResults = await Promise.all(oldDesignatedStocks.map(fetchSingleJpStock));
+      const validOld = oldResults.filter(r => r !== null);
+
+      if (validOld.length === 0) {
+        box.innerHTML = '<div style="padding:15px;font-size:12px;color:#f23645;">株価データの取得に失敗しました。右上の「更新」ボタンを押してください。</div>';
+        return;
+      }
+
+      dateLabel.textContent = "基準日: " + validOld[0].date;
+
+      let html = `<table class="stock-table"><thead><tr><th>銘柄</th><th>終値</th><th>前日比</th><th>始値</th><th>高値</th><th>安値</th><th>出来高</th></tr></thead><tbody>`;
+      validOld.forEach(s => {
+        const cls = s.diff > 0 ? "up" : (s.diff < 0 ? "down" : "flat");
+        const sign = s.diff > 0 ? "+" : "";
+        html += `<tr onclick="window.open('${yfBase}${s.code}.T', '_blank')"><td><span class="code-sub">${s.code}</span>${s.name}</td><td class="${cls}">${fmtNum(s.close)}</td><td class="${cls}">${sign}${fmtNum(s.diff)} (${sign}${s.pct.toFixed(2)}%)</td><td>${fmtNum(s.open)}</td><td>${fmtNum(s.high)}</td><td>${fmtNum(s.low)}</td><td>${fmtVol(s.volume)}</td></tr>`;
+      });
+      html += "</tbody></table>";
+      box.innerHTML = html;
+
+      const extraResults = await Promise.all(extraRankingStocks.map(fetchSingleJpStock));
+      const allStocks = [...validOld, ...extraResults.filter(r => r !== null)];
+
+      const gainers = [...allStocks].sort((a, b) => b.pct - a.pct).slice(0, 8);
+      const losers = [...allStocks].sort((a, b) => a.pct - b.pct).slice(0, 8);
+
+      let moversHtml = '<div class="movers-grid"><div class="movers-col"><div class="movers-subhead up">▲ 上昇率上位</div>';
+      gainers.forEach(s => {
+        const sign = s.pct > 0 ? "+" : "";
+        const cls = s.pct >= 0 ? "up" : "down";
+        moversHtml += `<div class="mover-row"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
+      });
+      moversHtml += '</div><div class="movers-col"><div class="movers-subhead down">▼ 下落率上位</div>';
+      losers.forEach(s => {
+        const sign = s.pct > 0 ? "+" : "";
+        const cls = s.pct >= 0 ? "up" : "down";
+        moversHtml += `<div class="mover-row"><span>${s.code} ${s.name}</span><span class="${cls}">${sign}${s.pct.toFixed(2)}%</span></div>`;
+      });
+      moversHtml += '</div></div>';
+      moversBox.innerHTML = moversHtml;
+    }
 
     const apiBase = ["https:", "", "api.rss2json", "com"].join("/").replace("/com", ".com") + "/v1/api.json?count=40&rss_url=";
     const nhkHost = ["https:", "", "news.web", "nhk"].join("/").replace("/nhk", ".nhk");
@@ -347,46 +508,32 @@
       });
     }
 
-    // 1. 国内・海外ニュースの同時取得＆重複記事を海外側へ統一
     async function updateDomesticAndWorld() {
       try {
         const [resWorld, resDom] = await Promise.all([
           fetch(apiBase + encodeURIComponent(worldRss)).then(r => r.json()),
           fetch(apiBase + encodeURIComponent(domesticRss)).then(r => r.json())
         ]);
-
-        const worldItems = (resWorld.status === "ok" && resWorld.items) ? resWorld.items : [];
-        const domItemsRaw = (resDom.status === "ok" && resDom.items) ? resDom.items : [];
-
-        // 海外ニュースに含まれるURLとタイトルをセット化
+        const worldItems = (resWorld.status === "ok" && resWorld.items) ? resWorld.items : new Array();
+        const domItemsRaw = (resDom.status === "ok" && resDom.items) ? resDom.items : new Array();
         const worldLinks = new Set(worldItems.map(i => i.link));
         const worldTitles = new Set(worldItems.map(i => i.title.trim()));
-
-        // 国内ニュースから海外ニュースと重複する記事を除外
-        const pureDomItems = domItemsRaw.filter(item => {
-          return !worldLinks.has(item.link) && !worldTitles.has(item.title.trim());
-        });
+        const pureDomItems = domItemsRaw.filter(item => !worldLinks.has(item.link) && !worldTitles.has(item.title.trim()));
 
         renderNewsItems("news-world", worldItems);
         renderNewsItems("news-domestic", pureDomItems);
       } catch (e) {
         document.getElementById("news-domestic").innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
-        document.getElementById("news-world").innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
       }
     }
 
-    // 2. スポーツニュース（試合結果・スコア・勝敗重視の抽出＆優先表示）
     async function updateSportsResults() {
       const container = document.getElementById("news-sports");
       try {
         const res = await fetch(apiBase + encodeURIComponent(sportsRss));
         const data = await res.json();
-        if (data.status !== "ok" || !data.items) {
-          container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">データの取得に失敗しました。</div>';
-          return;
-        }
+        if (data.status !== "ok" || !data.items) return;
 
-        // 試合結果・スコア判定用の正規表現
         const scorePattern = /[0-9０-９]+\s*[-－対]\s*[0-9０-９]+/;
         const resultKeywords = /(勝利|敗れる|敗戦|優勝|準優勝|制す|連勝|連敗|突破|進出|敗退|決定|白星|黒星|逆転|引き分け|快勝|惜敗|完封|金メダル|銀メダル|銅メダル|日本新|世界新|達成|記録|順位|結果|成績|初V|連覇)/;
 
@@ -394,29 +541,23 @@
           const text = item.title + " " + (item.description || "");
           const hasScore = scorePattern.test(item.title);
           const hasKeyword = resultKeywords.test(text);
-          return {
-            ...item,
-            isResult: hasScore || hasKeyword,
-            priority: hasScore ? 2 : (hasKeyword ? 1 : 0)
-          };
+          return { ...item, isResult: hasScore || hasKeyword, priority: hasScore ? 2 : (hasKeyword ? 1 : 0) };
         });
 
-        // 結果記事を上位に並べ替え（同優先度内は新着順を維持）
         scoredItems.sort((a, b) => b.priority - a.priority);
-
         renderNewsItems("news-sports", scoredItems, true);
       } catch (e) {
         container.innerHTML = '<div style="padding:10px;font-size:12px;color:#868993;">通信エラーが発生しました。</div>';
       }
     }
 
-    function updateAll() {
+    fetchAllJpStocks();
+    updateDomesticAndWorld();
+    updateSportsResults();
+    setInterval(() => {
       updateDomesticAndWorld();
       updateSportsResults();
-    }
-
-    updateAll();
-    setInterval(updateAll, 10 * 60 * 1000);
+    }, 10 * 60 * 1000);
   </script>
 
 </body>
