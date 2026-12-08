@@ -81,6 +81,7 @@ footer.alert .tc{color:#fff}
 </div>
 <main id="bd"><div class="ms">ふじみ野駅・和光市駅・新宿三丁目駅の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
+window.onerror=function(m,u,l){document.getElementById("bd").innerHTML="<div style='color:#ff6666;font-size:1.3rem;padding:20px'>JSエラー("+l+"行目): "+m+"</div>";};
 <script>
 let walkMinSetting=Number(localStorage.getItem("fj_walk_min")!==null?localStorage.getItem("fj_walk_min"):10);
 const TKS=["9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6"];
