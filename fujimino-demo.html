@@ -68,8 +68,7 @@ footer.alert .tc{color:#fff}
 </header>
 <div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button type="button" onclick="setTest(7,12,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:12(TJライナー)</button>
-  <button type="button" onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日08:15(通勤ラッシュ)</button>
+<button type="button" onclick="setTest(7,1,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:01発(TJライナー)</button>  <button type="button" onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日08:15(通勤ラッシュ)</button>
   <button type="button" onclick="setTest(13,20,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日13:20(Fライナー)</button>
   <button type="button" onclick="setTest(23,45,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:45(最終)</button>
   <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
@@ -274,7 +273,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   if(activeDelays["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
   if(tr.tp==="TJ-Liner"){
     const ihm=ikbTm.split(":"),ih=Number(ihm[0]),im=Number(ihm[1]);
-    const tjSp="全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろ、いけぶくろには、"+ih+"時"+im+"分に到着いたします。";
+    const tjSp="全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろです。途中、停車駅はございませんのでご注意ください。いけぶくろには、"+ih+"時"+im+"分に到着いたします。";
     return[part1,tr.lastSp,tjSp,delaySp,enMsg];
   }
   const isSimple=(isMetroLocal||tr.tp==="Local"||tr.tp==="SemiExpress"),stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
