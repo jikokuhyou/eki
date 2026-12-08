@@ -135,7 +135,7 @@ function speak(pts){
     let chunks=A();
     pts.forEach(t=>{if(!t)return;const s=String(t);if(s.startsWith("EN:"))s.slice(3).split(".").forEach(sub=>{if(sub.trim())chunks.push("EN:"+sub.trim()+".");});else chunks.push(s);});
     chunks.forEach((t,i)=>{
-      if(t.startsWith("EN:")){const u=new SpeechSynthesisUtterance(t.slice(3));u.lang="en-US";if(enV)u.voice=enV;u.rate=1.15;u.pitch=1.05;window.speechSynthesis.speak(u);}
+      if(t.startsWith("EN:")){const u=new SpeechSynthesisUtterance(t.slice(3));u.lang="en-US";if(enV)u.voice=enV;u.rate=0.98;u.pitch=1.05;window.speechSynthesis.speak(u);}
       else{const fx=t.replace(/は急行/g,"は、きゅうこう").replace(/([^通勤快速])急行|^急行/g,"$1、きゅうこう").replace(/各駅停車/g,"かくえき、ていしゃ").replace(/の方は|の、方は|のかたは|の、かたは/g,"のおきゃくさまは").replace(/Fライナー/g,"エフライナー");const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);u.lang="ja-JP";if(v)u.voice=v;u.rate=1.2;u.pitch=1.14;window.speechSynthesis.speak(u);}
     });
   }catch(e){}
@@ -180,7 +180,7 @@ function buildEnAnnKotakeU(tr,ap){
   const tpMap={Local:"Local train",SemiExpress:"Semi-Express train",Express:"Express train",CommuterExpress:"Commuter Express train","F-Liner":"F-Liner Express train","S-TRAIN":"S-TRAIN"};
   const trainEn=tpMap[tr.tp]||"train";
   let extra="";
-  if(tr.isY)extra=" Stopping at all stations to "+destEn+". This train does not go to Shinjuku-sanchome or Shibuya. Please take the Fukutoshin Line from Track 2 across the platform.";
+  if(tr.isY)extra=" Stopping at all stations to "+destEn+".";
   else if(tr.tp==="S-TRAIN")extra=" All seats are reserved. A reserved seat ticket is required. Stopping at Ikebukuro, Shinjuku-sanchome, Shibuya, Jiyugaoka, Yokohama, and Motomachi-Chukagai.";
   else if(tr.tp==="Express"||tr.tp==="F-Liner"||tr.tp==="CommuterExpress")extra=" Stopping at Ikebukuro, Shinjuku-sanchome, and Shibuya.";
   else extra=" Stopping at all stations to "+destEn+".";
