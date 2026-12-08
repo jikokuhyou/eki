@@ -143,35 +143,44 @@ function speak(pts){
 function getDelaySp(tr){let ks=tr.isY?A("TokyoMetro.Yurakucho","Tobu.Tojo","Seibu.SeibuYurakucho","Seibu.Ikebukuro"):A("TokyoMetro.Fukutoshin","Tobu.Tojo","Seibu.SeibuYurakucho","Seibu.Ikebukuro","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");let ms=A(),sc={};ks.forEach(k=>{if(delays[k]!==undefined){const y=RW_YM[k]||RW_NM[k],c=delays[k],sg=c||k;if(!sc[sg]){sc[sg]=1;ms.push(c?("タダイマ、"+y+"ないで起きた、"+c+"の為、ダイヤが乱れております。"):("タダイマ、"+y+"ないでダイヤが乱れております。"));}}});return ms.join("");}
 function getInfo(tr,l,we){
   const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"";
-  if(getDelaySp(tr))return A(lS+(tr.isY?"1番線発 ｜ 有楽町線（池袋・飯田橋・豊洲・新木場方面）":"2番線発 ｜ 副都心線（池袋・新宿三丁目・渋谷方面）")+" ｜ ⚠ ダイヤ乱れ",lP+(tr.isY?"いけぶくろ、いいだばし、しんきば方面です。":"いけぶくろ、しんじゅくさんちょうめ、しぶや方面です。"),"");
+  if(getDelaySp(tr))return A(lS+(tr.isY?"1番線発 ｜ 有楽町線（池袋・飯田橋・豊洲・新木場方面）":"2番線発 ｜ 副都心線（池袋・新宿三丁目・渋谷方面）")+" ｜ ⚠ ダイヤ乱れ",lP+(tr.isY?"いけぶくろ、いいだばし、しんきば方面です。":"いけぶくろ、しんじゅくさんちょうめ、しぶや方面です。"),"","");
   const dJ=at(tr.dArr,0).replace(/\s+/g,""),dY=YM[dJ]||dJ;
-  if(tr.isY)return A(lS+"1番線発 ｜ 有楽町線内 各駅停車（千川・要町・池袋・飯田橋・永田町・有楽町・豊洲・新木場方面）",lP+"有楽町線内は、終点、"+dY+"まで各駅に停まります。","");
-  if(tr.tp==="S-TRAIN")return A(lS+"2番線発 ｜ 全車座席指定（指定券必要・池袋・新宿三丁目・渋谷・自由が丘・横浜・元町・中華街方面）",lP+"全車座席指定、S-TRAINです。ご乗車には指定券が必要です。","");
+  if(tr.isY){
+    const fk=(we?hd:wd).find(x=>!x.isY&&x.sm>=tr.sm&&x.sm<=tr.sm+20);
+    let trD="",trS1="しんじゅくさんちょうめ、しぶや方面には、まいりません。",trS2="";
+    if(fk){
+      const fHm=fk.t.split(":").map(Number),fTp=at(fk.lArr,0).replace(/\s+/g,""),fDest=at(fk.dArr,0).replace(/\s+/g,""),fDestY=YM[fDest]||fDest;
+      trD=" ｜ 新宿三丁目・渋谷方面は向かいの2番線 "+fk.t+"発 "+fTp+"("+fDest+"行)へお乗り換え";
+      trS2="しんじゅくさんちょうめ、しぶや方面へおこしのおきゃくさまは、むかいのホーム、2番線から、"+at(fHm,0)+"時"+at(fHm,1)+"分発の、"+fTp+"、"+fDestY+"行きをご利用ください。";
+    }
+    return A(lS+"1番線発 ｜ 有楽町線内 各駅停車（千川・要町・池袋・飯田橋・永田町・有楽町・豊洲・新木場方面）"+trD,lP+"有楽町線内は、終点、"+dY+"まで各駅に停まります。",trS1,trS2);
+  }
+  if(tr.tp==="S-TRAIN")return A(lS+"2番線発 ｜ 全車座席指定（指定券必要・池袋・新宿三丁目・渋谷・自由が丘・横浜・元町・中華街方面）",lP+"全車座席指定、S-TRAINです。ご乗車には指定券が必要です。","","");
   const isSotetsu=/Sotetsu/i.test(tr.dRaw),isTokyu=/Tokyu|Minatomirai|MotomachiChukagai|Yokohama|Kikuna|MusashiKosugi|Hiyoshi/i.test(tr.dRaw+tr.dKey);
   const thruD=isSotetsu?" ｜ 東横線内 急行・相鉄線直通":(isTokyu?((tr.tp==="Express"||tr.tp==="F-Liner")?" ｜ 東横線内 特急":(tr.tp==="CommuterExpress"?" ｜ 東横線内 急行":" ｜ 東横線内 各駅停車")):"");
   const thruS=isSotetsu?"とうよこせんないは、きゅうこう、そうてつせん直通になります。":(isTokyu?((tr.tp==="Express"||tr.tp==="F-Liner")?"とうよこせんないは特急になります。":(tr.tp==="CommuterExpress"?"とうよこせんないは、きゅうこうになります。":"とうよこせんないも各駅に停まります。")):"");
   if(tr.tp==="Express"||tr.tp==="F-Liner"){
     const nx=(we?hd:wd).find(x=>x.sm>tr.sm&&!x.isY&&x.tp==="Local");
     let nd="",ns="";if(nx){const nD=at(nx.dArr,0).replace(/\s+/g,"");nd=" ｜ 千川・要町・雑司が谷・西早稲田・東新宿・北参道・明治神宮前へは次発の"+nx.t+"発 各駅停車("+nD+"行)をご利用ください";ns="せんかわ、かなめちょう、ぞうしがや、にしわせだ、ひがししんじゅく、きたさんどう、めいじじんぐうまえへおいでのおきゃくさまは、つぎの"+nx.t.slice(0,2)+"時"+Number(nx.t.slice(3,5))+"分発、各駅停車、"+(YM[nD]||nD)+"行きをご利用ください。";}
-    return A(lS+"2番線発 ｜ 停車駅：池袋・新宿三丁目・渋谷"+thruD+nd,lP+"副都心線内は、きゅうこう、停車駅は、いけぶくろ、しんじゅくさんちょうめ、しぶやです。"+thruS,ns);
+    return A(lS+"2番線発 ｜ 停車駅：池袋・新宿三丁目・渋谷"+thruD+nd,lP+"副都心線内は、きゅうこう、停車駅は、いけぶくろ、しんじゅくさんちょうめ、しぶやです。"+thruS,ns,"");
   }
   if(tr.tp==="CommuterExpress"){
-    return A(lS+"2番線発 ｜ 停車駅：池袋・新宿三丁目・渋谷"+thruD,lP+"副都心線内は通勤急行、停車駅は、いけぶくろ、しんじゅくさんちょうめ、しぶやです。"+thruS,"");
+    return A(lS+"2番線発 ｜ 停車駅：池袋・新宿三丁目・渋谷"+thruD,lP+"副都心線内は通勤急行、停車駅は、いけぶくろ、しんじゅくさんちょうめ、しぶやです。"+thruS,"","");
   }
   const ov=(we?hd:wd).find(x=>x.sm>tr.sm&&x.sm<=tr.sm+7&&!x.isY&&(x.tp==="Express"||x.tp==="F-Liner"||x.tp==="CommuterExpress"));
   if(ov&&tr.dKey!=="Ikebukuro"){
     const ovNm=ov.tp==="CommuterExpress"?"通勤急行":"急行";
-    return A(lS+"2番線発 ｜ 副都心線内 各駅停車（東新宿で"+ovNm+"通過待ち・新宿三丁目・渋谷は後続"+ov.t+"発が先着）"+thruD,lP+"副都心線内は各駅に停まります。"+thruS,"途中、ひがししんじゅく駅で、"+ovNm+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのおきゃくさまは、あとの"+ov.t.slice(0,2)+"時"+Number(ov.t.slice(3,5))+"分発、"+ovNm+"が先に到着いたします。");
+    return A(lS+"2番線発 ｜ 副都心線内 各駅停車（東新宿で"+ovNm+"通過待ち・新宿三丁目・渋谷は後続"+ov.t+"発が先着）"+thruD,lP+"副都心線内は各駅に停まります。"+thruS,"途中、ひがししんじゅく駅で、"+ovNm+"の通過待ちをいたします。","しんじゅくさんちょうめ、しぶや方面へおいそぎのおきゃくさまは、あとの"+ov.t.slice(0,2)+"時"+Number(ov.t.slice(3,5))+"分発、"+ovNm+"が先に到着いたします。");
   }
   const fukuLocalSp=(isTokyu||isSotetsu)?("副都心線内は、しぶやまで各駅に停まります。"+thruS):("副都心線内は、終点、"+dY+"まで各駅に停まります。");
-  return A(lS+"2番線発 ｜ 副都心線内 各駅停車（千川・要町・池袋・新宿三丁目・渋谷方面）"+thruD,lP+fukuLocalSp,"");
+  return A(lS+"2番線発 ｜ 副都心線内 各駅停車（千川・要町・池袋・新宿三丁目・渋谷方面）"+thruD,lP+fukuLocalSp,"","");
 }
 function buildEnAnnKotakeU(tr,ap){
   const lineEn=at(tr.rtArr,1)||"Subway Line",destEn=at(tr.dArr,1)||tr.dKey;
   const tpMap={Local:"Local train",SemiExpress:"Semi-Express train",Express:"Express train",CommuterExpress:"Commuter Express train","F-Liner":"F-Liner Express train","S-TRAIN":"S-TRAIN"};
   const trainEn=tpMap[tr.tp]||"train";
   let extra="";
-  if(tr.isY)extra=" Stopping at all stations to "+destEn+".";
+  if(tr.isY)extra=" Stopping at all stations to "+destEn+". This train does not go to Shinjuku-sanchome or Shibuya. Please transfer to Track 2 across the platform for the Fukutoshin Line.";
   else if(tr.tp==="S-TRAIN")extra=" All seats are reserved. A reserved seat ticket is required. Stopping at Ikebukuro, Shinjuku-sanchome, Shibuya, Jiyugaoka, Yokohama, and Motomachi-Chukagai.";
   else if(tr.tp==="Express"||tr.tp==="F-Liner"||tr.tp==="CommuterExpress")extra=" Stopping at Ikebukuro, Shinjuku-sanchome, and Shibuya.";
   else extra=" Stopping at all stations to "+destEn+".";
@@ -180,7 +189,7 @@ function buildEnAnnKotakeU(tr,ap){
 function ann(tr,ap,i,we){
   const hm=tr.t.split(":").map(Number),inf=getInfo(tr,0,we),ds=getDelaySp(tr),dJ=at(tr.dArr,0).replace(/\s+/g,""),enMsg=enVoiceOn?buildEnAnnKotakeU(tr,ap):"";
   const p1=ap?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。"):(at(SP_PRE,i||0)+at(hm,0)+"時"+at(hm,1)+"分発、"+at(tr.rtArr,0)+"、"+at(tr.lArr,0).replace(/\s+/g,"")+"、"+(YM[dJ]||dJ)+"行きです。この電車は、"+tr.cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  return ds?A(p1,ds,"この電車は、"+at(inf,1),enMsg):A(p1,at(inf,1),at(inf,2),enMsg);
+  return ds?A(p1,ds,"この電車は、"+at(inf,1),enMsg):A(p1,at(inf,1),at(inf,2),at(inf,3),enMsg);
 }
 async function fq(q){for(const h of HOSTS)for(const t of TKS){try{const r=await fetch("https://"+h+q+"&acl:consumerKey="+t);if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}}catch(e){}}return A();}
 async function load(){
