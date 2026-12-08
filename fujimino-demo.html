@@ -241,8 +241,7 @@ function buildEnAnnFujimino(tr,isApproaching,egk){
   let egkEn="";
   if(egk){
     if(egk.usedExp){const exEn=egk.usedExp.tp==="CommuterExpress"?"Commuter Express":(egk.usedExp.tp==="F-Liner"?"F-Liner":"Express");egkEn=" Transfer at Wakoshi to the "+egk.usedExp.t+" Fukutoshin Line "+exEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-    else if(egk.usedFk){const fkEn=egk.usedFk.tp==="CommuterExpress"?"Commuter Express":(egk.usedFk.tp==="F-Liner"?"F-Liner":(egk.usedFk.tp==="Express"?"Express":"Local"));
-;egkEn=" Transfer at Wakoshi to the "+egk.usedFk.t+" Fukutoshin Line "+fkEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
+    else if(egk.usedFk){const fkEn=egk.usedFk.tp==="CommuterExpress"?"Commuter Express":(egk.usedFk.tp==="F-Liner"?"F-Liner":(egk.usedFk.tp==="Express"?"Express":"Local"));egkEn=" Transfer at Wakoshi to the "+egk.usedFk.t+" Fukutoshin Line "+fkEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
     else{egkEn=" Direct service via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
   }else if(tr.tp==="TJ-Liner")egkEn=" All seats are reserved. Non-stop to Ikebukuro.";
   return isApproaching?("EN:Attention please. The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+egkEn):("EN:The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+egkEn);
@@ -265,8 +264,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   if(egk){
     const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
     if(egk.usedExp){const expNm=egk.usedExp.tp==="CommuterExpress"?"通勤急行":(egk.usedExp.tp==="F-Liner"?"エフライナー":"きゅうこう"),xhm=egk.usedExp.t.split(":");egkSp="わこうしで、"+Number(xhm[0])+"時"+Number(xhm[1])+"分発の副都心線"+expNm+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
-    else if(egk.usedFk){const fhm=egk.usedFk.t.split(":"),)const fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="F-Liner"?"エフライナー":(egk.usedFk.tp==="Express"?"きゅうこう":"各駅停車"))
-;egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
+    else if(egk.usedFk){const fhm=egk.usedFk.t.split(":"),fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="F-Liner"?"エフライナー":(egk.usedFk.tp==="Express"?"きゅうこう":"各駅停車"));egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
     else{egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
   }
   const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
