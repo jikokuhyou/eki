@@ -275,18 +275,27 @@ function playChime(){
     });
   }catch(e){}
 }
+function normalizeSpeechText(txt){
+  return String(txt||"")
+    .split("は、きゅうこう").join("は|きゅうこう")
+    .split("は急行").join("は|きゅうこう")
+    .split("は、急行").join("は|きゅうこう")
+    .split("各駅停車").join("かくえき、ていしゃ")
+    .split("の方は").join("のかたは")
+    .split("の、方は").join("のかたは")
+    .split("の、かたは").join("のかたは");
+}
 function speakParts(parts){
   playChime();
   try{
-    if(!("speechSynthesis" in window))return;
-    if(!jaVoicesList.length)refreshJaVoices();
-    const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null;
-    window.speechSynthesis.cancel();
-    parts.forEach((txt,idx)=>{
-      if(!txt)return;
-      const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+txt);
-      u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=1.02;u.pitch=1.32;
-      window.speechSynthesis.speak(u);
+    if(!("speechSynthesis" in window))return;if(!jaVoicesList.length)refreshJaVoices();
+    const v=jaVoicesList.length?nthOf(jaVoicesList,selectedVoiceIdx):null,allV=window.speechSynthesis.getVoices()||[];
+    const enV=allV.find(x=>/en-US|en-GB/i.test(x.lang||"")&&/Google|Samantha|Jenny|Aria|Victoria|Karen|Daniel|female/i.test(x.name+x.voiceURI))||allV.find(x=>/^en/i.test(x.lang||""))||null;
+    window.speechSynthesis.cancel();let chunks=[];
+    parts.forEach(txt=>{const s=String(txt||"");if(!s)return;if(s.startsWith("EN:")){s.slice(3).split(".").forEach(sub=>{if(sub.trim())chunks.push("EN:"+sub.trim()+".");});}else{const fixed=normalizeSpeechText(s);fixed.split("|").forEach(seg=>{const t=seg.trim();if(t)chunks.push(t);});}});
+    chunks.forEach((seg,idx)=>{
+      if(seg.startsWith("EN:")){const u=new SpeechSynthesisUtterance(seg.slice(3));u.lang="en-US";if(enV)u.voice=enV;u.rate=0.98;u.pitch=1.05;window.speechSynthesis.speak(u);}
+      else{const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+seg);u.lang="ja-JP";if(v)u.voice=v;u.volume=1.0;u.rate=0.96;u.pitch=1.12;window.speechSynthesis.speak(u);}
     });
   }catch(e){}
 }
