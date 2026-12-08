@@ -312,6 +312,26 @@ async function load(){
     sjMaruRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Ikebukuro")!==-1)return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";return{t:t,sm:toSm(t)};});if(isH)sjMaruHd=sjMaruHd.concat(arr);else sjMaruWd=sjMaruWd.concat(arr);});
     sjMaruWd.sort((a,b)=>a.sm-b.sm);sjMaruHd.sort((a,b)=>a.sm-b.sm);
     wd=[];hd=[];
+        fjRaw.forEach(tb=>{
+      const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(DOWN_RE.test(dir))return;
+      const isH=/Holiday|Sunday|Saturday/.test(cal);
+      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
+        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",sm=toSm(t);let tp=(it["odpt:trainType"]||"Local").split(".").pop();
+        const tNum=String(it["odpt:trainNumber"]||""),rawDest=String(firstOf(it["odpt:destinationStation"])),rawKey=rawDest.split(".").pop();
+        if(!rawKey||rawKey==="Fujimino"||DOWN_RE.test(rawKey))return null;
+        const dest=resolveDest(rawDest,tNum,isH,sm,tp);if(!dest.dKey||dest.dKey==="Fujimino"||DOWN_RE.test(dest.dKey))return null;
+        const isToyoko=(/Tokyu|Minatomirai/.test(dest.dRaw)||dest.dKey==="MotomachiChukagai"||dest.dKey==="Yokohama"||dest.dKey==="Kikuna"||dest.dKey==="MusashiKosugi");
+        if(tp==="RapidExpress"&&isToyoko)tp="F-Liner";
+        const ti=TP[tp]||TP.Local,dArr=DS[dest.dKey]||[dest.dKey||"池　袋",dest.dKey||"Ikebukuro",dest.dKey||"池袋",dest.dKey||"池袋",dest.dKey||"이케부쿠로"];
+        const plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):(tp==="Local"?"4":"3");
+        return{t:t,sm:sm,tp:tp,tNum:tNum,dKey:dest.dKey,isFuku:dest.isFuku,isYura:dest.isYura,isMetro:dest.isMetro,lArr:ti.t,c:ti.c,nArr:ti.n,sp:ti.sp,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
+      }).filter(x=>x!==null);
+      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
+    });
+    wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);markLastTrains(wd);markLastTrains(hd);
+    ok=1;draw();checkTrainInfo();
+  }catch(e){b.textContent="取得エラー: "+e.message;}
+}
     fjRaw.forEach(tb=>{
 function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+"_"+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
 function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=list[i];if(c.sm>=arrMin+2&&c.sm<=arrMin+20)return c;}return null;}
