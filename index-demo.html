@@ -132,7 +132,7 @@ let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays=
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 const firstOf=v=>Array.isArray(v)?(v.length>0?v[0]:""):(v||""),nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
-function normalizeSpeechText(txt){return String(txt||"").split("は、きゅうこう").join("は|きゅうこう").split("は急行").join("は|きゅうこう").split("は、急行").join("は|きゅうこう").split("の方は").join("の、かたは").split("の、方は").join("の、かたは");}
+function normalizeSpeechText(txt){return String(txt||"").split("は、きゅうこう").join("は|きゅうこう").split("は急行").join("は|きゅうこう").split("は、急行").join("は|きゅうこう").split("の、かたは").join("の、かたは").split("の、かたは").join("の、かたは");}
 function getCarsCount(tr){if(!tr.isY&&tr.tp==="Local"&&(tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Motosumiyoshi"||tr.dKey==="Hiyoshi"))return 8;return 10;}
 function showControls(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";if(hideTimer)clearTimeout(hideTimer);hideTimer=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showControls();document.addEventListener("touchstart",showControls,{passive:true});document.addEventListener("mousedown",showControls);
