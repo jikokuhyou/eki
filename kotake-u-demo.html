@@ -163,7 +163,8 @@ function getInfo(tr,l,we){
     const ovNm=ov.tp==="CommuterExpress"?"通勤急行":"急行";
     return A(lS+"2番線発 ｜ 副都心線内 各駅停車（東新宿で"+ovNm+"通過待ち・新宿三丁目・渋谷は後続"+ov.t+"発が先着）"+thruD,lP+"副都心線内は各駅に停まります。"+thruS,"途中、ひがししんじゅく駅で、"+ovNm+"の通過待ちをいたします。しんじゅくさんちょうめ、しぶや方面へおいそぎのおきゃくさまは、あとの"+ov.t.slice(0,2)+"時"+Number(ov.t.slice(3,5))+"分発、"+ovNm+"が先に到着いたします。");
   }
-  return A(lS+"2番線発 ｜ 副都心線内 各駅停車（千川・要町・池袋・新宿三丁目・渋谷方面）"+thruD,lP+"副都心線内は、終点、"+dY+"まで各駅に停まります。"+thruS,"");
+  const fukuLocalSp=(isTokyu||isSotetsu)?("副都心線内は、しぶやまで各駅に停まります。"+thruS):("副都心線内は、終点、"+dY+"まで各駅に停まります。");
+  return A(lS+"2番線発 ｜ 副都心線内 各駅停車（千川・要町・池袋・新宿三丁目・渋谷方面）"+thruD,lP+fukuLocalSp,"");
 }
 function buildEnAnnKotakeU(tr,ap){
   const lineEn=at(tr.rtArr,1)||"Subway Line",destEn=at(tr.dArr,1)||tr.dKey;
