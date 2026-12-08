@@ -215,7 +215,7 @@ function parsePdfDia(obj,isH){
     const h=Number(hk);
     obj[hk].split(",").forEach(tok=>{
       const m=tok.match(/^(特急|急行|快速|準急)?([秩飯小球所清保石豊])(\d+)$/);if(!m)return;
-      const tp=tpMap[at(m,1)||""]||"Local",dKey=destMap[at(m,2)],mm=Number(at(m,3)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
+      let tp=tpMap[at(m,1)||""]||"Local",dKey=destMap[at(m,2)],mm=Number(at(m,3)),t=p(h)+":"+p(mm),sm=(h<3?h+24:h)*60+mm;
       const tpI=TP[tp]||TP.Local,pc=tp==="LimitedExpress"?{p:"7",c:8}:(/Express/.test(tp)||tp==="Rapid"?{p:"3",c:10}:{p:"1",c:8});
       let lArr=tpI.t,nick="",nickSp="",dArr=ST[dKey]?ST[dKey].slice(0,5):A(dKey,dKey,dKey,dKey,dKey);
       if(tp==="LimitedExpress"){const lv=getLaview(dKey,t,isH);nick=lv.nick;nickSp=lv.sp;lArr=lv.la;dKey=lv.dKey;dArr=lv.dArr;}
@@ -225,6 +225,7 @@ function parsePdfDia(obj,isH){
   out.sort((a,b)=>a.sm-b.sm);let byD={};out.forEach(x=>{if(x.sm>(byD[x.dKey]||0))byD[x.dKey]=x.sm;});out.forEach(x=>{if(x.sm===byD[x.dKey])x.isLast=true;});
   return out;
 }
+
 let wd=A(),hd=A(),ok=0,vOn=false,spKey="",topTr=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,delays={},enVoiceOn=true;
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
