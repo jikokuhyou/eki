@@ -312,123 +312,6 @@ async function load(){
     sjMaruRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Ikebukuro")!==-1)return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";return{t:t,sm:toSm(t)};});if(isH)sjMaruHd=sjMaruHd.concat(arr);else sjMaruWd=sjMaruWd.concat(arr);});
     sjMaruWd.sort((a,b)=>a.sm-b.sm);sjMaruHd.sort((a,b)=>a.sm-b.sm);
     wd=[];hd=[];
-        fjRaw.forEach(tb=>{
-      const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(DOWN_RE.test(dir))return;
-      const isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{
-        const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",sm=toSm(t);let tp=(it["odpt:trainType"]||"Local").split(".").pop();
-        const tNum=String(it["odpt:trainNumber"]||""),rawDest=String(firstOf(it["odpt:destinationStation"])),rawKey=rawDest.split(".").pop();
-        if(!rawKey||rawKey==="Fujimino"||DOWN_RE.test(rawKey))return null;
-        const dest=resolveDest(rawDest,tNum,isH,sm,tp);if(!dest.dKey||dest.dKey==="Fujimino"||DOWN_RE.test(dest.dKey))return null;
-        const isToyoko=(/Tokyu|Minatomirai/.test(dest.dRaw)||dest.dKey==="MotomachiChukagai"||dest.dKey==="Yokohama"||dest.dKey==="Kikuna"||dest.dKey==="MusashiKosugi");
-        if(tp==="RapidExpress"&&isToyoko)tp="F-Liner";
-        const ti=TP[tp]||TP.Local,dArr=DS[dest.dKey]||[dest.dKey||"池　袋",dest.dKey||"Ikebukuro",dest.dKey||"池袋",dest.dKey||"池袋",dest.dKey||"이케부쿠로"];
-        const plat=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):(tp==="Local"?"4":"3");
-        return{t:t,sm:sm,tp:tp,tNum:tNum,dKey:dest.dKey,isFuku:dest.isFuku,isYura:dest.isYura,isMetro:dest.isMetro,lArr:ti.t,c:ti.c,nArr:ti.n,sp:ti.sp,dArr:dArr,p:plat,isLast:false,lastTxt:null,lastSp:""};
-      }).filter(x=>x!==null);
-      if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
-    });
-    wd.sort((a,b)=>a.sm-b.sm);hd.sort((a,b)=>a.sm-b.sm);markLastTrains(wd);markLastTrains(hd);
-    ok=1;draw();checkTrainInfo();
-  }catch(e){b.textContent="取得エラー: "+e.message;}
-}
-    fjRaw.forEach(tb=>{
-function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+"_"+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
-function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=list[i];if(c.sm>=arrMin+2&&c.sm<=arrMin+20)return c;}return null;}
-function findFukutoshinOverExp(localSm,fkList){for(let i=0;i<fkList.length;i++){const nx=fkList[i];if((nx.tp==="Express"||nx.tp==="CommuterExpress")&&nx.sm-localSm>=2&&nx.sm-localSm<=8)return nx;}return null;}
-function calcHigashiKoenji(tr,isWe,exactWkMin){
-  if(tr.tp==="TJ-Liner"||tr.tp==="KawagoeLimitedExpress")return null;
-  const ride=tr.tp==="Local"?15:11,wkArr=(exactWkMin>tr.sm&&exactWkMin<tr.sm+30)?exactWkMin:(tr.sm+ride);
-  const fkList=isWe?wkFukuHd:wkFukuWd,mrList=isWe?sjMaruHd:sjMaruWd;
-  let sjArrMin=0,usedExp=null,usedFk=null;
-  if(tr.isFuku){const wkDep=wkArr+1;if(tr.tp==="F-Liner"||tr.tp==="Express")sjArrMin=wkDep+18;else{const ov1=findFukutoshinOverExp(wkDep,fkList);if(ov1){usedExp=ov1;sjArrMin=ov1.sm+18;}else sjArrMin=wkDep+25;}}
-  else{const connF=findConn(wkArr,fkList);if(!connF)return null;usedFk=connF;if(connF.tp==="Express"||connF.tp==="CommuterExpress")sjArrMin=connF.sm+18;else{const ov2=findFukutoshinOverExp(connF.sm,fkList);if(ov2){usedExp=ov2;sjArrMin=ov2.sm+18;}else sjArrMin=connF.sm+25;}}
-  if(!sjArrMin)return null;
-  const maruDepMin=sjArrMin+4;let maruTrain=null;
-  for(let i=0;i<mrList.length;i++){const m=mrList[i];if(m.sm>=maruDepMin&&m.sm<=maruDepMin+25){maruTrain=m;break;}}
-  const egkArrMin=maruTrain?(maruTrain.sm+8):(maruDepMin+10);
-  return{egkTm:fromSm(egkArrMin),sjTm:fromSm(sjArrMin),maruTm:maruTrain?maruTrain.t:"",usedExp:usedExp,usedFk:usedFk};
-}
-function getStopTimeDisplay(tr,cached,lang){if(!cached)return "";if(tr.tp==="Local"){if(tr.isMetro)return cached.wkTm?arrBadgeLang("Wakoshi",cached.wkTm,lang):"";const destKey=cached.endKey||tr.dKey;return cached.endTm?arrBadgeLang(destKey,cached.endTm,lang):"";}else if(cached.majors&&cached.majors.length>0){const items=cached.majors.map(m=>stNameLang(m.st,lang)+m.tm);return nthOf(["【着】","[Arr] ","【抵達】","【抵达】","[도착] "],lang)+items.join("・");}return "";}
-function buildEnAnnFujimino(tr,isApproaching,egk){
-  const destEn=tr.dArr[1]||tr.dKey;
-  const tpEnMap={"TJ-Liner":"TJ Liner","KawagoeLimitedExpress":"Kawagoe Limited Express",RapidExpress:"Rapid Express train",Express:"Express train",SemiExpress:"Semi-Express train","F-Liner":"F-Liner Rapid Express train",Local:"Local train"};
-  const trainEn=(tr.isMetro&&tr.tp!=="F-Liner")?"Local train":(tpEnMap[tr.tp]||"train");
-  const thruEn=tr.isYura?" through service to the Yurakucho Line,":(tr.isFuku?" through service to the Fukutoshin Line,":"");
-  let egkEn="";
-  if(egk){
-    if(egk.usedExp){const exEn=egk.usedExp.tp==="CommuterExpress"?"Commuter Express":"Express";egkEn=" Transfer at Wakoshi to the "+egk.usedExp.t+" Fukutoshin Line "+exEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-    else if(egk.usedFk){const fkEn=egk.usedFk.tp==="CommuterExpress"?"Commuter Express":(egk.usedFk.tp==="Express"?"Express":"Local");egkEn=" Transfer at Wakoshi to the "+egk.usedFk.t+" Fukutoshin Line "+fkEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-    else{egkEn=" Direct service via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-  }else if(tr.tp==="TJ-Liner")egkEn=" All seats are reserved. Non-stop to Ikebukuro.";
-  return isApproaching?("EN:Attention please. The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+egkEn):("EN:The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+egkEn);
-}
-function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
-  const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]),cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
-  const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0,cars=getCarsCount(tr,cached),egk=calcHigashiKoenji(tr,isWe,wkMin),delaySp=buildDelaySpeechForTrain(tr,egk);
-  const enMsg=enVoiceOn?buildEnAnnFujimino(tr,isApproaching,egk):"";
-  const isMetroLocal=(tr.isMetro&&tr.tp!=="F-Liner");
-  const typeSp=(tr.tp==="F-Liner")?"エフライナー、かいそくきゅうこう":(isMetroLocal||cleanL==="普通"?"ふつう":(cleanL==="急行"?"きゅうこう":cleanL));
-  const thruSp=tr.isYura?"、ゆうらくちょうせん直通":(tr.isFuku?"、ふくとしんせん直通":"");
-  let metroLineTpSp="";
-  if(tr.isYura)metroLineTpSp="ゆうらくちょうせんないは各駅停車になります。";
-  else if(tr.isFuku&&tr.tp!=="F-Liner"){
-    if(tr.tp==="Express")metroLineTpSp="ふくとしんせんないは、きゅうこうになります。";
-    else if(tr.tp==="CommuterExpress")metroLineTpSp="ふくとしんせんないは通勤急行になります。";
-    else metroLineTpSp="ふくとしんせんないも各駅に停まります。";
-  }
-  let egkSp="";
-  if(egk){
-    const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
-    if(egk.usedExp){const expNm=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",xhm=egk.usedExp.t.split(":");egkSp="わこうしで、"+Number(xhm[0])+"時"+Number(xhm[1])+"分発の副都心線"+expNm+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
-    else if(egk.usedFk){const fhm=egk.usedFk.t.split(":"),fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="Express"?"急行":"各駅停車");egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
-    else{egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
-  }
-  const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  if(activeDelays["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
-  const isSimple=(isMetroLocal||tr.tp==="Local"||tr.tp==="SemiExpress"),stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
-  return[part1,tr.lastSp,tr.sp,metroLineTpSp,stopSp,egkSp,delaySp,enMsg];
-}
-function resolveDest(dRaw,tNum,isWe,sm,tp){
-  let dKey=dRaw.split(".").pop();
-  const isMetroByNum=/[SKT]$/i.test(tNum)||/TokyoMetro|Tokyu|Minatomirai|Sotetsu/.test(dRaw);
-  if(dKey==="Wakoshi"&&isMetroByNum){
-    const ride=tp==="Local"?15:11,wkArr=sm+ride,fList=isWe?wkFukuHd:wkFukuWd,mList=isWe?wkMetroHd:wkMetroWd;
-    let best=null,bestDiff=99;
-    fList.concat(mList).forEach(c=>{const df=Math.abs(c.sm-(wkArr+1));if(df<=3&&df<bestDiff){bestDiff=df;best=c;}});
-    if(best){dKey=best.dKey;dRaw=best.dRaw;}
-  }
-  const isFuku=(/Fukutoshin|Tokyu|Minatomirai|Sotetsu/.test(dRaw)||dKey==="ShinjukuSanchome"||dKey==="Shibuya"||dKey==="Yokohama"||dKey==="MotomachiChukagai"||dKey==="Kikuna"||dKey==="MusashiKosugi"||dKey==="Hiyoshi"||dKey==="Ebina"||dKey==="Shonandai");
-  const isYura=(/Yurakucho/.test(dRaw)||dKey==="ShinKiba"||dKey==="Toyosu");
-  return{dKey:dKey,dRaw:dRaw,isFuku:isFuku,isYura:isYura,isMetro:(isFuku||isYura||isMetroByNum)};
-}
-async function load(){
-  const b=document.getElementById("bd");
-  try{
-    const [fjRaw,wkMetroRaw,wkTobuRaw,sjMaruRaw,ttRaw]=await Promise.all([
-      fetchApiMulti("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Fujimino"),
-      Promise.all(["Yurakucho","Fukutoshin"].map(ln=>fetchApiMulti("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro."+ln+".Wakoshi"))).then(r=>r.flat()),
-      fetchApiMulti("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Wakoshi"),
-      fetchApiMulti("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Marunouchi.ShinjukuSanchome"),
-      fetchApiMulti("/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:Tobu.Tojo")
-    ]);
-    buildTrainTimetableMap(ttRaw);
-    wkFukuWd=[];wkFukuHd=[];wkMetroWd=[];wkMetroHd=[];
-    wkMetroRaw.forEach(tb=>{
-      const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Wakoshi")!==-1)return;
-      const isF=rw.indexOf("Fukutoshin")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
-      const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();return{t:t,sm:toSm(t),tp:(it["odpt:trainType"]||"Local").split(".").pop(),dKey:dKey,dRaw:dRaw};});
-      if(isF){if(isH)wkFukuHd=wkFukuHd.concat(arr);else wkFukuWd=wkFukuWd.concat(arr);}
-      if(isH)wkMetroHd=wkMetroHd.concat(arr);else wkMetroWd=wkMetroWd.concat(arr);
-    });
-    wkFukuWd.sort((a,b)=>a.sm-b.sm);wkFukuHd.sort((a,b)=>a.sm-b.sm);
-    wkTobuWd=[];wkTobuHd=[];
-    wkTobuRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(DOWN_RE.test(dir))return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",dKey=String(firstOf(it["odpt:destinationStation"])).split(".").pop();if(!dKey||dKey==="Wakoshi"||DOWN_RE.test(dKey))return null;return{t:t,sm:toSm(t),tp:(it["odpt:trainType"]||"Local").split(".").pop()};}).filter(x=>x!==null);if(isH)wkTobuHd=wkTobuHd.concat(arr);else wkTobuWd=wkTobuWd.concat(arr);});
-    wkTobuWd.sort((a,b)=>a.sm-b.sm);wkTobuHd.sort((a,b)=>a.sm-b.sm);
-    sjMaruWd=[];sjMaruHd=[];
-    sjMaruRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Ikebukuro")!==-1)return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||[]).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";return{t:t,sm:toSm(t)};});if(isH)sjMaruHd=sjMaruHd.concat(arr);else sjMaruWd=sjMaruWd.concat(arr);});
-    sjMaruWd.sort((a,b)=>a.sm-b.sm);sjMaruHd.sort((a,b)=>a.sm-b.sm);
-    wd=[];hd=[];
     fjRaw.forEach(tb=>{
       const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(DOWN_RE.test(dir))return;
       const isH=/Holiday|Sunday|Saturday/.test(cal);
@@ -449,6 +332,7 @@ async function load(){
     ok=1;draw();checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message;}
 }
+
 function updateScrollMetric(sb,sw){const over=sb.scrollWidth-sw.clientWidth;if(over>4){sb.style.setProperty("--dx","-"+(over+16)+"px");if(!sb.classList.contains("scr")){sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";sb.className="sb scr";}}else{sb.className="sb";sb.style.removeProperty("--dx");}}
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6),lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
