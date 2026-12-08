@@ -249,6 +249,7 @@ async function fq(q){
 }
 async function load(){
   const b=document.getElementById("bd");
+  b.innerHTML='<div class="ms">和光市駅（東武東上線・有楽町線・副都心線）を取得中...</div>';
   try{
     const res=await Promise.all(A(
       fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Wakoshi"),
