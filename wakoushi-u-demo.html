@@ -231,23 +231,31 @@ function ann(tr,ap,i,we){
   return ds?A(p1,ds,"この電車は、"+at(inf,1),enMsg):A(p1,at(inf,1),at(inf,2),enMsg);
 }
 async function fq(q){
-  const reqs=[];
-  for(const h of HOSTS)for(const t of TKS){
-    reqs.push(Promise.race([
-      fetch("https://"+h+q+"&acl:consumerKey="+t).then(r=>r.ok?r.json():A()),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4500))
-    ]).then(j=>{if(Array.isArray(j)&&j.length)return j;throw new Error("empty");}));
+  for(const h of HOSTS){
+    for(const t of TKS){
+      try{
+        const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+        const tid=ctrl?setTimeout(()=>ctrl.abort(),4000):null;
+        const r=await fetch("https://"+h+q+"&acl:consumerKey="+t,ctrl?{signal:ctrl.signal}:{});
+        if(tid)clearTimeout(tid);
+        if(r.ok){
+          const j=await r.json();
+          if(Array.isArray(j)&&j.length)return j;
+        }
+      }catch(e){}
+    }
   }
-  try{return await Promise.any(reqs);}catch(e){return A();}
+  return A();
 }
 async function load(){
   const b=document.getElementById("bd");
   try{
-    const [dT,dY,dF]=await Promise.all([
+    const res=await Promise.all(A(
       fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Wakoshi"),
       fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.Wakoshi"),
       fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Fukutoshin.Wakoshi")
-    ]);
+    ));
+    const dT=at(res,0),dY=at(res,1),dF=at(res,2);
     wd.length=0;hd.length=0;let sw={},sh={};
     A(...dT,...dY,...dF).forEach(tb=>{
       const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
