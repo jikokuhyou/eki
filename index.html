@@ -140,7 +140,7 @@ const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textConte
 const firstOf=v=>Array.isArray(v)?(v.length>0?v[0]:""):(v||"");
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 const carsLabel=(cars,l)=>nthOf([cars+"両編成",cars+" Cars",cars+"節車廂",cars+"节车厢",cars+"량 편성"],l);
-
+function normalizeSpeechText(txt){return String(txt||"").split("は、きゅうこう").join("は|きゅうこう").split("は急行").join("は|きゅうこう").split("は、急行").join("は|きゅうこう").split("各駅停車").join("かくえき、ていしゃ").split("の方は").join("のかたは").split("の、方は").join("のかたは").split("の、かたは").join("のかたは");}
 function getCarsCount(tr){
   if(!tr.isY&&tr.tp==="Local"&&(tr.dKey==="MotomachiChukagai"||tr.dKey==="Yokohama"||tr.dKey==="Kikuna"||tr.dKey==="MusashiKosugi"||tr.dKey==="Motosumiyoshi"||tr.dKey==="Hiyoshi")){
     return 8;
