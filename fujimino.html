@@ -66,11 +66,9 @@ footer.alert .tc{color:#fff}
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
-  display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button type="button" onclick="setTest(7,12,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:12(TJライナー)</button>
-  <button type="button" onclick="setTest(8,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日08:15(通勤ラッシュ)</button>
+  <button type="button" onclick="setTest(7,1,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:01発(TJライナー)</button>
   <button type="button" onclick="setTest(13,20,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日13:20(Fライナー)</button>
   <button type="button" onclick="setTest(23,45,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:45(最終)</button>
   <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
@@ -218,14 +216,15 @@ function buildTrainTimetableMap(ttArr){
 }
 function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+"_"+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
 function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=list[i];if(c.sm>=arrMin+2&&c.sm<=arrMin+20)return c;}return null;}
-function findFukutoshinOverExp(localSm,fkList){for(let i=0;i<fkList.length;i++){const nx=fkList[i];if((nx.tp==="Express"||nx.tp==="CommuterExpress")&&nx.sm-localSm>=2&&nx.sm-localSm<=8)return nx;}return null;}
+const isFkFast=tp=>(tp==="Express"||tp==="CommuterExpress"||tp==="F-Liner"||tp==="RapidExpress");
+function findFukutoshinOverExp(localSm,fkList){for(let i=0;i<fkList.length;i++){const nx=fkList[i];if(isFkFast(nx.tp)&&nx.sm-localSm>=2&&nx.sm-localSm<=8)return nx;}return null;}
 function calcHigashiKoenji(tr,isWe,exactWkMin){
   if(tr.tp==="TJ-Liner"||tr.tp==="KawagoeLimitedExpress")return null;
   const ride=tr.tp==="Local"?15:11,wkArr=(exactWkMin>tr.sm&&exactWkMin<tr.sm+30)?exactWkMin:(tr.sm+ride);
   const fkList=isWe?wkFukuHd:wkFukuWd,mrList=isWe?sjMaruHd:sjMaruWd;
   let sjArrMin=0,usedExp=null,usedFk=null;
-  if(tr.isFuku){const wkDep=wkArr+1;if(tr.tp==="F-Liner"||tr.tp==="Express")sjArrMin=wkDep+18;else{const ov1=findFukutoshinOverExp(wkDep,fkList);if(ov1){usedExp=ov1;sjArrMin=ov1.sm+18;}else sjArrMin=wkDep+25;}}
-  else{const connF=findConn(wkArr,fkList);if(!connF)return null;usedFk=connF;if(connF.tp==="Express"||connF.tp==="CommuterExpress")sjArrMin=connF.sm+18;else{const ov2=findFukutoshinOverExp(connF.sm,fkList);if(ov2){usedExp=ov2;sjArrMin=ov2.sm+18;}else sjArrMin=connF.sm+25;}}
+  if(tr.isFuku){const wkDep=wkArr+1;if(isFkFast(tr.tp))sjArrMin=wkDep+18;else{const ov1=findFukutoshinOverExp(wkDep,fkList);if(ov1){usedExp=ov1;sjArrMin=ov1.sm+18;}else sjArrMin=wkDep+25;}}
+  else{const connF=findConn(wkArr,fkList);if(!connF)return null;usedFk=connF;if(isFkFast(connF.tp))sjArrMin=connF.sm+18;else{const ov2=findFukutoshinOverExp(connF.sm,fkList);if(ov2){usedExp=ov2;sjArrMin=ov2.sm+18;}else sjArrMin=connF.sm+25;}}
   if(!sjArrMin)return null;
   const maruDepMin=sjArrMin+4;let maruTrain=null;
   for(let i=0;i<mrList.length;i++){const m=mrList[i];if(m.sm>=maruDepMin&&m.sm<=maruDepMin+25){maruTrain=m;break;}}
@@ -233,23 +232,26 @@ function calcHigashiKoenji(tr,isWe,exactWkMin){
   return{egkTm:fromSm(egkArrMin),sjTm:fromSm(sjArrMin),maruTm:maruTrain?maruTrain.t:"",usedExp:usedExp,usedFk:usedFk};
 }
 function getStopTimeDisplay(tr,cached,lang){if(!cached)return "";if(tr.tp==="Local"){if(tr.isMetro)return cached.wkTm?arrBadgeLang("Wakoshi",cached.wkTm,lang):"";const destKey=cached.endKey||tr.dKey;return cached.endTm?arrBadgeLang(destKey,cached.endTm,lang):"";}else if(cached.majors&&cached.majors.length>0){const items=cached.majors.map(m=>stNameLang(m.st,lang)+m.tm);return nthOf(["【着】","[Arr] ","【抵達】","【抵达】","[도착] "],lang)+items.join("・");}return "";}
-function buildEnAnnFujimino(tr,isApproaching,egk){
+function buildEnAnnFujimino(tr,isApproaching,egk,ikbTm){
   const destEn=tr.dArr[1]||tr.dKey;
   const tpEnMap={"TJ-Liner":"TJ Liner","KawagoeLimitedExpress":"Kawagoe Limited Express",RapidExpress:"Rapid Express train",Express:"Express train",SemiExpress:"Semi-Express train","F-Liner":"F-Liner Rapid Express train",Local:"Local train"};
   const trainEn=(tr.isMetro&&tr.tp!=="F-Liner")?"Local train":(tpEnMap[tr.tp]||"train");
   const thruEn=tr.isYura?" through service to the Yurakucho Line,":(tr.isFuku?" through service to the Fukutoshin Line,":"");
   let egkEn="";
   if(egk){
-    if(egk.usedExp){const exEn=egk.usedExp.tp==="CommuterExpress"?"Commuter Express":"Express";egkEn=" Transfer at Wakoshi to the "+egk.usedExp.t+" Fukutoshin Line "+exEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-    else if(egk.usedFk){const fkEn=egk.usedFk.tp==="CommuterExpress"?"Commuter Express":(egk.usedFk.tp==="Express"?"Express":"Local");egkEn=" Transfer at Wakoshi to the "+egk.usedFk.t+" Fukutoshin Line "+fkEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
+    if(egk.usedExp){const exEn=egk.usedExp.tp==="CommuterExpress"?"Commuter Express":(egk.usedExp.tp==="F-Liner"?"F-Liner":"Express");egkEn=" Transfer at Wakoshi to the "+egk.usedExp.t+" Fukutoshin Line "+exEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
+    else if(egk.usedFk){const fkEn=egk.usedFk.tp==="CommuterExpress"?"Commuter Express":(egk.usedFk.tp==="F-Liner"?"F-Liner":(egk.usedFk.tp==="Express"?"Express":"Local"));egkEn=" Transfer at Wakoshi to the "+egk.usedFk.t+" Fukutoshin Line "+fkEn+", via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
     else{egkEn=" Direct service via Shinjuku-sanchome, arriving at Higashi-koenji on the Marunouchi Line at "+egk.egkTm+".";}
-  }else if(tr.tp==="TJ-Liner")egkEn=" All seats are reserved. Non-stop to Ikebukuro.";
+  }else if(tr.tp==="TJ-Liner"){
+    egkEn=" All seats are reserved. Non-stop to Ikebukuro"+(ikbTm?(", arriving at "+ikbTm+"."):".");
+  }
   return isApproaching?("EN:Attention please. The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+egkEn):("EN:The Tobu Tojo Line "+trainEn+","+thruEn+" bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+egkEn);
 }
 function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]),cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
   const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0,cars=getCarsCount(tr,cached),egk=calcHigashiKoenji(tr,isWe,wkMin),delaySp=buildDelaySpeechForTrain(tr,egk);
-  const enMsg=enVoiceOn?buildEnAnnFujimino(tr,isApproaching,egk):"";
+  const ikbTm=(tr.tp==="TJ-Liner")?((cached&&(cached.endTm||(cached.majors&&cached.majors[0]&&cached.majors[0].tm)))||fromSm(tr.sm+24)):"";
+  const enMsg=enVoiceOn?buildEnAnnFujimino(tr,isApproaching,egk,ikbTm):"";
   const isMetroLocal=(tr.isMetro&&tr.tp!=="F-Liner");
   const typeSp=(tr.tp==="F-Liner")?"エフライナー、かいそくきゅうこう":(isMetroLocal||cleanL==="普通"?"ふつう":(cleanL==="急行"?"きゅうこう":cleanL));
   const thruSp=tr.isYura?"、ゆうらくちょうせん直通":(tr.isFuku?"、ふくとしんせん直通":"");
@@ -263,12 +265,17 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   let egkSp="";
   if(egk){
     const ehm=egk.egkTm.split(":"),eh=Number(ehm[0]),em=Number(ehm[1]);
-    if(egk.usedExp){const expNm=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",xhm=egk.usedExp.t.split(":");egkSp="わこうしで、"+Number(xhm[0])+"時"+Number(xhm[1])+"分発の副都心線"+expNm+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
-    else if(egk.usedFk){const fhm=egk.usedFk.t.split(":"),fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="Express"?"急行":"各駅停車");egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
+    if(egk.usedExp){const expNm=egk.usedExp.tp==="CommuterExpress"?"通勤急行":(egk.usedExp.tp==="F-Liner"?"エフライナー":"きゅうこう"),xhm=egk.usedExp.t.split(":");egkSp="わこうしで、"+Number(xhm[0])+"時"+Number(xhm[1])+"分発の副都心線"+expNm+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
+    else if(egk.usedFk){const fhm=egk.usedFk.t.split(":"),fType=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="F-Liner"?"エフライナー":(egk.usedFk.tp==="Express"?"きゅうこう":"各駅停車"));egkSp="わこうしで、"+Number(fhm[0])+"時"+Number(fhm[1])+"分発の副都心線"+fType+"にお乗り換え、しんじゅくさんちょうめ経由で、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
     else{egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
   }
   const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
   if(activeDelays["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
+  if(tr.tp==="TJ-Liner"){
+    const ihm=ikbTm.split(":"),ih=Number(ihm[0]),im=Number(ihm[1]);
+    const tjSp="全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろです。途中、停車駅はございませんのでご注意ください。いけぶくろには、"+ih+"時"+im+"分に到着いたします。";
+    return[part1,tr.lastSp,tjSp,delaySp,enMsg];
+  }
   const isSimple=(isMetroLocal||tr.tp==="Local"||tr.tp==="SemiExpress"),stopSp=cached?(isSimple?cached.spLocal:cached.sp):"";
   return[part1,tr.lastSp,tr.sp,metroLineTpSp,stopSp,egkSp,delaySp,enMsg];
 }
@@ -332,7 +339,6 @@ async function load(){
     ok=1;draw();checkTrainInfo();
   }catch(e){b.textContent="取得エラー: "+e.message;}
 }
-
 function updateScrollMetric(sb,sw){const over=sb.scrollWidth-sw.clientWidth;if(over>4){sb.style.setProperty("--dx","-"+(over+16)+"px");if(!sb.classList.contains("scr")){sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";sb.className="sb scr";}}else{sb.className="sb";sb.style.removeProperty("--dx");}}
 function draw(){
   const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6),lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
@@ -355,8 +361,8 @@ function draw(){
     let segs=[];if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
     if(isTobuDelay){segs.push(nthOf(tr.nArr,lang));segs.push(nthOf(["⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"],lang));return{tr:tr,ap:ap,egk:null,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};}
     if(egk){
-      if(egk.usedExp){const expName=egk.usedExp.tp==="CommuterExpress"?"通勤急行":"急行",expEn=egk.usedExp.tp==="CommuterExpress"?"Com.Exp":"Exp",expKr=egk.usedExp.tp==="CommuterExpress"?"통근급행":"급행";segs.push(nthOf(["和光市"+egk.usedExp.t+"発 副都心"+expName+"乗換 ➔ 新宿三丁目"+egk.sjTm+"着","Via Wakoshi "+egk.usedExp.t+" "+expEn+" ➔ Shinjuku-3 "+egk.sjTm,"轉乘和光市"+egk.usedExp.t+"開"+expName+" ➔ 新宿三丁目"+egk.sjTm+"抵達","换乘和光市"+egk.usedExp.t+"开"+expName+" ➔ 新宿三丁目"+egk.sjTm+"抵达","와코시 "+egk.usedExp.t+"발 "+expKr+" 환승 ➔ 신주쿠3가 "+egk.sjTm+" 도착"],lang));}
-      else if(egk.usedFk){const fkName=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="Express"?"急行":"各停"),fkEn=egk.usedFk.tp==="CommuterExpress"?"Com.Exp":(egk.usedFk.tp==="Express"?"Exp":"Local"),fkKr=egk.usedFk.tp==="CommuterExpress"?"통근급행":(egk.usedFk.tp==="Express"?"급행":"각정");segs.push(nthOf(["和光市"+egk.usedFk.t+"発 副都心"+fkName+"乗換 ➔ 新宿三丁目"+egk.sjTm+"着","Via Wakoshi "+egk.usedFk.t+" "+fkEn+" ➔ Shinjuku-3 "+egk.sjTm,"轉乘和光市"+egk.usedFk.t+"開"+fkName+" ➔ 新宿三丁目"+egk.sjTm+"抵達","换乘和光市"+egk.usedFk.t+"开"+fkName+" ➔ 新宿三丁目"+egk.sjTm+"抵达","와코시 "+egk.usedFk.t+"발 "+fkKr+" 환승 ➔ 신주쿠3가 "+egk.sjTm+" 도착"],lang));}
+      if(egk.usedExp){const expName=egk.usedExp.tp==="CommuterExpress"?"通勤急行":(egk.usedExp.tp==="F-Liner"?"Fライナー":"急行"),expEn=egk.usedExp.tp==="CommuterExpress"?"Com.Exp":(egk.usedExp.tp==="F-Liner"?"F-Liner":"Exp"),expKr=egk.usedExp.tp==="CommuterExpress"?"통근급행":(egk.usedExp.tp==="F-Liner"?"F라이너":"급행");segs.push(nthOf(["和光市"+egk.usedExp.t+"発 副都心"+expName+"乗換 ➔ 新宿三丁目"+egk.sjTm+"着","Via Wakoshi "+egk.usedExp.t+" "+expEn+" ➔ Shinjuku-3 "+egk.sjTm,"轉乘和光市"+egk.usedExp.t+"開"+expName+" ➔ 新宿三丁目"+egk.sjTm+"抵達","换乘和光市"+egk.usedExp.t+"开"+expName+" ➔ 新宿三丁目"+egk.sjTm+"抵达","와코시 "+egk.usedExp.t+"발 "+expKr+" 환승 ➔ 신주쿠3가 "+egk.sjTm+" 도착"],lang));}
+      else if(egk.usedFk){const fkName=egk.usedFk.tp==="CommuterExpress"?"通勤急行":(egk.usedFk.tp==="F-Liner"?"Fライナー":(egk.usedFk.tp==="Express"?"急行":"各停")),fkEn=egk.usedFk.tp==="CommuterExpress"?"Com.Exp":(egk.usedFk.tp==="F-Liner"?"F-Liner":(egk.usedFk.tp==="Express"?"Exp":"Local")),fkKr=egk.usedFk.tp==="CommuterExpress"?"통근급행":(egk.usedFk.tp==="F-Liner"?"F라이너":(egk.usedFk.tp==="Express"?"급행":"각정"));segs.push(nthOf(["和光市"+egk.usedFk.t+"発 副都心"+fkName+"乗換 ➔ 新宿三丁目"+egk.sjTm+"着","Via Wakoshi "+egk.usedFk.t+" "+fkEn+" ➔ Shinjuku-3 "+egk.sjTm,"轉乘和光市"+egk.usedFk.t+"開"+fkName+" ➔ 新宿三丁目"+egk.sjTm+"抵達","换乘和光市"+egk.usedFk.t+"开"+fkName+" ➔ 新宿三丁目"+egk.sjTm+"抵达","와코시 "+egk.usedFk.t+"발 "+fkKr+" 환승 ➔ 신주쿠3가 "+egk.sjTm+" 도착"],lang));}
       else{segs.push(nthOf(["直通 ➔ 新宿三丁目"+egk.sjTm+"着（丸ノ内線乗換）","Direct ➔ Shinjuku-3 "+egk.sjTm+" (Marunouchi Line)","直通 ➔ 新宿三丁目"+egk.sjTm+"抵達（轉乘丸之內線）","直通 ➔ 新宿三丁目"+egk.sjTm+"抵达（换乘丸之内线）","직통 ➔ 신주쿠3가 "+egk.sjTm+" 도착 (마루노우치선 환승)"],lang));}
     }
     if(tr.tp==="TJ-Liner")segs.push(nthOf(tr.nArr,lang));
