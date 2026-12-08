@@ -150,7 +150,7 @@ function getInfo(tr,l,we){
     let trD="",trS1="しんじゅくさんちょうめ、しぶや方面には、まいりません。",trS2="";
     if(fk){
       const fHm=fk.t.split(":").map(Number),fTp=at(fk.lArr,0).replace(/\s+/g,""),fDest=at(fk.dArr,0).replace(/\s+/g,""),fDestY=YM[fDest]||fDest;
-      trD=" ｜ 新宿三丁目・渋谷方面は向かいの2番線 "+fk.t+"発 "+fTp+"("+fDest+"行)へお乗り換え";
+      trD=" ｜ 新宿三丁目・渋谷方面は向かいの2番線 "+fk.t+"発 "+fTp+"("+fDest+"行)をご利用ください";
       trS2="しんじゅくさんちょうめ、しぶや方面へおこしのおきゃくさまは、むかいのホーム、2番線から、"+at(fHm,0)+"時"+at(fHm,1)+"分発の、"+fTp+"、"+fDestY+"行きをご利用ください。";
     }
     return A(lS+"1番線発 ｜ 有楽町線内 各駅停車（千川・要町・池袋・飯田橋・永田町・有楽町・豊洲・新木場方面）"+trD,lP+"有楽町線内は、終点、"+dY+"まで各駅に停まります。",trS1,trS2);
@@ -180,7 +180,7 @@ function buildEnAnnKotakeU(tr,ap){
   const tpMap={Local:"Local train",SemiExpress:"Semi-Express train",Express:"Express train",CommuterExpress:"Commuter Express train","F-Liner":"F-Liner Express train","S-TRAIN":"S-TRAIN"};
   const trainEn=tpMap[tr.tp]||"train";
   let extra="";
-  if(tr.isY)extra=" Stopping at all stations to "+destEn+". This train does not go to Shinjuku-sanchome or Shibuya. Please transfer to Track 2 across the platform for the Fukutoshin Line.";
+  if(tr.isY)extra=" Stopping at all stations to "+destEn+". This train does not go to Shinjuku-sanchome or Shibuya. Please take the Fukutoshin Line from Track 2 across the platform.";
   else if(tr.tp==="S-TRAIN")extra=" All seats are reserved. A reserved seat ticket is required. Stopping at Ikebukuro, Shinjuku-sanchome, Shibuya, Jiyugaoka, Yokohama, and Motomachi-Chukagai.";
   else if(tr.tp==="Express"||tr.tp==="F-Liner"||tr.tp==="CommuterExpress")extra=" Stopping at Ikebukuro, Shinjuku-sanchome, and Shibuya.";
   else extra=" Stopping at all stations to "+destEn+".";
