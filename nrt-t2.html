@@ -1,1 +1,227 @@
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>成田空港 国際線 第2ターミナル 出発案内板（2026冬ダイヤ枠）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #f59e0b;flex-shrink:0;cursor:pointer}
+.st{display:flex;align-items:center;gap:.75vw}
+.bd{width:42px;height:38px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #f59e0b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
+.nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold}
+.db{font-size:.8rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #fbbf24;color:#fbbf24;margin-left:7px}
+.wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
+.md{font-size:.76rem;padding:2px 7px;border-radius:5px;margin-left:5px;font-weight:bold;cursor:pointer;background:#1a2639;border:1px solid #66ccff;color:#99ddff}
+a.md{text-decoration:none}
+.ctrls{display:inline-flex;align-items:center;transition:opacity .45s;opacity:1}.ctrls.hide{opacity:0;pointer-events:none}
+.sp,.vc,.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;margin-left:5px;font-weight:bold;cursor:pointer}
+.sp{background:#222;border:1px solid #888;color:#ccc;font-weight:normal}.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
+.vc{background:#442233;border:1px solid #ff88bb;color:#ffccdd}
+.lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
+.dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold}
+.ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6vw 14.5vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
+.row.top1{background:#1c202e;border:2px solid #ffd700}
+.ord{font-size:clamp(.86rem,1.42vw,1.2rem);color:#bbb;font-weight:bold;text-align:center}.row.top1 .ord{color:#ffd700}
+.bg{font-size:clamp(.9rem,1.5vw,1.34rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
+.bg-fl{display:block;line-height:1.1}
+.bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.al-nh{background:#00469b}.al-jl{background:#c8102e}.al-lcc{background:#d97706;color:#111}.al-fx{background:#334155}
+.dp{font-size:clamp(1.55rem,2.8vw,2.45rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.28rem,2.25vw,2.05rem);font-weight:bold;flex-shrink:0}
+.sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.sb{display:inline-block;font-size:clamp(.9rem,1.48vw,1.32rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb.scr{animation:pan 13s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.12}
+.tn{font-size:clamp(.82rem,1.3vw,1.1rem);font-weight:bold;color:#fff}
+.cr{font-size:clamp(.72rem,1.1vw,.94rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0}
+.rem{font-size:clamp(.84rem,1.4vw,1.2rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
+.ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<header id="hd">
+  <div class="st">
+    <div class="bd"><span style="font-size:.58rem">NRT</span><span style="font-size:.95rem">T2</span></div>
+    <div>
+      <div>
+        <span class="nm" id="stnm">成田空港 国際線 T2</span>
+        <span class="db">2026冬ダイヤ</span>
+        <span class="wk" id="wkb"></span>
+        <a class="md" href="./nrt-t1.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T1</a>
+        <a class="md" href="./nrt-t2.html" style="background:#007744;border-color:#0f6;color:#fff" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T2</a>
+        <a class="md" href="./nrt-t3.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T3</a>
+        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
+      </div>
+      <div class="dr" id="stdr">▼ 第2ターミナル 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）</div>
+    </div>
+  </div>
+  <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
+</header>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+  <span style="color:#0f6;font-weight:bold">【検証バー】</span>
+  <button type="button" onclick="setTest(9,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">09:00</button>
+  <button type="button" onclick="setTest(11,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">11:00</button>
+  <button type="button" onclick="setTest(17,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">17:00</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分</button>
+  <button type="button" id="dwbtn" onclick="cycleTestDay()" style="background:#332b18;color:#ffd700;border:1px solid #aa8833;padding:4px 8px;border-radius:4px;cursor:pointer">曜日:実曜日</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻</button>
+</div>
+<main id="bd"></main>
+<footer id="ft"><div class="tc" id="tkr"></div></footer>
+<script>
+let walkMinSetting=Number(localStorage.getItem("nrt_intl_walk_min")!==null?localStorage.getItem("nrt_intl_walk_min"):0);
+const SEC_LEAD_MIN=60,PAGE_TERM="T2";
+const A=(...x)=>x,at=(a,i)=>a.slice(i,i+1).pop(),p=n=>n<10?"0"+n:""+n;
+const L_SEQ=A(0,0,1),L_TAG=A("JP","EN");
+const DAY_NM=A("日","月","火","水","木","金","土");
+const HDR_NM=A("成田空港 国際線 T2","Narita Intl T2");
+const HDR_DR=A("▼ 第2ターミナル 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）","▼ Terminal 2 Intl Departures (Security -60m | Check gate on day)");
+const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd","3rd","4th","5th"));
+const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
+const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
+const RAW_FLIGHTS=`
+09:15|XJ601|タイ・エアアジア・エックス|ドンムアン|T2|0123456|
+`.trim();
+const AL_EN={"タイ・エアアジア・エックス":"Thai AirAsia X","JAL":"JAL","ANA":"ANA"};
+const DST_EN={"ドンムアン":"Don Mueang"};
+function alCls(al){
+  if(/ANA|全日空/.test(al))return "al-nh";
+  if(/JAL|日本航空/.test(al))return "al-jl";
+  if(/エアアジア|ジェットスター|ピーチ|スクート|チェジュ|ジップ|スプリング/.test(al))return "al-lcc";
+  return "al-fx";
+}
+const seenFl={};
+const FLIGHTS=RAW_FLIGHTS?RAW_FLIGHTS.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
+  const c=line.split("|"),hm=at(c,0).split(":").map(Number);
+  const t=p(at(hm,0))+":"+p(at(hm,1)),fl=at(c,1),al=at(c,2),dst=at(c,3),tm=at(c,4)||PAGE_TERM,ds=at(c,5)||"0123456",cs=at(c,6)||"";
+  return{
+    t,sm:at(hm,0)*60+at(hm,1),fl,flSp:al+" "+fl,
+    al,alEn:AL_EN[al]||al,cls:alCls(al),
+    dst,dstEn:DST_EN[dst]||dst,dstY:dst,
+    tm,gt:"当日確認",cs,days:ds.split("").map(Number)
+  };
+}).filter(f=>{
+  const k=f.t+"|"+f.tm+"|"+f.fl;
+  if(seenFl[k])return false;
+  seenFl[k]=1;
+  return true;
+}).sort((a,b)=>a.sm-b.sm||a.fl.localeCompare(b.fl)):A();
+let vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,testOff=0,testDay=-1,enVoiceOn=true;
+const getNow=()=>{const d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;};
+const fmtM=m=>{const x=(m+1440)%1440;return p(Math.floor(x/60))+":"+p(x%60);};
+const fmtMSp=m=>{const x=(m+1440)%1440;return Math.floor(x/60)+"時"+(x%60)+"分";};
+function setTest(h,m){const n=new Date(),t=new Date(n);t.setHours(h,m,0,0);testOff=Math.round((t-n)/60000);lSig="";draw();}
+function shiftTest(a){testOff+=a;lSig="";draw();}
+function cycleTestDay(){testDay=testDay>=6?-1:testDay+1;document.getElementById("dwbtn").textContent=testDay<0?"曜日:実曜日":("曜日:"+at(DAY_NM,testDay));lSig="";draw();}
+function resetTest(){testOff=0;testDay=-1;document.getElementById("dwbtn").textContent="曜日:実曜日";lSig="";draw();}
+const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
+function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
+showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
+function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
+setTicker("【T2固定ダイヤ枠】RAW_FLIGHTS に T2 の便を追記して使います。搭乗口は当日確認前提、当日の遅延・欠航は各社アプリで確認してください。");
+function speak(pts){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();A(523.25,659.25,783.99).forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.22,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.75);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.8);});}
+    if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
+    const v=jaV.length?at(jaV,vIdx):null,allV=window.speechSynthesis.getVoices()||A();
+    const enV=allV.find(x=>/en-US|en-GB/i.test(x.lang||"")&&/Google|Samantha|Jenny|Aria|Victoria|Karen|Daniel|female/i.test(x.name+x.voiceURI))||allV.find(x=>/^en/i.test(x.lang||""))||null;
+    window.speechSynthesis.cancel();
+    let chunks=A();
+    pts.forEach(t=>{if(!t)return;const s=String(t);if(s.startsWith("EN:"))s.slice(3).split(".").forEach(sub=>{if(sub.trim())chunks.push("EN:"+sub.trim()+".");});else s.split("。").forEach(sub=>{if(sub.trim())chunks.push(sub.trim()+"。");});});
+    chunks.forEach((t,i)=>{
+      if(t.startsWith("EN:")){const u=new SpeechSynthesisUtterance(t.slice(3));u.lang="en-US";if(enV)u.voice=enV;u.rate=0.98;u.pitch=1.05;window.speechSynthesis.speak(u);}
+      else{const fx=t.replace(/の方は|の、方は|のかたは|の、かたは/g,"のおきゃくさまは");const u=new SpeechSynthesisUtterance((i===0?"、、":"")+fx);u.lang="ja-JP";if(v)u.voice=v;u.rate=1.2;u.pitch=1.14;window.speechSynthesis.speak(u);}
+    });
+  }catch(e){}
+}
+function fmtDays(d){
+  if(!d||d.length>=7)return "毎日";
+  return d.map(x=>at(DAY_NM,x)).join("");
+}
+function getSub(f,l){
+  const secT=fmtM(f.sm-SEC_LEAD_MIN),cs=f.cs?(" ／ 共同:"+f.cs):"";
+  if(l===1)return f.tm+" | Gate: Check on day | Security ~"+secT+(f.cs?" | CS:"+f.cs:"");
+  return f.tm+"出発 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt+cs;
+}
+function ann(f,ap){
+  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1);
+  const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルです。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルから出発します。");
+  const p2="保安検査は、"+secSp+"ごろまでの通過を目安にしてください。搭乗口は当日確認してください。";
+  const p3=f.tm==="T3"?"第3ターミナルは、第2ターミナルから連絡通路またはバスで移動時間を見込んでください。":"";
+  const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+". Aim to clear security by "+fmtM(f.sm-SEC_LEAD_MIN)+". Check your gate on the day."):"";
+  return A(p1,p2,p3,en);
+}
+function draw(){
+  const n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%3);
+  document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+at(DAY_NM,w)+")";
+  document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
+  document.getElementById("stnm").textContent=at(HDR_NM,l);document.getElementById("stdr").textContent=at(HDR_DR,l);
+  document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
+  const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
+  const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  const ls=FLIGHTS.filter(f=>f.tm===PAGE_TERM&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
+  const b=document.getElementById("bd");
+  if(!ls.length){if(lSig!=="E"+PAGE_TERM+w){lSig="E"+PAGE_TERM+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（未登録または検証バーで時刻・曜日を変更）"));}return;}
+  topFl=at(ls,0);
+  const sig=PAGE_TERM+"_"+l+"_"+w+"_"+ls.map(f=>f.t+f.fl).join("|");
+  if(sig!==lSig){
+    lSig=sig;b.innerHTML="";
+    ls.forEach((f,i)=>{
+      const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(f,false));};
+      r.appendChild(el("ord",at(at(ORDS,l),i)));
+      const bg=el("bg "+f.cls,"");
+      bg.appendChild(el("bg-fl",f.fl));
+      bg.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      r.appendChild(bg);
+      r.appendChild(el("dp",f.t));
+      const dw=el("dbox","");dw.appendChild(el("ds",l===1?f.dstEn:f.dst));
+      const sw=el("sb-wrap",""),sb=el("sb",getSub(f,l));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
+      const tw=el("tk","");tw.appendChild(el("tn",f.tm+" / "+f.gt));tw.appendChild(el("cr","検査〜"+fmtM(f.sm-SEC_LEAD_MIN)));tw.appendChild(el("rem",""));
+      r.appendChild(tw);b.appendChild(r);
+      const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
+    });
+  }
+  Array.from(b.children).forEach((r,i)=>{
+    const f=at(ls,i);if(!f)return;
+    const secDeadS=(f.sm-SEC_LEAD_MIN)*60-cs,mSec=Math.ceil(secDeadS/60);
+    const ap=walkMinSetting>0?(mSec>=walkMinSetting&&mSec<=walkMinSetting+2):(secDeadS<=300&&secDeadS>=0);
+    if(i===0&&ap&&vOn){const k=f.t+"_"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
+    const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?(walkMinSetting>0?at(AP_MSG_WALK,l):at(AP_MSG,l)):getSub(f,l);
+    if(sb.textContent!==nt){sb.textContent=nt;const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
+    r.querySelector(".rem").textContent=mSec<=0?"検査急いで":("検査まで"+mSec+"分");
+  });
+}
+function setWalkMin(val,speakFlag){
+  walkMinSetting=Math.max(0,Math.min(60,Math.round(Number(val)||0)));
+  localStorage.setItem("nrt_intl_walk_min",walkMinSetting);
+  document.querySelectorAll(".wkbtn").forEach(btn=>{
+    const active=(Number(btn.getAttribute("data-w"))===walkMinSetting);
+    btn.style.background=active?"#007744":"#222";btn.style.borderColor=active?"#0f6":"#666";btn.style.color=active?"#fff":"#aaa";
+  });
+  lSig="";draw();
+  if(speakFlag)speak(A(walkMinSetting>0?("移動時間"+walkMinSetting+"分を加味した表示に切り替えました。"):("空港内基準の表示に切り替えました。")));
+}
+setWalkMin(walkMinSetting,false);
+document.querySelectorAll(".wkbtn").forEach(btn=>{btn.addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(Number(btn.getAttribute("data-w")),true);});});
+document.getElementById("wk_m").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting-1,false);});
+document.getElementById("wk_p").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting+1,false);});
+document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=lockL>=1?-1:lockL+1;draw();});
+document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("成田空港、音声を切り替えました。"));});
+document.getElementById("enb").addEventListener("click",ev=>{ev.stopPropagation();showC();enVoiceOn=!enVoiceOn;const e=document.getElementById("enb");e.textContent=enVoiceOn?"日+英":"日のみ";e.style.background=enVoiceOn?"#1a3a2a":"#333";e.style.borderColor=enVoiceOn?"#0f6":"#888";e.style.color=enVoiceOn?"#9f9":"#ccc";speak(enVoiceOn?A("英語音声を追加しました。","EN:English announcement is now enabled."):A("日本語のみの音声に切り替えました。"));});
+document.getElementById("hd").addEventListener("click",()=>{showC();const spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(ann(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
+draw();setInterval(draw,1000);
+</script>
+</body>
+</html>
