@@ -70,6 +70,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
+
 <div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【検証バー】</span>
   <button type="button" onclick="setTest(8,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">08:00</button>
@@ -228,14 +229,18 @@ const RAW_T3_B=`
 23:55|UA848|ユナイテッド航空|グアム|T3|0123456|
 23:55|D7523|エアアジアX|クアラルンプール|T3|0123456|
 `.trim();
+
 const RAW_FLIGHTS=A(RAW_T3_A,RAW_T3_B).filter(Boolean).join("\n");
 const AL_EN={"JAL":"JAL","ANA":"ANA","Peach":"Peach","スクート":"Scoot","香港エクスプレス":"HK Express","タイガーエア台湾":"Tigerair Taiwan","エアアジアX":"AirAsia X"};
 const DST_EN={"シンガポール":"Singapore","バンコク（BKK）":"Bangkok","ソウル（仁川）":"Seoul Incheon","ソウル（金浦）":"Seoul Gimpo","台北（松山）":"Taipei Songshan","台北（桃園）":"Taipei Taoyuan","上海（浦東）":"Shanghai Pudong","上海（虹橋）":"Shanghai Hongqiao","北京（首都）":"Beijing Capital","北京（大興）":"Beijing Daxing","香港":"Hong Kong","ロンドン（LHR）":"London Heathrow","パリ（CDG）":"Paris CDG","ロサンゼルス":"Los Angeles","ニューヨーク（JFK）":"New York JFK","ホノルル":"Honolulu"};
 const DST_YOMI={"ソウル（仁川）":"ソウル、インチョン","ソウル（金浦）":"ソウル、キンポ","上海（浦東）":"シャンハイ、プードン","上海（虹橋）":"シャンハイ、ホンチャオ","北京（首都）":"ペキン、しゅと","北京（大興）":"ペキン、だいこう","青島":"チンタオ"};
-const AL_YOMI={"JAL":"にほんこうくう","ANA":"ぜんにっくう","吉祥航空":"きっしょうこうくう"};
+const AL_YOMI={"ジェットスター・ジャパン":"ジェットスター、ジャパン","ジェットスタージャパン":"ジェットスター、ジャパン","JAL":"にほんこうくう","ANA":"ぜんにっくう","吉祥航空":"きっしょうこうくう"};
+const CH_YOMI={A:"エー",B:"ビー",C:"シー",D:"ディー",E:"イー",F:"エフ",G:"ジー",H:"エイチ",I:"アイ",J:"ジェイ",K:"ケー",L:"エル",M:"エム",N:"エヌ",O:"オー",P:"ピー",Q:"キュー",R:"アール",S:"エス",T:"ティー",U:"ユー",V:"ブイ",W:"ダブリュー",X:"エックス",Y:"ワイ",Z:"ゼット","0":"ゼロ","1":"いち","2":"に","3":"さん","4":"よん","5":"ご","6":"ろく","7":"なな","8":"はち","9":"きゅう"};
 function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
-  return m?(at(m,1)+"、"+at(m,2)+"びん"):fl;
+  if(!m)return fl;
+  const code=at(m,1).split("").map(c=>CH_YOMI[c]||c).join("");
+  return code+"、"+at(m,2)+"びん";
 }
 function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
@@ -290,6 +295,7 @@ function speak(pts){
     });
   }catch(e){}
 }
+
 function fmtDays(d){
   if(!d||d.length>=7)return "毎日";
   return d.map(x=>at(DAY_NM,x)).join("");
@@ -371,3 +377,4 @@ draw();setInterval(draw,1000);
 </script>
 </body>
 </html>
+
