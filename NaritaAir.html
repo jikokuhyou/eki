@@ -738,9 +738,15 @@ function getSub(f,l){
 }
 function ann(f,ap){
   var hm=f.t.split(":").map(Number),tNo=f.tm.slice(1,2),termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
-  if(f.isArr){return [at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください。",enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+"."):""];}
+  if(f.isArr){
+    var jpArr=[at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください."];
+    var enArr=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+"."):"";
+    return (!f.isDom&&enArr)?[enArr].concat(jpArr):jpArr.concat([enArr]);
+  }
   var lm=leadMin(f),secSp=fmtMSp(f.sm-lm);
-  return [at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。",enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+"."):""];
+  var jpDep=[at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください."];
+  var enDep=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+"."):"";
+  return (!f.isDom&&enDep)?[enDep].concat(jpDep):jpDep.concat([enDep]);
 }
 var ALL_FLIGHTS=FLIGHTS.concat(ARR_FLIGHTS).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
 function draw(){
