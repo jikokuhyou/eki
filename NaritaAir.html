@@ -754,7 +754,7 @@ function draw(){
   var lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+L_TAG[l];lgb.className=lockL>=0?"lg lock":"lg";
   var cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
   var mode=T_MODES[termIdx],kmode=K_MODES[kindIdx],srcList=isMix?ALL_FLIGHTS:(isArrOnly?ARR_FLIGHTS:FLIGHTS);
-　var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(f.isArr?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,8);
+　var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&((f.isArr||isMix)?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,8);
   var b=document.getElementById("bd");
   if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（出発:"+FLIGHTS.length+"便 / 到着:"+ARR_FLIGHTS.length+"便）"));}return;}
   topFl=ls[0];
