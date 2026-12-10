@@ -689,11 +689,14 @@ D|22:30|GK0232|ジェットスター・ジャパン|大阪（関西）|T3|012345
 `.trim();
 var walkMinSetting=Number(localStorage.getItem("nrt_intl_walk_min")||0);
 var DOM_LEAD={T1:25,T2:30,T3:25},leadMin=function(f){return f.isDom?(DOM_LEAD[f.tm.slice(0,2)]||25):60;};
-var A=function(){return Array.prototype.slice.call(arguments);},at=function(a,i){return a[i];},p=function(n){return n<10?"0"+n:""+n;};
-var L_SEQ=[0,0,1],L_TAG=["JP","EN"],DAY_NM=["日","月","火","水","木","金","土"];
-var ORDS=[["先発","次発","次々発","4便目","5便目","6便目","7便目","8便目"],["1st","2nd","3rd","4th","5th","6th","7th","8th"]];
-var AP_MSG=["★ 保安検査の目安時刻","★ Pass Security Now"],AP_MSG_WALK=["★ いま出発で検査目安","★ Leave Now for Security"];
+var L_SEQ=[0,0,1,2,3],L_TAG=["JP","EN","ZH","KO"],DAY_NM=["日","月","火","水","木","金","土"];
+var ORDS=[["先発","次発","次々発","4便目","5便目","6便目","7便目","8便目"],["1st","2nd","3rd","4th","5th","6th","7th","8th"],["第1班","第2班","第3班","第4班","第5班","第6班","第7班","第8班"],["첫차","다음","다다음","4번째","5번째","6번째","7번째","8번째"]];
+var AP_MSG=["★ 保安検査の目安時刻","★ Pass Security Now","★ 请通过安检","★ 보안검색 통과 기준"];
+var AP_MSG_WALK=["★ いま出発で検査目安","★ Leave Now for Security","★ 请现在出发前往安检","★ 지금 출발 시 검색 기준"];
 var AL_EN={"ANA":"ANA","JAL":"JAL","日本航空":"JAL","Peach":"Peach","ZIPAIR Tokyo":"ZIPAIR Tokyo","スクート":"Scoot","タイ ライオンエアー":"Thai Lion Air","タイエアアジアＸ":"Thai AirAsia X","タイエアアジア":"Thai AirAsia","タイガーエア台湾":"Tigerair Taiwan","SPRING JAPAN":"Spring Japan","ジェットスター・ジャパン":"Jetstar Japan","ジェットスター航空":"Jetstar","チェジュ航空":"Jeju Air","エアロK航空":"Aero K","イースター航空":"Eastar Jet","春秋航空":"Spring Airlines"};
+var DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","高雄":"Kaohsiung","シンガポール":"Singapore","香港":"Hong Kong","バンコク (スワンナプーム)":"Bangkok Suvarnabhumi","バンコク （ドンムアン）":"Bangkok Don Mueang","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu","ハルビン":"Harbin","寧波":"Ningbo","釜山":"Busan","清州":"Cheongju","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane","札幌（新千歳）":"Sapporo New Chitose","大阪（関西）":"Osaka Kansai","大阪（伊丹）":"Osaka Itami","名古屋":"Nagoya","福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha"};
+var DST_ZH={"ソウル（仁川）":"首尔仁川","台北":"台北","高雄":"高雄","シンガポール":"新加坡","香港":"香港","バンコク (スワンナプーム)":"曼谷素万那普","バンコク （ドンムアン）":"曼谷廊曼","ロサンゼルス":"洛杉矶","サンフランシスコ":"旧金山","ホノルル":"火奴鲁鲁","ハルビン":"哈尔滨","寧波":"宁波","釜山":"釜山","清州":"清州","天津":"天津","上海（浦東）":"上海浦东","北京（首都）":"北京首都","ケアンズ":"凯恩斯","ブリスベン":"布里斯班","札幌（新千歳）":"札幌新千岁","大阪（関西）":"大阪关西","大阪（伊丹）":"大阪伊丹","名古屋":"名古屋","福岡":"福冈","沖縄（那覇）":"冲绳那霸"};
+var DST_KO={"ソウル（仁川）":"서울 인천","台北":"타이베이","高雄":"가오슝","シンガポール":"싱가포르","香港":"홍콩","バンコク (スワンナプーム)":"방콕 수완나품","バンコク （ドンムアン）":"방콕 돈므앙","ロサンゼルス":"로스앤젤레스","サンフランシスコ":"샌프란시스코","ホノルル":"호놀룰루","ハルビン":"하얼빈","寧波":"닝보","釜山":"부산","清州":"청주","天津":"톈진","上海（浦東）":"상하이 푸둥","北京（首都）":"베이징 서우두","ケアンズ":"케언즈","ブリスベン":"브리즈번","札幌（新千歳）":"삿포로 신치토세","大阪（関西）":"오사카 간사이","大阪（伊丹）":"오사카 이타미","名古屋":"나고야","福岡":"후쿠오카","沖縄（那覇）":"오키나와 나하"};
 var DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","高雄":"Kaohsiung","シンガポール":"Singapore","香港":"Hong Kong","バンコク （ドンムアン）":"Bangkok Don Mueang","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu","ハルビン":"Harbin","寧波":"Ningbo","釜山":"Busan","清州":"Cheongju","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane","札幌（新千歳）":"Sapporo New Chitose","大阪（関西）":"Osaka Kansai","大阪（伊丹）":"Osaka Itami","名古屋":"Nagoya","福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha"};
 var DST_YOMI={"ソウル（仁川）":"ソウル、インチョン","釜山":"プサン","清州":"チョンジュ","大邱":"テグ","済州":"チェジュ","上海（浦東）":"シャンハイ、プードン","北京（首都）":"ペキン、しゅと","寧波":"ニンポー","厦門":"アモイ","深圳":"シンセン","成都（天府）":"セイト、テンプ","長春":"チョウシュン","札幌（新千歳）":"さっぽろ、しんちとせ","大阪（関西）":"おおさか、かんさい","大阪（伊丹）":"おおさか、いたみ","沖縄（那覇）":"おきなわ、なは"};
 var AL_YOMI={"ジェットスター・ジャパン":"ジェットスター、ジャパン","ジェットスター航空":"ジェットスターこうくう","SPRING JAPAN":"スプリング、ジャパン","日本航空":"にほんこうくう","ANA":"ぜんにっくう"};
