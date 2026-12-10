@@ -209,12 +209,25 @@ setWalkMin(walkMinSetting,false);
 document.querySelectorAll(".wkbtn").forEach(btn=>{btn.addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(Number(btn.getAttribute("data-w")),true);});});
 document.getElementById("wk_m").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting-1,false);});
 document.getElementById("wk_p").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting+1,false);});
-document.getElementById("mdb").addEventListener("click",ev=>{ev.stopPropagation();showC();termIdx=(termIdx+1)%T_MODES.length;document.getElementById("mdb").textContent=at(T_LBL,termIdx);lSig="";draw();});
+if(document.getElementById("mdb"))document.getElementById("mdb").addEventListener("click",ev=>{ev.stopPropagation();showC();termIdx=(termIdx+1)%T_MODES.length;document.getElementById("mdb").textContent=at(T_LBL,termIdx);lSig="";draw();});
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=lockL>=1?-1:lockL+1;draw();});
 document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("成田空港、音声を切り替えました。"));});
 document.getElementById("enb").addEventListener("click",ev=>{ev.stopPropagation();showC();enVoiceOn=!enVoiceOn;const e=document.getElementById("enb");e.textContent=enVoiceOn?"日+英":"日のみ";e.style.background=enVoiceOn?"#1a3a2a":"#333";e.style.borderColor=enVoiceOn?"#0f6":"#888";e.style.color=enVoiceOn?"#9f9":"#ccc";speak(enVoiceOn?A("英語音声を追加しました。","EN:English announcement is now enabled."):A("日本語のみの音声に切り替えました。"));});
 document.getElementById("hd").addEventListener("click",()=>{showC();const spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(ann(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
 draw();setInterval(draw,1000);
+function syncFilterBtns(){
+  document.querySelectorAll(".tbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-t"))===termIdx);
+    b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+  document.querySelectorAll(".kbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-k"))===kindIdx);
+    b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+}
+syncFilterBtns();
+document.querySelectorAll(".tbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();termIdx=Number(b.getAttribute("data-t"));syncFilterBtns();lSig="";draw();};});
+document.querySelectorAll(".kbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();kindIdx=Number(b.getAttribute("data-k"));syncFilterBtns();lSig="";draw();};});
 </script>
 </body>
 </html>
