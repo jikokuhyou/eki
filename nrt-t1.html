@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -25,12 +24,15 @@ a.md{text-decoration:none}
 .dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6vw 14.5vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
+.row{flex:1;display:grid;grid-template-columns:6vw 17vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.86rem,1.42vw,1.2rem);color:#bbb;font-weight:bold;text-align:center}.row.top1 .ord{color:#ffd700}
 .bg{font-size:clamp(.9rem,1.5vw,1.34rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .bg-fl{display:block;line-height:1.1}
 .bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.bg-cs-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35vw;align-items:center}
+.bg-main,.bg-cs{min-width:0;overflow:hidden}
+.bg-cs{border-left:1px solid rgba(255,255,255,.35);padding-left:.35vw;font-size:.66em;line-height:1.15;opacity:.92;white-space:normal;word-break:break-all}
 .al-nh{background:#00469b}.al-jl{background:#c8102e}.al-lcc{background:#d97706;color:#111}.al-fx{background:#334155}
 .dp{font-size:clamp(1.55rem,2.8vw,2.45rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
@@ -89,14 +91,129 @@ const HDR_DR=A("▼ 第1ターミナル 国際線出発（保安検査は出発6
 const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd","3rd","4th","5th"));
 const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
 const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
-const RAW_FLIGHTS=`
+const RAW_T1_A=`
+08:30|OZ0107|アシアナ航空|ソウル（仁川）|T1-南|0123456|KE5498/UA7321/NH6977
+08:30|MM0641|Peach|ソウル（仁川）|T1-北|0123456|
+08:50|TR0895|スクート|シンガポール|T1-南|0123456|SQ8643
+08:55|ZG0045|ZIPAIR Tokyo|ソウル（仁川）|T1-北|0123456|
+09:00|VN0319|ベトナム航空|ダナン|T1-北|0123456|NH9725
+09:05|HX0607|香港航空|香港|T1-北|0123456|
+09:30|VN0307|ベトナム航空|ホーチミン|T1-北|0123456|NH9701
+09:30|VN0311|ベトナム航空|ハノイ|T1-北|0123456|NH9715
+09:35|AM0057|アエロメヒコ|メキシコシティ|T1-北|0123456|LA7749/KE7945/JL8200/他1
+09:40|KE0706|大韓航空|ソウル（仁川）|T1-北|0123456|VS5504/JL5201/DL7782/他3
+09:45|TG0641|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|LY8430/NH5953
+09:50|NH0919|ANA|上海（浦東）|T1-南|0123456|CA6662/HO3130
+10:00|SQ0637|シンガポール航空|シンガポール|T1-南|0123456|FJ5928/NH6253/AI8219
+10:10|NH0903|ANA|大連|T1-南|0123456|CA6688
+10:10|TK0051|ターキッシュ エアラインズ|イスタンブール|T1-南|0123456|MS9359/NH6637
+10:30|VN0317|ベトナム航空|ダナン|T1-北|0123456|
+10:55|ZG0043|ZIPAIR Tokyo|ソウル（仁川）|T1-北|0123456|
+11:00|GA0881|ガルーダ・インドネシア|デンパサール|T1-北|0123456|JL5013/AM7413
+11:00|UA0827|ユナイテッド航空|グアム|T1-南|0123456|NH6456
+11:10|ZG0016|ZIPAIR Tokyo|ヒューストン|T1-北|0123456|
+11:10|NH0881|ANA|パース|T1-南|0123456|VA7405
+11:10|BX0224|エアプサン|ソウル（仁川）|T1-南|0123456|
+11:10|LJ0212|ジンエアー|ソウル（仁川）|T1-北|0123456|KE5740
+11:15|NH0829|ANA|ムンバイ|T1-南|0123456|AI8001
+11:25|RS0248|エアソウル|ソウル（仁川）|T1-南|0123456|
+11:25|BX0718|エアプサン|釜山|T1-南|0123456|OZ9711
+11:45|TG0643|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|LY8282/TK8372/NH5955
+11:45|LJ0720|ジンエアー|釜山|T1-北|0123456|KE5084
+12:10|TR0867|スクート|シンガポール|T1-南|0123456|SQ8525
+12:10|LX0161|スイスインターナショナルエアラインズ|チューリッヒ|T1-南|0123456|NH6751
+12:25|BR0107|エバー航空|高雄|T1-南|0123456|NH5831/AC6544
+12:45|KE2130|大韓航空|釜山|T1-北|0123456|JL5231
+12:50|RS0260|エアソウル|ソウル（仁川）|T1-南|0123456|
+12:50|MM0621|Peach|台北|T1-北|0123456|
+13:00|BR0183|エバー航空|台北|T1-南|0123456|NZ4945/TG6365/TK9448/他1
+13:00|LJ0236|ジンエアー|ソウル（仁川）|T1-北|0123456|
+13:20|OZ0101|アシアナ航空|ソウル（仁川）|T1-南|0123456|UA7317/KE5704/EY8459/他2
+13:20|CZ0624|中国南方航空|長春|T1-北|0123456|
+13:35|KL0862|KLMオランダ航空|アムステルダム|T1-北|0123456|SK6896/AF5134
+14:00|KE0704|大韓航空|ソウル（仁川）|T1-北|0123456|DL7780/JL5205/OZ9844/他1
+14:00|BG0377|ビーマン・バングラデシュ航空|ダッカ|T1-南|0123456|
+14:00|BR0197|エバー航空|台北|T1-南|0123456|TK9447/NZ4937/TG6347/他1
+14:20|CZ8310|中国南方航空|上海（浦東）|T1-北|0123456|
+14:20|HX0605|香港航空|香港|T1-北|0123456|
+14:45|ZG0024|ZIPAIR Tokyo|ロサンゼルス|T1-北|0123456|
+14:50|KE2126|大韓航空|済州|T1-北|0123456|JL5233
+14:55|MF0816|厦門航空|厦門|T1-北|0123456|JL5051
+15:00|CA0930|中国国際航空|上海（浦東）|T1-南|0123456|NH5713
+15:20|HX0609|香港航空|香港|T1-北|0123456|
+15:30|MF0810|厦門航空|福州|T1-北|0123456|JL5097
+15:45|LY0092|エルアル　イスラエル航空|テルアビブ|T1-北|0123456|
+16:00|ZG0022|ZIPAIR Tokyo|バンクーバー|T1-北|0123456|
+16:35|ZG0053|ZIPAIR Tokyo|シンガポール|T1-北|0123456|
+16:35|MM0623|Peach|台北|T1-北|0123456|
+16:35|LJ0722|ジンエアー|釜山|T1-北|0123456|
+16:40|3U3962|四川航空|成都（天府）|T1-北|0123456|
+16:50|ZG0061|ZIPAIR Tokyo|クアラルンプール|T1-北|0123456|
+16:50|NH0180|ANA|メキシコシティ|T1-南|0123456|
+16:55|UA0838|ユナイテッド航空|サンフランシスコ|T1-南|0123456|NH7012
 `.trim();
-const AL_EN={"タイ・エアアジア・エックス":"Thai AirAsia X","JAL":"JAL","ANA":"ANA"};
-const DST_EN={"ドンムアン":"Don Mueang"};
+const RAW_T1_B=`
+17:00|UA0197|ユナイテッド航空|グアム|T1-南|0123456|NH6458
+17:00|NH0008|ANA|サンフランシスコ|T1-南|0123456|UA7950/TG6094
+17:00|NH0803|ANA|シンガポール|T1-南|0123456|UA8014/SQ5925
+17:00|NH0006|ANA|ロサンゼルス|T1-南|0123456|TG6092/UA7946
+17:00|ZG0051|ZIPAIR Tokyo|バンコク (スワンナプーム)|T1-北|0123456|
+17:10|KE0712|大韓航空|ソウル（仁川）|T1-北|0123456|JL5251/DL7896/OZ9846/他1
+17:15|UA0078|ユナイテッド航空|ニューアーク|T1-南|0123456|NH6452
+17:25|NH0815|ANA|クアラルンプール|T1-南|0123456|UA7962/AC6256
+17:25|SL0395|タイ ライオンエアー|バンコク （ドンムアン）|T1-北|0123456|
+17:30|UA0033|ユナイテッド航空|ロサンゼルス|T1-南|0123456|NH7018
+17:30|TG0677|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|AC7412/LY8432/NH5951
+17:30|NH0807|ANA|バンコク (スワンナプーム)|T1-南|0123456|TG6007/UA7940
+17:05|NH0012|ANA|シカゴ|T1-南|0123456|TG6176/UA7926
+17:35|EY0801|エティハド航空|アブダビ|T1-北|0123456|NH6361
+17:40|UA0142|ユナイテッド航空|デンバー|T1-南|0123456|NH7032
+17:40|UA0825|ユナイテッド航空|サイパン|T1-南|0123456|
+17:45|UA0032|ユナイテッド航空|セブ|T1-南|0123456|
+17:50|UA0006|ユナイテッド航空|ヒューストン|T1-南|0123456|NH6450
+17:55|NH0819|ANA|マニラ|T1-南|0123456|PR3101
+17:55|UA0837|ユナイテッド航空|高雄|T1-南|0123456|NH6464
+18:00|NH0801|ANA|シンガポール|T1-南|0123456|SQ5901/UA7935/NQ0801/他1
+18:00|UA0868|ユナイテッド航空|シカゴ|T1-南|0123456|
+18:00|NH0835|ANA|ジャカルタ|T1-南|0123456|UA7915
+18:15|SQ0012|シンガポール航空|ロサンゼルス|T1-南|0123456|
+18:15|AC0004|エア・カナダ|バンクーバー|T1-南|0123456|TG5837/NH6814
+18:25|NH0811|ANA|香港|T1-南|0123456|NZ4147/UA7989/AC6286
+18:30|WS0081|ウエストジェット|カルガリー|T1-北|0123456|
+18:30|NH0897|ANA|ハノイ|T1-南|0123456|VN3493/UA7917/AC6280
+18:30|NZ0098|ニュージーランド航空|オークランド|T1-南|0123456|NH7950
+18:45|AC0006|エア・カナダ|モントリオール|T1-南|0123456|NH6826
+18:50|KE0708|大韓航空|ソウル（仁川）|T1-北|0123456|DL7888/OZ9848/JL5203
+18:50|SQ0011|シンガポール航空|シンガポール|T1-南|0123456|NH6255/AI8217/AC5882/他2
+18:55|NH0805|ANA|バンコク (スワンナプーム)|T1-南|0123456|ET1405/TG6005/AC6251/他1
+19:00|ZH0652|深セン航空|深圳|T1-南|0123456|NH6609
+19:05|BX0266|エアプサン|ソウル（仁川）|T1-南|0123456|
+19:10|NH0833|ANA|ホーチミン|T1-南|0123456|UA7913/AC6283/VN3309
+19:30|CA0920|中国国際航空|上海（浦東）|T1-南|0123456|
+19:35|OZ0105|アシアナ航空|ソウル（仁川）|T1-南|0123456|UA7299/KE5496/EY8452/他2
+19:40|KE2132|大韓航空|釜山|T1-北|0123456|JL5161
+19:45|TR0875|スクート|シンガポール|T1-南|0123456|SQ8523
+20:00|RS0268|エアソウル|ソウル（仁川）|T1-南|0123456|
+20:05|LJ0264|ジンエアー|ソウル（仁川）|T1-北|0123456|KE5742
+20:10|NH0184|ANA|ホノルル|T1-南|0123456|UA8010
+20:20|BR0195|エバー航空|台北|T1-南|0123456|NH5805/NZ4935/TG6353/他2
+20:25|LJ0272|ジンエアー|ソウル（仁川）|T1-北|0123456|
+20:25|HX0611|香港航空|香港|T1-北|0123456|
+20:30|ET0673|エチオピア航空|アディスアベバ|T1-南|0123456|NH5341
+20:40|KE0714|大韓航空|ソウル（仁川）|T1-北|0123456|DL7902/JL5253/OZ9850/他4
+21:00|UA0874|ユナイテッド航空|グアム|T1-南|0123456|NH6454
+21:25|ZG0026|ZIPAIR Tokyo|サンフランシスコ|T1-北|0123456|
+21:40|NZ0052|ニュージーランド航空|クライストチャーチ|T1-南|0123456|
+21:55|TK0301|ターキッシュ エアラインズ|イスタンブール|T1-南|0123456|
+22:05|MM0627|Peach|台北|T1-北|0123456|
+`.trim();
+const RAW_FLIGHTS=A(RAW_T1_A,RAW_T1_B).filter(Boolean).join("\n");
+const AL_EN={"ANA":"ANA","JAL":"JAL","Peach":"Peach","ZIPAIR Tokyo":"ZIPAIR Tokyo","スクート":"Scoot","タイ ライオンエアー":"Thai Lion Air"};
+const DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","シンガポール":"Singapore","香港":"Hong Kong","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu"};
 function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
   if(/JAL|日本航空/.test(al))return "al-jl";
-  if(/エアアジア|ジェットスター|ピーチ|スクート|チェジュ|ジップ|スプリング/.test(al))return "al-lcc";
+  if(/エアアジア|ジェットスター|Peach|スクート|チェジュ|ZIPAIR|スプリング|ライオン/.test(al))return "al-lcc";
   return "al-fx";
 }
 const seenFl={};
@@ -129,7 +246,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【T1固定ダイヤ枠】RAW_FLIGHTS に T1 の便を追記して使います。搭乗口は当日確認前提、当日の遅延・欠航は各社アプリで確認してください。");
+setTicker("【T1固定ダイヤ枠】2026-12-10(木)出発一覧ベース（曜日は暫定で毎日）。搭乗口は当日確認、遅延・欠航は各社アプリで確認してください。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -151,17 +268,16 @@ function fmtDays(d){
   return d.map(x=>at(DAY_NM,x)).join("");
 }
 function getSub(f,l){
-  const secT=fmtM(f.sm-SEC_LEAD_MIN),cs=f.cs?(" ／ 共同:"+f.cs):"";
-  if(l===1)return f.tm+" | Gate: Check on day | Security ~"+secT+(f.cs?" | CS:"+f.cs:"");
-  return f.tm+"出発 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt+cs;
+  const secT=fmtM(f.sm-SEC_LEAD_MIN);
+  if(l===1)return f.tm+" | Gate: Check on day | Security ~"+secT;
+  return f.tm+"出発 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt;
 }
 function ann(f,ap){
-  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1);
+  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1,2);
   const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルです。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルから出発します。");
   const p2="保安検査は、"+secSp+"ごろまでの通過を目安にしてください。搭乗口は当日確認してください。";
-  const p3=f.tm==="T3"?"第3ターミナルは、第2ターミナルから連絡通路またはバスで移動時間を見込んでください。":"";
   const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+". Aim to clear security by "+fmtM(f.sm-SEC_LEAD_MIN)+". Check your gate on the day."):"";
-  return A(p1,p2,p3,en);
+  return A(p1,p2,"",en);
 }
 function draw(){
   const n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%3);
@@ -171,9 +287,9 @@ function draw(){
   document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
   const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
   const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-  const ls=FLIGHTS.filter(f=>f.tm===PAGE_TERM&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
+  const ls=FLIGHTS.filter(f=>f.tm.indexOf(PAGE_TERM)===0&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
   const b=document.getElementById("bd");
-  if(!ls.length){if(lSig!=="E"+PAGE_TERM+w){lSig="E"+PAGE_TERM+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（未登録または検証バーで時刻・曜日を変更）"));}return;}
+  if(!ls.length){if(lSig!=="E"+PAGE_TERM+w){lSig="E"+PAGE_TERM+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（検証バーで時刻・曜日を変更）"));}return;}
   topFl=at(ls,0);
   const sig=PAGE_TERM+"_"+l+"_"+w+"_"+ls.map(f=>f.t+f.fl).join("|");
   if(sig!==lSig){
@@ -181,9 +297,12 @@ function draw(){
     ls.forEach((f,i)=>{
       const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(f,false));};
       r.appendChild(el("ord",at(at(ORDS,l),i)));
-      const bg=el("bg "+f.cls,"");
-      bg.appendChild(el("bg-fl",f.fl));
-      bg.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      const bg=el("bg "+f.cls+(f.cs?" bg-cs-wrap":""),"");
+      const mainBox=el("bg-main","");
+      mainBox.appendChild(el("bg-fl",f.fl));
+      mainBox.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      bg.appendChild(mainBox);
+      if(f.cs)bg.appendChild(el("bg-cs",(l===1?"CS ":"共同 ")+f.cs.replace(/\//g," / ")));
       r.appendChild(bg);
       r.appendChild(el("dp",f.t));
       const dw=el("dbox","");dw.appendChild(el("ds",l===1?f.dstEn:f.dst));
