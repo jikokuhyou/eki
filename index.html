@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>発車標・空港出発案内板 総合ランチャー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #f59e0b;flex-shrink:0}
+.st{display:flex;align-items:center;gap:12px}
+.bd{width:46px;height:40px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #f59e0b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1.1;flex-shrink:0}
+.nm{font-size:clamp(1.15rem,2.4vw,1.7rem);font-weight:bold}
+.dr{font-size:clamp(.75rem,1.2vw,.9rem);color:#ffd700;margin-top:2px}
+.ck{text-align:right;flex-shrink:0}
+.dt{font-size:.82rem;color:#ccc}
+.tm{font-size:clamp(1.2rem,2.2vw,1.8rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;padding:16px 20px 28px;max-width:1280px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.sec-title{font-size:1.05rem;font-weight:bold;padding:6px 12px;border-left:5px solid #f59e0b;background:#161822;border-radius:0 6px 6px 0;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.sec-title.hnd{border-left-color:#0284c7}
+.sec-title.rail{border-left-color:#10b981}
+.sec-sub{font-size:.78rem;color:#aaa;font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{display:flex;align-items:center;gap:12px;background:#161822;border:1.5px solid #2c3142;border-radius:10px;padding:12px 14px;text-decoration:none;color:#fff;transition:transform .12s,border-color .15s,background .15s}
+.card:hover,.card:active{background:#1e2436;border-color:#ffd700;transform:translateY(-1px)}
+.icon{width:46px;height:42px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1.05;flex-shrink:0;border:2px solid rgba(255,255,255,.85)}
+.ic-nrt{background:#b45309;color:#fff}
+.ic-nrt-dom{background:#047857;color:#fff}
+.ic-hnd-t1{background:#be123c;color:#fff}
+.ic-hnd-t2{background:#0369a1;color:#fff}
+.ic-hnd-int{background:#d97706;color:#111;border-color:#fff}
+.ic-tj{background:#004098;color:#fff}
+.ic-shk{background:#003b82;color:#fff;border-color:#ff6600}
+.ic-si{background:#0068b7;color:#fff;border-color:#009944}
+.ic-oh{background:#005bac;color:#fff;border-color:#0085d0}
+.ic-ym{background:#9c5e31;color:#fff;border-color:#c1a470}
+.info{min-width:0;flex:1}
+.ctitle{font-size:1.02rem;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdesc{font-size:.78rem;color:#bbb;margin-top:3px;line-height:1.3}
+.cbadge{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:4px;background:#22283a;border:1px solid #475569;color:#93c5fd;margin-top:4px}
+footer{background:#11131a;border-top:2px solid #333;padding:10px 16px;text-align:center;font-size:.78rem;color:#888;flex-shrink:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="st">
+    <div class="bd"><span style="font-size:.6rem">INFO</span><span style="font-size:.92rem">BOARD</span></div>
+    <div>
+      <div class="nm">出発案内板・発車標 ランチャー</div>
+      <div class="dr">成田空港・羽田空港（2026冬ダイヤ枠） ／ 首都圏鉄道・新幹線 リアルタイム発車標</div>
+    </div>
+  </div>
+  <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
+</header>
+<main id="app"></main>
+<footer>全画面表示・音声案内（Web Speech API）・移動時間オフセット対応 ｜ 各画面の上部ヘッダータップで音声ON/OFF</footer>
+<script>
+const SECTIONS=[
+  {
+    title:"成田空港（NRT）出発案内板",
+    sub:"2026-12-10(木)定刻ベース ｜ 保安検査目安表示",
+    cls:"",
+    items:[
+      {href:"./nrt-t1.html",code:"NRT\nT1",ic:"ic-nrt",name:"成田空港 第1ターミナル（国際線）",desc:"北・南ウイング出発便",tag:"検査目安 60分前"},
+      {href:"./nrt-t2.html",code:"NRT\nT2",ic:"ic-nrt",name:"成田空港 第2ターミナル（国際線）",desc:"JAL・ワンワールド・LCC等",tag:"検査目安 60分前"},
+      {href:"./nrt-t3.html",code:"NRT\nT3",ic:"ic-nrt",name:"成田空港 第3ターミナル（国際線）",desc:"LCC専用（29便）｜T2連絡通路注意",tag:"検査目安 60分前"},
+      {href:"./nrt-dom.html",code:"NRT\n国内",ic:"ic-nrt-dom",name:"成田空港 国内線（T1・T2・T3統合）",desc:"51便収録 ｜ ターミナル絞込切替対応",tag:"T1/T3:25m・T2:30m"}
+    ]
+  },
+  {
+    title:"羽田空港（HND）出発案内板",
+    sub:"2026/12/11(金)一覧ベース ｜ 深夜便日付またぎ対応",
+    cls:"hnd",
+    items:[
+      {href:"./hnd-t1.html",code:"HND\nT1",ic:"ic-hnd-t1",name:"羽田空港 第1ターミナル（国内線）",desc:"JAL・スカイマーク・スターフライヤー（06:20〜21:55）",tag:"検査目安 20分前"},
+      {href:"./hnd-t2.html",code:"HND\nT2",ic:"ic-hnd-t2",name:"羽田空港 第2ターミナル（国内線）",desc:"ANA・AIRDO・ソラシドエア（06:20〜21:30）",tag:"検査目安 20分前"},
+      {href:"./hnd-t2-intl.html",code:"HND\nT2国",ic:"ic-hnd-int",name:"羽田空港 第2ターミナル（国際線）",desc:"ANA国際線（24便）｜国内線と検査場別",tag:"検査目安 60分前"},
+      {href:"./hnd-t3.html",code:"HND\nT3",ic:"ic-hnd-int",name:"羽田空港 第3ターミナル（国際線）",desc:"24時間国際線ターミナル（00:05〜23:55）",tag:"検査目安 60分前"}
+    ]
+  },
+  {
+    title:"鉄道・新幹線 リアルタイム発車標",
+    sub:"ODPT API リアルタイム運行情報・遅延音声・徒歩時間対応",
+    cls:"rail",
+    items:[
+      {href:"./fujimino-up.html",code:"TJ\n18",ic:"ic-tj",name:"ふじみ野駅（上り）",desc:"東武東上線 ｜ 新宿三丁目経由 東高円寺到着ナビ搭載",tag:"東高円寺到着ナビ"},
+      {href:"./wakoshi-up.html",code:"TJ11\nY01",ic:"ic-tj",name:"和光市駅（3・4番線 上り）",desc:"東武東上線・有楽町線・副都心線（池袋・新木場・渋谷・横浜方面）",tag:"3路線統合"},
+      {href:"./akatsuka-up.html",code:"Y03\nF03",ic:"ic-ym",name:"地下鉄赤塚駅（1番線 上り）",desc:"有楽町線・副都心線（池袋・新木場・渋谷・横浜方面）",tag:"新宿三丁目先着判定付"},
+      {href:"./kotake-up.html",code:"Y06\nF06",ic:"ic-ym",name:"小竹向原駅（1・2番線 上り）",desc:"有楽町線・副都心線（池袋・新木場・新宿三丁目・渋谷・横浜方面）",tag:"対向ホーム接続案内"},
+      {href:"./kotake-down.html",code:"Y06\nF06",ic:"ic-ym",name:"小竹向原駅（3・4番線 下り）",desc:"和光市・森林公園・練馬・小手指・飯能方面",tag:"練馬接続案内対応"},
+      {href:"./seibu-ikebukuro.html",code:"SI\n01",ic:"ic-si",name:"西武池袋駅（下り）",desc:"西武池袋線・豊島線・狭山線・西武秩父線（特急ラビュー専用切替付）",tag:"2025.3.15公式同期"},
+      {href:"./odakyu-shinjuku.html",code:"OH\n01",ic:"ic-oh",name:"小田急新宿駅（下り）",desc:"小田原線・江ノ島線・多摩線（ロマンスカー分割併合・号数案内付）",tag:"ロマンスカー専用切替付"},
+      {href:"./tokyo-shinkansen.html",code:"JR\n新幹線",ic:"ic-shk",name:"東京駅（東海道・山陽新幹線）",desc:"14〜19番線 名古屋・新大阪・広島・博多方面（各駅到着時刻表示）",tag:"のぞみ・ひかり・こだま"}
+    ]
+  }
+];
+const app=document.getElementById("app");
+SECTIONS.forEach(sec=>{
+  const box=document.createElement("section");
+  const hd=document.createElement("div");
+  hd.className="sec-title "+(sec.cls||"");
+  hd.innerHTML=`<span>${sec.title}</span><span class="sec-sub">${sec.sub}</span>`;
+  box.appendChild(hd);
+  const gr=document.createElement("div");
+  gr.className="grid";
+  sec.items.forEach(it=>{
+    const a=document.createElement("a");
+    a.className="card";
+    a.href=it.href;
+    const lines=it.code.split("\n");
+    a.innerHTML=`<div class="icon ${it.ic}"><span style="font-size:.66rem">${lines[0]||""}</span><span style="font-size:.95rem">${lines[1]||""}</span></div>`
+      +`<div class="info"><div class="ctitle">${it.name}</div><div class="cdesc">${it.desc}</div><span class="cbadge">${it.tag}</span></div>`;
+    gr.appendChild(a);
+  });
+  box.appendChild(gr);
+  app.appendChild(box);
+});
+const DAY_NM=["日","月","火","水","木","金","土"],p=n=>n<10?"0"+n:""+n;
+function tick(){
+  const n=new Date();
+  document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+DAY_NM[n.getDay()]+")";
+  document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
+}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
