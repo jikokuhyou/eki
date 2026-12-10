@@ -24,12 +24,15 @@ a.md{text-decoration:none}
 .dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
 main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6vw 14.5vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
+.row{flex:1;display:grid;grid-template-columns:6vw 17vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.86rem,1.42vw,1.2rem);color:#bbb;font-weight:bold;text-align:center}.row.top1 .ord{color:#ffd700}
 .bg{font-size:clamp(.9rem,1.5vw,1.34rem);font-weight:bold;text-align:center;padding:.4vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .bg-fl{display:block;line-height:1.1}
 .bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.bg-cs-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35vw;align-items:center}
+.bg-main,.bg-cs{min-width:0;overflow:hidden}
+.bg-cs{border-left:1px solid rgba(255,255,255,.35);padding-left:.35vw;font-size:.66em;line-height:1.15;opacity:.92;white-space:normal;word-break:break-all}
 .al-nh{background:#00469b}.al-jl{background:#c8102e}.al-lcc{background:#d97706;color:#111}.al-fx{background:#334155}
 .dp{font-size:clamp(1.55rem,2.8vw,2.45rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
@@ -89,13 +92,42 @@ const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd",
 const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
 const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
 const RAW_FLIGHTS=`
+06:00|IJ0213|SPRING JAPAN|ハルビン|T3|0123456|
+08:20|IJ0101|SPRING JAPAN|寧波|T3|0123456|
+08:30|GK0013|ジェットスター・ジャパン|台北|T3|0123456|
+09:25|GK0017|ジェットスター・ジャパン|高雄|T3|0123456|
+10:15|7C1152|チェジュ航空|釜山|T3|0123456|
+10:35|RF0391|エアロK航空|清州|T3|0123456|
+10:40|7C1182|チェジュ航空|ソウル（仁川）|T3|0123456|
+11:00|IJ0253|SPRING JAPAN|天津|T3|0123456|
+11:20|ZE0606|イースター航空|ソウル（仁川）|T3|0123456|
+11:35|7C1102|チェジュ航空|ソウル（仁川）|T3|0123456|
+11:50|7C1126|チェジュ航空|ソウル（仁川）|T3|0123456|
+11:50|ZE0602|イースター航空|ソウル（仁川）|T3|0123456|
+12:05|7C1188|チェジュ航空|ソウル（仁川）|T3|0123456|
+12:55|RF0321|エアロK航空|清州|T3|0123456|
+13:15|7C1184|チェジュ航空|ソウル（仁川）|T3|0123456|
+13:45|IJ0003|SPRING JAPAN|上海（浦東）|T3|0123456|JL8695
+14:00|7C1104|チェジュ航空|ソウル（仁川）|T3|0123456|
+14:05|7C1156|チェジュ航空|釜山|T3|0123456|
+18:00|IJ0017|SPRING JAPAN|北京（首都）|T3|0123456|JL8689
+18:15|7C1108|チェジュ航空|ソウル（仁川）|T3|0123456|
+18:45|ZE0604|イースター航空|ソウル（仁川）|T3|0123456|
+18:55|RF0323|エアロK航空|清州|T3|0123456|
+19:20|IJ0005|SPRING JAPAN|上海（浦東）|T3|0123456|JL8799
+19:40|9C6218|春秋航空|上海（浦東）|T3|0123456|
+19:50|7C1110|チェジュ航空|ソウル（仁川）|T3|0123456|
+20:00|ZE0608|イースター航空|ソウル（仁川）|T3|0123456|
+20:10|JQ0026|ジェットスター航空|ケアンズ|T3|0123456|QF5580/JL5089/他1
+20:55|JQ0010|ジェットスター航空|ブリスベン|T3|0123456|AY6429
+22:25|GK0011|ジェットスター・ジャパン|台北|T3|0123456|
 `.trim();
-const AL_EN={"タイ・エアアジア・エックス":"Thai AirAsia X","JAL":"JAL","ANA":"ANA"};
-const DST_EN={"ドンムアン":"Don Mueang"};
+const AL_EN={"SPRING JAPAN":"Spring Japan","ジェットスター・ジャパン":"Jetstar Japan","ジェットスター航空":"Jetstar","チェジュ航空":"Jeju Air","エアロK航空":"Aero K","イースター航空":"Eastar Jet","春秋航空":"Spring Airlines"};
+const DST_EN={"ハルビン":"Harbin","寧波":"Ningbo","台北":"Taipei","高雄":"Kaohsiung","釜山":"Busan","清州":"Cheongju","ソウル（仁川）":"Seoul Incheon","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane"};
 function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
   if(/JAL|日本航空/.test(al))return "al-jl";
-  if(/エアアジア|ジェットスター|ピーチ|スクート|チェジュ|ジップ|スプリング/.test(al))return "al-lcc";
+  if(/エアアジア|ジェットスター|Peach|スクート|チェジュ|ZIPAIR|SPRING|スプリング|ライオン|エアロK|イースター|春秋/.test(al))return "al-lcc";
   return "al-fx";
 }
 const seenFl={};
@@ -128,7 +160,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【T3固定ダイヤ枠】鉄道駅（空港第2ビル駅）から連絡通路またはバス移動を見込んでください。RAW_FLIGHTS に T3 の便を追記して使います。");
+setTicker("【T3固定ダイヤ枠】2026-12-10(木)出発一覧ベース（曜日は暫定で毎日）。鉄道駅（空港第2ビル駅）から連絡通路またはバス移動を見込んでください。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -150,12 +182,12 @@ function fmtDays(d){
   return d.map(x=>at(DAY_NM,x)).join("");
 }
 function getSub(f,l){
-  const secT=fmtM(f.sm-SEC_LEAD_MIN),cs=f.cs?(" ／ 共同:"+f.cs):"";
-  if(l===1)return f.tm+" | Walk/bus from T2 | Security ~"+secT+(f.cs?" | CS:"+f.cs:"");
-  return f.tm+"出発 ｜ T2から移動注意 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt+cs;
+  const secT=fmtM(f.sm-SEC_LEAD_MIN);
+  if(l===1)return f.tm+" | Walk/bus from T2 | Security ~"+secT;
+  return f.tm+"出発 ｜ T2から移動注意 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt;
 }
 function ann(f,ap){
-  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1);
+  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1,2);
   const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルです。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルから出発します。");
   const p2="保安検査は、"+secSp+"ごろまでの通過を目安にしてください。搭乗口は当日確認してください。";
   const p3=f.tm==="T3"?"第3ターミナルは、第2ターミナルから連絡通路またはバスで移動時間を見込んでください。":"";
@@ -170,9 +202,9 @@ function draw(){
   document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
   const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
   const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-  const ls=FLIGHTS.filter(f=>f.tm===PAGE_TERM&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
+  const ls=FLIGHTS.filter(f=>f.tm.indexOf(PAGE_TERM)===0&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
   const b=document.getElementById("bd");
-  if(!ls.length){if(lSig!=="E"+PAGE_TERM+w){lSig="E"+PAGE_TERM+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（未登録または検証バーで時刻・曜日を変更）"));}return;}
+  if(!ls.length){if(lSig!=="E"+PAGE_TERM+w){lSig="E"+PAGE_TERM+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（検証バーで時刻・曜日を変更）"));}return;}
   topFl=at(ls,0);
   const sig=PAGE_TERM+"_"+l+"_"+w+"_"+ls.map(f=>f.t+f.fl).join("|");
   if(sig!==lSig){
@@ -180,9 +212,12 @@ function draw(){
     ls.forEach((f,i)=>{
       const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(f,false));};
       r.appendChild(el("ord",at(at(ORDS,l),i)));
-      const bg=el("bg "+f.cls,"");
-      bg.appendChild(el("bg-fl",f.fl));
-      bg.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      const bg=el("bg "+f.cls+(f.cs?" bg-cs-wrap":""),"");
+      const mainBox=el("bg-main","");
+      mainBox.appendChild(el("bg-fl",f.fl));
+      mainBox.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      bg.appendChild(mainBox);
+      if(f.cs)bg.appendChild(el("bg-cs",(l===1?"CS ":"共同 ")+f.cs.replace(/\//g," / ")));
       r.appendChild(bg);
       r.appendChild(el("dp",f.t));
       const dw=el("dbox","");dw.appendChild(el("ds",l===1?f.dstEn:f.dst));
