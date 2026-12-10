@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>成田空港 国際線 出発案内板（全ターミナル統合・2026冬ダイヤ枠）</title>
+<title>成田空港 総合出発案内板（国際線・国内線・全T統合）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
 header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #f59e0b;flex-shrink:0;cursor:pointer}
 .st{display:flex;align-items:center;gap:.75vw}
-.bd{width:42px;height:38px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #f59e0b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
+.bd{width:44px;height:38px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #f59e0b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
 .nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold}
 .db{font-size:.8rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #fbbf24;color:#fbbf24;margin-left:7px}
 .wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
@@ -52,28 +52,29 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 <body>
 <header id="hd">
   <div class="st">
-    <div class="bd"><span style="font-size:.58rem">NRT</span><span style="font-size:.95rem">INTL</span></div>
+    <div class="bd"><span style="font-size:.58rem">NRT</span><span style="font-size:.88rem">ALL</span></div>
     <div>
       <div>
-        <span class="nm" id="stnm">成田空港 国際線</span>
+        <span class="nm" id="stnm">成田空港 総合出発</span>
         <span class="db">2026冬ダイヤ</span>
         <span class="wk" id="wkb"></span>
+        <span class="md" id="kdb" style="background:#004433;border-color:#10b981;color:#6ee7b7" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">種別:全便</span>
+        <span class="md" id="mdb" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">絞込:全T</span>
         <a class="md" href="./nrt-t1.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T1</a>
         <a class="md" href="./nrt-t2.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T2</a>
         <a class="md" href="./nrt-t3.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T3</a>
         <a class="md" href="./nrt-dom.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">国内</a>
-        <span class="md" id="mdb" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">絞込:全T</span>
         <a class="md" href="./hnd-t1.html" style="border-color:#fbbf24;color:#fde68a" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">羽田へ</a>
-        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
+        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="fstb" style="background:#332b18;border-color:#ffd700;color:#ffd700">始発</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
-      <div class="dr" id="stdr">▼ T1・T2・T3 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）</div>
+      <div class="dr" id="stdr">▼ T1・T2・T3 国際線・国内線出発（国際:-60m / 国内 T1・T3:-25m・T2:-30m｜ゲート当日確認）</div>
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:none;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【検証バー】</span>
-  <button type="button" onclick="setTest(9,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">09:00</button>
+  <button type="button" onclick="setTest(7,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">07:00</button>
   <button type="button" onclick="setTest(11,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">11:00</button>
   <button type="button" onclick="setTest(17,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">17:00</button>
   <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分</button>
@@ -85,12 +86,13 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 let walkMinSetting=Number(localStorage.getItem("nrt_intl_walk_min")!==null?localStorage.getItem("nrt_intl_walk_min"):0);
-const SEC_LEAD_MIN=60;
+const DOM_LEAD={T1:25,T2:30,T3:25};
+const leadMin=f=>f.isDom?(DOM_LEAD[f.tm.slice(0,2)]||25):60;
 const A=(...x)=>x,at=(a,i)=>a.slice(i,i+1).pop(),p=n=>n<10?"0"+n:""+n;
 const L_SEQ=A(0,0,1),L_TAG=A("JP","EN");
 const DAY_NM=A("日","月","火","水","木","金","土");
-const HDR_NM=A("成田空港 国際線","Narita Intl");
-const HDR_DR=A("▼ T1・T2・T3 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）","▼ Terminals 1, 2 & 3 Intl Departures (Security -60m | Check gate on day)");
+const HDR_NM=A("成田空港 総合出発","Narita All Departures");
+const HDR_DR=A("▼ T1・T2・T3 国際線・国内線出発（国際:-60m / 国内 T1・T3:-25m・T2:-30m｜ゲート当日確認）","▼ Terminals 1, 2 & 3 Intl & Dom Departures (Intl -60m / Dom -25~30m | Check gate)");
 const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd","3rd","4th","5th"));
 const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
 const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
@@ -336,9 +338,69 @@ const RAW_T3=`
 20:55|JQ0010|ジェットスター航空|ブリスベン|T3|0123456|AY6429
 22:25|GK0011|ジェットスター・ジャパン|台北|T3|0123456|
 `.trim();
-const RAW_FLIGHTS=A(RAW_T1,RAW_T2,RAW_T3).filter(Boolean).join("\n");
+const RAW_DOM=`
+07:00|GK0103|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|QF5931/JL6003
+07:00|MM0349|Peach|福岡|T1-南|0123456|
+07:10|GK0217|ジェットスター・ジャパン|大阪（関西）|T3|0123456|QF5943/JL6025
+07:15|MM0561|Peach|札幌（新千歳）|T1-南|0123456|
+07:20|GK0611|ジェットスター・ジャパン|熊本|T3|0123456|JL6071
+07:30|GK0449|ジェットスター・ジャパン|高松|T3|0123456|JL6129
+07:30|MM0304|Peach|大阪（関西）|T1-南|0123456|
+07:35|GK0401|ジェットスター・ジャパン|松山|T3|0123456|JL6111
+07:45|GK0337|ジェットスター・ジャパン|沖縄（那覇）|T3|0123456|JL6091/QF5947
+08:00|MM0351|Peach|福岡|T1-南|0123456|
+08:00|GK0609|ジェットスター・ジャパン|大分|T3|0123456|JL6069
+08:10|GK0505|ジェットスター・ジャパン|福岡|T3|0123456|JL6035
+08:10|MM0501|Peach|沖縄（那覇）|T1-南|0123456|
+08:15|GK0641|ジェットスター・ジャパン|長崎|T3|0123456|JL6101
+08:20|MM0527|Peach|石垣|T1-南|0123456|
+08:35|IJ0857|SPRING JAPAN|函館|T3|0123456|
+08:35|GK0105|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|JL6005
+08:50|MM0563|Peach|札幌（新千歳）|T1-南|0123456|
+09:30|GK0107|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|JL6007
+10:10|MM0355|Peach|福岡|T1-南|0123456|
+10:30|JL3083|日本航空|名古屋|T2|0123456|AM7746/IB7185/UL3352/他6
+10:35|GK0507|ジェットスター・ジャパン|福岡|T3|0123456|JL6036/QF5923
+10:35|MM0565|Peach|札幌（新千歳）|T1-南|0123456|
+11:30|GK0509|ジェットスター・ジャパン|福岡|T3|0123456|JL6038/QF5919
+11:50|GK0215|ジェットスター・ジャパン|大阪（関西）|T3|0123456|JL6031/QF5941
+12:15|GK0423|ジェットスター・ジャパン|高知|T3|0123456|JL6133
+12:15|GK0635|ジェットスター・ジャパン|宮崎|T3|0123456|JL6105
+12:35|MM0359|Peach|福岡|T1-南|0123456|
+12:40|GK0801|ジェットスター・ジャパン|旭川|T3|0123456|JL6141/QF5927
+12:50|GK0335|ジェットスター・ジャパン|沖縄（那覇）|T3|0123456|JL6089/QF5949
+12:50|GK0623|ジェットスター・ジャパン|鹿児島|T3|0123456|JL6103
+12:55|MM0567|Peach|札幌（新千歳）|T1-南|0123456|
+13:35|GK0405|ジェットスター・ジャパン|松山|T3|0123456|JL6115
+13:45|MM0308|Peach|大阪（関西）|T1-南|0123456|
+13:55|GK0109|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|QF5935/JL6009
+14:00|MM0507|Peach|沖縄（那覇）|T1-南|0123456|
+14:40|GK0115|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|QF5939/JL6015
+14:45|MM0571|Peach|札幌（新千歳）|T1-南|0123456|
+15:25|GK0513|ジェットスター・ジャパン|福岡|T3|0123456|JL6053/QF5921
+15:35|MM0573|Peach|札幌（新千歳）|T1-南|0123456|
+15:40|GK0331|ジェットスター・ジャパン|沖縄（那覇）|T3|0123456|JL6085/QF5951
+16:10|GK0517|ジェットスター・ジャパン|福岡|T3|0123456|JL6057
+16:10|MM0365|Peach|福岡|T1-南|0123456|
+16:25|MM0511|Peach|沖縄（那覇）|T1-南|0123456|
+16:50|MM0575|Peach|札幌（新千歳）|T1-南|0123456|
+16:55|GK0445|ジェットスター・ジャパン|高松|T3|0123456|AA9051/JL6125
+17:00|GK0615|ジェットスター・ジャパン|熊本|T3|0123456|AA9055/JL6075
+17:25|NH0493|ANA|名古屋|T1-南|0123456|UA7976/EY7812/TG6140/他4
+17:35|NH2177|ANA|大阪（伊丹）|T1-南|0123456|EY7804/PR3154/AC6254/他4
+17:50|NH2155|ANA|札幌（新千歳）|T1-南|0123456|TK8837/NX2822/LX4382/他7
+18:00|GK0119|ジェットスター・ジャパン|札幌（新千歳）|T3|0123456|AA9052/JL6019/QF5933
+18:10|MM0579|Peach|札幌（新千歳）|T1-南|0123456|
+18:25|JL3009|日本航空|大阪（伊丹）|T2|0123456|CI8343/AS7547/MH4406/他12
+18:35|MM0367|Peach|福岡|T1-南|0123456|
+18:35|JL3087|日本航空|名古屋|T2|0123456|IB7181/BI3429/AS7555/他11
+18:40|GK0211|ジェットスター・ジャパン|大阪（関西）|T3|0123456|AA9045/JL6021/QF5945
+19:00|GK0339|ジェットスター・ジャパン|沖縄（那覇）|T3|0123456|JL6113/AA9061
+20:00|MM0312|Peach|大阪（関西）|T1-南|0123456|
+20:30|NH1501|ANA|大阪（関西）|T1-南|0123456|
+`.trim();
 const AL_EN={"ANA":"ANA","JAL":"JAL","日本航空":"JAL","Peach":"Peach","ZIPAIR Tokyo":"ZIPAIR Tokyo","スクート":"Scoot","タイ ライオンエアー":"Thai Lion Air","タイエアアジアＸ":"Thai AirAsia X","タイエアアジア":"Thai AirAsia","タイガーエア台湾":"Tigerair Taiwan","SPRING JAPAN":"Spring Japan","ジェットスター・ジャパン":"Jetstar Japan","ジェットスター航空":"Jetstar","チェジュ航空":"Jeju Air","エアロK航空":"Aero K","イースター航空":"Eastar Jet","春秋航空":"Spring Airlines"};
-const DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","高雄":"Kaohsiung","シンガポール":"Singapore","香港":"Hong Kong","バンコク （ドンムアン）":"Bangkok Don Mueang","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu","ハルビン":"Harbin","寧波":"Ningbo","釜山":"Busan","清州":"Cheongju","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane"};
+const DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","高雄":"Kaohsiung","シンガポール":"Singapore","香港":"Hong Kong","バンコク （ドンムアン）":"Bangkok Don Mueang","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu","ハルビン":"Harbin","寧波":"Ningbo","釜山":"Busan","清州":"Cheongju","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane","札幌（新千歳）":"Sapporo New Chitose","大阪（関西）":"Osaka Kansai","大阪（伊丹）":"Osaka Itami","名古屋":"Nagoya","福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha"};
 const DST_YOMI={
   "ソウル（仁川）":"ソウル、インチョン",
   "釜山":"プサン",
@@ -351,7 +413,11 @@ const DST_YOMI={
   "厦門":"アモイ",
   "深圳":"シンセン",
   "成都（天府）":"セイト、テンプ",
-  "長春":"チョウシュン"
+  "長春":"チョウシュン",
+  "札幌（新千歳）":"さっぽろ、しんちとせ",
+  "大阪（関西）":"おおさか、かんさい",
+  "大阪（伊丹）":"おおさか、いたみ",
+  "沖縄（那覇）":"おきなわ、なは"
 };
 const AL_YOMI={
   "ジェットスター・ジャパン":"ジェットスター、ジャパン",
@@ -377,24 +443,28 @@ function alCls(al){
   if(/エアアジア|ジェットスター|Peach|スクート|チェジュ|ZIPAIR|SPRING|スプリング|ライオン|香港エクスプレス|セブパシフィック|ベトジェット|タイガーエア|グレーターベイ|エアロK|イースター|春秋/.test(al))return "al-lcc";
   return "al-fx";
 }
+function parseFlights(raw,isDom){
+  return raw?raw.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
+    const c=line.split("|"),hm=at(c,0).split(":").map(Number);
+    const t=p(at(hm,0))+":"+p(at(hm,1)),fl=at(c,1),al=at(c,2),dst=at(c,3),tm=at(c,4)||"T1",ds=at(c,5)||"0123456",cs=at(c,6)||"";
+    return{
+      t,sm:at(hm,0)*60+at(hm,1),fl,flSp:(AL_YOMI[al]||al)+"、"+flNumSp(fl),
+      al,alEn:AL_EN[al]||al,cls:alCls(al),
+      dst,dstEn:DST_EN[dst]||dst,dstY:DST_YOMI[dst]||dst,
+      tm,gt:"当日確認",cs,days:ds.split("").map(Number),isDom
+    };
+  }):A();
+}
 const seenFl={};
-const FLIGHTS=RAW_FLIGHTS?RAW_FLIGHTS.split("\n").map(s=>s.trim()).filter(Boolean).map(line=>{
-  const c=line.split("|"),hm=at(c,0).split(":").map(Number);
-  const t=p(at(hm,0))+":"+p(at(hm,1)),fl=at(c,1),al=at(c,2),dst=at(c,3),tm=at(c,4)||"T1",ds=at(c,5)||"0123456",cs=at(c,6)||"";
-  return{
-    t,sm:at(hm,0)*60+at(hm,1),fl,flSp:(AL_YOMI[al]||al)+"、"+flNumSp(fl),
-    al,alEn:AL_EN[al]||al,cls:alCls(al),
-    dst,dstEn:DST_EN[dst]||dst,dstY:DST_YOMI[dst]||dst,
-    tm,gt:"当日確認",cs,days:ds.split("").map(Number)
-  };
-}).filter(f=>{
-  const k=f.t+"|"+f.tm+"|"+f.fl;
+const FLIGHTS=A(...parseFlights(RAW_T1,false),...parseFlights(RAW_T2,false),...parseFlights(RAW_T3,false),...parseFlights(RAW_DOM,true)).filter(f=>{
+  const k=(f.isDom?"D":"I")+"|"+f.t+"|"+f.tm+"|"+f.fl;
   if(seenFl[k])return false;
   seenFl[k]=1;
   return true;
-}).sort((a,b)=>a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl)):A();
+}).sort((a,b)=>a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl));
 const T_MODES=A("ALL","T1","T2","T3"),T_LBL=A("絞込:全T","絞込:T1","絞込:T2","絞込:T3");
-let termIdx=0,vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,testOff=0,testDay=-1,enVoiceOn=true;
+const K_MODES=A("ALL","INTL","DOM"),K_LBL=A("種別:全便","種別:国際","種別:国内");
+let termIdx=0,kindIdx=0,vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=A(),vIdx=4,lockL=0,hideT=null,testOff=0,testDay=-1,enVoiceOn=true;
 const getNow=()=>{const d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;};
 const fmtM=m=>{const x=(m+1440)%1440;return p(Math.floor(x/60))+":"+p(x%60);};
 const fmtMSp=m=>{const x=(m+1440)%1440;return Math.floor(x/60)+"時"+(x%60)+"分";};
@@ -408,7 +478,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【成田国際線 全ターミナル統合枠】2026-12-10(木)出発一覧ベース（T1・T2・T3計237便／曜日は暫定で毎日）。第3ターミナルはT2から連絡通路またはバス移動を見込んでください。");
+setTicker("【成田空港 総合出発枠】国際線237便＋国内線51便（計288便）収録。保安検査目安は国際60分前・国内T1/T3 25分前・T2 30分前で自動計算されます。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -430,16 +500,18 @@ function fmtDays(d){
   return d.map(x=>at(DAY_NM,x)).join("");
 }
 function getSub(f,l){
-  const secT=fmtM(f.sm-SEC_LEAD_MIN),t3n=f.tm==="T3"?(l===1?" | Walk/bus from T2":" ｜ T2から移動注意"):"";
-  if(l===1)return f.tm+t3n+" | Gate: Check on day | Security ~"+secT;
-  return f.tm+"出発"+t3n+" ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt;
+  const secT=fmtM(f.sm-leadMin(f)),kd=f.isDom?(l===1?"Dom":"国内線"):(l===1?"Intl":"国際線");
+  const t3n=f.tm==="T3"?(l===1?" | Walk/bus from T2":" ｜ T2から移動注意"):"";
+  if(l===1)return f.tm+" ("+kd+")"+t3n+" | Gate: Check on day | Security ~"+secT;
+  return f.tm+" "+kd+t3n+" ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt;
 }
 function ann(f,ap){
-  const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1,2);
-  const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルです。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルから出発します。");
+  const lm=leadMin(f),hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-lm),tNo=f.tm.slice(1,2);
+  const termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
+  const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"です。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。");
   const p2="保安検査は、"+secSp+"ごろまでの通過を目安にしてください。搭乗口は当日確認してください。";
   const p3=f.tm==="T3"?"第3ターミナルは、第2ターミナルから連絡通路またはバスで移動時間を見込んでください。":"";
-  const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+"."+(f.tm==="T3"?" Allow extra time to reach Terminal 3 from Terminal 2 by walkway or bus.":"")+" Aim to clear security by "+fmtM(f.sm-SEC_LEAD_MIN)+". Check your gate on the day."):"";
+  const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+(f.isDom?" Domestic":" International")+"."+(f.tm==="T3"?" Allow extra time to reach Terminal 3 from Terminal 2 by walkway or bus.":"")+" Aim to clear security by "+fmtM(f.sm-lm)+". Check your gate on the day."):"";
   return A(p1,p2,p3,en);
 }
 function draw(){
@@ -450,12 +522,12 @@ function draw(){
   document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
   const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
   const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-  const mode=at(T_MODES,termIdx);
-  const ls=FLIGHTS.filter(f=>(mode==="ALL"||f.tm.indexOf(mode)===0)&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-SEC_LEAD_MIN)>=cm+walkMinSetting).slice(0,5);
+  const mode=at(T_MODES,termIdx),kmode=at(K_MODES,kindIdx);
+  const ls=FLIGHTS.filter(f=>(mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(f.sm-leadMin(f))>=cm+walkMinSetting).slice(0,5);
   const b=document.getElementById("bd");
-  if(!ls.length){if(lSig!=="E"+mode+w){lSig="E"+mode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当曜日の登録便は終了しました（検証バーで時刻・曜日を変更）"));}return;}
+  if(!ls.length){if(lSig!=="E"+mode+kmode+w){lSig="E"+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（検証バー・絞込ボタンを変更）"));}return;}
   topFl=at(ls,0);
-  const sig=mode+"_"+l+"_"+w+"_"+ls.map(f=>f.t+f.fl).join("|");
+  const sig=mode+"_"+kmode+"_"+l+"_"+w+"_"+ls.map(f=>(f.isDom?"D":"I")+f.t+f.fl).join("|");
   if(sig!==lSig){
     lSig=sig;b.innerHTML="";
     ls.forEach((f,i)=>{
@@ -471,16 +543,16 @@ function draw(){
       r.appendChild(el("dp",f.t));
       const dw=el("dbox","");dw.appendChild(el("ds",l===1?f.dstEn:f.dst));
       const sw=el("sb-wrap",""),sb=el("sb",getSub(f,l));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
-      const tw=el("tk","");tw.appendChild(el("tn",f.tm+" / "+f.gt));tw.appendChild(el("cr","検査〜"+fmtM(f.sm-SEC_LEAD_MIN)));tw.appendChild(el("rem",""));
+      const tw=el("tk","");tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")+" / "+f.gt));tw.appendChild(el("cr","検査〜"+fmtM(f.sm-leadMin(f))));tw.appendChild(el("rem",""));
       r.appendChild(tw);b.appendChild(r);
       const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
     });
   }
   Array.from(b.children).forEach((r,i)=>{
     const f=at(ls,i);if(!f)return;
-    const secDeadS=(f.sm-SEC_LEAD_MIN)*60-cs,mSec=Math.ceil(secDeadS/60);
+    const secDeadS=(f.sm-leadMin(f))*60-cs,mSec=Math.ceil(secDeadS/60);
     const ap=walkMinSetting>0?(mSec>=walkMinSetting&&mSec<=walkMinSetting+2):(secDeadS<=300&&secDeadS>=0);
-    if(i===0&&ap&&vOn){const k=f.t+"_"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
+    if(i===0&&ap&&vOn){const k=(f.isDom?"D":"I")+f.t+"_"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
     const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?(walkMinSetting>0?at(AP_MSG_WALK,l):at(AP_MSG,l)):getSub(f,l);
     if(sb.textContent!==nt){sb.textContent=nt;const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
     r.querySelector(".rem").textContent=mSec<=0?"検査急いで":("検査まで"+mSec+"分");
@@ -500,11 +572,13 @@ setWalkMin(walkMinSetting,false);
 document.querySelectorAll(".wkbtn").forEach(btn=>{btn.addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(Number(btn.getAttribute("data-w")),true);});});
 document.getElementById("wk_m").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting-1,false);});
 document.getElementById("wk_p").addEventListener("click",ev=>{ev.stopPropagation();showC();setWalkMin(walkMinSetting+1,false);});
+document.getElementById("kdb").addEventListener("click",ev=>{ev.stopPropagation();showC();kindIdx=(kindIdx+1)%K_MODES.length;document.getElementById("kdb").textContent=at(K_LBL,kindIdx);lSig="";draw();});
 document.getElementById("mdb").addEventListener("click",ev=>{ev.stopPropagation();showC();termIdx=(termIdx+1)%T_MODES.length;document.getElementById("mdb").textContent=at(T_LBL,termIdx);lSig="";draw();});
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showC();lockL=lockL>=1?-1:lockL+1;draw();});
 document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showC();refV();if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}speak(A("成田空港、音声を切り替えました。"));});
 document.getElementById("enb").addEventListener("click",ev=>{ev.stopPropagation();showC();enVoiceOn=!enVoiceOn;const e=document.getElementById("enb");e.textContent=enVoiceOn?"日+英":"日のみ";e.style.background=enVoiceOn?"#1a3a2a":"#333";e.style.borderColor=enVoiceOn?"#0f6":"#888";e.style.color=enVoiceOn?"#9f9":"#ccc";speak(enVoiceOn?A("英語音声を追加しました。","EN:English announcement is now enabled."):A("日本語のみの音声に切り替えました。"));});
 document.getElementById("hd").addEventListener("click",()=>{showC();const spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(ann(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
+document.getElementById("fstb").addEventListener("click",ev=>{ev.stopPropagation();showC();const b=document.getElementById("fstb");if(testOff===0){setTest(4,30);b.textContent="現在時刻へ";b.style.background="#0055aa";b.style.borderColor="#66ccff";b.style.color="#fff";if(vOn)speak(A("本日の始発便からの表示に切り替えました。"));}else{resetTest();b.textContent="始発";b.style.background="#332b18";b.style.borderColor="#ffd700";b.style.color="#ffd700";if(vOn)speak(A("現在時刻の表示に戻しました。"));}});
 draw();setInterval(draw,1000);
 </script>
 </body>
