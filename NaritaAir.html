@@ -736,17 +736,37 @@ function getSub(f,l){
   var secT=fmtM(f.sm-leadMin(f)),kd2=f.isDom?(l===1?"Dom":"国内線"):(l===1?"Intl":"国際線"),t3n=f.tm==="T3"?(l===1?" | Walk/bus from T2":" ｜ T2から移動注意"):"";
   return l===1?(f.tm+" ("+kd2+")"+t3n+" | Gate: Check on day | Security ~"+secT):(f.tm+" "+kd2+t3n+" ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt);
 }
+function getDstLang(dst){
+  if(/ソウル|釜山|清州|大邱|済州/.test(dst))return "KO";
+  if(/台北|高雄|台中|香港|マカオ|上海|北京|寧波|厦門|深圳|成都|長春|ハルビン|天津|大連|瀋陽|広州|福州|杭州|重慶/.test(dst))return "ZH";
+  return "EN";
+}
 function ann(f,ap){
   var hm=f.t.split(":").map(Number),tNo=f.tm.slice(1,2),termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
+  var dz=DST_ZH[f.dst]||f.dstEn,dk=DST_KO[f.dst]||f.dstEn,dl=getDstLang(f.dst);
   if(f.isArr){
-    var jpArr=[at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください."];
-    var enArr=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+"."):"";
-    return (!f.isDom&&enArr)?[enArr].concat(jpArr):jpArr.concat([enArr]);
+    var jpA=[at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください。"];
+    var enA="EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+".";
+    var zhA="ZH:由"+dz+"飞来的"+f.fl+"次航班，预定于"+f.t+"到达第"+tNo+"航站楼。";
+    var koA="KO:"+dk+"발 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에 도착합니다.";
+    if(voiceMode===0)return jpA;
+    if(f.isDom)return jpA.concat([enA]);
+    if(voiceMode===1)return [enA].concat(jpA);
+    if(dl==="KO")return [koA,enA].concat(jpA);
+    if(dl==="ZH")return [zhA,enA].concat(jpA);
+    return [enA].concat(jpA);
   }
   var lm=leadMin(f),secSp=fmtMSp(f.sm-lm);
-  var jpDep=[at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください."];
-  var enDep=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+"."):"";
-  return (!f.isDom&&enDep)?[enDep].concat(jpDep):jpDep.concat([enDep]);
+  var jpD=[at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。"];
+  var enD="EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+".";
+  var zhD="ZH:前往"+dz+"的"+f.fl+"次航班，将于"+f.t+"从第"+tNo+"航站楼起飞。";
+  var koD="KO:"+dk+"행 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에서 출발합니다.";
+  if(voiceMode===0)return jpD;
+  if(f.isDom)return jpD.concat([enD]);
+  if(voiceMode===1)return [enD].concat(jpD);
+  if(dl==="KO")return [koD,enD].concat(jpD);
+  if(dl==="ZH")return [zhD,enD].concat(jpD);
+  return [enD].concat(jpD);
 }
 var ALL_FLIGHTS=FLIGHTS.concat(ARR_FLIGHTS).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
 function draw(){
