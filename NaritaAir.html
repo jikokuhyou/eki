@@ -25,6 +25,8 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .row{flex:1;display:grid;grid-template-columns:6vw 17.5vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .ord{font-size:clamp(.86rem,1.42vw,1.2rem);color:#bbb;font-weight:bold;text-align:center}.row.top1 .ord{color:#ffd700}
+.dir-tag{display:inline-block;font-size:.72em;padding:1px 5px;border-radius:4px;margin-top:2px;font-weight:bold;line-height:1.1}
+.dir-dep{background:#0284c7;color:#fff}.dir-arr{background:#d97706;color:#111}
 .bg{font-size:clamp(.88rem,1.45vw,1.28rem);font-weight:bold;text-align:center;padding:.35vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
 .bg-fl{display:block;line-height:1.1}.bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.1}
 .al-nh{background:#00469b}.al-jl{background:#c8102e}.al-lcc{background:#d97706;color:#111}.al-fx{background:#334155}
@@ -54,6 +56,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <span class="wk" id="wkb"></span>
         <span class="md dbtn" data-d="0" onclick="event.stopPropagation();setDirMode(0)">出発</span>
         <span class="md dbtn" data-d="1" onclick="event.stopPropagation();setDirMode(1)">到着</span>
+        <span class="md dbtn" data-d="2" onclick="event.stopPropagation();setDirMode(2)">発着</span>
         <span class="md tbtn" data-t="0" onclick="event.stopPropagation();setTermMode(0)">全T</span>
         <span class="md tbtn" data-t="1" onclick="event.stopPropagation();setTermMode(1)">T1</span>
         <span class="md tbtn" data-t="2" onclick="event.stopPropagation();setTermMode(2)">T2</span>
@@ -719,7 +722,7 @@ if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=re
 function speak(pts){
   try{
     var C=window.AudioContext||window.webkitAudioContext;
-    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();[523.25,659.25,783.99].forEach(function(f,i){var o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.22,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.75);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.8);});}
+    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();[523.25,659.25].forEach(function(f,i){var o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.22,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.75);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.8);});}
     if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
     var v=jaV.length?jaV[vIdx]:null,allV=window.speechSynthesis.getVoices()||[];
     var enV=allV.find(function(x){return /en-US|en-GB/i.test(x.lang||"");})||null;
@@ -739,57 +742,58 @@ function ann(f,ap){
   var lm=leadMin(f),secSp=fmtMSp(f.sm-lm);
   return [at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。",enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+"."):""];
 }
+var ALL_FLIGHTS=FLIGHTS.concat(ARR_FLIGHTS).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
 function draw(){
   var n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:L_SEQ[Math.floor(n.getSeconds()/5)%3];
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+DAY_NM[w]+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
-  var isArrMode=(dirIdx===1);
-  document.getElementById("stnm").textContent=isArrMode?(l===1?"Narita All Arrivals":"成田空港 総合到着"):(l===1?"Narita All Departures":"成田空港 総合出発");
-  document.getElementById("stdr").textContent=isArrMode?(l===1?"▼ Terminals 1, 2 & 3 Intl & Dom Arrivals":"▼ T1・T2・T3 国際線・国内線到着（出発地・到着ターミナル案内）"):(l===1?"▼ Terminals 1, 2 & 3 Intl & Dom Departures":"▼ T1・T2・T3 国際線・国内線出発（国際:-60m / 国内 T1・T3:-25m・T2:-30m｜ゲート当日確認）");
-document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
-var lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+L_TAG[l];lgb.className=lockL>=0?"lg lock":"lg";
-var cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-var mode=T_MODES[termIdx],kmode=K_MODES[kindIdx],srcList=isArrMode?ARR_FLIGHTS:FLIGHTS;
-var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(isArrMode?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,5);
-var b=document.getElementById("bd");
-if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（出発:"+FLIGHTS.length+"便 / 到着:"+ARR_FLIGHTS.length+"便）"));}return;}
-topFl=ls[0];
-var sig=dirIdx+""+mode+""+kmode+""+l+""+w+""+ls.map(function(f){return (f.isDom?"D":"I")+f.t+f.fl;}).join("|");
-if(sig!==lSig){
-lSig=sig;b.innerHTML="";
-ls.forEach(function(f,i){
-var r=el(i===0?"row top1":"row","");r.onclick=function(ev){ev.stopPropagation();showC();speak(ann(f,false));};
-r.appendChild(el("ord",ORDS[l][i]));
-var bg=el("bg "+f.cls,""),mb=el("bg-fl",f.fl),ma=el("bg-al",l===1?f.alEn:f.al);bg.appendChild(mb);bg.appendChild(ma);r.appendChild(bg);
-r.appendChild(el("dp",f.t));
-var dw=el("dbox","");dw.appendChild(el("ds",(isArrMode?(l===1?"From ":""): "")+(l===1?f.dstEn:f.dst)+(isArrMode&&l!==1?" 発":"")));
-var sw=el("sb-wrap",""),sb=el("sb",getSub(f,l));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
-var tw=el("tk","");
-if(isArrMode){tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")));tw.appendChild(el("cr","到着ロビー"));}
-else{tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")+" / "+f.gt));tw.appendChild(el("cr","検査〜"+fmtM(f.sm-leadMin(f))));}
-tw.appendChild(el("rem",""));r.appendChild(tw);b.appendChild(r);
-var ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
-});
-}
-Array.from(b.children).forEach(function(r,i){
-var f=ls[i];if(!f)return;
-var deadS=(isArrMode?f.sm:(f.sm-leadMin(f)))*60-cs,mLeft=Math.ceil(deadS/60);
-var ap=(!isArrMode&&walkMinSetting>0)?(mLeft>=walkMinSetting&&mLeft<=walkMinSetting+2):(deadS<=300&&deadS>=0);
-if(i===0&&ap&&vOn){var k=(isArrMode?"A":"D")+f.t+""+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
-var sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
-var nt=ap?(isArrMode?(l===1?"★ Arriving Soon":"★ まもなく到着予定"):(walkMinSetting>0?AP_MSG_WALK[l]:AP_MSG[l])):getSub(f,l);
-if(sb.textContent!==nt){sb.textContent=nt;var ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
-r.querySelector(".rem").textContent=isArrMode?(mLeft<=0?"まもなく到着":("到着まで"+mLeft+"分")):(mLeft<=0?"検査急いで":("検査まで"+mLeft+"分"));
-});
+  var isArrOnly=(dirIdx===1),isMix=(dirIdx===2);
+  document.getElementById("stnm").textContent=isMix?(l===1?"Narita All Departures & Arrivals":"成田空港 総合発着"):(isArrOnly?(l===1?"Narita All Arrivals":"成田空港 総合到着"):(l===1?"Narita All Departures":"成田空港 総合出発"));
+  document.getElementById("stdr").textContent=isMix?(l===1?"▼ Terminals 1, 2 & 3 Combined Departures & Arrivals":"▼ T1・T2・T3 国際線・国内線 出発・到着統合案内"):(isArrOnly?(l===1?"▼ Terminals 1, 2 & 3 Intl & Dom Arrivals":"▼ T1・T2・T3 国際線・国内線到着（出発地・到着ターミナル案内）"):(l===1?"▼ Terminals 1, 2 & 3 Intl & Dom Departures":"▼ T1・T2・T3 国際線・国内線出発（国際:-60m / 国内 T1・T3:-25m・T2:-30m｜ゲート当日確認）"));
+  document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
+  var lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+L_TAG[l];lgb.className=lockL>=0?"lg lock":"lg";
+  var cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  var mode=T_MODES[termIdx],kmode=K_MODES[kindIdx],srcList=isMix?ALL_FLIGHTS:(isArrOnly?ARR_FLIGHTS:FLIGHTS);
+  var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(f.isArr?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,5);
+  var b=document.getElementById("bd");
+  if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（出発:"+FLIGHTS.length+"便 / 到着:"+ARR_FLIGHTS.length+"便）"));}return;}
+  topFl=ls[0];
+  var sig=dirIdx+"*"+mode+"*"+kmode+"*"+l+"*"+w+"*"+ls.map(function(f){return (f.isArr?"A":"D")+(f.isDom?"D":"I")+f.t+f.fl;}).join("|");
+  if(sig!==lSig){
+    lSig=sig;b.innerHTML="";
+    ls.forEach(function(f,i){
+      var r=el(i===0?"row top1":"row","");r.onclick=function(ev){ev.stopPropagation();showC();speak(ann(f,false));};
+      var ow=el("ord","");ow.appendChild(el("",ORDS[l][i]));ow.appendChild(el(f.isArr?"dir-tag dir-arr":"dir-tag dir-dep",f.isArr?(l===1?"ARR":"到着"):(l===1?"DEP":"出発")));r.appendChild(ow);
+      var bg=el("bg "+f.cls,""),mb=el("bg-fl",f.fl),ma=el("bg-al",l===1?f.alEn:f.al);bg.appendChild(mb);bg.appendChild(ma);r.appendChild(bg);
+      r.appendChild(el("dp",f.t));
+      var dw=el("dbox","");dw.appendChild(el("ds",(f.isArr?(l===1?"From ":""):"")+(l===1?f.dstEn:f.dst)+(f.isArr&&l!==1?" 発":"")));
+      var sw=el("sb-wrap",""),sb=el("sb",getSub(f,l));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
+      var tw=el("tk","");
+      if(f.isArr){tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")));tw.appendChild(el("cr","到着ロビー"));}
+      else{tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")+" / "+f.gt));tw.appendChild(el("cr","検査〜"+fmtM(f.sm-leadMin(f))));}
+      tw.appendChild(el("rem",""));r.appendChild(tw);b.appendChild(r);
+      var ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
+    });
+  }
+  Array.from(b.children).forEach(function(r,i){
+    var f=ls[i];if(!f)return;
+    var deadS=(f.isArr?f.sm:(f.sm-leadMin(f)))*60-cs,mLeft=Math.ceil(deadS/60);
+    var ap=(!f.isArr&&walkMinSetting>0)?(mLeft>=walkMinSetting&&mLeft<=walkMinSetting+2):(deadS<=300&&deadS>=0);
+    if(i===0&&ap&&vOn){var k=(f.isArr?"A":"D")+f.t+"*"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
+    var sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
+    var nt=ap?(f.isArr?(l===1?"★ Arriving Soon":"★ まもなく到着予定"):(walkMinSetting>0?AP_MSG_WALK[l]:AP_MSG[l])):getSub(f,l);
+    if(sb.textContent!==nt){sb.textContent=nt;var ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
+    r.querySelector(".rem").textContent=f.isArr?(mLeft<=0?"まもなく到着":("到着まで"+mLeft+"分")):(mLeft<=0?"検査急いで":("検査まで"+mLeft+"分"));
+  });
 }
 function setWalkMin(val){walkMinSetting=Math.max(0,Math.min(60,Math.round(Number(val)||0)));localStorage.setItem("nrt_intl_walk_min",walkMinSetting);document.querySelectorAll(".wkbtn").forEach(function(btn){var on=(Number(btn.getAttribute("data-w"))===walkMinSetting);btn.style.background=on?"#007744":"#222";btn.style.borderColor=on?"#0f6":"#666";btn.style.color=on?"#fff":"#aaa";});lSig="";draw();}
 function setDirMode(v){showC();dirIdx=v;syncAllBtns();lSig="";draw();}
 function setTermMode(v){showC();termIdx=v;syncAllBtns();lSig="";draw();}
 function setKindMode(v){showC();kindIdx=v;syncAllBtns();lSig="";draw();}
 function syncAllBtns(){
-document.querySelectorAll(".dbtn").forEach(function(b){var on=(Number(b.getAttribute("data-d"))===dirIdx);b.style.background=on?"#b45309":"#1a2639";b.style.borderColor=on?"#fbbf24":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
-document.querySelectorAll(".tbtn").forEach(function(b){var on=(Number(b.getAttribute("data-t"))===termIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
-document.querySelectorAll(".kbtn").forEach(function(b){var on=(Number(b.getAttribute("data-k"))===kindIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
+  document.querySelectorAll(".dbtn").forEach(function(b){var on=(Number(b.getAttribute("data-d"))===dirIdx);b.style.background=on?"#b45309":"#1a2639";b.style.borderColor=on?"#fbbf24":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
+  document.querySelectorAll(".tbtn").forEach(function(b){var on=(Number(b.getAttribute("data-t"))===termIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
+  document.querySelectorAll(".kbtn").forEach(function(b){var on=(Number(b.getAttribute("data-k"))===kindIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
 }
 setWalkMin(walkMinSetting);
 document.querySelectorAll(".wkbtn").forEach(function(btn){btn.addEventListener("click",function(ev){ev.stopPropagation();showC();setWalkMin(Number(btn.getAttribute("data-w")));});});
@@ -800,7 +804,6 @@ document.getElementById("vcb").addEventListener("click",function(ev){ev.stopProp
 document.getElementById("enb").addEventListener("click",function(ev){ev.stopPropagation();showC();enVoiceOn=!enVoiceOn;var e=document.getElementById("enb");e.textContent=enVoiceOn?"日+英":"日のみ";e.style.background=enVoiceOn?"#1a3a2a":"#333";e.style.borderColor=enVoiceOn?"#0f6":"#888";e.style.color=enVoiceOn?"#9f9":"#ccc";});
 document.getElementById("hd").addEventListener("click",function(){showC();var spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(ann(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
 syncAllBtns();draw();setInterval(draw,1000);
-
 </script>
 </body>
 </html>
