@@ -789,6 +789,90 @@ function ann(f,ap){
   if(dl==="ZH")return [zhD,enD].concat(jpD);
   return [enD].concat(jpD);
 }
+var T_MODES=["ALL","T1","T2","T3"],K_MODES=["ALL","INTL","DOM"],termIdx=0,kindIdx=0,dirIdx=0,vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=[],vIdx=4,lockL=0,hideT=null,testOff=0,testDay=-1,voiceMode=2;
+function getNow(){var d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;}
+function fmtM(m){var x=(m+1440)%1440;return p(Math.floor(x/60))+":"+p(x%60);}
+function fmtMSp(m){var x=(m+1440)%1440;return Math.floor(x/60)+"時"+(x%60)+"分";}
+function setTest(h,m){var n=new Date(),t=new Date(n);t.setHours(h,m,0,0);testOff=Math.round((t-n)/60000);lSig="";draw();}
+function shiftTest(a){testOff+=a;lSig="";draw();}
+function cycleTestDay(){testDay=testDay>=6?-1:testDay+1;document.getElementById("dwbtn").textContent=testDay<0?"曜日:実曜日":("曜日:"+DAY_NM[testDay]);lSig="";draw();}
+function resetTest(){testOff=0;testDay=-1;document.getElementById("dwbtn").textContent="曜日:実曜日";lSig="";draw();}
+function el(c,t){var d=document.createElement("div");d.className=c;d.textContent=t;return d;}
+function showC(){var c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(function(){var e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
+showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
+function refV(){if(!("speechSynthesis" in window))return;var ja=(window.speechSynthesis.getVoices()||[]).filter(function(v){return /ja/i.test(v.lang||"");});if(!ja.length)return;var fR=/Google 日本語|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort(function(a,b){return (fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1);});jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
+if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
+function speak(pts){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext;
+    if(C){if(!aCtx)aCtx=new C();if(aCtx.state==="suspended")aCtx.resume();[523.25,659.25].forEach(function(f,i){var o=aCtx.createOscillator(),g=aCtx.createGain(),s=aCtx.currentTime+i*.25;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.22,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.75);o.connect(g);g.connect(aCtx.destination);o.start(s);o.stop(s+.8);});}
+    if(!("speechSynthesis" in window))return;if(!jaV.length)refV();
+    var v=jaV.length?jaV[vIdx]:null,allV=window.speechSynthesis.getVoices()||[];
+    var enV=allV.find(function(x){return /en-US|en-GB/i.test(x.lang||"");})||null;
+    var zhV=allV.find(function(x){return /zh-CN|zh-TW|zh/i.test(x.lang||"");})||null;
+    var koV=allV.find(function(x){return /ko-KR|ko/i.test(x.lang||"");})||null;
+    window.speechSynthesis.cancel();
+    pts.forEach(function(t,i){
+      if(!t)return;var s=String(t);
+      if(s.indexOf("EN:")===0){var u=new SpeechSynthesisUtterance(s.slice(3));u.lang="en-US";if(enV)u.voice=enV;window.speechSynthesis.speak(u);}
+      else if(s.indexOf("ZH:")===0){var u3=new SpeechSynthesisUtterance(s.slice(3));u3.lang="zh-CN";if(zhV)u3.voice=zhV;window.speechSynthesis.speak(u3);}
+      else if(s.indexOf("KO:")===0){var u4=new SpeechSynthesisUtterance(s.slice(3));u4.lang="ko-KR";if(koV)u4.voice=koV;window.speechSynthesis.speak(u4);}
+      else{var u2=new SpeechSynthesisUtterance((i===0?"、、":"")+s);u2.lang="ja-JP";if(v)u2.voice=v;u2.rate=1.2;window.speechSynthesis.speak(u2);}
+    });
+  }catch(e){}
+}
+function fmtDays(d){return (!d||d.length>=7)?"毎日":d.map(function(x){return DAY_NM[x];}).join("");}
+function getDst(f,l){
+  if(l===1)return f.dstEn;
+  if(l===2)return (typeof DST_ZH!=="undefined"&&DST_ZH[f.dst])||f.dstEn;
+  if(l===3)return (typeof DST_KO!=="undefined"&&DST_KO[f.dst])||f.dstEn;
+  return f.dst;
+}
+function getSub(f,l){
+  if(f.isArr){
+    if(l===1)return f.tm+" ("+(f.isDom?"Dom Arr":"Intl Arr")+") | Arrival Lobby | Scheduled "+f.t;
+    if(l===2)return f.tm+(f.isDom?" 国内到达":" 国际到达")+" | 到达大厅 | 预定 "+f.t;
+    if(l===3)return f.tm+(f.isDom?" 국내도착":" 국제도착")+" | 도착 로비 | 정시 "+f.t;
+    return f.tm+(f.isDom?" 国内到着":" 国際到着")+" ｜ "+fmtDays(f.days)+" ｜ 定刻 "+f.t+"着 ｜ 到着ロビー";
+  }
+  var secT=fmtM(f.sm-leadMin(f)),t3n=f.tm==="T3"?(l===1?" | Walk/bus from T2":l===2?" | 需从T2移动":l===3?" | T2에서 이동주의":" ｜ T2から移動注意"):"";
+  if(l===1)return f.tm+" ("+(f.isDom?"Dom":"Intl")+")"+t3n+" | Gate: Check on day | Security ~"+secT;
+  if(l===2)return f.tm+(f.isDom?" 国内线":" 国际线")+t3n+" | 登机口当日确认 | 安检参考 ~"+secT;
+  if(l===3)return f.tm+(f.isDom?" 국내선":" 국제선")+t3n+" | 탑승구 당일확인 | 보안검색 ~"+secT;
+  return f.tm+(f.isDom?" 国内線":" 国際線")+t3n+" ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt;
+}
+function getDstLang(dst){
+  if(/ソウル|釜山|清州|大邱|済州/.test(dst))return "KO";
+  if(/台北|高雄|台中|香港|マカオ|上海|北京|寧波|厦門|深圳|成都|長春|ハルビン|天津|大連|瀋陽|広州|福州|杭州|重慶/.test(dst))return "ZH";
+  return "EN";
+}
+function ann(f,ap){
+  var hm=f.t.split(":").map(Number),tNo=f.tm.slice(1,2),termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
+  var dz=(typeof DST_ZH!=="undefined"&&DST_ZH[f.dst])||f.dstEn,dk=(typeof DST_KO!=="undefined"&&DST_KO[f.dst])||f.dstEn,dl=getDstLang(f.dst);
+  if(f.isArr){
+    var jpA=[at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください。"];
+    var enA="EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+".";
+    var zhA="ZH:由"+dz+"飞来的"+f.fl+"次航班，预定于"+f.t+"到达第"+tNo+"航站楼。";
+    var koA="KO:"+dk+"발 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에 도착합니다.";
+    if(voiceMode===0)return jpA;
+    if(f.isDom)return jpA.concat([enA]);
+    if(voiceMode===1)return [enA].concat(jpA);
+    if(dl==="KO")return [koA,enA].concat(jpA);
+    if(dl==="ZH")return [zhA,enA].concat(jpA);
+    return [enA].concat(jpA);
+  }
+  var lm=leadMin(f),secSp=fmtMSp(f.sm-lm);
+  var jpD=[at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。"];
+  var enD="EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+".";
+  var zhD="ZH:前往"+dz+"的"+f.fl+"次航班，将于"+f.t+"从第"+tNo+"航站楼起飞。";
+  var koD="KO:"+dk+"행 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에서 출발합니다.";
+  if(voiceMode===0)return jpD;
+  if(f.isDom)return jpD.concat([enD]);
+  if(voiceMode===1)return [enD].concat(jpD);
+  if(dl==="KO")return [koD,enD].concat(jpD);
+  if(dl==="ZH")return [zhD,enD].concat(jpD);
+  return [enD].concat(jpD);
+}
 var ALL_FLIGHTS=FLIGHTS.concat(ARR_FLIGHTS).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
 function draw(){
   var n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:L_SEQ[Math.floor(n.getSeconds()/5)%L_SEQ.length];
