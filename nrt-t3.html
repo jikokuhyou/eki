@@ -65,7 +65,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <a class="md" href="./hnd-t1.html" style="border-color:#fbbf24;color:#fde68a" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">羽田へ</a>
         <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
-      <div class="dr" id="stdr">▼ 国内線出発（検査目安 T1:-25m / T2:-30m / T3:-25m｜ゲート当日確認）</div>
+      <div class="dr" id="stdr">▼ 第3ターミナル 国際線出発（T2から連絡通路/バス移動注意｜出発60分前目安｜ゲート当日確認）</div>
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
@@ -89,7 +89,7 @@ const A=(...x)=>x,at=(a,i)=>a.slice(i,i+1).pop(),p=n=>n<10?"0"+n:""+n;
 const L_SEQ=A(0,0,1),L_TAG=A("JP","EN");
 const DAY_NM=A("日","月","火","水","木","金","土");
 const HDR_NM=A("成田空港 国際線 T3","Narita Intl T3");
-const HDR_DR=A("▼ 国内線出発（検査目安 T1:-25m / T2:-30m / T3:-25m｜ゲート当日確認）","▼ Domestic Departures (Security T1:-25m / T2:-30m / T3:-25m | Check gate)");
+const HDR_DR=A("▼ 第3ターミナル 国際線出発（T2から連絡通路/バス移動注意｜出発60分前目安｜ゲート当日確認）","▼ Terminal 3 Intl Departures (Walk/bus from T2 | Security -60m | Check gate)");
 const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd","3rd","4th","5th"));
 const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
 const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
@@ -140,16 +140,22 @@ const DST_YOMI={
   "成都（天府）":"セイト、テンプ"
 };
 const AL_YOMI={
+  "ジェットスター・ジャパン":"ジェットスター、ジャパン",
+  "ジェットスタージャパン":"ジェットスター、ジャパン",
+  "ジェットスター航空":"ジェットスターこうくう",
   "SPRING JAPAN":"スプリング、ジャパン",
   "吉祥航空":"きっしょうこうくう",
   "厦門航空":"アモイこうくう",
   "深セン航空":"シンセンこうくう"
 };
+const CH_YOMI={A:"エー",B:"ビー",C:"シー",D:"ディー",E:"イー",F:"エフ",G:"ジー",H:"エイチ",I:"アイ",J:"ジェイ",K:"ケー",L:"エル",M:"エム",N:"エヌ",O:"オー",P:"ピー",Q:"キュー",R:"アール",S:"エス",T:"ティー",U:"ユー",V:"ブイ",W:"ダブリュー",X:"エックス",Y:"ワイ",Z:"ゼット","0":"ゼロ","1":"いち","2":"に","3":"さん","4":"よん","5":"ご","6":"ろく","7":"なな","8":"はち","9":"きゅう"};
 function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
-  return m?(at(m,1)+"、"+at(m,2)+"びん"):fl;
+  if(!m)return fl;
+  const code=at(m,1).split("").map(c=>CH_YOMI[c]||c).join("");
+  return code+"、"+at(m,2)+"びん";
 }
-  function alCls(al){
+function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
   if(/JAL|日本航空/.test(al))return "al-jl";
   if(/エアアジア|ジェットスター|Peach|スクート|チェジュ|ZIPAIR|SPRING|スプリング|ライオン|エアロK|イースター|春秋/.test(al))return "al-lcc";
@@ -185,7 +191,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【成田国内】定刻ベース。T1/T2のANA・JAL便は国際線接続前提が多く、手荷物締切に注意。T3はT2からの移動も見込んでください。");
+setTicker("【T3国際固定ダイヤ枠】2026-12-10(木)出発一覧ベース（29便・曜日は暫定で毎日）。第2ターミナルから連絡通路またはバスでの移動時間を見込んでください。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
