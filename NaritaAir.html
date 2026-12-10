@@ -260,7 +260,7 @@ draw = function(){
   var mode=at(T_MODES,termIdx),kmode=at(K_MODES,kindIdx),srcList=isArrMode?ARR_FLIGHTS:FLIGHTS;
   var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(isArrMode?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,5);
   var b=document.getElementById("bd");
-  if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました"));}return;}
+  if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（出発:"+FLIGHTS.length+"便 / 到着:"+ARR_FLIGHTS.length+"便）"));}return;}
   topFl=at(ls,0);
   var sig=dirIdx+"_"+mode+"_"+kmode+"_"+l+"_"+w+"_"+ls.map(function(f){return (f.isDom?"D":"I")+f.t+f.fl;}).join("|");
   if(sig!==lSig){
@@ -298,7 +298,7 @@ function syncAllBtns(){
   document.querySelectorAll(".tbtn").forEach(function(b){var on=(Number(b.getAttribute("data-t"))===termIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
   document.querySelectorAll(".kbtn").forEach(function(b){var on=(Number(b.getAttribute("data-k"))===kindIdx);b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";});
 }
-syncAllBtns();draw();
+syncAllBtns();lSig="";draw();
 </script>
 </body>
 </html>
