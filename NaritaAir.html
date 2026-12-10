@@ -52,7 +52,13 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <span class="nm" id="stnm">成田空港 国際線</span>
         <span class="db">2026冬ダイヤ</span>
         <span class="wk" id="wkb"></span>
-        <span class="md" id="mdb">表示:全T</span>
+        <span class="md tbtn" data-t="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全T</span>
+        <span class="md tbtn" data-t="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T1</span>
+        <span class="md tbtn" data-t="2" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T2</span>
+        <span class="md tbtn" data-t="3" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T3</span>
+        <span class="md kbtn" data-k="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全便</span>
+        <span class="md kbtn" data-k="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国際</span>
+        <span class="md kbtn" data-k="2" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国内</span>
         <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
       <div class="dr" id="stdr">▼ T1・T2・T3 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）</div>
@@ -60,15 +66,17 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
-  <span style="color:#0f6;font-weight:bold">【検証バー】</span>
-  <button type="button" onclick="setTest(9,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">09:00</button>
-  <button type="button" onclick="setTest(11,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">11:00</button>
-  <button type="button" onclick="setTest(17,0)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">17:00</button>
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#161b26;border-bottom:2px solid #f59e0b;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
+  <span style="color:#fbbf24;font-weight:bold">【検索】</span>
+  <button type="button" onclick="setTest(4,30)" style="background:#332b18;color:#ffd700;border:1px solid #ffd700;padding:4px 9px;border-radius:4px;cursor:pointer;font-weight:bold">始発</button>
+  <button type="button" onclick="setTest(7,0)" style="background:#263042;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">07:00</button>
+  <button type="button" onclick="setTest(9,0)" style="background:#263042;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">09:00</button>
+  <button type="button" onclick="setTest(11,0)" style="background:#263042;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">11:00</button>
+  <button type="button" onclick="setTest(17,0)" style="background:#263042;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">17:00</button>
   <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分</button>
   <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分</button>
-  <button type="button" id="dwbtn" onclick="cycleTestDay()" style="background:#332b18;color:#ffd700;border:1px solid #aa8833;padding:4px 8px;border-radius:4px;cursor:pointer">曜日:実曜日</button>
-  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻</button>
+  <button type="button" id="dwbtn" onclick="cycleTestDay()" style="background:#2b2518;color:#ffd700;border:1px solid #aa8833;padding:4px 8px;border-radius:4px;cursor:pointer">曜日:実曜日</button>
+  <button type="button" onclick="resetTest()" style="background:#0055aa;color:#fff;border:1px solid #66ccff;padding:4px 9px;border-radius:4px;cursor:pointer;font-weight:bold">現在時刻</button>
 </div>
 <main id="bd"></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
