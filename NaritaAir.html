@@ -52,6 +52,8 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <span class="nm" id="stnm">成田空港 国際線</span>
         <span class="db">2026冬ダイヤ</span>
         <span class="wk" id="wkb"></span>
+        <span class="md dbtn" data-d="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">出発</span>
+        <span class="md dbtn" data-d="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">到着</span>
         <span class="md tbtn" data-t="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全T</span>
         <span class="md tbtn" data-t="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T1</span>
         <span class="md tbtn" data-t="2" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T2</span>
@@ -228,6 +230,266 @@ function syncFilterBtns(){
 syncFilterBtns();
 document.querySelectorAll(".tbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();termIdx=Number(b.getAttribute("data-t"));syncFilterBtns();lSig="";draw();};});
 document.querySelectorAll(".kbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();kindIdx=Number(b.getAttribute("data-k"));syncFilterBtns();lSig="";draw();};});
+const RAW_ARR_ALL = `
+I|06:20|TG0640|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|NH5952
+I|06:30|AM0058|アエロメヒコ|プエルト　バジャルタ|T1-北|0123456|GA9499/LA7748/JL8201/他1
+I|06:30|CX0524|キャセイ パシフィック|香港|T2|0123456|QR5844/JL7040/AA8884
+I|06:30|MM0620|Peach|台北|T1-北|0123456|
+I|06:35|GK0012|ジェットスター・ジャパン|台北|T3|0123456|
+I|06:40|JL0724|日本航空|クアラルンプール|T2|0123456|UL3356/AS7342/MH9118/他2
+I|06:40|JL0752|日本航空|ハノイ|T2|0123456|AA8421/AS7324/WS5937/他1
+I|06:45|JL0726|日本航空|ジャカルタ|T2|0123456|GA9152/AS7344/AA8498
+I|07:00|VN0310|ベトナム航空|ハノイ|T1-北|0123456|NH9716
+I|07:05|NZ0095|ニュージーランド航空|オークランド|T1-南|0123456|NH7961
+I|07:05|UO0854|香港エクスプレス|香港|T2|0123456|
+I|07:10|NH0898|ANA|ハノイ|T1-南|0123456|UA7921/VN3498/AC6238
+I|07:10|TR0894|スクート|シンガポール|T1-南|0123456|SQ8642
+I|07:15|MH0088|マレーシア航空|クアラルンプール|T2|0123456|FY7048/JL7090/QR5452/他1
+I|07:15|HX0606|香港航空|香港|T1-北|0123456|TK9204
+I|07:25|NH0830|ANA|ムンバイ|T1-南|0123456|AI8002
+I|07:30|SQ0638|シンガポール航空|シンガポール|T1-南|0123456|AI8220/ET1344/AC5883/他3
+I|07:30|BI0695|ロイヤルブルネイ航空|バンダルスリブガワン|T1-北|0123456|JL5000
+I|07:30|ZG0052|ZIPAIR Tokyo|バンコク (スワンナプーム)|T1-北|0123456|
+I|07:35|VN0318|ベトナム航空|ダナン|T1-北|0123456|NH9726
+I|07:35|VJ0822|ベトジェットエア|ホーチミン|T2|0123456|
+I|07:40|TG0642|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|NH5954
+I|07:45|VN0306|ベトナム航空|ホーチミン|T1-北|0123456|NH9702
+I|07:55|5J5062|セブパシフィック航空|セブ|T2|0123456|
+I|07:55|VZ0830|タイベトジェットエア|バンコク (スワンナプーム)|T2|0123456|
+I|08:00|XJ0600|タイエアアジアＸ|バンコク （ドンムアン）|T2|0123456|
+I|08:00|PR0430|フィリピン航空|マニラ|T2|0123456|
+I|08:00|VJ0932|ベトジェットエア|ハノイ|T2|0123456|
+I|08:05|NH0808|ANA|バンコク (スワンナプーム)|T1-南|0123456|TG6006
+I|08:25|OD0872|バティックエアー マレーシア|クアラルンプール|T2|0123456|
+I|08:25|ZG0054|ZIPAIR Tokyo|シンガポール|T1-北|0123456|
+I|08:30|NH0882|ANA|パース|T1-南|0123456|VA7404
+I|08:40|TK0050|ターキッシュ エアラインズ|イスタンブール|T1-南|0123456|NH6638/MS9360
+I|08:40|NH0804|ANA|シンガポール|T1-南|0123456|SQ5926
+I|08:50|GA0880|ガルーダ・インドネシア|デンパサール|T1-北|0123456|JL5014/AM7412
+I|09:00|ZG0062|ZIPAIR Tokyo|クアラルンプール|T1-北|0123456|
+I|09:05|RA0433|ネパール航空|カトマンズ|T2|0123456|
+I|09:15|7C1151|チェジュ航空|釜山|T3|0123456|
+I|09:25|KC0171|エアアスタナ|アルマティ|T2|0123456|JL4786
+I|09:35|RF0392|エアロK航空|清州|T3|0123456|
+I|09:40|7C1181|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|09:40|HY0527|ウズベキスタン航空|タシケント|T1-南|0123456|
+I|09:45|XJ0602|タイエアアジアＸ|バンコク （ドンムアン）|T2|0123456|
+I|09:55|LJ0211|ジンエアー|ソウル（仁川）|T1-北|0123456|KE5739
+I|09:55|UA0828|ユナイテッド航空|グアム|T1-南|0123456|NH6455
+I|10:10|ZE0605|イースター航空|ソウル（仁川）|T3|0123456|
+I|10:15|BX0223|エアプサン|ソウル（仁川）|T1-南|0123456|
+I|10:20|5J5068|セブパシフィック航空|クラーク|T2|0123456|
+I|10:25|RS0247|エアソウル|ソウル（仁川）|T1-南|0123456|
+I|10:25|BX0717|エアプサン|釜山|T1-南|0123456|OZ9712
+I|10:35|IT0200|タイガーエア台湾|台北|T2|0123456|
+I|10:35|7C1101|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|10:45|LJ0235|ジンエアー|ソウル（仁川）|T1-北|0123456|
+I|10:55|TR0866|スクート|シンガポール|T1-南|0123456|SQ8524
+I|10:55|ZE0601|イースター航空|ソウル（仁川）|T3|0123456|
+I|10:55|TW0241|トリニティ航空|ソウル（仁川）|T2|0123456|
+I|11:05|7C1187|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|11:20|YP0731|エアプレミア|ソウル（仁川）|T2|0123456|
+I|11:20|OZ0102|アシアナ航空|ソウル（仁川）|T1-南|0123456|NH6972
+I|11:25|BR0108|エバー航空|高雄|T1-南|0123456|NH5832/AC6547
+I|11:35|5J5054|セブパシフィック航空|マニラ|T2|0123456|
+I|11:35|KE2129|大韓航空|釜山|T1-北|0123456|JL5230
+I|11:45|KL0861|KLMオランダ航空|アムステルダム|T1-北|0123456|SK6897/AF5133
+I|11:50|RS0259|エアソウル|ソウル（仁川）|T1-南|0123456|
+I|11:55|RF0322|エアロK航空|清州|T3|0123456|
+I|12:00|HO1379|吉祥航空|上海（浦東）|T2|0123456|NH9783
+I|12:00|LJ0719|ジンエアー|釜山|T1-北|0123456|KE5083
+I|12:00|BR0184|エバー航空|台北|T1-南|0123456|NH5850/AC6536/NZ4944/他1
+I|12:00|MU0727|中国東方航空|上海（浦東）|T2|0123456|FM3045/JL9576
+I|12:00|NH0179|ANA|メキシコシティ|T1-南|0123456|
+I|12:05|WE0501|パラタ航空|ソウル（仁川）|T2|0123456|
+I|12:05|CZ0629|中国南方航空|大連|T1-北|0123456|
+I|12:10|IT0280|タイガーエア台湾|高雄|T2|0123456|
+I|12:15|7C1183|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|12:20|CI0102|チャイナエアライン(中華航空)|高雄|T2|0123456|JL5130
+I|12:25|KE0703|大韓航空|ソウル（仁川）|T1-北|0123456|JL5202/AM6750/OZ9843/他2
+I|12:30|FD0234|タイエアアジア|バンコク （ドンムアン）|T2|0123456|
+I|12:35|JX0800|スターラックス航空|台北|T2|0123456|
+I|12:45|ZG0021|ZIPAIR Tokyo|バンクーバー|T1-北|0123456|
+I|12:45|CZ0627|中国南方航空|瀋陽|T1-北|0123456|
+I|12:50|TW0243|トリニティ航空|ソウル（仁川）|T2|0123456|
+I|12:50|7C1103|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|12:50|PR0428|フィリピン航空|マニラ|T2|0123456|NH5338/AA8336
+I|12:50|MU0523|中国東方航空|上海（浦東）|T2|0123456|JL5600/FM3041
+I|12:55|7C1155|チェジュ航空|釜山|T3|0123456|
+I|12:55|BR0198|エバー航空|台北|T1-南|0123456|NZ4934/NH5808/LO5344/他2
+I|13:00|IJ0006|SPRING JAPAN|上海（浦東）|T3|0123456|JL8790
+I|13:10|CX0526|キャセイ パシフィック|香港|T2|0123456|QR5840/JL7026/FJ5478/他1
+I|13:10|EK0320|エミレーツ航空|ドバイ|T2|0123456|
+I|13:15|CZ8101|中国南方航空|広州|T1-北|0123456|
+I|13:15|EY0800|エティハド航空|アブダビ|T1-北|0123456|NH6360
+I|13:20|TW0251|トリニティ航空|大邱|T2|0123456|
+I|13:20|HX0604|香港航空|香港|T1-北|0123456|TK9202
+I|13:25|JX0314|スターラックス航空|台中|T2|0123456|
+I|13:30|CI0100|チャイナエアライン(中華航空)|台北|T2|0123456|JL5046
+I|13:40|CA0929|中国国際航空|上海（浦東）|T1-南|0123456|NH5712
+I|13:40|WE0503|パラタ航空|ソウル（仁川）|T2|0123456|
+I|13:40|KE2125|大韓航空|済州|T1-北|0123456|JL5232
+I|13:40|MF0809|厦門航空|福州|T1-北|0123456|JL5098
+I|13:45|MF0815|厦門航空|厦門|T1-北|0123456|JL5052
+I|14:00|JL0754|日本航空|ベンガルール|T2|0123456|UL3347/6E3821
+I|14:05|CX0504|キャセイ パシフィック|香港|T2|0123456|QR5846/FJ5480/JL7042/他1
+I|14:10|7C1129|チェジュ航空|ソウル（仁川）|T3|0123456|
+I|14:10|HB0320|グレーターベイエアラインズ|香港|T2|0123456|
+I|14:20|JX0802|スターラックス航空|台北|T2|0123456|
+I|14:20|HX0608|香港航空|香港|T1-北|0123456|TK9206
+I|14:25|UO0848|香港エクスプレス|香港|T2|0123456|
+I|14:25|ZG0023|ZIPAIR Tokyo|ロサンゼルス|T1-北|0123456|
+I|14:25|ZG0023D|ZIPAIR Tokyo|ロサンゼルス|T1-北|0123456|
+I|14:30|NH0802|ANA|シンガポール|T1-南|0123456|AC6247/UA7934/SQ5904/他1
+I|14:30|NX0862|マカオ航空|マカオ|T2|0123456|NH5901
+I|14:30|M00901|アエロモンゴリア航空|ウランバートル|T1-北|0123456|
+I|14:30|OM0501|MIATモンゴル航空|ウランバートル|T2|0123456|JL9242
+I|14:40|JL0802|日本航空|台北|T2|0123456|MH9796/AA8424/CI9902
+I|14:45|JL0746|日本航空|マニラ|T2|0123456|WS5923
+I|14:55|JL0055|日本航空|シカゴ|T2|0123456|MH4825/AA8459/OM5523
+I|14:55|IJ0214|SPRING JAPAN|ハルビン|T3|0123456|
+I|14:55|MM0626|Peach|台北|T1-北|0123456|
+I|15:00|NH0011|ANA|シカゴ|T1-南|0123456|UA7938/TG6175
+I|15:05|NH0820|ANA|マニラ|T1-南|0123456|PR3102
+I|15:05|NH0806|ANA|バンコク (スワンナプーム)|T1-南|0123456|AC6230/ET1404/TG6004/他1
+I|15:05|UA0837|ユナイテッド航空|サンフランシスコ|T1-南|0123456|NH7013
+I|15:05|ZG0015|ZIPAIR Tokyo|ヒューストン|T1-北|0123456|
+I|15:10|NH0812|ANA|香港|T1-南|0123456|NZ4148/AC6287/UA7988
+I|15:10|NH0834|ANA|ホーチミン|T1-南|0123456|AC6282/VN3308/UA7904
+I|15:10|3U3961|四川航空|成都（天府）|T1-北|0123456|CZ1502
+I|15:10|UA0033|ユナイテッド航空|セブ|T1-南|0123456|
+I|15:15|UA0867|ユナイテッド航空|シカゴ|T1-南|0123456|
+I|15:15|UA0079|ユナイテッド航空|ニューアーク|T1-南|0123456|NH6453
+I|15:15|MM0642|Peach|ソウル（仁川）|T1-北|0123456|
+I|15:20|TN0088|エア タヒチ ヌイ|タヒチ・パペーテ|T2|0123456|KE6702/JL5078
+I|15:20|JL0774|日本航空|メルボルン|T2|0123456|OM5514/LA7479/AY5060
+I|15:25|JL0736|日本航空|香港|T2|0123456|AA8418/WS5911/AS7330/他4
+I|15:25|UA0196|ユナイテッド航空|グアム|T1-南|0123456|NH6457
+I|15:25|VJ0934|ベトジェットエア|ハノイ|T2|0123456|
+I|15:25|AS0123|アラスカ航空|シアトル|T2|0123456|
+I|15:25|JL0750|日本航空|ホーチミン|T2|0123456|AS7328/AA8419/WS5919/他1
+I|15:25|NH0007|ANA|サンフランシスコ|T1-南|0123456|TG6095/UA7949
+I|15:30|AA0061|アメリカン航空|ダラスフォートワース|T2|0123456|JL7011/MH9390
+I|15:30|UA0007|ユナイテッド航空|ヒューストン|T1-南|0123456|NH6451
+I|15:30|CX0520|キャセイ パシフィック|香港|T2|0123456|QR5828/AA8882/JL7046/他1
+I|15:30|JL0740|日本航空|デリー|T2|0123456|6E3818/UL3349
+I|15:30|JL0067|日本航空|シアトル|T2|0123456|AA8445/AS7323/MH9163/他1
+I|15:30|ZG0046|ZIPAIR Tokyo|ソウル（仁川）|T1-北|0123456|
+I|15:35|LJ0721|ジンエアー|釜山|T1-北|0123456|
+I|15:35|UA0143|ユナイテッド航空|デンバー|T1-南|0123456|NH7033
+I|15:40|NH0836|ANA|ジャカルタ|T1-南|0123456|UA7916
+I|15:45|NH0183|ANA|ホノルル|T1-南|0123456|UA8011
+I|15:50|JL0720|日本航空|ジャカルタ|T2|0123456|AS7346/GA9150/AA8497
+I|15:50|JL0708|日本航空|バンコク (スワンナプーム)|T2|0123456|AS7338/AA8412/PG4161/他3
+I|15:50|TG0676|タイ国際航空|バンコク (スワンナプーム)|T1-南|0123456|NH5956
+I|15:55|UA0838|ユナイテッド航空|高雄|T1-南|0123456|NH6465
+I|15:55|MU0521|中国東方航空|上海（浦東）|T2|0123456|FM3039/JL9568
+I|15:55|KE0711|大韓航空|ソウル（仁川）|T1-北|0123456|JL5250/TN1575/AF7904/他5
+I|15:55|UO0870|香港エクスプレス|香港|T2|0123456|CX5870
+I|15:55|NH0816|ANA|クアラルンプール|T1-南|0123456|AC6257/UA7967
+I|15:55|UA0032|ユナイテッド航空|ロサンゼルス|T1-南|0123456|NH7019
+`.trim();
+const ARR_FLIGHTS = RAW_ARR_ALL.split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{
+  const c=line.split("|"),isDom=(at(c,0)==="D"),hm=at(c,1).split(":").map(Number);
+  const t=p(at(hm,0))+":"+p(at(hm,1)),fl=at(c,2),al=at(c,3),dst=at(c,4),tm=at(c,5)||"T1",ds=at(c,6)||"0123456",cs=at(c,7)||"";
+  return{
+    t,sm:at(hm,0)*60+at(hm,1),fl,flSp:(AL_YOMI[al]||al)+"、"+flNumSp(fl),
+    al,alEn:AL_EN[al]||al,cls:alCls(al),
+    dst,dstEn:DST_EN[dst]||dst,dstY:DST_YOMI[dst]||dst,
+    tm,gt:"到着ロビー",cs,days:ds.split("").map(Number),isDom,isArr:true
+  };
+}).sort((a,b)=>a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl));
+
+let dirIdx = 0; // 0:出発, 1:到着
+const origGetSub = getSub;
+getSub = function(f,l){
+  if(!f.isArr) return origGetSub(f,l);
+  const kd=f.isDom?(l===1?"Dom Arr":"国内到着"):(l===1?"Intl Arr":"国際到着");
+  if(l===1) return f.tm+" ("+kd+") | Arrival Lobby | Scheduled "+f.t;
+  return f.tm+" "+kd+" ｜ "+fmtDays(f.days)+" ｜ 定刻 "+f.t+"着 ｜ 到着ロビー";
+};
+const origAnn = ann;
+ann = function(f,ap){
+  if(!f.isArr) return origAnn(f,ap);
+  const hm=f.t.split(":").map(Number),tNo=f.tm.slice(1,2);
+  const termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
+  const p1=ap?("まもなく到着予定時刻です。"+at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。"):(at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。");
+  const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+(f.isDom?" Domestic":" International")+"."):"";
+  return A(p1,"到着ロビーでお待ちください。","",en);
+};
+draw = function(){
+  const n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%3);
+  document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+at(DAY_NM,w)+")";
+  document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
+  const isArrMode=(dirIdx===1);
+  document.getElementById("stnm").textContent=isArrMode?(l===1?"Narita All Arrivals":"成田空港 総合到着"):at(HDR_NM,l);
+  document.getElementById("stdr").textContent=isArrMode?(l===1?"▼ Terminals 1, 2 & 3 Intl & Dom Arrivals (Origin & Arrival Lobby)":"▼ T1・T2・T3 国際線・国内線到着（出発地・到着ターミナル案内）"):at(HDR_DR,l);
+  document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m offset":("表示+"+walkMinSetting+"分")):(l===1?"At Airport":"空港内(0分〜)");
+  const lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(L_TAG,l);lgb.className=lockL>=0?"lg lock":"lg";
+  const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  const mode=at(T_MODES,termIdx),kmode=at(K_MODES,kindIdx);
+  const srcList=isArrMode?ARR_FLIGHTS:FLIGHTS;
+  const ls=srcList.filter(f=>(mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(isArrMode?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting)).slice(0,5);
+  const b=document.getElementById("bd");
+  if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（検索バー・絞込ボタンを変更）"));}return;}
+  topFl=at(ls,0);
+  const sig=dirIdx+"_"+mode+"_"+kmode+"_"+l+"_"+w+"_"+ls.map(f=>(f.isDom?"D":"I")+f.t+f.fl).join("|");
+  if(sig!==lSig){
+    lSig=sig;b.innerHTML="";
+    ls.forEach((f,i)=>{
+      const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(f,false));};
+      r.appendChild(el("ord",at(at(ORDS,l),i)));
+      const bg=el("bg "+f.cls+(f.cs?" bg-cs-wrap":""),"");
+      const mainBox=el("bg-main","");
+      mainBox.appendChild(el("bg-fl",f.fl));
+      mainBox.appendChild(el("bg-al",l===1?f.alEn:f.al));
+      bg.appendChild(mainBox);
+      if(f.cs)bg.appendChild(el("bg-cs",(l===1?"CS ":"共同 ")+f.cs.replace(/\//g," / ")));
+      r.appendChild(bg);
+      r.appendChild(el("dp",f.t));
+      const dw=el("dbox","");dw.appendChild(el("ds",(isArrMode?(l===1?"From ":""): "")+(l===1?f.dstEn:f.dst)+(isArrMode&&l!==1?" 発":"")));
+      const sw=el("sb-wrap",""),sb=el("sb",getSub(f,l));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
+      const tw=el("tk","");
+      if(isArrMode){
+        tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")));
+        tw.appendChild(el("cr","到着ロビー"));
+      }else{
+        tw.appendChild(el("tn",f.tm+(f.isDom?"国内":"国際")+" / "+f.gt));
+        tw.appendChild(el("cr","検査〜"+fmtM(f.sm-leadMin(f))));
+      }
+      tw.appendChild(el("rem",""));
+      r.appendChild(tw);b.appendChild(r);
+      const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
+    });
+  }
+  Array.from(b.children).forEach((r,i)=>{
+    const f=at(ls,i);if(!f)return;
+    if(isArrMode){
+      const arrDeadS=f.sm*60-cs,mArr=Math.ceil(arrDeadS/60);
+      const ap=(arrDeadS<=300&&arrDeadS>=0);
+      if(i===0&&ap&&vOn){const k="A"+f.t+"_"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
+      const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?(l===1?"★ Arriving Soon":"★ まもなく到着予定"):getSub(f,l);
+      if(sb.textContent!==nt){sb.textContent=nt;const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
+      r.querySelector(".rem").textContent=mArr<=0?"まもなく到着":("到着まで"+mArr+"分");
+    }else{
+      const secDeadS=(f.sm-leadMin(f))*60-cs,mSec=Math.ceil(secDeadS/60);
+      const ap=walkMinSetting>0?(mSec>=walkMinSetting&&mSec<=walkMinSetting+2):(secDeadS<=300&&secDeadS>=0);
+      if(i===0&&ap&&vOn){const k=(f.isDom?"D":"I")+f.t+"_"+f.fl;if(spKey!==k){spKey=k;speak(ann(f,true));}}
+      const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap"),nt=ap?(walkMinSetting>0?at(AP_MSG_WALK,l):at(AP_MSG,l)):getSub(f,l);
+      if(sb.textContent!==nt){sb.textContent=nt;const ov=sb.scrollWidth-sw.clientWidth;if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";}
+      r.querySelector(".rem").textContent=mSec<=0?"検査急いで":("検査まで"+mSec+"分");
+    }
+  });
+};
+function syncDirBtns(){
+  document.querySelectorAll(".dbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-d"))===dirIdx);
+    b.style.background=on?"#b45309":"#1a2639";b.style.borderColor=on?"#fbbf24":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+}
+syncDirBtns();
+document.querySelectorAll(".dbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();dirIdx=Number(b.getAttribute("data-d"));syncDirBtns();lSig="";draw();};});
+draw();
 </script>
 </body>
 </html>
