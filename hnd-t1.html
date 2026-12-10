@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>羽田空港 国内線 第1ターミナル 出発案内板（2026冬ダイヤ枠）</title>
+<title>羽田空港 国内線 第2ターミナル 出発案内板（2026冬ダイヤ枠）</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #e11d48;flex-shrink:0;cursor:pointer}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0284c7;flex-shrink:0;cursor:pointer}
 .st{display:flex;align-items:center;gap:.75vw}
-.bd{width:42px;height:38px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #e11d48;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
+.bd{width:42px;height:38px;border-radius:8px;background:#fff;color:#0f2038;border:2px solid #0284c7;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
 .nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold}
 .db{font-size:.8rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #fbbf24;color:#fbbf24;margin-left:7px}
 .wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
@@ -52,20 +52,20 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 <body>
 <header id="hd">
   <div class="st">
-    <div class="bd"><span style="font-size:.58rem">HND</span><span style="font-size:.95rem">T1</span></div>
+    <div class="bd"><span style="font-size:.58rem">HND</span><span style="font-size:.95rem">T2</span></div>
     <div>
       <div>
-        <span class="nm" id="stnm">羽田空港 国内線 T1</span>
+        <span class="nm" id="stnm">羽田空港 国内線 T2</span>
         <span class="db">2026冬ダイヤ</span>
         <span class="wk" id="wkb"></span>
-        <a class="md" href="./hnd-t1.html" style="background:#007744;border-color:#0f6;color:#fff" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T1国内</a>
-        <a class="md" href="./hnd-t2.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T2国内</a>
+        <a class="md" href="./hnd-t1.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T1国内</a>
+        <a class="md" href="./hnd-t2.html" style="background:#007744;border-color:#0f6;color:#fff" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T2国内</a>
         <a class="md" href="./hnd-t2-intl.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T2国際</a>
         <a class="md" href="./hnd-t3.html" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">T3国際</a>
         <a class="md" href="./nrt-t1.html" style="border-color:#fbbf24;color:#fde68a" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">成田へ</a>
         <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
-      <div class="dr" id="stdr">▼ 第1ターミナル 国内線出発（保安検査は出発20分前を目安に表示｜ゲート当日確認）</div>
+      <div class="dr" id="stdr">▼ 第2ターミナル 国内線出発（保安検査は出発20分前を目安に表示｜ゲート当日確認）</div>
     </div>
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
@@ -84,284 +84,268 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 let walkMinSetting=Number(localStorage.getItem("hnd_walk_min")!==null?localStorage.getItem("hnd_walk_min"):0);
-const SEC_LEAD_MIN=20,PAGE_TERM="T1";
+const SEC_LEAD_MIN=20,PAGE_TERM="T2";
 const A=(...x)=>x,at=(a,i)=>a.slice(i,i+1).pop(),p=n=>n<10?"0"+n:""+n;
 const L_SEQ=A(0,0,1),L_TAG=A("JP","EN");
 const DAY_NM=A("日","月","火","水","木","金","土");
-const HDR_NM=A("羽田空港 国内線 T1","Haneda Domestic T1");
-const HDR_DR=A("▼ 第1ターミナル 国内線出発（保安検査は出発20分前を目安に表示｜ゲート当日確認）","▼ Terminal 1 Domestic Departures (Security -20m | Check gate on day)");
+const HDR_NM=A("羽田空港 国内線 T2","Haneda Domestic T2");
+const HDR_DR=A("▼ 第2ターミナル 国内線出発（保安検査は出発20分前を目安に表示｜ゲート当日確認）","▼ Terminal 2 Domestic Departures (Security -20m | Check gate on day)");
 const ORDS=A(A("先発","次発","次々発","4便目","5便目"),A("1st","2nd","3rd","4th","5th"));
 const AP_MSG=A("★ 保安検査の目安時刻","★ Pass Security Now");
 const AP_MSG_WALK=A("★ いま出発で検査目安","★ Leave Now for Security");
-const RAW_T1_A=`
-06:20|JL303|JAL|福岡|T1|0123456|
-06:20|JL901|JAL|沖縄（那覇）|T1|0123456|
-06:20|BC1|スカイマーク|福岡|T1|0123456|
-06:25|JL971|JAL|石垣|T1|0123456|
-06:25|JL501|JAL|札幌（新千歳）|T1|0123456|
-06:25|JL641|JAL|鹿児島|T1|0123456|
-06:30|JL623|JAL|熊本|T1|0123456|
-06:30|JL101|JAL|大阪（伊丹）|T1|0123456|
-06:30|BC511|スカイマーク|沖縄（那覇）|T1|0123456|
-06:40|7G41|スターフライヤー|福岡|T1|0123456|
-06:45|BC703|スカイマーク|札幌（新千歳）|T1|0123456|
-06:45|JL253|JAL|広島|T1|0123456|
-06:55|JL453|JAL|徳島|T1|0123456|
-07:00|JL183|JAL|小松|T1|0123456|
-07:00|JL161|JAL|秋田|T1|0123456|
-07:05|JL221|JAL|大阪（関空）|T1|0123456|
-07:05|JL277|JAL|出雲|T1|0123456|
-07:05|JL565|JAL|女満別|T1|0123456|
-07:05|JL305|JAL|福岡|T1|0123456|
-07:15|JL605|JAL|長崎|T1|0123456|
-07:20|BC101|スカイマーク|神戸|T1|0123456|
-07:20|JL903|JAL|沖縄（那覇）|T1|0123456|
-07:25|7G11|スターフライヤー|山口宇部|T1|0123456|
-07:25|JL585|JAL|函館|T1|0123456|
-07:30|JL491|JAL|高知|T1|0123456|
-07:30|JL431|JAL|松山|T1|0123456|
-07:30|BC3|スカイマーク|福岡|T1|0123456|
-07:30|JL141|JAL|青森|T1|0123456|
-07:30|JL503|JAL|札幌（新千歳）|T1|0123456|
-07:35|JL103|JAL|大阪（伊丹）|T1|0123456|
-07:35|JL551|JAL|旭川|T1|0123456|
-07:35|JL175|JAL|山形|T1|0123456|
-07:35|JL291|JAL|山口宇部|T1|0123456|
-07:40|JL475|JAL|高松|T1|0123456|
-07:45|BC301|スカイマーク|鹿児島|T1|0123456|
-07:45|JL573|JAL|帯広|T1|0123456|
-07:45|7G73|スターフライヤー|北九州|T1|0123456|
-07:45|JL213|JAL|南紀白浜|T1|0123456|
-07:50|JL373|JAL|北九州|T1|0123456|
-07:50|JL153|JAL|三沢|T1|0123456|
-08:00|JL505|JAL|札幌（新千歳）|T1|0123456|
-08:00|JL541|JAL|釧路|T1|0123456|
-08:00|JL905|JAL|沖縄（那覇）|T1|0123456|
-08:00|JL307|JAL|福岡|T1|0123456|
-08:05|JL643|JAL|鹿児島|T1|0123456|
-08:05|JL661|JAL|大分|T1|0123456|
-08:05|JL201|JAL|名古屋（中部）|T1|0123456|
-08:05|JL625|JAL|熊本|T1|0123456|
-08:15|JL687|JAL|宮崎|T1|0123456|
-08:15|BC705|スカイマーク|札幌（新千歳）|T1|0123456|
-08:20|JL231|JAL|岡山|T1|0123456|
-08:20|JL907|JAL|沖縄（那覇）|T1|0123456|
-08:25|BC513|スカイマーク|沖縄（那覇）|T1|0123456|
-08:30|JL107|JAL|大阪（伊丹）|T1|0123456|
-08:40|BC303|スカイマーク|鹿児島|T1|0123456|
-08:45|7G21|スターフライヤー|大阪（関空）|T1|0123456|
-08:50|JL255|JAL|広島|T1|0123456|
-08:55|JL507|JAL|札幌（新千歳）|T1|0123456|
-09:00|JL309|JAL|福岡|T1|0123456|
-09:10|7G43|スターフライヤー|福岡|T1|0123456|
-09:10|JL311|JAL|福岡|T1|0123456|
-09:10|BC103|スカイマーク|神戸|T1|0123456|
-09:15|7G75|スターフライヤー|北九州|T1|0123456|
-09:15|JL493|JAL|高知|T1|0123456|
-09:15|BC7|スカイマーク|福岡|T1|0123456|
-09:15|JL143|JAL|青森|T1|0123456|
-09:20|JL185|JAL|小松|T1|0123456|
-09:30|JL111|JAL|大阪（伊丹）|T1|0123456|
-09:35|JL607|JAL|長崎|T1|0123456|
-09:35|JL477|JAL|高松|T1|0123456|
-09:40|JL663|JAL|大分|T1|0123456|
-09:40|JL909|JAL|沖縄（那覇）|T1|0123456|
-09:45|JL689|JAL|宮崎|T1|0123456|
-09:50|JL433|JAL|松山|T1|0123456|
-09:50|JL279|JAL|出雲|T1|0123456|
-10:00|JL313|JAL|福岡|T1|0123456|
-10:00|JL627|JAL|熊本|T1|0123456|
-10:05|JL509|JAL|札幌（新千歳）|T1|0123456|
-10:05|JL257|JAL|広島|T1|0123456|
-10:05|JL645|JAL|鹿児島|T1|0123456|
-10:15|7G45|スターフライヤー|福岡|T1|0123456|
-10:15|JL163|JAL|秋田|T1|0123456|
-10:15|JL455|JAL|徳島|T1|0123456|
-10:25|JL511|JAL|札幌（新千歳）|T1|0123456|
-10:30|JL913|JAL|沖縄（那覇）|T1|0123456|
-10:30|JL113|JAL|大阪（伊丹）|T1|0123456|
-10:35|JL233|JAL|岡山|T1|0123456|
-10:45|JL155|JAL|三沢|T1|0123456|
-10:45|JL933|JAL|宮古|T1|0123456|
-10:50|JL575|JAL|帯広|T1|0123456|
-11:00|BC711|スカイマーク|札幌（新千歳）|T1|0123456|
-11:00|JL553|JAL|旭川|T1|0123456|
-11:05|JL315|JAL|福岡|T1|0123456|
-11:05|BC613|スカイマーク|宮古（下地島）|T1|0123456|
-11:15|JL659|JAL|奄美|T1|0123456|
-11:15|BC9|スカイマーク|福岡|T1|0123456|
-11:15|7G77|スターフライヤー|北九州|T1|0123456|
-11:20|JL629|JAL|熊本|T1|0123456|
-11:30|JL479|JAL|高松|T1|0123456|
-11:30|JL987|JAL|沖縄（那覇）|T1|0123456|
-11:30|JL259|JAL|広島|T1|0123456|
-11:30|JL513|JAL|札幌（新千歳）|T1|0123456|
-11:35|JL115|JAL|大阪（伊丹）|T1|0123456|
-11:40|JL691|JAL|宮崎|T1|0123456|
-11:45|JL647|JAL|鹿児島|T1|0123456|
-11:45|JL215|JAL|南紀白浜|T1|0123456|
-11:50|JL915|JAL|沖縄（那覇）|T1|0123456|
-11:50|BC11|スカイマーク|福岡|T1|0123456|
-11:55|JL317|JAL|福岡|T1|0123456|
-12:00|JL435|JAL|松山|T1|0123456|
-12:00|7G23|スターフライヤー|大阪（関空）|T1|0123456|
-12:05|JL665|JAL|大分|T1|0123456|
-12:15|JL567|JAL|女満別|T1|0123456|
-12:20|7G47|スターフライヤー|福岡|T1|0123456|
-12:20|BC713|スカイマーク|札幌（新千歳）|T1|0123456|
-12:25|JL609|JAL|長崎|T1|0123456|
-12:25|JL293|JAL|山口宇部|T1|0123456|
-12:30|JL225|JAL|大阪（関空）|T1|0123456|
-12:35|BC13|スカイマーク|福岡|T1|0123456|
-12:35|JL117|JAL|大阪（伊丹）|T1|0123456|
-12:35|JL515|JAL|札幌（新千歳）|T1|0123456|
-12:40|JL459|JAL|徳島|T1|0123456|
-12:45|JL543|JAL|釧路|T1|0123456|
-12:45|JL587|JAL|函館|T1|0123456|
-12:45|7G13|スターフライヤー|山口宇部|T1|0123456|
-12:55|JL631|JAL|熊本|T1|0123456|
-13:00|BC105|スカイマーク|神戸|T1|0123456|
-13:00|JL145|JAL|青森|T1|0123456|
-13:00|JL319|JAL|福岡|T1|0123456|
-13:05|BC517|スカイマーク|沖縄（那覇）|T1|0123456|
-13:15|JL517|JAL|札幌（新千歳）|T1|0123456|
-13:15|JL481|JAL|高松|T1|0123456|
-13:30|7G49|スターフライヤー|福岡|T1|0123456|
-13:30|JL187|JAL|小松|T1|0123456|
-13:30|JL119|JAL|大阪（伊丹）|T1|0123456|
-13:35|JL495|JAL|高知|T1|0123456|
-13:40|BC15|スカイマーク|福岡|T1|0123456|
-13:45|JL321|JAL|福岡|T1|0123456|
-13:50|JL577|JAL|帯広|T1|0123456|
+const RAW_T2_A=`
+06:20|NH985|ANA|大阪（伊丹）|T2|0123456|
+06:20|6J91|ソラシドエア|大分|T2|0123456|NH2491
+06:20|NH239|ANA|福岡|T2|0123456|
+06:25|NH461|ANA|沖縄（那覇）|T2|0123456|
+06:30|NH987|ANA|札幌（新千歳）|T2|0123456|
+06:35|NH619|ANA|鹿児島|T2|0123456|
+06:40|6J21|ソラシドエア|沖縄（那覇）|T2|0123456|NH2421
+06:40|NH631|ANA|岩国|T2|0123456|
+06:40|NH993|ANA|沖縄（那覇）|T2|0123456|
+06:40|NH411|ANA|神戸|T2|0123456|
+06:45|6J51|ソラシドエア|宮崎|T2|0123456|NH2451
+06:50|HD11|AIRDO|札幌（新千歳）|T2|0123456|NH4711
+06:50|NH381|ANA|米子|T2|0123456|
+06:55|NH291|ANA|鳥取|T2|0123456|
+06:55|NH531|ANA|高松|T2|0123456|
+06:55|HD61|AIRDO|帯広|T2|0123456|NH4761
+07:00|HD81|AIRDO|旭川|T2|0123456|NH4781
+07:00|NH13|ANA|大阪（伊丹）|T2|0123456|
+07:00|NH51|ANA|札幌（新千歳）|T2|0123456|
+07:00|NH1075|ANA|福岡|T2|0123456|
+07:05|HD57|AIRDO|函館|T2|0123456|NH4757
+07:10|NH393|ANA|庄内|T2|0123456|
+07:10|NH671|ANA|広島|T2|0123456|
+07:15|NH451|ANA|佐賀|T2|0123456|
+07:15|NH583|ANA|松山|T2|0123456|
+07:15|6J31|ソラシドエア|長崎|T2|0123456|NH2431
+07:15|6J11|ソラシドエア|熊本|T2|0123456|NH2411
+07:25|NH1891|ANA|八丈島|T2|0123456|
+07:25|NH651|ANA|岡山|T2|0123456|
+07:25|6J71|ソラシドエア|鹿児島|T2|0123456|NH2471
+07:30|NH241|ANA|福岡|T2|0123456|
+07:35|NH93|ANA|大阪（関空）|T2|0123456|
+07:40|HD71|AIRDO|釧路|T2|0123456|NH4771
+07:45|NH401|ANA|秋田|T2|0123456|
+07:45|NH463|ANA|沖縄（那覇）|T2|0123456|
+07:50|NH1079|ANA|宮古|T2|0123456|
+07:50|NH603|ANA|宮崎|T2|0123456|
+07:50|NH791|ANA|大分|T2|0123456|
+08:00|NH1077|ANA|福岡|T2|0123456|
+08:00|NH53|ANA|札幌（新千歳）|T2|0123456|
+08:05|NH641|ANA|熊本|T2|0123456|
+08:10|NH89|ANA|石垣|T2|0123456|
+08:15|NH561|ANA|高知|T2|0123456|
+08:15|HD15|AIRDO|札幌（新千歳）|T2|0123456|NH4715
+08:15|NH673|ANA|広島|T2|0123456|
+08:15|NH15|ANA|大阪（伊丹）|T2|0123456|
+08:20|NH467|ANA|沖縄（那覇）|T2|0123456|
+08:30|NH661|ANA|長崎|T2|0123456|
+08:30|NH243|ANA|福岡|T2|0123456|
+08:55|NH281|ANA|徳島|T2|0123456|
+08:55|NH719|ANA|大館能代|T2|0123456|
+08:55|NH245|ANA|福岡|T2|0123456|
+09:00|NH55|ANA|札幌（新千歳）|T2|0123456|
+09:00|NH17|ANA|大阪（伊丹）|T2|0123456|
+09:00|NH383|ANA|米子|T2|0123456|
+09:00|NH747|ANA|能登|T2|0123456|
+09:05|NH725|ANA|萩・石見|T2|0123456|
+09:05|NH981|ANA|佐賀|T2|0123456|
+09:10|NH585|ANA|松山|T2|0123456|
+09:10|NH293|ANA|鳥取|T2|0123456|
+09:15|NH633|ANA|岩国|T2|0123456|
+09:15|NH995|ANA|沖縄（那覇）|T2|0123456|
+09:20|NH675|ANA|広島|T2|0123456|
+09:25|NH533|ANA|高松|T2|0123456|
+09:25|NH621|ANA|鹿児島|T2|0123456|
+09:30|NH247|ANA|福岡|T2|0123456|
+09:30|NH57|ANA|札幌（新千歳）|T2|0123456|
+09:35|6J33|ソラシドエア|長崎|T2|0123456|NH2433
+09:45|6J93|ソラシドエア|大分|T2|0123456|NH2493
+09:45|NH753|ANA|小松|T2|0123456|
+09:45|NH553|ANA|函館|T2|0123456|
+09:55|6J55|ソラシドエア|宮崎|T2|0123456|NH2455
+10:00|NH653|ANA|岡山|T2|0123456|
+10:00|NH59|ANA|札幌（新千歳）|T2|0123456|
+10:00|NH19|ANA|大阪（伊丹）|T2|0123456|
+10:05|NH315|ANA|富山|T2|0123456|
+10:10|NH643|ANA|熊本|T2|0123456|
+10:15|HD19|AIRDO|札幌（新千歳）|T2|0123456|NH4719
+10:15|NH693|ANA|山口宇部|T2|0123456|
+10:15|NH403|ANA|秋田|T2|0123456|
+10:25|NH395|ANA|庄内|T2|0123456|
+10:25|NH677|ANA|広島|T2|0123456|
+10:30|NH469|ANA|沖縄（那覇）|T2|0123456|
+10:30|NH249|ANA|福岡|T2|0123456|
+10:35|NH375|ANA|紋別|T2|0123456|
+10:40|6J13|ソラシドエア|熊本|T2|0123456|NH2413
+10:40|NH571|ANA|稚内|T2|0123456|
+10:40|NH605|ANA|宮崎|T2|0123456|
+10:55|NH663|ANA|長崎|T2|0123456|
+11:00|NH21|ANA|大阪（伊丹）|T2|0123456|
+11:00|NH61|ANA|札幌（新千歳）|T2|0123456|
+11:00|NH793|ANA|大分|T2|0123456|
+11:10|NH563|ANA|高知|T2|0123456|
+11:15|HD21|AIRDO|札幌（新千歳）|T2|0123456|NH4721
+11:15|HD77|AIRDO|女満別|T2|0123456|NH4777
+11:15|NH471|ANA|沖縄（那覇）|T2|0123456|
+11:25|NH251|ANA|福岡|T2|0123456|
+11:30|NH535|ANA|高松|T2|0123456|
+11:30|NH741|ANA|釧路|T2|0123456|
+11:35|NH623|ANA|鹿児島|T2|0123456|
+11:40|NH91|ANA|石垣|T2|0123456|
+11:45|HD65|AIRDO|帯広|T2|0123456|NH4765
+11:50|NH1087|ANA|米子|T2|0123456|
+12:00|NH63|ANA|札幌（新千歳）|T2|0123456|
+12:00|6J57|ソラシドエア|宮崎|T2|0123456|NH2457
+12:00|NH635|ANA|岩国|T2|0123456|
+12:00|NH87|ANA|宮古|T2|0123456|
+12:05|NH655|ANA|岡山|T2|0123456|
+12:05|6J15|ソラシドエア|熊本|T2|0123456|NH2415
+12:15|NH589|ANA|松山|T2|0123456|
+12:15|NH377|ANA|中標津|T2|0123456|
+12:15|HD83|AIRDO|旭川|T2|0123456|NH4783
+12:25|NH1071|ANA|庄内|T2|0123456|
+12:30|NH23|ANA|大阪（伊丹）|T2|0123456|
+12:30|NH1893|ANA|八丈島|T2|0123456|
+12:40|NH721|ANA|大館能代|T2|0123456|
+12:40|NH253|ANA|福岡|T2|0123456|
+12:50|NH555|ANA|函館|T2|0123456|
+12:50|HD23|AIRDO|札幌（新千歳）|T2|0123456|NH4723
+13:00|NH25|ANA|大阪（伊丹）|T2|0123456|
+13:00|NH295|ANA|鳥取|T2|0123456|
+13:00|6J35|ソラシドエア|長崎|T2|0123456|NH2435
+13:00|NH65|ANA|札幌（新千歳）|T2|0123456|
+13:05|NH609|ANA|宮崎|T2|0123456|
+13:10|6J75|ソラシドエア|鹿児島|T2|0123456|NH2475
+13:15|NH453|ANA|佐賀|T2|0123456|
+13:15|NH991|ANA|大阪（関空）|T2|0123456|
+13:15|NH473|ANA|沖縄（那覇）|T2|0123456|
+13:25|NH1103|ANA|札幌（新千歳）|T2|0123456|
+13:30|NH255|ANA|福岡|T2|0123456|
+13:30|NH283|ANA|徳島|T2|0123456|
+13:30|NH997|ANA|高松|T2|0123456|
+13:40|6J23|ソラシドエア|沖縄（那覇）|T2|0123456|NH2423
+13:50|NH625|ANA|鹿児島|T2|0123456|
+13:50|HD25|AIRDO|札幌（新千歳）|T2|0123456|NH4725
 `.trim();
-const RAW_T1_B=`
-14:00|7G81|スターフライヤー|北九州|T1|0123456|
-14:00|JL375|JAL|北九州|T1|0123456|
-14:00|BC307|スカイマーク|鹿児島|T1|0123456|
-14:05|JL917|JAL|沖縄（那覇）|T1|0123456|
-14:05|BC717|スカイマーク|札幌（新千歳）|T1|0123456|
-14:05|JL667|JAL|大分|T1|0123456|
-14:05|JL263|JAL|広島|T1|0123456|
-14:15|JL555|JAL|旭川|T1|0123456|
-14:15|JL611|JAL|長崎|T1|0123456|
-14:20|BC17|スカイマーク|福岡|T1|0123456|
-14:25|JL649|JAL|鹿児島|T1|0123456|
-14:30|JL693|JAL|宮崎|T1|0123456|
-14:30|JL283|JAL|出雲|T1|0123456|
-14:30|JL121|JAL|大阪（伊丹）|T1|0123456|
-14:35|JL973|JAL|石垣|T1|0123456|
-14:35|JL519|JAL|札幌（新千歳）|T1|0123456|
-14:35|JL237|JAL|岡山|T1|0123456|
-14:45|JL483|JAL|高松|T1|0123456|
-14:45|JL157|JAL|三沢|T1|0123456|
-15:00|JL125|JAL|大阪（伊丹）|T1|0123456|
-15:00|BC19|スカイマーク|福岡|T1|0123456|
-15:00|JL919|JAL|沖縄（那覇）|T1|0123456|
-15:05|JL437|JAL|松山|T1|0123456|
-15:05|JL323|JAL|福岡|T1|0123456|
-15:05|JL633|JAL|熊本|T1|0123456|
-15:20|JL165|JAL|秋田|T1|0123456|
-15:25|7G25|スターフライヤー|大阪（関空）|T1|0123456|
-15:30|BC109|スカイマーク|神戸|T1|0123456|
-15:30|JL521|JAL|札幌（新千歳）|T1|0123456|
-15:35|JL461|JAL|徳島|T1|0123456|
-15:35|7G83|スターフライヤー|北九州|T1|0123456|
-15:35|BC519|スカイマーク|沖縄（那覇）|T1|0123456|
-15:50|JL325|JAL|福岡|T1|0123456|
-15:55|JL921|JAL|沖縄（那覇）|T1|0123456|
-16:00|JL147|JAL|青森|T1|0123456|
-16:05|BC21|スカイマーク|福岡|T1|0123456|
-16:10|JL439|JAL|松山|T1|0123456|
-16:15|JL219|JAL|南紀白浜|T1|0123456|
-16:20|7G51|スターフライヤー|福岡|T1|0123456|
-16:25|JL127|JAL|大阪（伊丹）|T1|0123456|
-16:25|JL651|JAL|鹿児島|T1|0123456|
-16:30|JL285|JAL|出雲|T1|0123456|
-16:35|JL295|JAL|山口宇部|T1|0123456|
-16:35|JL497|JAL|高知|T1|0123456|
-16:40|JL523|JAL|札幌（新千歳）|T1|0123456|
-16:45|7G27|スターフライヤー|大阪（関空）|T1|0123456|
-16:50|JL669|JAL|大分|T1|0123456|
-16:55|BC723|スカイマーク|札幌（新千歳）|T1|0123456|
-16:55|JL327|JAL|福岡|T1|0123456|
-16:55|JL545|JAL|釧路|T1|0123456|
-17:00|JL239|JAL|岡山|T1|0123456|
-17:05|JL695|JAL|宮崎|T1|0123456|
-17:05|BC521|スカイマーク|沖縄（那覇）|T1|0123456|
-17:05|JL589|JAL|函館|T1|0123456|
-17:05|7G85|スターフライヤー|北九州|T1|0123456|
-17:15|JL579|JAL|帯広|T1|0123456|
-17:15|JL557|JAL|旭川|T1|0123456|
-17:15|JL923|JAL|沖縄（那覇）|T1|0123456|
-17:20|BC23|スカイマーク|福岡|T1|0123456|
-17:30|JL569|JAL|女満別|T1|0123456|
-17:30|JL179|JAL|山形|T1|0123456|
-17:30|JL525|JAL|札幌（新千歳）|T1|0123456|
-17:30|JL131|JAL|大阪（伊丹）|T1|0123456|
-17:35|JL637|JAL|熊本|T1|0123456|
-17:40|JL159|JAL|三沢|T1|0123456|
-17:40|7G15|スターフライヤー|山口宇部|T1|0123456|
-17:40|JL387|JAL|福岡|T1|0123456|
-17:40|BC113|スカイマーク|神戸|T1|0123456|
-17:45|JL613|JAL|長崎|T1|0123456|
-17:55|JL189|JAL|小松|T1|0123456|
-17:55|JL265|JAL|広島|T1|0123456|
-18:05|JL329|JAL|福岡|T1|0123456|
-18:05|JL133|JAL|大阪（伊丹）|T1|0123456|
-18:10|JL287|JAL|出雲|T1|0123456|
-18:20|JL463|JAL|徳島|T1|0123456|
-18:25|BC25|スカイマーク|福岡|T1|0123456|
-18:25|JL653|JAL|鹿児島|T1|0123456|
-18:25|BC309|スカイマーク|鹿児島|T1|0123456|
-18:25|7G53|スターフライヤー|福岡|T1|0123456|
-18:30|JL137|JAL|大阪（伊丹）|T1|0123456|
-18:35|JL527|JAL|札幌（新千歳）|T1|0123456|
-18:35|7G87|スターフライヤー|北九州|T1|0123456|
-18:35|JL377|JAL|北九州|T1|0123456|
-18:40|JL331|JAL|福岡|T1|0123456|
-18:40|JL485|JAL|高松|T1|0123456|
-18:40|JL191|JAL|小松|T1|0123456|
-18:40|BC727|スカイマーク|札幌（新千歳）|T1|0123456|
-18:40|JL697|JAL|宮崎|T1|0123456|
-18:45|JL149|JAL|青森|T1|0123456|
-18:50|BC523|スカイマーク|沖縄（那覇）|T1|0123456|
-18:55|JL499|JAL|高知|T1|0123456|
-18:55|JL333|JAL|福岡|T1|0123456|
-18:55|JL639|JAL|熊本|T1|0123456|
-19:00|JL139|JAL|大阪（伊丹）|T1|0123456|
-19:05|JL297|JAL|山口宇部|T1|0123456|
-19:15|JL615|JAL|長崎|T1|0123456|
-19:20|JL989|JAL|沖縄（那覇）|T1|0123456|
-19:20|JL335|JAL|福岡|T1|0123456|
-19:20|JL167|JAL|秋田|T1|0123456|
-19:30|JL655|JAL|鹿児島|T1|0123456|
-19:35|JL465|JAL|徳島|T1|0123456|
-19:40|JL443|JAL|松山|T1|0123456|
-19:45|JL151|JAL|青森|T1|0123456|
-19:55|JL529|JAL|札幌（新千歳）|T1|0123456|
-19:55|JL267|JAL|広島|T1|0123456|
-19:55|JL241|JAL|岡山|T1|0123456|
-19:55|JL671|JAL|大分|T1|0123456|
-20:00|BC27|スカイマーク|福岡|T1|0123456|
-20:00|7G55|スターフライヤー|福岡|T1|0123456|
-20:00|JL925|JAL|沖縄（那覇）|T1|0123456|
-20:05|BC117|スカイマーク|神戸|T1|0123456|
-20:15|JL487|JAL|高松|T1|0123456|
-20:20|JL209|JAL|名古屋（中部）|T1|0123456|
-20:30|JL599|JAL|札幌（新千歳）|T1|0123456|
-20:30|7G89|スターフライヤー|北九州|T1|0123456|
-20:30|BC729|スカイマーク|札幌（新千歳）|T1|0123456|
-20:40|JL531|JAL|札幌（新千歳）|T1|0123456|
-20:40|JL193|JAL|小松|T1|0123456|
-20:55|JL229|JAL|大阪（関空）|T1|0123456|
-21:00|7G91|スターフライヤー|北九州|T1|0123456|
-21:30|7G93|スターフライヤー|北九州|T1|0123456|
-21:55|7G95|スターフライヤー|北九州|T1|0123456|
+const RAW_T2_B=`
+14:00|NH67|ANA|札幌（新千歳）|T2|0123456|
+14:00|NH679|ANA|広島|T2|0123456|
+14:00|NH27|ANA|大阪（伊丹）|T2|0123456|
+14:05|NH405|ANA|秋田|T2|0123456|
+14:15|NH257|ANA|福岡|T2|0123456|
+14:15|NH565|ANA|高知|T2|0123456|
+14:15|NH593|ANA|松山|T2|0123456|
+14:30|6J95|ソラシドエア|大分|T2|0123456|NH2495
+14:30|6J59|ソラシドエア|宮崎|T2|0123456|NH2459
+14:40|HD59|AIRDO|函館|T2|0123456|NH4759
+14:45|NH1083|ANA|長崎|T2|0123456|
+14:45|NH475|ANA|沖縄（那覇）|T2|0123456|
+14:55|NH259|ANA|福岡|T2|0123456|
+15:00|NH681|ANA|広島|T2|0123456|
+15:00|NH69|ANA|札幌（新千歳）|T2|0123456|
+15:00|NH31|ANA|大阪（伊丹）|T2|0123456|
+15:05|NH749|ANA|能登|T2|0123456|
+15:15|6J77|ソラシドエア|鹿児島|T2|0123456|NH2477
+15:20|NH385|ANA|米子|T2|0123456|
+15:30|6J61|ソラシドエア|宮崎|T2|0123456|NH2461
+15:30|NH645|ANA|熊本|T2|0123456|
+15:30|NH477|ANA|沖縄（那覇）|T2|0123456|
+15:35|NH727|ANA|萩・石見|T2|0123456|
+15:35|NH797|ANA|大分|T2|0123456|
+15:40|NH1105|ANA|札幌（新千歳）|T2|0123456|
+15:45|NH261|ANA|福岡|T2|0123456|
+15:50|HD29|AIRDO|札幌（新千歳）|T2|0123456|NH4729
+15:50|NH397|ANA|庄内|T2|0123456|
+15:55|NH1895|ANA|八丈島|T2|0123456|
+16:00|NH33|ANA|大阪（伊丹）|T2|0123456|
+16:00|NH697|ANA|山口宇部|T2|0123456|
+16:00|NH71|ANA|札幌（新千歳）|T2|0123456|
+16:05|NH567|ANA|高知|T2|0123456|
+16:15|NH319|ANA|富山|T2|0123456|
+16:15|HD73|AIRDO|釧路|T2|0123456|NH4773
+16:15|NH1095|ANA|沖縄（那覇）|T2|0123456|
+16:25|NH263|ANA|福岡|T2|0123456|
+16:30|NH297|ANA|鳥取|T2|0123456|
+16:35|6J17|ソラシドエア|熊本|T2|0123456|NH2417
+16:35|NH667|ANA|長崎|T2|0123456|
+16:40|NH627|ANA|鹿児島|T2|0123456|
+16:40|NH455|ANA|佐賀|T2|0123456|
+16:40|NH723|ANA|大館能代|T2|0123456|
+16:45|HD79|AIRDO|女満別|T2|0123456|NH4779
+16:50|NH557|ANA|函館|T2|0123456|
+16:55|HD67|AIRDO|帯広|T2|0123456|NH4767
+16:55|NH1097|ANA|沖縄（那覇）|T2|0123456|
+17:00|NH637|ANA|岩国|T2|0123456|
+17:00|NH73|ANA|札幌（新千歳）|T2|0123456|
+17:00|NH35|ANA|大阪（伊丹）|T2|0123456|
+17:05|NH265|ANA|福岡|T2|0123456|
+17:15|HD87|AIRDO|旭川|T2|0123456|NH4787
+17:15|6J97|ソラシドエア|大分|T2|0123456|NH2497
+17:15|NH285|ANA|徳島|T2|0123456|
+17:25|NH595|ANA|松山|T2|0123456|
+17:30|NH537|ANA|高松|T2|0123456|
+17:40|NH387|ANA|米子|T2|0123456|
+17:40|NH613|ANA|宮崎|T2|0123456|
+17:45|NH647|ANA|熊本|T2|0123456|
+17:50|HD31|AIRDO|札幌（新千歳）|T2|0123456|NH4731
+17:55|NH407|ANA|秋田|T2|0123456|
+18:00|NH267|ANA|福岡|T2|0123456|
+18:00|NH657|ANA|岡山|T2|0123456|
+18:00|NH37|ANA|大阪（伊丹）|T2|0123456|
+18:00|NH75|ANA|札幌（新千歳）|T2|0123456|
+18:05|NH95|ANA|大阪（関空）|T2|0123456|
+18:05|6J79|ソラシドエア|鹿児島|T2|0123456|NH2479
+18:10|NH683|ANA|広島|T2|0123456|
+18:20|6J37|ソラシドエア|長崎|T2|0123456|NH2437
+18:25|NH559|ANA|函館|T2|0123456|
+18:40|6J19|ソラシドエア|熊本|T2|0123456|NH2419
+18:50|HD35|AIRDO|札幌（新千歳）|T2|0123456|NH4735
+18:50|NH569|ANA|高知|T2|0123456|
+18:55|NH617|ANA|宮崎|T2|0123456|
+18:55|NH269|ANA|福岡|T2|0123456|
+19:00|NH649|ANA|熊本|T2|0123456|
+19:00|NH39|ANA|大阪（伊丹）|T2|0123456|
+19:00|NH699|ANA|山口宇部|T2|0123456|
+19:00|6J25|ソラシドエア|沖縄（那覇）|T2|0123456|NH2425
+19:00|NH77|ANA|札幌（新千歳）|T2|0123456|
+19:05|6J65|ソラシドエア|宮崎|T2|0123456|NH2465
+19:05|NH629|ANA|鹿児島|T2|0123456|
+19:10|NH41|ANA|大阪（伊丹）|T2|0123456|
+19:15|NH669|ANA|長崎|T2|0123456|
+19:15|NH271|ANA|福岡|T2|0123456|
+19:15|NH299|ANA|鳥取|T2|0123456|
+19:15|NH799|ANA|大分|T2|0123456|
+19:25|NH85|ANA|名古屋（中部）|T2|0123456|
+19:25|NH457|ANA|佐賀|T2|0123456|
+19:35|NH273|ANA|福岡|T2|0123456|
+19:40|NH321|ANA|富山|T2|0123456|
+19:40|NH685|ANA|広島|T2|0123456|
+19:40|NH599|ANA|松山|T2|0123456|
+19:55|NH389|ANA|米子|T2|0123456|
+20:00|NH79|ANA|札幌（新千歳）|T2|0123456|
+20:05|NH539|ANA|高松|T2|0123456|
+20:05|NH639|ANA|岩国|T2|0123456|
+20:15|HD37|AIRDO|札幌（新千歳）|T2|0123456|NH4737
+20:15|NH659|ANA|岡山|T2|0123456|
+20:15|NH479|ANA|沖縄（那覇）|T2|0123456|
+20:15|NH399|ANA|庄内|T2|0123456|
+20:20|NH409|ANA|秋田|T2|0123456|
+20:30|NH415|ANA|神戸|T2|0123456|
+20:30|NH97|ANA|大阪（関空）|T2|0123456|
+20:30|NH81|ANA|札幌（新千歳）|T2|0123456|
+20:35|NH1133|ANA|沖縄（那覇）|T2|0123456|
+20:35|NH759|ANA|小松|T2|0123456|
+21:00|HD39|AIRDO|札幌（新千歳）|T2|0123456|NH4739
+21:00|NH99|ANA|大阪（関空）|T2|0123456|
+21:30|HD43|AIRDO|札幌（新千歳）|T2|0123456|NH4743
 `.trim();
-const RAW_FLIGHTS=A(RAW_T1_A,RAW_T1_B).filter(Boolean).join("\n");
+const RAW_FLIGHTS=A(RAW_T2_A,RAW_T2_B).filter(Boolean).join("\n");
 const AL_EN={"JAL":"JAL","ANA":"ANA","スカイマーク":"Skymark","ソラシドエア":"Solaseed Air","AIRDO":"AIRDO","スターフライヤー":"StarFlyer"};
-const DST_EN={"福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha","鹿児島":"Kagoshima","石垣":"Ishigaki","札幌（新千歳）":"Sapporo New Chitose","熊本":"Kumamoto","大阪（伊丹）":"Osaka Itami","大阪（関空）":"Osaka Kansai","名古屋（中部）":"Nagoya Chubu","宮古（下地島）":"Miyako Shimojishima"};
-const DST_YOMI={"沖縄（那覇）":"おきなわ、なは","札幌（新千歳）":"さっぽろ、しんちとせ","大阪（伊丹）":"おおさか、いたみ","大阪（関空）":"おおさか、かんくう","名古屋（中部）":"なごや、ちゅうぶ","女満別":"めまんべつ","宮古（下地島）":"みやこ、しもじしま","南紀白浜":"なんきしらはま","山口宇部":"やまぐちうべ"};
+const DST_EN={"福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha","鹿児島":"Kagoshima","石垣":"Ishigaki","札幌（新千歳）":"Sapporo New Chitose","熊本":"Kumamoto","大阪（伊丹）":"Osaka Itami","大阪（関空）":"Osaka Kansai","名古屋（中部）":"Nagoya Chubu","大分":"Oita"};
+const DST_YOMI={"沖縄（那覇）":"おきなわ、なは","札幌（新千歳）":"さっぽろ、しんちとせ","大阪（伊丹）":"おおさか、いたみ","大阪（関空）":"おおさか、かんくう","名古屋（中部）":"なごや、ちゅうぶ","女満別":"めまんべつ","中標津":"なかしべつ","大館能代":"おおだてのしろ","萩・石見":"はぎ、いわみ","紋別":"もんべつ","山口宇部":"やまぐちうべ"};
 const AL_YOMI={"JAL":"にほんこうくう","ANA":"ぜんにっくう"};
 function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
@@ -403,7 +387,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【羽田T1国内固定枠】2026/12/11一覧のT1分ベース（06:20〜21:55・曜日は暫定で毎日）。搭乗口は当日確認、遅延・欠航は各社アプリで確認してください。");
+setTicker("【羽田T2国内固定枠】2026/12/11一覧のT2国内分ベース（06:20〜21:30・曜日は暫定で毎日）。搭乗口は当日確認、遅延・欠航は各社アプリで確認してください。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
