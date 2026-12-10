@@ -52,15 +52,15 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <span class="nm" id="stnm">成田空港 国際線</span>
         <span class="db">2026冬ダイヤ</span>
         <span class="wk" id="wkb"></span>
-        <span class="md dbtn" data-d="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">出発</span>
-        <span class="md dbtn" data-d="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">到着</span>
-        <span class="md tbtn" data-t="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全T</span>
-        <span class="md tbtn" data-t="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T1</span>
-        <span class="md tbtn" data-t="2" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T2</span>
-        <span class="md tbtn" data-t="3" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T3</span>
-        <span class="md kbtn" data-k="0" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全便</span>
-        <span class="md kbtn" data-k="1" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国際</span>
-        <span class="md kbtn" data-k="2" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国内</span>
+        <span class="md dbtn" data-d="0" onclick="event.stopPropagation();setDirMode(0)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">出発</span>
+        <span class="md dbtn" data-d="1" onclick="event.stopPropagation();setDirMode(1)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">到着</span>
+        <span class="md tbtn" data-t="0" onclick="event.stopPropagation();setTermMode(0)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全T</span>
+        <span class="md tbtn" data-t="1" onclick="event.stopPropagation();setTermMode(1)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T1</span>
+        <span class="md tbtn" data-t="2" onclick="event.stopPropagation();setTermMode(2)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T2</span>
+        <span class="md tbtn" data-t="3" onclick="event.stopPropagation();setTermMode(3)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">T3</span>
+        <span class="md kbtn" data-k="0" onclick="event.stopPropagation();setKindMode(0)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">全便</span>
+        <span class="md kbtn" data-k="1" onclick="event.stopPropagation();setKindMode(1)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国際</span>
+        <span class="md kbtn" data-k="2" onclick="event.stopPropagation();setKindMode(2)" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()">国内</span>
         <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
       <div class="dr" id="stdr">▼ T1・T2・T3 国際線出発（保安検査は出発60分前を目安に表示｜ゲート当日確認）</div>
@@ -146,12 +146,12 @@ function fmtDays(d){
   if(!d||d.length>=7)return "毎日";
   return d.map(x=>at(DAY_NM,x)).join("");
 }
-function getSub(f,l){
+var getSub = function(f,l){
   const secT=fmtM(f.sm-SEC_LEAD_MIN),cs=f.cs?(" ／ 共同:"+f.cs):"";
   if(l===1)return f.tm+" | Gate: Check on day | Security ~"+secT+(f.cs?" | CS:"+f.cs:"");
   return f.tm+"出発 ｜ "+fmtDays(f.days)+" ｜ 保安検査目安 "+secT+"頃 ｜ ゲート "+f.gt+cs;
 }
-function ann(f,ap){
+var ann = function(f,ap){
   const hm=f.t.split(":").map(Number),secSp=fmtMSp(f.sm-SEC_LEAD_MIN),tNo=f.tm.slice(1);
   const p1=ap?("保安検査の目安時刻です。"+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルです。"):(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、第"+tNo+"ターミナルから出発します。");
   const p2="保安検査は、"+secSp+"ごろまでの通過を目安にしてください。搭乗口は当日確認してください。";
@@ -159,7 +159,7 @@ function ann(f,ap){
   const en=enVoiceOn?("EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+". Aim to clear security by "+fmtM(f.sm-SEC_LEAD_MIN)+". Check your gate on the day."):"";
   return A(p1,p2,p3,en);
 }
-function draw(){
+var draw = function(){
   const n=getNow(),w=testDay>=0?testDay:n.getDay(),l=lockL>=0?lockL:at(L_SEQ,Math.floor(n.getSeconds()/5)%3);
   document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+at(DAY_NM,w)+")";
   document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
@@ -489,6 +489,25 @@ function syncDirBtns(){
 }
 syncDirBtns();
 document.querySelectorAll(".dbtn").forEach(b=>{b.onclick=ev=>{ev.stopPropagation();showC();dirIdx=Number(b.getAttribute("data-d"));syncDirBtns();lSig="";draw();};});
+draw();
+function setDirMode(v){showC();dirIdx=v;syncAllBtns();lSig="";draw();}
+function setTermMode(v){showC();termIdx=v;syncAllBtns();lSig="";draw();}
+function setKindMode(v){showC();kindIdx=v;syncAllBtns();lSig="";draw();}
+function syncAllBtns(){
+  document.querySelectorAll(".dbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-d"))===dirIdx);
+    b.style.background=on?"#b45309":"#1a2639";b.style.borderColor=on?"#fbbf24":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+  document.querySelectorAll(".tbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-t"))===termIdx);
+    b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+  document.querySelectorAll(".kbtn").forEach(b=>{
+    const on=(Number(b.getAttribute("data-k"))===kindIdx);
+    b.style.background=on?"#007744":"#1a2639";b.style.borderColor=on?"#0f6":"#66ccff";b.style.color=on?"#fff":"#99ddff";
+  });
+}
+syncAllBtns();
 draw();
 </script>
 </body>
