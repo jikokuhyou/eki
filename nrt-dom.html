@@ -162,8 +162,12 @@ const DST_YOMI={"札幌（新千歳）":"さっぽろ、しんちとせ","大阪
 const AL_YOMI={"SPRING JAPAN":"スプリング、ジャパン","日本航空":"にほんこうくう","ANA":"ぜんにっくう"};
 function flNumSp(fl){
   function flNumSp(fl){
+  coconst CH_YOMI={A:"エー",B:"ビー",C:"シー",D:"ディー",E:"イー",F:"エフ",G:"ジー",H:"エイチ",I:"アイ",J:"ジェイ",K:"ケー",L:"エル",M:"エム",N:"エヌ",O:"オー",P:"ピー",Q:"キュー",R:"アール",S:"エス",T:"ティー",U:"ユー",V:"ブイ",W:"ダブリュー",X:"エックス",Y:"ワイ",Z:"ゼット","0":"ゼロ","1":"いち","2":"に","3":"さん","4":"よん","5":"ご","6":"ろく","7":"なな","8":"はち","9":"きゅう"};
+function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
-  return m?(at(m,2)+"びん"):fl;
+  if(!m)return fl;
+  const code=at(m,1).split("").map(c=>CH_YOMI[c]||c).join("");
+  return code+"、"+at(m,2)+"びん";
 }
 function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
