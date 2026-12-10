@@ -210,7 +210,31 @@ const RAW_T1_B=`
 const RAW_FLIGHTS=A(RAW_T1_A,RAW_T1_B).filter(Boolean).join("\n");
 const AL_EN={"ANA":"ANA","JAL":"JAL","Peach":"Peach","ZIPAIR Tokyo":"ZIPAIR Tokyo","スクート":"Scoot","タイ ライオンエアー":"Thai Lion Air"};
 const DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","シンガポール":"Singapore","香港":"Hong Kong","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu"};
-function alCls(al){
+const DST_YOMI={
+  "ソウル（仁川）":"ソウル、インチョン",
+  "釜山":"プサン",
+  "清州":"チョンジュ",
+  "大邱":"テグ",
+  "済州":"チェジュ",
+  "上海（浦東）":"シャンハイ、プードン",
+  "北京（首都）":"ペキン、しゅと",
+  "寧波":"ニンポー",
+  "厦門":"アモイ",
+  "深圳":"シンセン",
+  "成都（天府）":"セイト、テンプ"
+  "長春":"チョウシュン"
+};
+const AL_YOMI={
+  "SPRING JAPAN":"スプリング、ジャパン",
+  "吉祥航空":"きっしょうこうくう",
+  "厦門航空":"アモイこうくう",
+  "深セン航空":"シンセンこうくう"
+};
+function flNumSp(fl){
+  const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
+  return m?(at(m,1)+"、"+at(m,2)+"びん"):fl;
+}
+  function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
   if(/JAL|日本航空/.test(al))return "al-jl";
   if(/エアアジア|ジェットスター|Peach|スクート|チェジュ|ZIPAIR|スプリング|ライオン/.test(al))return "al-lcc";
@@ -221,9 +245,9 @@ const FLIGHTS=RAW_FLIGHTS?RAW_FLIGHTS.split("\n").map(s=>s.trim()).filter(Boolea
   const c=line.split("|"),hm=at(c,0).split(":").map(Number);
   const t=p(at(hm,0))+":"+p(at(hm,1)),fl=at(c,1),al=at(c,2),dst=at(c,3),tm=at(c,4)||PAGE_TERM,ds=at(c,5)||"0123456",cs=at(c,6)||"";
   return{
-    t,sm:at(hm,0)*60+at(hm,1),fl,flSp:al+" "+fl,
+    t,sm:at(hm,0)*60+at(hm,1),fl,flSp:(AL_YOMI[al]||al)+"、"+flNumSp(fl),
     al,alEn:AL_EN[al]||al,cls:alCls(al),
-    dst,dstEn:DST_EN[dst]||dst,dstY:dst,
+    dst,dstEn:DST_EN[dst]||dst,dstY:DST_YOMI[dst]||dst,
     tm,gt:"当日確認",cs,days:ds.split("").map(Number)
   };
 }).filter(f=>{
