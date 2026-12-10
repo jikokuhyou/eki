@@ -21,25 +21,25 @@ header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.55vh 1.5vw;dis
 .lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold}
 .ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.45vh .75vw;gap:.4vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:6vw 17.5vw 10.5vw 1fr 11.8vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:.1vh .65vw;gap:.55vw;min-height:0;cursor:pointer}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.3vh .75vw;gap:.25vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:6.5vw 17.5vw 10vw 1fr 12.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .6vw;gap:.5vw;min-height:0;cursor:pointer}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
-.ord{font-size:clamp(.86rem,1.42vw,1.2rem);color:#bbb;font-weight:bold;text-align:center}.row.top1 .ord{color:#ffd700}
-.dir-tag{display:inline-block;font-size:.72em;padding:1px 5px;border-radius:4px;margin-top:2px;font-weight:bold;line-height:1.1}
+.ord{font-size:clamp(.75rem,1.15vw,1rem);color:#bbb;font-weight:bold;text-align:center;line-height:1.1}.row.top1 .ord{color:#ffd700}
+.dir-tag{display:inline-block;font-size:.75em;padding:1px 5px;border-radius:4px;margin-top:1px;font-weight:bold;line-height:1.05}
 .dir-dep{background:#0284c7;color:#fff}.dir-arr{background:#d97706;color:#111}
-.bg{font-size:clamp(.88rem,1.45vw,1.28rem);font-weight:bold;text-align:center;padding:.35vh .15vw;border-radius:6px;white-space:nowrap;overflow:hidden}
-.bg-fl{display:block;line-height:1.1}.bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.1}
+.bg{font-size:clamp(.76rem,1.2vw,1.05rem);font-weight:bold;text-align:center;padding:.15vh .15vw;border-radius:5px;white-space:nowrap;overflow:hidden}
+.bg-fl{display:block;line-height:1.08}.bg-al{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.05}
 .al-nh{background:#00469b}.al-jl{background:#c8102e}.al-lcc{background:#d97706;color:#111}.al-fx{background:#334155}
-.dp{font-size:clamp(1.55rem,2.8vw,2.45rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
-.dbox{display:flex;align-items:center;gap:.7vw;overflow:hidden;white-space:nowrap}
-.ds{font-size:clamp(1.28rem,2.25vw,2.05rem);font-weight:bold;flex-shrink:0}
+.dp{font-size:clamp(1.2rem,2.1vw,1.85rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dbox{display:flex;align-items:center;gap:.6vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.05rem,1.75vw,1.6rem);font-weight:bold;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.9rem,1.48vw,1.32rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb{display:inline-block;font-size:clamp(.78rem,1.2vw,1.08rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{animation:pan 13s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
-.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .15vw;border-radius:6px;line-height:1.12}
-.tn{font-size:clamp(.82rem,1.3vw,1.1rem);font-weight:bold;color:#fff}
-.cr{font-size:clamp(.72rem,1.1vw,.94rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 5px;margin:2px 0}
-.rem{font-size:clamp(.84rem,1.4vw,1.2rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.1vh .15vw;border-radius:5px;line-height:1.06}
+.tn{font-size:clamp(.7rem,1.05vw,.92rem);font-weight:bold;color:#fff}
+.cr{font-size:clamp(.64rem,.92vw,.8rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 4px;margin:1px 0}
+.rem{font-size:clamp(.72rem,1.12vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
 .ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
 footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
@@ -691,7 +691,7 @@ var walkMinSetting=Number(localStorage.getItem("nrt_intl_walk_min")||0);
 var DOM_LEAD={T1:25,T2:30,T3:25},leadMin=function(f){return f.isDom?(DOM_LEAD[f.tm.slice(0,2)]||25):60;};
 var A=function(){return Array.prototype.slice.call(arguments);},at=function(a,i){return a[i];},p=function(n){return n<10?"0"+n:""+n;};
 var L_SEQ=[0,0,1],L_TAG=["JP","EN"],DAY_NM=["日","月","火","水","木","金","土"];
-var ORDS=[["先発","次発","次々発","4便目","5便目"],["1st","2nd","3rd","4th","5th"]];
+var ORDS=[["先発","次発","次々発","4便目","5便目","6便目","7便目","8便目"],["1st","2nd","3rd","4th","5th","6th","7th","8th"]];
 var AP_MSG=["★ 保安検査の目安時刻","★ Pass Security Now"],AP_MSG_WALK=["★ いま出発で検査目安","★ Leave Now for Security"];
 var AL_EN={"ANA":"ANA","JAL":"JAL","日本航空":"JAL","Peach":"Peach","ZIPAIR Tokyo":"ZIPAIR Tokyo","スクート":"Scoot","タイ ライオンエアー":"Thai Lion Air","タイエアアジアＸ":"Thai AirAsia X","タイエアアジア":"Thai AirAsia","タイガーエア台湾":"Tigerair Taiwan","SPRING JAPAN":"Spring Japan","ジェットスター・ジャパン":"Jetstar Japan","ジェットスター航空":"Jetstar","チェジュ航空":"Jeju Air","エアロK航空":"Aero K","イースター航空":"Eastar Jet","春秋航空":"Spring Airlines"};
 var DST_EN={"ソウル（仁川）":"Seoul Incheon","台北":"Taipei","高雄":"Kaohsiung","シンガポール":"Singapore","香港":"Hong Kong","バンコク （ドンムアン）":"Bangkok Don Mueang","ロサンゼルス":"Los Angeles","サンフランシスコ":"San Francisco","ホノルル":"Honolulu","ハルビン":"Harbin","寧波":"Ningbo","釜山":"Busan","清州":"Cheongju","天津":"Tianjin","上海（浦東）":"Shanghai Pudong","北京（首都）":"Beijing Capital","ケアンズ":"Cairns","ブリスベン":"Brisbane","札幌（新千歳）":"Sapporo New Chitose","大阪（関西）":"Osaka Kansai","大阪（伊丹）":"Osaka Itami","名古屋":"Nagoya","福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha"};
@@ -754,7 +754,7 @@ function draw(){
   var lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+L_TAG[l];lgb.className=lockL>=0?"lg lock":"lg";
   var cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
   var mode=T_MODES[termIdx],kmode=K_MODES[kindIdx],srcList=isMix?ALL_FLIGHTS:(isArrOnly?ARR_FLIGHTS:FLIGHTS);
-  var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(f.isArr?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,5);
+　var ls=srcList.filter(function(f){return (mode==="ALL"||f.tm.indexOf(mode)===0)&&(kmode==="ALL"||(kmode==="DOM"?f.isDom:!f.isDom))&&(!f.days||f.days.indexOf(w)!==-1)&&(f.isArr?f.sm>=cm:(f.sm-leadMin(f))>=cm+walkMinSetting);}).slice(0,8);
   var b=document.getElementById("bd");
   if(!ls.length){if(lSig!=="E"+dirIdx+mode+kmode+w){lSig="E"+dirIdx+mode+kmode+w;topFl=null;b.innerHTML="";b.appendChild(el("ms","該当条件の登録便は終了しました（出発:"+FLIGHTS.length+"便 / 到着:"+ARR_FLIGHTS.length+"便）"));}return;}
   topFl=ls[0];
