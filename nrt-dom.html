@@ -161,8 +161,9 @@ const DST_EN={"札幌（新千歳）":"Sapporo New Chitose","大阪（関西）"
 const DST_YOMI={"札幌（新千歳）":"さっぽろ、しんちとせ","大阪（関西）":"おおさか、かんさい","大阪（伊丹）":"おおさか、いたみ","沖縄（那覇）":"おきなわ、なは"};
 const AL_YOMI={"SPRING JAPAN":"スプリング、ジャパン","日本航空":"にほんこうくう","ANA":"ぜんにっくう"};
 function flNumSp(fl){
+  function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
-  return m?(at(m,1)+"、"+at(m,2)+"びん"):fl;
+  return m?(at(m,2)+"びん"):fl;
 }
 function alCls(al){
   if(/ANA|全日空/.test(al))return "al-nh";
