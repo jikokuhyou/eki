@@ -160,9 +160,7 @@ const AL_EN={"ジェットスター・ジャパン":"Jetstar Japan","Peach":"Pea
 const DST_EN={"札幌（新千歳）":"Sapporo New Chitose","大阪（関西）":"Osaka Kansai","大阪（伊丹）":"Osaka Itami","名古屋":"Nagoya","福岡":"Fukuoka","沖縄（那覇）":"Okinawa Naha"};
 const DST_YOMI={"札幌（新千歳）":"さっぽろ、しんちとせ","大阪（関西）":"おおさか、かんさい","大阪（伊丹）":"おおさか、いたみ","沖縄（那覇）":"おきなわ、なは"};
 const AL_YOMI={"SPRING JAPAN":"スプリング、ジャパン","日本航空":"にほんこうくう","ANA":"ぜんにっくう"};
-function flNumSp(fl){
-  function flNumSp(fl){
-  coconst CH_YOMI={A:"エー",B:"ビー",C:"シー",D:"ディー",E:"イー",F:"エフ",G:"ジー",H:"エイチ",I:"アイ",J:"ジェイ",K:"ケー",L:"エル",M:"エム",N:"エヌ",O:"オー",P:"ピー",Q:"キュー",R:"アール",S:"エス",T:"ティー",U:"ユー",V:"ブイ",W:"ダブリュー",X:"エックス",Y:"ワイ",Z:"ゼット","0":"ゼロ","1":"いち","2":"に","3":"さん","4":"よん","5":"ご","6":"ろく","7":"なな","8":"はち","9":"きゅう"};
+const CH_YOMI={A:"エー",B:"ビー",C:"シー",D:"ディー",E:"イー",F:"エフ",G:"ジー",H:"エイチ",I:"アイ",J:"ジェイ",K:"ケー",L:"エル",M:"エム",N:"エヌ",O:"オー",P:"ピー",Q:"キュー",R:"アール",S:"エス",T:"ティー",U:"ユー",V:"ブイ",W:"ダブリュー",X:"エックス",Y:"ワイ",Z:"ゼット","0":"ゼロ","1":"いち","2":"に","3":"さん","4":"よん","5":"ご","6":"ろく","7":"なな","8":"はち","9":"きゅう"};
 function flNumSp(fl){
   const m=fl.match(/^([A-Z0-9]{2})0*(\d+)$/);
   if(!m)return fl;
@@ -206,7 +204,7 @@ showC();document.addEventListener("touchstart",showC,{passive:true});document.ad
 function refV(){if(!("speechSynthesis" in window))return;const ja=(window.speechSynthesis.getVoices()||A()).filter(v=>/ja/i.test(v.lang||""));if(!ja.length)return;const fR=/Google 日本語|ja-jp-x-jab|Kyoko|Haruka|Nanami|Ayumi|female|女/i;ja.sort((a,b)=>(fR.test(a.name+a.voiceURI)?0:1)-(fR.test(b.name+b.voiceURI)?0:1));jaV=ja;if(vIdx>=jaV.length)vIdx=jaV.length-1;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
 if("speechSynthesis" in window){refV();window.speechSynthesis.onvoiceschanged=refV;}
 function setTicker(txt){const tk=document.getElementById("tkr");if(!tk)return;tk.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tk.scrollWidth/48));tk.style.animation="none";void tk.offsetWidth;tk.style.animation="s "+sec+"s linear infinite";});}
-setTicker("【成田国内】定刻ベース。T1/T2のANA・JAL便は国際線接続前提が多く、手荷物締切に注意。T3はT2からの移動も見込んでください。");
+setTicker("【成田国内】2026-12-10定刻ベース。T1/T2のANA・JAL便は国際線接続前提が多く、手荷物締切に注意。T3はT2からの移動も見込んでください。");
 function speak(pts){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
