@@ -33,33 +33,26 @@ def fetch_soup(url):
     return BeautifulSoup(resp.text, "html.parser")
 
 def collect_horse_races(sport_code):
-    # sport_code: "JRA" または "NAR"
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
     domain = "race" if sport_code == "JRA" else "nar"
     base_host = "https:" + f"//{domain}.netkeiba.com"
-    top_url = f"{base_host}/top/race_list_sub.html?kaisai_date={ymd}"
+    top_url = f"{base_host}/top/race_list.html?kaisai_date={ymd}"
 
     races = list()
     try:
         soup = fetch_soup(top_url)
-        links = soup.select("a[href*='shutuba.html']")
-        seen_ids = set()
+        html_text = str(soup)
+        # HTML全体から12桁のrace_idを直接抽出（当日の開催IDを確実に拾う）
+        raw_ids = re.findall(r"race_id=(\d{12})", html_text)
+        seen_ids = list()
+        for rid in raw_ids:
+            if rid.startswith(now.strftime("%Y")) and rid not in seen_ids:
+                seen_ids.append(rid)
 
-        for a_tag in links:
-            href = a_tag.get("href", "")
-            m = re.search(r"race_id=(\d+)", href)
-            if not m:
-                continue
-            race_id = m.group(1)
-            if race_id in seen_ids:
-                continue
-            seen_ids.add(race_id)
+        print(f"{sport_code} found {len(seen_ids)} race_ids")
 
-            # 最大12レース分まで取得（負荷軽減・モニター表示上限）
-            if len(races) >= 12:
-                break
-
+        for race_id in seen_ids[:12]:
             detail_url = f"{base_host}/race/shutuba.html?race_id={race_id}"
             d_soup = fetch_soup(detail_url)
 
@@ -78,7 +71,7 @@ def collect_horse_races(sport_code):
                     venue = spans[1].get_text(strip=True)
 
             rno_el = d_soup.select_one(".RaceNum")
-            rno = rno_el.get_text(strip=True) if rno_el else f"{len(races)+1}R"
+            rno = rno_el.get_text(strip=True) if rno_el else f"{int(race_id[-2:])}R"
 
             entries = list()
             rows = d_soup.select("tr.HorseList")
