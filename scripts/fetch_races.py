@@ -143,16 +143,21 @@ def collect_keirin_races():
     try:
         soup = fetch_soup(top_url)
         html_text = str(soup)
+        # 開催場ページまたはレース詳細URLを広く抽出
         jyo_urls = list()
-        for m in re.finditer(r'href="(/[a-z]+/racecard/\d{12,16}/?)"', html_text):
+        for m in re.finditer(r'href="(/[a-z]+/racecard/[^"]+)"', html_text):
             u = base_host + m.group(1)
             if u not in jyo_urls:
                 jyo_urls.append(u)
 
-        print(f"KEIRIN found jyo_urls: {len(jyo_urls)}")
+        print(f"KEIRIN jyo_urls: {len(jyo_urls)}")
 
         detail_urls = list()
-        for j_url in jyo_urls[:4]:
+        for j_url in jyo_urls[:6]:
+            if re.search(r"/\d{16}/?$", j_url):
+                if j_url not in detail_urls:
+                    detail_urls.append(j_url)
+                continue
             j_soup = fetch_soup(j_url)
             for m in re.finditer(r'href="(/[a-z]+/racecard/\d{16}/?)"', str(j_soup)):
                 du = base_host + m.group(1)
@@ -175,16 +180,15 @@ def collect_keirin_races():
 
             entries = list()
             for tr in d_soup.select("table tr"):
-                tds = tr.find_all("td")
-                if len(tds) < 4:
+                name_a = tr.select_one("a[href*='/player/']")
+                if not name_a:
                     continue
                 row_txt = tr.get_text(" ", strip=True)
-                car_txt = tds[1].get_text(strip=True) if len(tds) > 1 else ""
-                if not re.fullmatch(r"[1-9]", car_txt):
+                car_m = re.search(r"\b([1-9])\b", row_txt)
+                if not car_m:
                     continue
-                num = int(car_txt)
-                name_a = tr.select_one("a[href*='/player/']")
-                name_txt = name_a.get_text(strip=True) if name_a else f"選手{num}"
+                num = int(car_m.group(1))
+                name_txt = name_a.get_text(strip=True)
                 cls_m = re.search(r"\b(SS|S1|S2|A1|A2|L1)\b", row_txt)
                 cls_txt = cls_m.group(1) if cls_m else "S1"
                 pt_m = re.search(r"\b(\d{2,3}\.\d{2})\b", row_txt)
@@ -219,8 +223,9 @@ def collect_auto_races():
         soup = fetch_soup(top_url)
         html_text = str(soup)
         detail_urls = list()
-        for m in re.finditer(r'href="(/autorace/Syussouhyou\.do\?[^"]+)"', html_text):
-            u = base_host + m.group(1).replace("&amp;", "&")
+        for m in re.finditer(r'href="([^"]*Syussouhyou\.do[^"]*)"', html_text, re.IGNORECASE):
+            href = m.group(1).replace("&amp;", "&")
+            u = href if href.startswith("http") else (base_host + ("" if href.startswith("/") else "/autorace/") + href)
             if u not in detail_urls:
                 detail_urls.append(u)
 
@@ -243,11 +248,11 @@ def collect_auto_races():
                 tds = tr.find_all("td")
                 if len(tds) < 3:
                     continue
-                car_txt = tds[0].get_text(strip=True)
-                if not re.fullmatch(r"[1-8]", car_txt):
-                    continue
-                num = int(car_txt)
                 row_txt = tr.get_text(" ", strip=True)
+                car_m = re.match(r"^\s*([1-8])\b", row_txt)
+                if not car_m:
+                    continue
+                num = int(car_m.group(1))
                 name_a = tr.select_one("a")
                 name_txt = name_a.get_text(strip=True) if name_a else f"選手{num}"
                 trial_m = re.search(r"\b(3\.\d{2})\b", row_txt)
@@ -270,7 +275,7 @@ def collect_auto_races():
 
     races.sort(key=lambda x: x["time"])
     return races
-
+    
 def main():
     jra_list = collect_horse_races("JRA")
     if len(jra_list) > 0:
