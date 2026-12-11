@@ -66,7 +66,16 @@
     background: #161822; border-radius: 7px; padding: 8px 10px;
     display: flex; flex-direction: column; min-height: 0;
   }
-  .section-bar {
+       <div class="section-bar">
+        <div class="venue-tabs" id="venue-tabs"></div>
+        <span id="left-count">全R表示</span>
+      </div>
+  .venue-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .v-tab {
+    background: #232838; color: #cbd5e1; border: 1px solid #3d445c;
+    padding: 2px 7px; border-radius: 4px; font-size: 0.74rem; font-weight: bold; cursor: pointer;
+  }
+  .v-tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
     display: flex; justify-content: space-between; align-items: center;
     padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #2c3142;
     font-size: 0.84rem; color: #a0a8c0; flex-shrink: 0;
@@ -487,17 +496,70 @@
     return upcoming.concat(finished);
   }
 
+   state.pageAuto = true;
+  state.pageStep = 0;
+  state.selectedVenue = "ALL";
+
+  function renderVenueTabs() {
+    var wrap = document.getElementById("venue-tabs");
+    if (!wrap) return;
+    var venues = new Array("ALL");
+    for (var i = 0; i < state.races.length; i++) {
+      var v = state.races.at(i).venue;
+      if (v && venues.indexOf(v) === -1) {
+        venues.push(v);
+      }
+    }
+    if (venues.indexOf(state.selectedVenue) === -1) {
+      state.selectedVenue = "ALL";
+    }
+    wrap.innerHTML = "";
+    for (var k = 0; k < venues.length; k++) {
+      var vName = venues.at(k);
+      var btn = document.createElement("button");
+      btn.className = "v-tab" + (vName === state.selectedVenue ? " active" : "");
+      btn.textContent = (vName === "ALL") ? "全場" : vName;
+      btn.setAttribute("data-venue", vName);
+      btn.onclick = function() {
+        state.selectedVenue = this.getAttribute("data-venue");
+        state.selectedIdx = 0;
+        state.pageStep = 0;
+        renderAll();
+      };
+      wrap.appendChild(btn);
+    }
+  }
+
+  function getOrderedRaces() {
+    var now = getNowDate();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var upcoming = new Array();
+    var finished = new Array();
+    for (var i = 0; i < state.races.length; i++) {
+      var r = state.races.at(i);
+      if (state.selectedVenue !== "ALL" && r.venue !== state.selectedVenue) {
+        continue;
+      }
+      if (r.minVal >= nowMin) {
+        upcoming.push(r);
+      } else {
+        finished.push(r);
+      }
+    }
+    return upcoming.concat(finished);
+  }
+
   function renderAll() {
+    renderVenueTabs();
     var now = getNowDate();
     var nowMin = now.getHours() * 60 + now.getMinutes();
     var ordered = getOrderedRaces();
     var listEl = document.getElementById("race-list");
     listEl.innerHTML = "";
-    var maxRows = Math.min(state.rowCount, ordered.length);
-    document.getElementById("left-count").textContent = maxRows + "R 表示";
+    document.getElementById("left-count").textContent = ordered.length + "R";
 
     var firstUpcoming = -1;
-    for (var i = 0; i < maxRows; i++) {
+    for (var i = 0; i < ordered.length; i++) {
       var r = ordered.at(i);
       if (firstUpcoming === -1 && r.minVal >= nowMin) firstUpcoming = i;
       var row = document.createElement("div");
@@ -506,6 +568,9 @@
       if (i === state.selectedIdx) row.className += " selected-race";
       row.setAttribute("data-idx", String(i));
       row.onclick = function() {
+        state.pageAuto = false;
+        var pBtn = document.getElementById("btn-page-auto");
+        if (pBtn) { pBtn.textContent = "後半巡回: OFF"; pBtn.classList.remove("active"); }
         state.selectedIdx = Number(this.getAttribute("data-idx"));
         renderAll();
       };
@@ -523,12 +588,12 @@
     renderLineup(ordered);
   }
 
-  function renderLineup(ordered) {
+ function renderLineup(ordered) {
     var box = document.getElementById("lineup-container");
     box.innerHTML = "";
     box.className = state.cardCount === 1 ? "single-mode" : "";
-    for (var c = 0; c < state.cardCount; c++) {
-      var idx = (state.selectedIdx + c) % Math.max(1, ordered.length);
+    for (var c = 0; c < .cardCount; c++) {
+      var idx = (.selectedIdx + c) % Math.max(1, ordered.length);
       var r = ordered.at(idx);
       if (!r) continue;
       var card = document.createElement("div");
@@ -553,8 +618,8 @@
   }
 
   function applySportChange(sp) {
-    state.sport = sp;
-    state.selectedIdx = 0;
+    .sport = sp;
+    .selectedIdx = 0;
     var btns = document.querySelectorAll(".sport-bar .sp-btn");
     for (var i = 0; i < btns.length; i++) {
       var b = btns.item(i);
@@ -566,7 +631,7 @@
   }
 
   function manualSelectSport(sp) {
-    state.sportAuto = false;
+    .sportAuto = false;
     var autoBtn = document.getElementById("btn-sport-auto");
     autoBtn.textContent = "AUTO切替: OFF";
     autoBtn.classList.remove("auto-on");
@@ -574,9 +639,9 @@
   }
 
   function toggleSportAuto() {
-    state.sportAuto = !state.sportAuto;
+    .sportAuto = !.sportAuto;
     var autoBtn = document.getElementById("btn-sport-auto");
-    autoBtn.textContent = "AUTO切替: " + (state.sportAuto ? "ON" : "OFF");
+    autoBtn.textContent = "AUTO切替: " + (.sportAuto ? "ON" : "OFF");
     autoBtn.classList.toggle("auto-on", state.sportAuto);
   }
 
