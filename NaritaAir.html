@@ -42,7 +42,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .rem{font-size:clamp(.72rem,1.12vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
 .ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
 footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 38s linear 1}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 </style>
 </head>
 <body>
@@ -830,14 +830,6 @@ function draw(){
     ["▼ T1・T2・T3 国際線・国内線 出発・到着統合案内","▼ Terminals 1, 2 & 3 Combined Departures & Arrivals","▼ T1・T2・T3 出发及到达综合信息","▼ T1・T2・T3 출발 및 도착 통합 안내"]
   ];
   document.getElementById("stnm").textContent=(TTL[dirIdx]&&TTL[dirIdx][l])||TTL[dirIdx][0];
-  document.getElementById("stdr").textContent=(SUBH[dirIdx]&&SUBH[dirIdx][l])||SUBH[dirIdx][0];
-    var TKR_MSG=[
-    "【成田空港 旅客案内】悪天候や機材繰り等により、便の遅延・欠航・使用ターミナルや搭乗口が変更となる場合があります。最新の運航状況は各航空会社の公式サイトまたは空港内インフォメーションでご確認ください。また、液体物の機内持ち込み制限や保安検査場の混雑にご注意ください。",
-    "[Narita Airport Information] Flights may be delayed, canceled, or subject to terminal/gate changes due to weather or operational reasons. Please check with your airline for the latest flight status and allow extra time for security screening.",
-    "【成田机场 旅客指南】受天气或航班调配影响，部分航班可能会出现延误、取消或航站楼及登机口变更。请向各航空公司确认最新航班动态，并预留充足时间通过安检。",
-    "[나리타공항 여객 안내] 기상 악화 및 항공기 연결 사정 등으로 인해 항공편의 지연, 결항 또는 터미널·탑승구가 변경될 수 있습니다. 최신 운항 정보는 해당 항공사에서 확인해 주시기 바랍니다."
-  ];
-  var tkrEl=document.getElementById("tkr");if(tkrEl&&tkrEl.textContent!==TKR_MSG[l])tkrEl.textContent=TKR_MSG[l];
   document.getElementById("wkb").textContent=walkMinSetting>0?(l===1?walkMinSetting+"m walk":l===2?"步行+"+walkMinSetting+"分":l===3?"도보+"+walkMinSetting+"분":("移動+"+walkMinSetting+"分")):(l===1?"At Airport":l===2?"机场内":l===3?"공항내":"空港内(0分〜)");
   var lgb=document.getElementById("lgb");lgb.textContent=(lockL>=0?"固定:":"AUTO:")+(L_TAG[l]||"JP");lgb.className=lockL>=0?"lg lock":"lg";
   var cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
@@ -896,6 +888,21 @@ document.getElementById("vcb").addEventListener("click",function(ev){ev.stopProp
 var enb=document.getElementById("enb");enb.textContent="多言語";
 enb.addEventListener("click",function(ev){ev.stopPropagation();showC();voiceMode=(voiceMode+1)%3;var LBL=["日のみ","日+英","多言語"];enb.textContent=LBL[voiceMode];enb.style.background=voiceMode>0?"#1a3a2a":"#333";enb.style.borderColor=voiceMode>0?"#0f6":"#888";enb.style.color=voiceMode>0?"#9f9":"#ccc";});
 document.getElementById("hd").addEventListener("click",function(){showC();var spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(ann(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
+var TKR_MSG=[
+  "【成田空港 旅客案内】悪天候や機材繰り等により、便の遅延・欠航・使用ターミナルや搭乗口が変更となる場合があります。最新の運航状況は各航空会社の公式サイトまたは空港内インフォメーションでご確認ください。また、液体物の機内持ち込み制限や保安検査場の混雑にご注意ください。",
+  "[Narita Airport Information] Flights may be delayed, canceled, or subject to terminal/gate changes due to weather or operational reasons. Please check with your airline for the latest flight status and allow extra time for security screening."
+];
+var tkrIdx=0,tkrEl=document.getElementById("tkr");
+if(tkrEl){
+  tkrEl.textContent=TKR_MSG[0];
+  tkrEl.addEventListener("animationend",function(){
+    tkrIdx=(lockL===0||lockL===1)?lockL:((tkrIdx+1)%TKR_MSG.length);
+    tkrEl.style.animation="none";
+    tkrEl.textContent=TKR_MSG[tkrIdx];
+    void tkrEl.offsetWidth;
+    tkrEl.style.animation="s 38s linear 1";
+  });
+}
 syncAllBtns();draw();setInterval(draw,1000);
 </script>
 </body>
