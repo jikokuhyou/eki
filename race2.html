@@ -19,8 +19,6 @@
     width: 100vw; height: 100vh;
     padding: 10px 14px;
   }
-
-  /* ヘッダー */
   header {
     display: flex; justify-content: space-between; align-items: center;
     background-color: #161822;
@@ -31,7 +29,7 @@
     flex-shrink: 0;
   }
   .header-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-  .header-title { font-size: 1.4rem; font-weight: bold; letter-spacing: 0.05em; color: #38bdf8; }
+  .header-title { font-size: 1.35rem; font-weight: bold; letter-spacing: 0.05em; color: #38bdf8; }
   .header-sub { font-size: 0.85rem; color: #a0a8c0; }
   .api-badge {
     font-size: 0.75rem; padding: 2px 8px; border-radius: 4px;
@@ -41,10 +39,8 @@
     background: #422006; color: #fdba74; border-color: #d97706;
   }
   .clock-area { text-align: right; }
-  #clock-time { font-size: 1.65rem; font-weight: bold; font-variant-numeric: tabular-nums; color: #00e5ff; }
+  #clock-time { font-size: 1.6rem; font-weight: bold; font-variant-numeric: tabular-nums; color: #00e5ff; }
   #clock-date { font-size: 0.8rem; color: #a0a8c0; }
-
-  /* 操作パネル（タップで表示・6秒無操作で自動非表示） */
   #control-panel {
     position: fixed; top: 70px; right: 16px; z-index: 100;
     background: rgba(22, 24, 34, 0.97);
@@ -65,8 +61,6 @@
   }
   button:hover { background: #343b52; }
   button.active { background: #007acc; border-color: #33aaff; font-weight: bold; }
-
-  /* メイン2カラム領域 */
   #main-split {
     flex: 1;
     display: grid;
@@ -74,8 +68,12 @@
     gap: 12px;
     overflow: hidden;
   }
-
-  /* 左側：締切スケジュールリスト（7行） */
+  @media (max-width: 900px) {
+    #main-split {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1.15fr;
+    }
+  }
   #board-container {
     display: flex; flex-direction: column; justify-content: space-between;
     gap: 6px;
@@ -84,7 +82,7 @@
   .race-row {
     flex: 1;
     display: grid;
-    grid-template-columns: 86px 105px 52px 1fr 78px 105px;
+    grid-template-columns: 82px 96px 48px 1fr 70px 96px;
     align-items: center;
     gap: 8px;
     background-color: #161822;
@@ -99,8 +97,6 @@
     border-color: #38bdf8;
     background-color: #182334;
   }
-
-  /* 先発（1行目）ゴールド強調 */
   .race-row.first-row {
     border: 2px solid #ffd700;
     background: linear-gradient(90deg, rgba(255,215,0,0.14) 0%, rgba(22,24,34,1) 50%);
@@ -109,25 +105,22 @@
   .race-row.first-row .venue-text,
   .race-row.first-row .race-num,
   .race-row.first-row .deadline-time { color: #ffd700; }
-
   .badge-timeband {
-    text-align: center; font-weight: bold; font-size: 0.78rem;
+    text-align: center; font-weight: bold; font-size: 0.75rem;
     padding: 4px 4px; border-radius: 4px; color: #fff;
   }
   .tb-morning { background-color: #0284c7; }
   .tb-day     { background-color: #0d9488; }
   .tb-night   { background-color: #4f46e5; }
   .tb-mid     { background-color: #7e22ce; }
-
-  .venue-text { font-size: 1.2rem; font-weight: bold; white-space: nowrap; overflow: hidden; }
+  .venue-text { font-size: 1.15rem; font-weight: bold; white-space: nowrap; overflow: hidden; }
   .race-num {
-    font-size: 1.25rem; font-weight: bold; text-align: center;
+    font-size: 1.2rem; font-weight: bold; text-align: center;
     font-variant-numeric: tabular-nums;
     background: #1f2433; border-radius: 4px; padding: 2px 0;
   }
-
   .marquee-box { overflow: hidden; white-space: nowrap; position: relative; width: 100%; }
-  .marquee-text { display: inline-block; font-size: 1.05rem; }
+  .marquee-text { display: inline-block; font-size: 1.0rem; }
   .scrolling { animation: scroll-left 10s linear infinite; }
   @keyframes scroll-left {
     0%   { transform: translateX(0%); }
@@ -135,22 +128,19 @@
     85%  { transform: translateX(var(--scroll-dist, -50%)); }
     100% { transform: translateX(var(--scroll-dist, -50%)); }
   }
-
-  .deadline-time { font-size: 1.3rem; font-weight: bold; text-align: right; font-variant-numeric: tabular-nums; }
+  .deadline-time { font-size: 1.25rem; font-weight: bold; text-align: right; font-variant-numeric: tabular-nums; }
   .status-badge {
-    text-align: center; font-size: 0.82rem; font-weight: bold;
+    text-align: center; font-size: 0.8rem; font-weight: bold;
     padding: 4px 4px; border-radius: 4px;
     background: #252a3a; color: #e0e6f5;
   }
   .status-urgent { background: #dc2626; color: #fff; animation: blink 1.2s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-
-  /* 右側：1〜6号艇 出走表＆展示タイムパネル */
   #detail-panel {
     background-color: #161822;
     border: 1px solid #2c3142;
     border-radius: 8px;
-    padding: 12px 14px;
+    padding: 10px 14px;
     display: flex; flex-direction: column;
     overflow: hidden;
   }
@@ -162,48 +152,48 @@
     flex-shrink: 0;
   }
   .detail-title-group { display: flex; flex-direction: column; gap: 2px; }
-  .detail-venue-race { font-size: 1.35rem; font-weight: bold; color: #ffd700; }
+  .detail-venue-race { font-size: 1.25rem; font-weight: bold; color: #ffd700; }
   .detail-sub { font-size: 0.85rem; color: #cbd5e1; }
   .detail-actions { display: flex; gap: 6px; align-items: center; }
   .btn-odds {
-    background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: bold;
+    background: #0284c7; border: 1px solid #38bdf8; color: #fff; font-weight: bold;
     text-decoration: none; padding: 5px 10px; border-radius: 5px; font-size: 0.82rem;
   }
   .btn-odds:hover { background: #0369a1; }
-
-  /* 出走表テーブル */
-  .program-table {
-    flex: 1;
-    display: flex; flex-direction: column; justify-content: space-between;
-    gap: 5px;
-  }
-  .prog-head, .prog-row {
+  .program-table { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .prog-head {
     display: grid;
-    grid-template-columns: 42px 1.45fr 52px 68px 68px 66px 56px 58px;
+    grid-template-columns: 38px 1.4fr 46px 62px 62px 58px 50px 52px;
     align-items: center;
     gap: 6px;
-    padding: 0 8px;
-    border-radius: 6px;
-  }
-  .prog-head {
-    font-size: 0.75rem; color: #94a3b8; font-weight: bold;
-    padding-bottom: 4px; border-bottom: 1px solid #262b3d;
+    padding: 0 8px 5px 8px;
+    font-size: 0.74rem; color: #94a3b8; font-weight: bold;
+    border-bottom: 1px solid #262b3d;
     flex-shrink: 0;
   }
   .prog-head div { text-align: center; }
   .prog-head div:nth-child(2) { text-align: left; }
-
+  #program-body {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 5px;
+    padding-top: 5px;
+  }
   .prog-row {
     flex: 1;
+    display: grid;
+    grid-template-columns: 38px 1.4fr 46px 62px 62px 58px 50px 52px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border-radius: 6px;
     background: #1d202d;
     border: 1px solid #2a3044;
     font-variant-numeric: tabular-nums;
   }
-
-  /* 1〜6号艇 正式枠番カラー */
   .boat-num {
-    width: 32px; height: 32px; line-height: 32px;
-    border-radius: 5px; font-weight: bold; font-size: 1.15rem;
+    width: 28px; height: 28px; line-height: 28px;
+    border-radius: 5px; font-weight: bold; font-size: 1.05rem;
     text-align: center; margin: 0 auto;
     box-shadow: 0 1px 3px rgba(0,0,0,0.5);
   }
@@ -213,34 +203,28 @@
   .boat-4 { background: #2563eb; color: #ffffff; }
   .boat-5 { background: #eab308; color: #111111; }
   .boat-6 { background: #16a34a; color: #ffffff; }
-
   .racer-info { display: flex; flex-direction: column; overflow: hidden; }
-  .racer-name { font-size: 1.05rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .racer-name { font-size: 1.0rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .racer-meta { font-size: 0.72rem; color: #94a3b8; }
-
   .rank-badge {
-    text-align: center; font-size: 0.8rem; font-weight: bold;
+    text-align: center; font-size: 0.76rem; font-weight: bold;
     padding: 2px 4px; border-radius: 4px;
   }
   .rank-A1 { background: #b91c1c; color: #fef2f2; }
   .rank-A2 { background: #c2410c; color: #fff7ed; }
   .rank-B1 { background: #1d4ed8; color: #eff6ff; }
   .rank-B2 { background: #374151; color: #f3f4f6; }
-
-  .stat-cell { text-align: center; font-size: 0.95rem; font-weight: bold; }
+  .stat-cell { text-align: center; font-size: 0.9rem; font-weight: bold; }
   .stat-highlight { color: #38bdf8; }
   .stat-st { color: #fbbf24; }
-  .stat-na { color: #64748b; font-weight: normal; font-size: 0.85rem; }
-
+  .stat-na { color: #64748b; font-weight: normal; font-size: 0.8rem; }
   .weather-bar {
-    margin-top: 8px; padding-top: 6px;
+    margin-top: 6px; padding-top: 6px;
     border-top: 1px solid #2c3142;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.8rem; color: #94a3b8;
+    font-size: 0.78rem; color: #94a3b8;
     flex-shrink: 0;
   }
-
-  /* 最下部テロップ */
   footer {
     margin-top: 8px;
     background-color: #161822;
@@ -286,113 +270,138 @@
     </div>
   </header>
 
-  <!-- 操作・検証バー（画面タップで開閉・6秒で自動非表示） -->
   <div id="control-panel">
     <div class="ctrl-row">
       <span class="ctrl-label">音声・連動:</span>
       <button id="btn-audio" onclick="toggleAudio()">自動音声: OFF</button>
       <button id="btn-tap-speak" class="active" onclick="toggleTapSpeak()">行タップ発話: ON</button>
       <button id="btn-voice" onclick="cycleVoice()">声: パターン1</button>
-発話: 日+英
-API再取得
+      <button id="btn-speech-mode" onclick="cycleSpeechMode()">発話: 日+英</button>
+      <button onclick="fetchAllBoatraceData(true)">API再取得</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">表示言語:</span>
+      <button id="btn-lang-auto" class="active" onclick="setLangMode('AUTO')">AUTO (5秒)</button>
+      <button id="btn-lang-jp" onclick="setLangMode('JP')">JP</button>
+      <button id="btn-lang-en" onclick="setLangMode('EN')">EN</button>
+      <button id="btn-lang-zh" onclick="setLangMode('ZH')">ZH</button>
+      <button id="btn-lang-ko" onclick="setLangMode('KO')">KO</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">締切補正:</span>
+      <button onclick="changeOffset(-1)">-1分</button>
+      <span id="offset-val" style="font-size:0.85rem; min-width:45px; text-align:center;">0分</span>
+      <button onclick="changeOffset(1)">+1分</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">時刻検証:</span>
+      <button onclick="jumpTime(8, 45)">08:45 (朝)</button>
+      <button onclick="jumpTime(13, 5)">13:05 (昼)</button>
+      <button onclick="jumpTime(20, 0)">20:00 (夜)</button>
+      <button onclick="shiftMinutes(-10)">-10分</button>
+      <button onclick="shiftMinutes(10)">+10分</button>
+      <button onclick="cycleDayType()">曜日切替</button>
+      <button onclick="resetTime()" style="background:#8b2635;">現在時刻</button>
+    </div>
+  </div>
 
+  <div id="main-split">
+    <main id="board-container"></main>
 
-表示言語:
-AUTO (5秒)
-JP
-EN
-ZH
-KO
+    <section id="detail-panel">
+      <div class="detail-header">
+        <div class="detail-title-group">
+          <div class="detail-venue-race" id="det-title">-- --R</div>
+          <div class="detail-sub" id="det-subtitle">出走表・直前情報読込中...</div>
+        </div>
+        <div class="detail-actions">
+          <button id="btn-auto-follow" class="active" onclick="resetSelectionToFirst()">先発自動追従</button>
+          <a id="link-official-odds" class="btn-odds" href="https://boatrace.jp" target="_blank" rel="noopener">公式オッズ ↗</a>
+        </div>
+      </div>
 
+      <div class="program-table">
+        <div class="prog-head">
+          <div id="th-boat">艇</div>
+          <div id="th-racer">選手名 / 登録・支部</div>
+          <div id="th-rank">級別</div>
+          <div id="th-win">全国勝率</div>
+          <div id="th-motor">モーター</div>
+          <div id="th-exh">展示T</div>
+          <div id="th-tilt">チルト</div>
+          <div id="th-st">展示ST</div>
+        </div>
+        <div id="program-body"></div>
+      </div>
 
-締切補正:
--1分
-0分
-+1分
+      <div class="weather-bar" id="det-weather">
+        <span id="det-weather-text">直前情報: 発走約15分前より順次反映されます</span>
+        <span id="det-deadline-info">締切予定: --:--</span>
+      </div>
+    </section>
+  </div>
 
-
-時刻検証:
-09:00 (朝)
-14:30 (昼)
-20:15 (夜)
--10分
-+10分
-曜日切替
-現在時刻
-
--- --R
-出走表・直前情報読込中...
-
-
-先発自動追従
-公式オッズ ↗
-
-艇
-選手名 / 登録・支部
-級別
-全国勝率
-モーター
-展示T
-チルト
-展示ST
-直前情報: 発走約15分前より順次反映されます
-締切: --:--
-
-
-NOTICE
-
-
-
-
+  <footer>
+    <div class="ticker-label" id="ticker-badge">NOTICE</div>
+    <div class="ticker-wrap">
+      <div id="ticker-content"></div>
+    </div>
+  </footer>
+</div>
+<script>
 // === 1. 全国24場マスター辞書 ===
 var STADIUMS = {
-1:  { JP: '桐生',   EN: 'KIRYU',      ZH: '桐生',   KO: '기류',     band: 'night' },
-2:  { JP: '戸田',   EN: 'TODA',       ZH: '户田',   KO: '도다',     band: 'day' },
-3:  { JP: '江戸川', EN: 'EDOGAWA',    ZH: '江户川', KO: '에도가와', band: 'day' },
-4:  { JP: '平和島', EN: 'HEIWAJIMA',  ZH: '平和岛', KO: '헤이와지마', band: 'day' },
-5:  { JP: '多摩川', EN: 'TAMAGAWA',   ZH: '多摩川', KO: '다마가와', band: 'day' },
-6:  { JP: '浜名湖', EN: 'HAMANAKO',   ZH: '滨名湖', KO: '하마나코', band: 'day' },
-7:  { JP: '蒲郡',   EN: 'GAMAGORI',   ZH: '蒲郡',   KO: '가마고리', band: 'night' },
-8:  { JP: '常滑',   EN: 'TOKONAME',   ZH: '常滑',   KO: '도코나메', band: 'day' },
-9:  { JP: '津',     EN: 'TSU',        ZH: '津',     KO: '쓰',       band: 'day' },
-10: { JP: '三国',   EN: 'MIKUNI',     ZH: '三国',   KO: '미쿠니',   band: 'morning' },
-11: { JP: 'びわこ', EN: 'BIWAKO',     ZH: '琵琶湖', KO: '비와코',   band: 'day' },
-12: { JP: '住之江', EN: 'SUMINOE',    ZH: '住之江', KO: '스미노에', band: 'night' },
-13: { JP: '尼崎',   EN: 'AMAGASAKI',  ZH: '尼崎',   KO: '아마가사키', band: 'day' },
-14: { JP: '鳴門',   EN: 'NARUTO',     ZH: '鸣门',   KO: '나루토',   band: 'morning' },
-15: { JP: '丸亀',   EN: 'MARUGAME',   ZH: '丸龟',   KO: '마루가메', band: 'night' },
-16: { JP: '児島',   EN: 'KOJIMA',     ZH: '儿岛',   KO: '고지마',   band: 'day' },
-17: { JP: '宮島',   EN: 'MIYAJIMA',   ZH: '宫岛',   KO: '미야지마', band: 'day' },
-18: { JP: '徳山',   EN: 'TOKUYAMA',   ZH: '德山',   KO: '도쿠야마', band: 'morning' },
-19: { JP: '下関',   EN: 'SHIMONOSEKI',ZH: '下关',   KO: '시모노세키', band: 'night' },
-20: { JP: '若松',   EN: 'WAKAMATSU',  ZH: '若松',   KO: '와카마쓰', band: 'night' },
-21: { JP: '芦屋',   EN: 'ASHIYA',     ZH: '芦屋',   KO: '아시야',   band: 'morning' },
-22: { JP: '福岡',   EN: 'FUKUOKA',    ZH: '福岡',   KO: '후쿠오카', band: 'day' },
-23: { JP: '唐津',   EN: 'KARATSU',    ZH: '唐津',   KO: '가라쓰',   band: 'morning' },
-24: { JP: '大村',   EN: 'OMURA',      ZH: '大村',   KO: '오무라',   band: 'night' }
+  1:  { JP: '桐生',   EN: 'KIRYU',       ZH: '桐生',   KO: '기류',       band: 'night' },
+  2:  { JP: '戸田',   EN: 'TODA',        ZH: '户田',   KO: '도다',       band: 'day' },
+  3:  { JP: '江戸川', EN: 'EDOGAWA',     ZH: '江户川', KO: '에도가와',   band: 'day' },
+  4:  { JP: '平和島', EN: 'HEIWAJIMA',   ZH: '平和岛', KO: '헤이와지마', band: 'day' },
+  5:  { JP: '多摩川', EN: 'TAMAGAWA',    ZH: '多摩川', KO: '다마가와',   band: 'day' },
+  6:  { JP: '浜名湖', EN: 'HAMANAKO',    ZH: '滨名湖', KO: '하마나코',   band: 'day' },
+  7:  { JP: '蒲郡',   EN: 'GAMAGORI',    ZH: '蒲郡',   KO: '가마고리',   band: 'night' },
+  8:  { JP: '常滑',   EN: 'TOKONAME',    ZH: '常滑',   KO: '도코나메',   band: 'day' },
+  9:  { JP: '津',     EN: 'TSU',         ZH: '津',     KO: '쓰',         band: 'day' },
+  10: { JP: '三国',   EN: 'MIKUNI',      ZH: '三国',   KO: '미쿠니',     band: 'morning' },
+  11: { JP: 'びわこ', EN: 'BIWAKO',      ZH: '琵琶湖', KO: '비와코',     band: 'day' },
+  12: { JP: '住之江', EN: 'SUMINOE',     ZH: '住之江', KO: '스미노에',   band: 'night' },
+  13: { JP: '尼崎',   EN: 'AMAGASAKI',   ZH: '尼崎',   KO: '아마가사키', band: 'day' },
+  14: { JP: '鳴門',   EN: 'NARUTO',      ZH: '鸣门',   KO: '나루토',     band: 'morning' },
+  15: { JP: '丸亀',   EN: 'MARUGAME',    ZH: '丸龟',   KO: '마루가메',   band: 'night' },
+  16: { JP: '児島',   EN: 'KOJIMA',      ZH: '儿岛',   KO: '고지마',     band: 'day' },
+  17: { JP: '宮島',   EN: 'MIYAJIMA',    ZH: '宫岛',   KO: '미야지마',   band: 'day' },
+  18: { JP: '徳山',   EN: 'TOKUYAMA',    ZH: '德山',   KO: '도쿠야마',   band: 'morning' },
+  19: { JP: '下関',   EN: 'SHIMONOSEKI', ZH: '下关',   KO: '시모노세키', band: 'night' },
+  20: { JP: '若松',   EN: 'WAKAMATSU',   ZH: '若松',   KO: '와카마쓰',   band: 'night' },
+  21: { JP: '芦屋',   EN: 'ASHIYA',      ZH: '芦屋',   KO: '아시야',     band: 'morning' },
+  22: { JP: '福岡',   EN: 'FUKUOKA',     ZH: '福岡',   KO: '후쿠오카',   band: 'day' },
+  23: { JP: '唐津',   EN: 'KARATSU',     ZH: '唐津',   KO: '가라쓰',     band: 'morning' },
+  24: { JP: '大村',   EN: 'OMURA',       ZH: '大村',   KO: '오무라',     band: 'night' }
 };
+
 var BAND_LABELS = {
-morning: { JP: 'モーニング', EN: 'MORNING', ZH: '早场', KO: '모닝',   cls: 'tb-morning' },
-day:     { JP: 'デイレース', EN: 'DAY',     ZH: '日场', KO: '데이',   cls: 'tb-day' },
-night:   { JP: 'ナイター',   EN: 'NIGHTER', ZH: '夜场', KO: '나이터', cls: 'tb-night' },
-mid:     { JP: 'ミッド',     EN: 'MIDNIGHT',ZH: '午夜', KO: '미드',   cls: 'tb-mid' }
+  morning: { JP: 'モーニング', EN: 'MORNING',  ZH: '早场', KO: '모닝',   cls: 'tb-morning' },
+  day:     { JP: 'デイレース', EN: 'DAY',      ZH: '日场', KO: '데이',   cls: 'tb-day' },
+  night:   { JP: 'ナイター',   EN: 'NIGHTER',  ZH: '夜场', KO: '나이터', cls: 'tb-night' },
+  mid:     { JP: 'ミッド',     EN: 'MIDNIGHT', ZH: '午夜', KO: '미드',   cls: 'tb-mid' }
 };
+
 var UI_TEXT = {
-JP: { title: 'BOAT RACE 発走・出走表モニター', badge: 'ご案内', urgent: '締切間近', open: '発売中', closed: '締切',
-thBoat: '艇', thRacer: '選手名 / 登録・支部', thRank: '級別', thWin: '全国勝率', thMotor: 'モーター', thExh: '展示T', thTilt: 'チルト', thSt: '展示ST' },
-EN: { title: 'BOAT RACE SCHEDULE & LINEUP', badge: 'NOTICE', urgent: 'CLOSING', open: 'ON SALE', closed: 'CLOSED',
-thBoat: 'NO', thRacer: 'RACER / ID & BRANCH', thRank: 'CLASS', thWin: 'WIN%', thMotor: 'MOTOR', thExh: 'EXH.T', thTilt: 'TILT', thSt: 'EXH.ST' },
-ZH: { title: '日本赛艇 截止与出赛表看板', badge: '公告', urgent: '即将截止', open: '发售中', closed: '已截止',
-thBoat: '艇号', thRacer: '选手姓名 / 支部', thRank: '级别', thWin: '胜率', thMotor: '马达', thExh: '展示T', thTilt: '倾角', thSt: '起航ST' },
-KO: { title: '보트레이스 마감 및 출전표 모니터', badge: '안내', urgent: '마감임박', open: '발매중', closed: '마감',
-thBoat: '정', thRacer: '선수명 / 등록·지부', thRank: '급별', thWin: '전국승률', thMotor: '모터', thExh: '전시T', thTilt: '틸트', thSt: '전시ST' }
+  JP: { title: 'BOAT RACE 発走・出走表モニター', badge: 'ご案内', urgent: '締切間近', open: '発売中', closed: '締切',
+        thBoat: '艇', thRacer: '選手名 / 登録・支部', thRank: '級別', thWin: '全国勝率', thMotor: 'モーター', thExh: '展示T', thTilt: 'チルト', thSt: '展示ST' },
+  EN: { title: 'BOAT RACE SCHEDULE & LINEUP', badge: 'NOTICE', urgent: 'CLOSING', open: 'ON SALE', closed: 'CLOSED',
+        thBoat: 'NO', thRacer: 'RACER / ID & BRANCH', thRank: 'CLASS', thWin: 'WIN%', thMotor: 'MOTOR', thExh: 'EXH.T', thTilt: 'TILT', thSt: 'EXH.ST' },
+  ZH: { title: '日本赛艇 截止与出赛表看板', badge: '公告', urgent: '即将截止', open: '发售中', closed: '已截止',
+        thBoat: '艇号', thRacer: '选手姓名 / 支部', thRank: '级别', thWin: '胜率', thMotor: '马达', thExh: '展示T', thTilt: '倾角', thSt: '起航ST' },
+  KO: { title: '보트레이스 마감 및 출전표 모니터', badge: '안내', urgent: '마감임박', open: '발매중', closed: '마감',
+        thBoat: '정', thRacer: '선수명 / 등록·지부', thRank: '급별', thWin: '전국승률', thMotor: '모터', thExh: '전시T', thTilt: '틸트', thSt: '전시ST' }
 };
+
 var TICKER_MESSAGES = {
-JP: '左側のレース行をタップすると右側に1〜6号艇の出走表・展示タイムを表示します。舟券は20歳になってから。',
-EN: 'Tap any race row on the left to view the 6-boat lineup and exhibition times on the right. Must be 20 or older.',
-ZH: '点击左侧赛事行可在右侧查看1至6号艇出赛表及展示时间。未满20岁禁止购买舟券。',
-KO: '왼쪽 경주 행을 탭하면 오른쪽에 1~6호정 출전표와 전시 타임을 표시합니다. 20세 미만 구매 금지.'
+  JP: '左側のレース行をタップすると右側に1〜6号艇の出走表・展示タイムを表示します。舟券は20歳になってから。',
+  EN: 'Tap any race row on the left to view the 6-boat lineup and exhibition times on the right. Must be 20 or older.',
+  ZH: '点击左侧赛事行可在右侧查看1至6号艇出赛表及展示时间。未满20岁禁止购买舟券。',
+  KO: '왼쪽 경주 행을 탭하면 오른쪽에 1~6호정 출전표와 전시 타임을 표시합니다. 20세 미만 구매 금지.'
 };
+
 // === 2. 状態管理 ===
 var LANGS = ['JP', 'EN', 'ZH', 'KO'];
 var currentLangIdx = 0;
@@ -407,86 +416,88 @@ var simDayOverride = null;
 var hideTimer = null;
 var announcedKeys = {};
 var activeRaces = [];
-var previewMap = {}; // key: "stadiumId_rNum" -> { boats: { 1: { exh, tilt, st }, ... }, weather: "..." }
-var selectedRaceId = null; // null = 先発(1行目)を自動追従
-// フォールバック用内蔵サンプルデータ（6艇出走表・展示タイム付き）
+var previewMap = {};
+var selectedRaceId = null;
+
 var FALLBACK_RACES = [
-{ id: 'fb_10_1', stadiumId: 10, rNum: 1, time: '08:50', titleJP: 'モーニング予選', band: 'morning',
-boats: [
-{ no: 1, name: '今垣 光太郎', id: '3388', branch: '福井', rank: 'A1', winRate: '7.45', motorRate: '42.1%', exh: '6.68', tilt: '-0.5', st: '.11' },
-{ no: 2, name: '中島 孝平',   id: '4013', branch: '福井', rank: 'A1', winRate: '7.12', motorRate: '38.5%', exh: '6.71', tilt: '-0.5', st: '.14' },
-{ no: 3, name: '萩原 秀人',   id: '4061', branch: '福井', rank: 'A1', winRate: '6.98', motorRate: '35.0%', exh: '6.70', tilt: '0.0',  st: '.15' },
-{ no: 4, name: '下出 卓矢',   id: '4415', branch: '福井', rank: 'A2', winRate: '6.20', motorRate: '44.8%', exh: '6.65', tilt: '+0.5', st: '.09' },
-{ no: 5, name: '武田 光史',   id: '3654', branch: '福井', rank: 'A2', winRate: '5.88', motorRate: '31.2%', exh: '6.74', tilt: '-0.5', st: '.18' },
-{ no: 6, name: '松山 将吾',   id: '4530', branch: '滋賀', rank: 'B1', winRate: '5.10', motorRate: '29.4%', exh: '6.76', tilt: '-0.5', st: '.21' }
-]
-},
-{ id: 'fb_4_6', stadiumId: 4, rNum: 6, time: '13:10', titleJP: '予選特賞', band: 'day',
-boats: [
-{ no: 1, name: '濱野谷 憲吾', id: '3590', branch: '東京', rank: 'A1', winRate: '7.62', motorRate: '41.0%', exh: '6.66', tilt: '-0.5', st: '.12' },
-{ no: 2, name: '長田 頼宗',   id: '4266', branch: '東京', rank: 'A1', winRate: '7.18', motorRate: '39.2%', exh: '6.69', tilt: '-0.5', st: '.13' },
-{ no: 3, name: '石渡 鉄兵',   id: '3716', branch: '東京', rank: 'A1', winRate: '6.95', motorRate: '36.8%', exh: '6.71', tilt: '0.0',  st: '.10' },
-{ no: 4, name: '中野 次郎',   id: '4075', branch: '東京', rank: 'A1', winRate: '6.84', motorRate: '34.5%', exh: '6.72', tilt: '-0.5', st: '.16' },
-{ no: 5, name: '齊藤 仁',     id: '3978', branch: '東京', rank: 'A2', winRate: '6.15', motorRate: '40.1%', exh: '6.70', tilt: '-0.5', st: '.15' },
-{ no: 6, name: '永井 彪也',   id: '4688', branch: '東京', rank: 'A1', winRate: '6.79', motorRate: '33.0%', exh: '6.73', tilt: '-0.5', st: '.19' }
-]
-},
-{ id: 'fb_24_11', stadiumId: 24, rNum: 11, time: '20:05', titleJP: '準優勝戦', band: 'night',
-boats: [
-{ no: 1, name: '原田 幸哉',   id: '3779', branch: '長崎', rank: 'A1', winRate: '7.55', motorRate: '45.2%', exh: '6.64', tilt: '-0.5', st: '.08' },
-{ no: 2, name: '赤坂 俊輔',   id: '4174', branch: '長崎', rank: 'A1', winRate: '6.92', motorRate: '37.4%', exh: '6.68', tilt: '-0.5', st: '.12' },
-{ no: 3, name: '桑原 悠',     id: '4497', branch: '長崎', rank: 'A1', winRate: '7.10', motorRate: '40.8%', exh: '6.67', tilt: '-0.5', st: '.11' },
-{ no: 4, name: '下條 雄太郎', id: '4352', branch: '長崎', rank: 'A1', winRate: '6.88', motorRate: '36.1%', exh: '6.70', tilt: '0.0',  st: '.14' },
-{ no: 5, name: '榎 幸司',     id: '4044', branch: '長崎', rank: 'A2', winRate: '6.25', motorRate: '34.9%', exh: '6.72', tilt: '-0.5', st: '.16' },
-{ no: 6, name: '中亮太',      id: '4851', branch: '福岡', rank: 'A2', winRate: '6.05', motorRate: '38.0%', exh: '6.71', tilt: '-0.5', st: '.15' }
-]
-},
-{ id: 'fb_1_12', stadiumId: 1, rNum: 12, time: '20:32', titleJP: '優勝戦 1800m', band: 'night',
-boats: [
-{ no: 1, name: '毒島 誠',     id: '4238', branch: '群馬', rank: 'A1', winRate: '8.12', motorRate: '48.6%', exh: '6.61', tilt: '-0.5', st: '.09' },
-{ no: 2, name: '山崎 智也',   id: '3622', branch: '群馬', rank: 'A1', winRate: '7.40', motorRate: '41.2%', exh: '6.66', tilt: '-0.5', st: '.11' },
-{ no: 3, name: '江口 晃生',   id: '3159', branch: '群馬', rank: 'A1', winRate: '7.05', motorRate: '39.5%', exh: '6.69', tilt: '-0.5', st: '.10' },
-{ no: 4, name: '秋山 直之',   id: '3996', branch: '群馬', rank: 'A1', winRate: '6.99', motorRate: '37.8%', exh: '6.68', tilt: '0.0',  st: '.13' },
-{ no: 5, name: '土屋 智則',   id: '4362', branch: '群馬', rank: 'A1', winRate: '7.28', motorRate: '43.0%', exh: '6.65', tilt: '-0.5', st: '.12' },
-{ no: 6, name: '関 浩哉',     id: '4851', branch: '群馬', rank: 'A1', winRate: '7.15', motorRate: '40.4%', exh: '6.67', tilt: '-0.5', st: '.14' }
-]
-},
-{ id: 'fb_19_12', stadiumId: 19, rNum: 12, time: '20:45', titleJP: 'ドリーム戦', band: 'night',
-boats: [
-{ no: 1, name: '白井 英治',   id: '3897', branch: '山口', rank: 'A1', winRate: '7.95', motorRate: '46.0%', exh: '6.63', tilt: '-0.5', st: '.10' },
-{ no: 2, name: '寺田 祥',     id: '3942', branch: '山口', rank: 'A1', winRate: '7.50', motorRate: '42.3%', exh: '6.66', tilt: '-0.5', st: '.12' },
-{ no: 3, name: '谷村 一哉',   id: '4055', branch: '山口', rank: 'A1', winRate: '6.85', motorRate: '35.7%', exh: '6.70', tilt: '-0.5', st: '.13' },
-{ no: 4, name: '柳生 泰二',   id: '4290', branch: '山口', rank: 'A1', winRate: '6.90', motorRate: '38.1%', exh: '6.69', tilt: '0.0',  st: '.14' },
-{ no: 5, name: '大峯 豊',     id: '4227', branch: '山口', rank: 'A1', winRate: '6.75', motorRate: '36.5%', exh: '6.71', tilt: '-0.5', st: '.15' },
-{ no: 6, name: '海野 康志郎', id: '4446', branch: '山口', rank: 'A1', winRate: '6.80', motorRate: '39.0%', exh: '6.68', tilt: '-0.5', st: '.11' }
-]
-}
+  { id: 'fb_10_1', stadiumId: 10, rNum: 1, time: '08:50', titleJP: 'モーニング予選', band: 'morning',
+    boats: [
+      { no: 1, name: '今垣 光太郎', id: '3388', branch: '福井', rank: 'A1', winRate: '7.45', motorRate: '42.1%', exh: '6.68', tilt: '-0.5', st: '.11' },
+      { no: 2, name: '中島 孝平',   id: '4013', branch: '福井', rank: 'A1', winRate: '7.12', motorRate: '38.5%', exh: '6.71', tilt: '-0.5', st: '.14' },
+      { no: 3, name: '萩原 秀人',   id: '4061', branch: '福井', rank: 'A1', winRate: '6.98', motorRate: '35.0%', exh: '6.70', tilt: '0.0',  st: '.15' },
+      { no: 4, name: '下出 卓矢',   id: '4415', branch: '福井', rank: 'A2', winRate: '6.20', motorRate: '44.8%', exh: '6.65', tilt: '+0.5', st: '.09' },
+      { no: 5, name: '武田 光史',   id: '3654', branch: '福井', rank: 'A2', winRate: '5.88', motorRate: '31.2%', exh: '6.74', tilt: '-0.5', st: '.18' },
+      { no: 6, name: '松山 将吾',   id: '4530', branch: '滋賀', rank: 'B1', winRate: '5.10', motorRate: '29.4%', exh: '6.76', tilt: '-0.5', st: '.21' }
+    ]
+  },
+  { id: 'fb_4_6', stadiumId: 4, rNum: 6, time: '13:10', titleJP: '予選特賞', band: 'day',
+    boats: [
+      { no: 1, name: '濱野谷 憲吾', id: '3590', branch: '東京', rank: 'A1', winRate: '7.62', motorRate: '41.0%', exh: '6.66', tilt: '-0.5', st: '.12' },
+      { no: 2, name: '長田 頼宗',   id: '4266', branch: '東京', rank: 'A1', winRate: '7.18', motorRate: '39.2%', exh: '6.69', tilt: '-0.5', st: '.13' },
+      { no: 3, name: '石渡 鉄兵',   id: '3716', branch: '東京', rank: 'A1', winRate: '6.95', motorRate: '36.8%', exh: '6.71', tilt: '0.0',  st: '.10' },
+      { no: 4, name: '中野 次郎',   id: '4075', branch: '東京', rank: 'A1', winRate: '6.84', motorRate: '34.5%', exh: '6.72', tilt: '-0.5', st: '.16' },
+      { no: 5, name: '齊藤 仁',     id: '3978', branch: '東京', rank: 'A2', winRate: '6.15', motorRate: '40.1%', exh: '6.70', tilt: '-0.5', st: '.15' },
+      { no: 6, name: '永井 彪也',   id: '4688', branch: '東京', rank: 'A1', winRate: '6.79', motorRate: '33.0%', exh: '6.73', tilt: '-0.5', st: '.19' }
+    ]
+  },
+  { id: 'fb_24_11', stadiumId: 24, rNum: 11, time: '20:05', titleJP: '準優勝戦', band: 'night',
+    boats: [
+      { no: 1, name: '原田 幸哉',   id: '3779', branch: '長崎', rank: 'A1', winRate: '7.55', motorRate: '45.2%', exh: '6.64', tilt: '-0.5', st: '.08' },
+      { no: 2, name: '赤坂 俊輔',   id: '4174', branch: '長崎', rank: 'A1', winRate: '6.92', motorRate: '37.4%', exh: '6.68', tilt: '-0.5', st: '.12' },
+      { no: 3, name: '桑原 悠',     id: '4497', branch: '長崎', rank: 'A1', winRate: '7.10', motorRate: '40.8%', exh: '6.67', tilt: '-0.5', st: '.11' },
+      { no: 4, name: '下條 雄太郎', id: '4352', branch: '長崎', rank: 'A1', winRate: '6.88', motorRate: '36.1%', exh: '6.70', tilt: '0.0',  st: '.14' },
+      { no: 5, name: '榎 幸司',     id: '4044', branch: '長崎', rank: 'A2', winRate: '6.25', motorRate: '34.9%', exh: '6.72', tilt: '-0.5', st: '.16' },
+      { no: 6, name: '中亮太',      id: '4851', branch: '福岡', rank: 'A2', winRate: '6.05', motorRate: '38.0%', exh: '6.71', tilt: '-0.5', st: '.15' }
+    ]
+  },
+  { id: 'fb_1_12', stadiumId: 1, rNum: 12, time: '20:32', titleJP: '優勝戦 1800m', band: 'night',
+    boats: [
+      { no: 1, name: '毒島 誠',     id: '4238', branch: '群馬', rank: 'A1', winRate: '8.12', motorRate: '48.6%', exh: '6.61', tilt: '-0.5', st: '.09' },
+      { no: 2, name: '山崎 智也',   id: '3622', branch: '群馬', rank: 'A1', winRate: '7.40', motorRate: '41.2%', exh: '6.66', tilt: '-0.5', st: '.11' },
+      { no: 3, name: '江口 晃生',   id: '3159', branch: '群馬', rank: 'A1', winRate: '7.05', motorRate: '39.5%', exh: '6.69', tilt: '-0.5', st: '.10' },
+      { no: 4, name: '秋山 直之',   id: '3996', branch: '群馬', rank: 'A1', winRate: '6.99', motorRate: '37.8%', exh: '6.68', tilt: '0.0',  st: '.13' },
+      { no: 5, name: '土屋 智則',   id: '4362', branch: '群馬', rank: 'A1', winRate: '7.28', motorRate: '43.0%', exh: '6.65', tilt: '-0.5', st: '.12' },
+      { no: 6, name: '関 浩哉',     id: '4851', branch: '群馬', rank: 'A1', winRate: '7.15', motorRate: '40.4%', exh: '6.67', tilt: '-0.5', st: '.14' }
+    ]
+  },
+  { id: 'fb_19_12', stadiumId: 19, rNum: 12, time: '20:45', titleJP: 'ドリーム戦', band: 'night',
+    boats: [
+      { no: 1, name: '白井 英治',   id: '3897', branch: '山口', rank: 'A1', winRate: '7.95', motorRate: '46.0%', exh: '6.63', tilt: '-0.5', st: '.10' },
+      { no: 2, name: '寺田 祥',     id: '3942', branch: '山口', rank: 'A1', winRate: '7.50', motorRate: '42.3%', exh: '6.66', tilt: '-0.5', st: '.12' },
+      { no: 3, name: '谷村 一哉',   id: '4055', branch: '山口', rank: 'A1', winRate: '6.85', motorRate: '35.7%', exh: '6.70', tilt: '-0.5', st: '.13' },
+      { no: 4, name: '柳生 泰二',   id: '4290', branch: '山口', rank: 'A1', winRate: '6.90', motorRate: '38.1%', exh: '6.69', tilt: '0.0',  st: '.14' },
+      { no: 5, name: '大峯 豊',     id: '4227', branch: '山口', rank: 'A1', winRate: '6.75', motorRate: '36.5%', exh: '6.71', tilt: '-0.5', st: '.15' },
+      { no: 6, name: '海野 康志郎', id: '4446', branch: '山口', rank: 'A1', winRate: '6.80', motorRate: '39.0%', exh: '6.68', tilt: '-0.5', st: '.11' }
+    ]
+  }
 ];
-// === 3. Boatrace Open API（出走表 programs + 直前情報 previews）取得 ===
+
 function setApiStatus(text, isFallback) {
-var el = document.getElementById('api-status-badge');
-el.textContent = text;
-el.className = isFallback ? 'api-badge fallback' : 'api-badge';
+  var el = document.getElementById('api-status-badge');
+  el.textContent = text;
+  el.className = isFallback ? 'api-badge fallback' : 'api-badge';
 }
+
 function extractList(raw) {
-if (Array.isArray(raw)) return raw;
-if (raw && Array.isArray(raw.programs)) return raw.programs;
-if (raw && Array.isArray(raw.previews)) return raw.previews;
-var out = [];
-if (raw && typeof raw === 'object') {
-for (var k in raw) {
-if (Array.isArray(raw[k])) out = out.concat(raw[k]);
+  if (Array.isArray(raw)) return raw;
+  if (raw && Array.isArray(raw.programs)) return raw.programs;
+  if (raw && Array.isArray(raw.previews)) return raw.previews;
+  var out = [];
+  if (raw && typeof raw === 'object') {
+    for (var k in raw) {
+      if (Array.isArray(raw[k])) out = out.concat(raw[k]);
+    }
+  }
+  return out;
 }
-}
-return out;
-}
+
 function parsePrograms(raw) {
-var list = extractList(raw);
-var parsed = [];
-for (var i = 0; i < list.length; i++) {
-var item = list[i];
-var sId = parseInt(item.stadium_number || item.jcd || item.stadium_id, 10);
-var rNo = parseInt(item.race_number || item.rno || item.race_no, 10);
+  var list = extractList(raw);
+  var parsed = [];
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var sId = parseInt(item.stadium_number || item.jcd || item.stadium_id, 10);
+    var rNo = parseInt(item.race_number || item.rno || item.race_no, 10);
 var rawTime = item.deadline || item.closed_at || item.start_time || item.race_time || '';
 var hhmm = '';
 var match = String(rawTime).match(/(\d{1,2}):(\d{2})/);
@@ -501,13 +512,12 @@ var hNum = parseInt(hhmm.split(':')[0], 10);
 var band = st.band;
 if (hNum >= 21) band = 'mid';
 else if (hNum < 11) band = 'morning';
-// 1〜6号艇データを抽出
 var rawBoats = item.boats || item.entries || item.racers || [];
 var boats = [];
 for (var b = 0; b < 6; b++) {
 var bObj = rawBoats[b] || {};
 var bNo = parseInt(bObj.racer_boat_number || bObj.boat_number || bObj.waku || (b + 1), 10);
-var rName = bObj.racer_name || bObj.name || ('選手 ' + bNo);
+var rName = bObj.racer_name || bObj.name || ('選手 ' + bNo + '号艇');
 var rId = bObj.racer_number || bObj.toban || '----';
 var rBranch = bObj.racer_branch || bObj.branch || '';
 var rRank = bObj.racer_class_number || bObj.racer_rank || bObj.rank || 'B1';
@@ -520,26 +530,16 @@ var winStr = (winR !== undefined && winR !== null && winR !== '') ? Number(winR)
 var motR = bObj.racer_assigned_motor_top_2_percent || bObj.motor_2ren || bObj.motor_rate;
 var motStr = (motR !== undefined && motR !== null && motR !== '') ? Number(motR).toFixed(1) + '%' : '--';
 boats.push({
-no: bNo,
-name: rName,
-id: String(rId),
-branch: rBranch,
-rank: String(rRank),
-winRate: winStr,
-motorRate: motStr,
-exh: '--',
-tilt: '--',
-st: '--'
+no: bNo, name: rName, id: String(rId), branch: rBranch,
+rank: String(rRank), winRate: winStr, motorRate: motStr,
+exh: '--', tilt: '--', st: '--'
 });
 }
 parsed.push({
 id: 'api_' + sId + '_' + rNo,
-stadiumId: sId,
-rNum: rNo,
-time: hhmm,
+stadiumId: sId, rNum: rNo, time: hhmm,
 titleJP: item.title || item.race_title || item.subtitle || ('第' + rNo + 'レース'),
-band: band,
-boats: boats
+band: band, boats: boats
 });
 }
 }
@@ -578,21 +578,14 @@ map[key] = { boats: boatsObj, weather: wText };
 return map;
 }
 function fetchJsonWithFallback(urls, idx, onSuccess, onFail) {
-if (idx >= urls.length) {
-onFail();
-return;
-}
+if (idx >= urls.length) { onFail(); return; }
 fetch(urls[idx], { cache: 'no-store' })
 .then(function(res) {
 if (!res.ok) throw new Error('HTTP ' + res.status);
 return res.json();
 })
-.then(function(json) {
-onSuccess(json);
-})
-.catch(function() {
-fetchJsonWithFallback(urls, idx + 1, onSuccess, onFail);
-});
+.then(function(json) { onSuccess(json); })
+.catch(function() { fetchJsonWithFallback(urls, idx + 1, onSuccess, onFail); });
 }
 function fetchAllBoatraceData(isManual) {
 setApiStatus(isManual ? 'API: 再取得中...' : 'API: 出走表・直前情報取得中...', false);
@@ -608,7 +601,6 @@ fetchJsonWithFallback(programUrls, 0, function(progJson) {
 var races = parsePrograms(progJson);
 if (races.length > 0) {
 activeRaces = races;
-// 続けて直前情報（展示タイム等）を取得
 fetchJsonWithFallback(previewUrls, 0, function(prevJson) {
 previewMap = parsePreviews(prevJson);
 var now = new Date();
@@ -618,7 +610,7 @@ updateBoard();
 }, function() {
 var now = new Date();
 var ts = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-setApiStatus('API: 出走表のみ取得済 (' + races.length + 'R / ' + ts + ')', false);
+setApiStatus('API: 出走表取得済 (' + races.length + 'R / ' + ts + ')', false);
 updateBoard();
 });
 } else {
@@ -630,235 +622,262 @@ useFallbackData();
 }
 function useFallbackData() {
 activeRaces = FALLBACK_RACES;
-setApiStatus('API: デモデータ表示中 (非開催/オフライン)', true);
+setApiStatus('API: デモ出走表表示中 (非開催/オフライン)', true);
 updateBoard();
 }
 // === 4. 時刻ユーティリティ ===
-function getNow() {
-return new Date(Date.now() + simOffsetMs);
-}
-function pad2(n) {
-return n < 10 ? '0' + n : '' + n;
-}
+function getNow() { return new Date(Date.now() + simOffsetMs); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
 function parseTimeToMinutes(hhmm) {
-var parts = hhmm.split(':');
-return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  var parts = hhmm.split(':');
+  return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
 }
 function formatMinutesToHHMM(totalMin) {
-var m = ((totalMin % 1440) + 1440) % 1440;
-return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+  var m = ((totalMin % 1440) + 1440) % 1440;
+  return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
 }
+
 // === 5. Web Audio チャイム & Web Speech 音声 ===
 function playChime() {
-try {
-var AudioCtx = window.AudioContext || window.webkitAudioContext;
-if (!AudioCtx) return;
-var ctx = new AudioCtx();
-var freqs = [523.25, 659.25, 783.99, 1046.50];
-for (var i = 0; i < freqs.length; i++) {
-var osc = ctx.createOscillator();
-var gain = ctx.createGain();
-osc.type = 'sine';
-osc.frequency.value = freqs[i];
-gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
-gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start(ctx.currentTime + i * 0.14);
-osc.stop(ctx.currentTime + i * 0.14 + 0.5);
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx();
+    var freqs = [523.25, 659.25, 783.99, 1046.50];
+    for (var i = 0; i < freqs.length; i++) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freqs[i];
+      gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.5);
+    }
+  } catch (e) {}
 }
-} catch (e) {}
-}
+
 function speakRace(race, adjTimeStr) {
-if (!('speechSynthesis' in window)) return;
-window.speechSynthesis.cancel();
-playChime();
-var st = STADIUMS[race.stadiumId];
-var seq = speechMode === 'JP_ONLY' ? ['JP'] : (speechMode === 'JP_EN' ? ['JP', 'EN'] : ['JP', 'EN', 'ZH', 'KO']);
-var voices = window.speechSynthesis.getVoices();
-for (var i = 0; i < seq.length; i++) {
-var lang = seq[i];
-var text = '';
-if (lang === 'JP') {
-text = 'まもなく、ボートレース' + st.JP + '、第' + race.rNum + 'レース、' + race.titleJP + 'の投票を締め切ります。締切時刻は、' + adjTimeStr + 'です。';
-} else if (lang === 'EN') {
-text = 'Attention please. Betting for Boat Race ' + st.EN + ', Race ' + race.rNum + ', will close at ' + adjTimeStr + '.';
-} else if (lang === 'ZH') {
-text = '赛艇' + st.ZH + '，第' + race.rNum + '场即将截止投票，截止时间为' + adjTimeStr + '。';
-} else if (lang === 'KO') {
-text = '보트레이스 ' + st.KO + ', 제' + race.rNum + '경주 투표가 곧 마감됩니다. 마감 시각은 ' + adjTimeStr + '입니다.';
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  playChime();
+
+  var st = STADIUMS[race.stadiumId];
+  var seq = speechMode === 'JP_ONLY' ? ['JP'] : (speechMode === 'JP_EN' ? ['JP', 'EN'] : ['JP', 'EN', 'ZH', 'KO']);
+  var voices = window.speechSynthesis.getVoices();
+
+  for (var i = 0; i < seq.length; i++) {
+    var lang = seq[i];
+    var text = '';
+    if (lang === 'JP') {
+      text = 'まもなく、ボートレース' + st.JP + '、第' + race.rNum + 'レース、' + race.titleJP + 'の投票を締め切ります。締切時刻は、' + adjTimeStr + 'です。';
+    } else if (lang === 'EN') {
+      text = 'Attention please. Betting for Boat Race ' + st.EN + ', Race ' + race.rNum + ', will close at ' + adjTimeStr + '.';
+    } else if (lang === 'ZH') {
+      text = '赛艇' + st.ZH + '，第' + race.rNum + '场即将截止投票，截止时间为' + adjTimeStr + '。';
+    } else if (lang === 'KO') {
+      text = '보트레이스 ' + st.KO + ', 제' + race.rNum + '경주 투표가 곧 마감됩니다. 마감 시각은 ' + adjTimeStr + '입니다.';
+    }
+
+    var utter = new SpeechSynthesisUtterance(text);
+    var langCode = lang === 'JP' ? 'ja-JP' : (lang === 'EN' ? 'en-US' : (lang === 'ZH' ? 'zh-CN' : 'ko-KR'));
+    utter.lang = langCode;
+    utter.rate = 1.0;
+
+    var matched = [];
+    for (var v = 0; v < voices.length; v++) {
+      if (voices[v].lang.indexOf(langCode.split('-')[0]) === 0) {
+        matched.push(voices[v]);
+      }
+    }
+    if (matched.length > 0) {
+      utter.voice = matched[voiceIndex % matched.length];
+    }
+
+    (function(u, delayMs) {
+      setTimeout(function() {
+        window.speechSynthesis.speak(u);
+      }, delayMs);
+    })(utter, i === 0 ? 650 : 0);
+  }
 }
-var utter = new SpeechSynthesisUtterance(text);
-var langCode = lang === 'JP' ? 'ja-JP' : (lang === 'EN' ? 'en-US' : (lang === 'ZH' ? 'zh-CN' : 'ko-KR'));
-utter.lang = langCode;
-utter.rate = 1.0;
-var matched = [];
-for (var v = 0; v < voices.length; v++) {
-if (voices[v].lang.indexOf(langCode.split('-')[0]) === 0) {
-matched.push(voices[v]);
-}
-}
-if (matched.length > 0) {
-utter.voice = matched[voiceIndex % matched.length];
-}
-(function(u, delayMs) {
-setTimeout(function() {
-window.speechSynthesis.speak(u);
-}, delayMs);
-})(utter, i === 0 ? 650 : 0);
-}
-}
+
 // === 6. メイン画面＆出走表パネル描画 ===
 function getActiveLang() {
-return langMode === 'AUTO' ? LANGS[currentLangIdx] : langMode;
+  return langMode === 'AUTO' ? LANGS[currentLangIdx] : langMode;
 }
+
 function updateBoard() {
-var now = getNow();
-var lang = getActiveLang();
-var ui = UI_TEXT[lang];
-var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-var dayIdx = simDayOverride !== null ? simDayOverride : now.getDay();
-var modeTag = (simOffsetMs === 0 && simDayOverride === null) ? '[実時刻]' : '[検証中]';
-document.getElementById('clock-time').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
-document.getElementById('clock-date').textContent = now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) + ' (' + days[dayIdx] + ') ' + modeTag;
-document.getElementById('ui-title').textContent = ui.title;
-document.getElementById('ui-lang-indicator').textContent = 'LANG: ' + (langMode === 'AUTO' ? 'AUTO (' + lang + ')' : lang);
-document.getElementById('ticker-badge').textContent = ui.badge;
-// 右側テーブル見出しの多言語更新
-document.getElementById('th-boat').textContent = ui.thBoat;
-document.getElementById('th-racer').textContent = ui.thRacer;
-document.getElementById('th-rank').textContent = ui.thRank;
-document.getElementById('th-win').textContent = ui.thWin;
-document.getElementById('th-motor').textContent = ui.thMotor;
-document.getElementById('th-exh').textContent = ui.thExh;
-document.getElementById('th-tilt').textContent = ui.thTilt;
-document.getElementById('th-st').textContent = ui.thSt;
-var currentMin = now.getHours() * 60 + now.getMinutes();
-var upcoming = [];
-for (var i = 0; i < activeRaces.length; i++) {
-var r = activeRaces[i];
-var rMin = parseTimeToMinutes(r.time) + deadlineOffsetMin;
-var diff = rMin - currentMin;
-if (diff >= -1) {
-upcoming.push({ race: r, adjMin: rMin, diff: diff });
+  var now = getNow();
+  var lang = getActiveLang();
+  var ui = UI_TEXT[lang];
+
+  var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  var dayIdx = simDayOverride !== null ? simDayOverride : now.getDay();
+  var modeTag = (simOffsetMs === 0 && simDayOverride === null) ? '[実時刻]' : '[検証中]';
+  document.getElementById('clock-time').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+  document.getElementById('clock-date').textContent = now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) + ' (' + days[dayIdx] + ') ' + modeTag;
+
+  document.getElementById('ui-title').textContent = ui.title;
+  document.getElementById('ui-lang-indicator').textContent = 'LANG: ' + (langMode === 'AUTO' ? 'AUTO (' + lang + ')' : lang);
+  document.getElementById('ticker-badge').textContent = ui.badge;
+
+  document.getElementById('th-boat').textContent = ui.thBoat;
+  document.getElementById('th-racer').textContent = ui.thRacer;
+  document.getElementById('th-rank').textContent = ui.thRank;
+  document.getElementById('th-win').textContent = ui.thWin;
+  document.getElementById('th-motor').textContent = ui.thMotor;
+  document.getElementById('th-exh').textContent = ui.thExh;
+  document.getElementById('th-tilt').textContent = ui.thTilt;
+  document.getElementById('th-st').textContent = ui.thSt;
+
+  var currentMin = now.getHours() * 60 + now.getMinutes();
+
+  var upcoming = [];
+  for (var i = 0; i < activeRaces.length; i++) {
+    var r = activeRaces[i];
+    var rMin = parseTimeToMinutes(r.time) + deadlineOffsetMin;
+    var diff = rMin - currentMin;
+    if (diff >= -1) {
+      upcoming.push({ race: r, adjMin: rMin, diff: diff });
+    }
+  }
+
+  upcoming.sort(function(a, b) {
+    if (a.adjMin !== b.adjMin) return a.adjMin - b.adjMin;
+    return a.race.stadiumId - b.race.stadiumId;
+  });
+
+  if (upcoming.length === 0 && activeRaces.length > 0) {
+    var sortedAll = activeRaces.slice().sort(function(a, b) {
+      return parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time);
+    });
+    for (var j = 0; j < Math.min(7, sortedAll.length); j++) {
+      var r2 = sortedAll[j];
+      var rMin2 = parseTimeToMinutes(r2.time) + deadlineOffsetMin;
+      upcoming.push({ race: r2, adjMin: rMin2, diff: (rMin2 + 1440) - currentMin });
+    }
+  }
+
+  var displayList = upcoming.slice(0, 7);
+  var container = document.getElementById('board-container');
+  container.innerHTML = '';
+
+  var targetItemForDetail = displayList.length > 0 ? displayList[0] : null;
+
+  for (var k = 0; k < displayList.length; k++) {
+    var item = displayList[k];
+    var race = item.race;
+    var st = STADIUMS[race.stadiumId];
+    var bInfo = BAND_LABELS[race.band] || BAND_LABELS.day;
+    var adjTimeStr = formatMinutesToHHMM(item.adjMin);
+    var isFirst = (k === 0);
+    var isUrgent = (item.diff >= 0 && item.diff <= 5);
+    var isSelected = (selectedRaceId === race.id);
+
+    if (isSelected) {
+      targetItemForDetail = item;
+    }
+
+    if (isFirst && audioEnabled && item.diff === 3) {
+      var announceKey = race.id + '_' + adjTimeStr;
+      if (!announcedKeys[announceKey]) {
+        announcedKeys[announceKey] = true;
+        speakRace(race, adjTimeStr);
+      }
+    }
+
+    var row = document.createElement('div');
+    var cls = 'race-row';
+    if (isFirst) cls += ' first-row';
+    if (isSelected) cls += ' selected-row';
+    row.className = cls;
+
+    (function(rc, ts) {
+      row.onclick = function(e) {
+        e.stopPropagation();
+        selectedRaceId = rc.id;
+        updateAutoFollowBtn();
+        updateBoard();
+        if (tapSpeakEnabled) {
+          speakRace(rc, ts);
+        }
+      };
+    })(race, adjTimeStr);
+
+    var raceTitle = (lang === 'JP') ? race.titleJP : (st[lang] + ' ' + race.rNum + 'R');
+    var statusText = item.diff < 0 ? ui.closed : (isUrgent ? ui.urgent + ' (' + item.diff + 'm)' : ui.open);
+    var statusCls = isUrgent ? 'status-badge status-urgent' : 'status-badge';
+
+    row.innerHTML =
+      '<div class="badge-timeband ' + bInfo.cls + '">' + bInfo[lang] + '</div>' +
+      '<div class="venue-text">' + st[lang] + '</div>' +
+      '<div class="race-num">' + race.rNum + 'R</div>' +
+      '<div class="marquee-box"><span class="marquee-text">' + raceTitle + '</span></div>' +
+      '<div class="deadline-time">' + adjTimeStr + '</div>' +
+      '<div class="' + statusCls + '">' + statusText + '</div>';
+
+    container.appendChild(row);
+  }
+
+  var boxes = container.getElementsByClassName('marquee-box');
+  for (var b = 0; b < boxes.length; b++) {
+    var box = boxes[b];
+    var span = box.firstChild;
+    if (span.scrollWidth > box.clientWidth) {
+      var dist = -(span.scrollWidth - box.clientWidth + 20);
+      span.style.setProperty('--scroll-dist', dist + 'px');
+      span.className = 'marquee-text scrolling';
+    }
+  }
+
+  renderDetailPanel(targetItemForDetail, lang, now);
 }
-}
-upcoming.sort(function(a, b) {
-if (a.adjMin !== b.adjMin) return a.adjMin - b.adjMin;
-return a.race.stadiumId - b.race.stadiumId;
-});
-if (upcoming.length === 0 && activeRaces.length > 0) {
-var sortedAll = activeRaces.slice().sort(function(a, b) {
-return parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time);
-});
-for (var j = 0; j < Math.min(7, sortedAll.length); j++) {
-var r2 = sortedAll[j];
-var rMin2 = parseTimeToMinutes(r2.time) + deadlineOffsetMin;
-upcoming.push({ race: r2, adjMin: rMin2, diff: (rMin2 + 1440) - currentMin });
-}
-}
-var displayList = upcoming.slice(0, 7);
-var container = document.getElementById('board-container');
-container.innerHTML = '';
-var targetItemForDetail = displayList.length > 0 ? displayList[0] : null;
-for (var k = 0; k < displayList.length; k++) {
-var item = displayList[k];
-var race = item.race;
-var st = STADIUMS[race.stadiumId];
-var bInfo = BAND_LABELS[race.band] || BAND_LABELS.day;
-var adjTimeStr = formatMinutesToHHMM(item.adjMin);
-var isFirst = (k === 0);
-var isUrgent = (item.diff >= 0 && item.diff <= 5);
-var isSelected = (selectedRaceId === race.id);
-if (isSelected) {
-targetItemForDetail = item;
-}
-if (isFirst && audioEnabled && item.diff === 3) {
-var announceKey = race.id + '_' + adjTimeStr;
-if (!announcedKeys[announceKey]) {
-announcedKeys[announceKey] = true;
-speakRace(race, adjTimeStr);
-}
-}
-var row = document.createElement('div');
-var cls = 'race-row';
-if (isFirst) cls += ' first-row';
-if (isSelected) cls += ' selected-row';
-row.className = cls;
-(function(rc, ts) {
-row.onclick = function(e) {
-e.stopPropagation();
-selectedRaceId = rc.id;
-updateAutoFollowBtn();
-updateBoard();
-if (tapSpeakEnabled) {
-speakRace(rc, ts);
-}
-};
-})(race, adjTimeStr);
-var raceTitle = (lang === 'JP') ? race.titleJP : (st[lang] + ' ' + race.rNum + 'R');
-var statusText = item.diff < 0 ? ui.closed : (isUrgent ? ui.urgent + ' (' + item.diff + 'm)' : ui.open);
-var statusCls = isUrgent ? 'status-badge status-urgent' : 'status-badge';
-row.innerHTML =
-'' + bInfo[lang] + '' +
-'' + st[lang] + '' +
-'' + race.rNum + 'R' +
-'' + raceTitle + '' +
-'' + adjTimeStr + '' +
-'' + statusText + '';
-container.appendChild(row);
-}
-// 文字はみ出し横スクロール適用
-var boxes = container.getElementsByClassName('marquee-box');
-for (var b = 0; b < boxes.length; b++) {
-var box = boxes[b];
-var span = box.firstChild;
-if (span.scrollWidth > box.clientWidth) {
-var dist = -(span.scrollWidth - box.clientWidth + 20);
-span.style.setProperty('--scroll-dist', dist + 'px');
-span.className = 'marquee-text scrolling';
-}
-}
-// 右側：出走表＆展示タイムパネル描画
-renderDetailPanel(targetItemForDetail, lang, now);
-}
+
 function renderDetailPanel(item, lang, now) {
-var body = document.getElementById('program-body');
-if (!item) {
-body.innerHTML = '';
-return;
-}
-var race = item.race;
-var st = STADIUMS[race.stadiumId];
-var adjTimeStr = formatMinutesToHHMM(item.adjMin);
-var followTag = (selectedRaceId === null) ? ' [先発自動]' : ' [選択中]';
-document.getElementById('det-title').textContent = st[lang] + ' ' + race.rNum + 'R' + followTag;
-document.getElementById('det-subtitle').textContent = race.titleJP;
-document.getElementById('det-deadline-info').textContent = '締切予定: ' + adjTimeStr;
-// BOAT RACE 公式3連単オッズURL生成（hd=YYYYMMDD, jcd=01..24, rno=1..12）
-var ymd = '' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate());
-var jcdStr = pad2(race.stadiumId);
-var oddsUrl = 'boatrace.jp' + race.rNum + '&jcd=' + jcdStr + '&hd=' + ymd;
-document.getElementById('link-official-odds').href = oddsUrl;
-var prevKey = race.stadiumId + '_' + race.rNum;
-var prevData = previewMap[prevKey] || null;
-if (prevData && prevData.weather) {
-document.getElementById('det-weather').firstElementChild.textContent = '直前気象: ' + prevData.weather;
-} else {
-document.getElementById('det-weather').firstElementChild.textContent = '直前情報: 発走約15分前より順次反映されます';
-}
-body.innerHTML = '';
-var boats = race.boats || [];
-for (var i = 0; i < 6; i++) {
-var b = boats[i] || { no: i + 1, name: '---', id: '----', branch: '', rank: 'B1', winRate: '--', motorRate: '--', exh: '--', tilt: '--', st: '--' };
-var pBoat = (prevData && prevData.boats && prevData.boats[b.no]) ? prevData.boats[b.no] : null;
-var exhStr = pBoat ? pBoat.exh : b.exh;
-var tiltStr = pBoat ? pBoat.tilt : b.tilt;
-var stStr = pBoat ? pBoat.st : b.st;
-var rankCls = 'rank-badge rank-' + (['A1', 'A2', 'B1', 'B2'].indexOf(b.rank) >= 0 ? b.rank : 'B1');
-var exhCls = (exhStr !== '--') ? 'stat-cell stat-highlight' : 'stat-cell stat-na';
-var stCls = (stStr !== '--') ? 'stat-cell stat-st' : 'stat-cell stat-na';
-var rowEl = document.createElement('div');
+  var body = document.getElementById('program-body');
+  if (!body || !item) return;
+
+  var race = item.race;
+  var st = STADIUMS[race.stadiumId];
+  var adjTimeStr = formatMinutesToHHMM(item.adjMin);
+  var followTag = (selectedRaceId === null) ? ' [先発自動]' : ' [選択中]';
+
+  document.getElementById('det-title').textContent = st[lang] + ' ' + race.rNum + 'R' + followTag;
+  document.getElementById('det-subtitle').textContent = race.titleJP;
+  document.getElementById('det-deadline-info').textContent = '締切予定: ' + adjTimeStr;
+
+  var ymd = '' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate());
+  var jcdStr = pad2(race.stadiumId);
+  var oddsUrl = 'https://www.boatrace.jp/owpc/pc/race/odds3t?rno=' + race.rNum + '&jcd=' + jcdStr + '&hd=' + ymd;
+  document.getElementById('link-official-odds').href = oddsUrl;
+
+  var prevKey = race.stadiumId + '_' + race.rNum;
+  var prevData = previewMap[prevKey] || null;
+  var weatherEl = document.getElementById('det-weather-text');
+  if (prevData && prevData.weather) {
+    weatherEl.textContent = '直前気象: ' + prevData.weather;
+  } else {
+    weatherEl.textContent = '直前情報: 発走約15分前より順次反映されます';
+  }
+
+  body.innerHTML = '';
+  var boats = race.boats || [];
+  for (var i = 0; i < 6; i++) {
+    var b = boats[i] || { no: i + 1, name: '選手 ' + (i + 1) + '号艇', id: '----', branch: '', rank: 'B1', winRate: '--', motorRate: '--', exh: '--', tilt: '--', st: '--' };
+    var pBoat = (prevData && prevData.boats && prevData.boats[b.no]) ? prevData.boats[b.no] : null;
+
+    var exhStr = pBoat ? pBoat.exh : b.exh;
+    var tiltStr = pBoat ? pBoat.tilt : b.tilt;
+    var stStr = pBoat ? pBoat.st : b.st;
+
+    var rankCls = 'rank-badge rank-' + (['A1', 'A2', 'B1', 'B2'].indexOf(b.rank) >= 0 ? b.rank : 'B1');
+    var exhCls = (exhStr !== '--') ? 'stat-cell stat-highlight' : 'stat-cell stat-na';
+    var stCls = (stStr !== '--') ? 'stat-cell stat-st' : 'stat-cell stat-na';
+
+    var rowEl = document.createElement('div');
 rowEl.className = 'prog-row';
 rowEl.innerHTML =
 '' + b.no + '' +
@@ -879,6 +898,7 @@ updateBoard();
 }
 function updateAutoFollowBtn() {
 var btn = document.getElementById('btn-auto-follow');
+if (!btn) return;
 if (selectedRaceId === null) {
 btn.className = 'active';
 btn.textContent = '先発自動追従';
@@ -910,9 +930,7 @@ hideTimer = setTimeout(function() {
 panel.classList.remove('visible');
 }, 6000);
 }
-document.body.addEventListener('click', function() {
-showControlPanel();
-});
+document.body.addEventListener('click', function() { showControlPanel(); });
 document.getElementById('control-panel').addEventListener('click', function(e) {
 e.stopPropagation();
 showControlPanel();
@@ -992,15 +1010,12 @@ updateBoard();
 }
 }, 5000);
 setInterval(updateBoard, 1000);
-// 15分ごとに直前情報（展示タイム等）も含めて再取得
 setInterval(function() {
 fetchAllBoatraceData(false);
 }, 15 * 60 * 1000);
 fetchAllBoatraceData(false);
 startTicker();
-
+ 
 </script>
 </body>
-</html>
-
-
+</html
