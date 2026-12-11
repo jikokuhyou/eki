@@ -64,7 +64,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
         <span class="md kbtn" data-k="0" onclick="event.stopPropagation();setKindMode(0)">全便</span>
         <span class="md kbtn" data-k="1" onclick="event.stopPropagation();setKindMode(1)">国際</span>
         <span class="md kbtn" data-k="2" onclick="event.stopPropagation();setKindMode(2)">国内</span>
-        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
+        <span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:5</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg" id="lgb">AUTO:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span>
       </div>
       <div class="dr" id="stdr">▼ T1・T2・T3 国際線・国内線出発（国際:-60m / 国内 T1・T3:-25m・T2:-30m｜ゲート当日確認）</div>
     </div>
@@ -729,7 +729,7 @@ function mkF(line,isDom,isArr){
 }
 var FLIGHTS=RAW_DEP_INTL.split("\n").filter(Boolean).map(function(l){return mkF(l,false,false);}).concat(RAW_DEP_DOM.split("\n").filter(Boolean).map(function(l){return mkF(l,true,false);})).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
 var ARR_FLIGHTS=RAW_ARR_ALL.split("\n").filter(Boolean).map(function(line){return mkF(line.slice(2),line.indexOf("D|")===0,true);}).sort(function(a,b){return a.sm-b.sm||a.tm.localeCompare(b.tm)||a.fl.localeCompare(b.fl);});
-var T_MODES=["ALL","T1","T2","T3"],K_MODES=["ALL","INTL","DOM"],termIdx=0,kindIdx=0,dirIdx=0,vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=[],vIdx=4,lockL=0,hideT=null,testOff=0,testDay=-1,voiceMode=2;
+var T_MODES=["ALL","T1","T2","T3"],K_MODES=["ALL","INTL","DOM"],termIdx=0,kindIdx=0,dirIdx=0,vOn=false,spKey="",topFl=null,aCtx=null,lSig="",jaV=[],vIdx=4,lockL=-1,hideT=null,testOff=0,testDay=-1,voiceMode=2;
 function getNow(){var d=new Date();return testOff?new Date(d.getTime()+testOff*60000):d;}
 function fmtM(m){var x=(m+1440)%1440;return p(Math.floor(x/60))+":"+p(x%60);}
 function fmtMSp(m){var x=(m+1440)%1440;return Math.floor(x/60)+"時"+(x%60)+"分";}
