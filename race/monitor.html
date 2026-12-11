@@ -19,28 +19,33 @@
   header {
     display: flex; justify-content: space-between; align-items: center;
     background-color: #161822; border-bottom: 2px solid #2c3142;
-    padding: 6px 14px; border-radius: 7px; margin-bottom: 8px; flex-shrink: 0;
+    padding: 6px 12px; border-radius: 7px; margin-bottom: 8px; flex-shrink: 0;
+    gap: 8px;
   }
-  .header-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .header-title { font-size: 1.2rem; font-weight: bold; color: #38bdf8; }
-  .sport-pill {
-    font-size: 0.78rem; font-weight: bold; padding: 3px 8px; border-radius: 4px;
-    background: #0284c7; color: #fff;
+  .header-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .header-title { font-size: 1.05rem; font-weight: bold; color: #38bdf8; cursor: pointer; }
+  .sport-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .sp-btn {
+    background: #232838; color: #cbd5e1; border: 1px solid #3d445c;
+    padding: 4px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; cursor: pointer;
   }
-  .sport-pill.JRA { background: #15803d; }
-  .sport-pill.NAR { background: #b45309; }
-  .sport-pill.KEIRIN { background: #be123c; }
-  .sport-pill.AUTO { background: #6d28d9; }
+  .sp-btn.active[data-sp="JRA"] { background: #15803d; border-color: #4ade80; color: #fff; }
+  .sp-btn.active[data-sp="NAR"] { background: #b45309; border-color: #fbbf24; color: #fff; }
+  .sp-btn.active[data-sp="KEIRIN"] { background: #be123c; border-color: #fb7185; color: #fff; }
+  .sp-btn.active[data-sp="AUTO"] { background: #6d28d9; border-color: #c084fc; color: #fff; }
+  .sp-btn.active[data-sp="BOAT"] { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .sp-btn.active[data-sp="MIX"] { background: #0f766e; border-color: #2dd4bf; color: #fff; }
+  .sp-btn.auto-on { background: #059669; border-color: #34d399; color: #fff; }
   .api-badge {
-    font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;
+    font-size: 0.7rem; padding: 2px 6px; border-radius: 4px;
     background: #1e3a5f; color: #7dd3fc; border: 1px solid #0284c7;
   }
   .api-badge.fallback { background: #422006; color: #fdba74; border-color: #d97706; }
-  .clock-area { text-align: right; }
-  #clock-time { font-size: 1.4rem; font-weight: bold; color: #00e5ff; line-height: 1.1; }
-  #clock-date { font-size: 0.75rem; color: #a0a8c0; }
+  .clock-area { text-align: right; cursor: pointer; flex-shrink: 0; }
+  #clock-time { font-size: 1.35rem; font-weight: bold; color: #00e5ff; line-height: 1.1; }
+  #clock-date { font-size: 0.72rem; color: #a0a8c0; }
   #control-panel {
-    position: fixed; top: 60px; right: 14px; z-index: 100;
+    position: fixed; top: 58px; right: 14px; z-index: 100;
     background: rgba(22, 24, 34, 0.97); border: 1px solid #4a5268;
     border-radius: 8px; padding: 10px 12px; display: none;
     flex-direction: column; gap: 8px; max-width: 95vw;
@@ -159,26 +164,25 @@
 <div id="app">
   <header id="main-header">
     <div class="header-left">
-      <span class="header-title">公営競技 発走・出走表モニター</span>
-      <span class="sport-pill BOAT" id="sport-badge">BOAT RACE</span>
+      <span class="header-title" onclick="toggleControlPanel()">公営競技モニター</span>
+      <div class="sport-bar">
+        <button class="sp-btn active" data-sp="JRA" onclick="manualSelectSport('JRA')">JRA競馬</button>
+        <button class="sp-btn" data-sp="NAR" onclick="manualSelectSport('NAR')">NAR地方</button>
+        <button class="sp-btn" data-sp="KEIRIN" onclick="manualSelectSport('KEIRIN')">競輪</button>
+        <button class="sp-btn" data-sp="AUTO" onclick="manualSelectSport('AUTO')">オート</button>
+        <button class="sp-btn" data-sp="BOAT" onclick="manualSelectSport('BOAT')">BOAT</button>
+        <button class="sp-btn" data-sp="MIX" onclick="manualSelectSport('MIX')">全競技MIX</button>
+        <button class="sp-btn" id="btn-sport-auto" onclick="toggleSportAuto()">AUTO切替: OFF</button>
+      </div>
       <span class="api-badge" id="api-status">準備中</span>
     </div>
-    <div class="clock-area">
+    <div class="clock-area" onclick="toggleControlPanel()">
       <div id="clock-time">--:--:--</div>
       <div id="clock-date">----/--/--</div>
     </div>
   </header>
 
   <div id="control-panel">
-    <div class="ctrl-row">
-      <span class="ctrl-label">競技切替</span>
-      <button id="btn-sp-BOAT" class="active" onclick="switchSport('BOAT')">BOAT</button>
-      <button id="btn-sp-JRA" onclick="switchSport('JRA')">JRA競馬</button>
-      <button id="btn-sp-NAR" onclick="switchSport('NAR')">NAR地方</button>
-      <button id="btn-sp-KEIRIN" onclick="switchSport('KEIRIN')">競輪</button>
-      <button id="btn-sp-AUTO" onclick="switchSport('AUTO')">オート</button>
-      <button id="btn-sp-MIX" onclick="switchSport('MIX')">全競技MIX</button>
-    </div>
     <div class="ctrl-row">
       <span class="ctrl-label">JSON読込</span>
       <label class="file-btn">ローカルJSON選択<input type="file" id="json-file-input" accept=".json" style="display:none" onchange="handleLocalJsonFile(this)"></label>
@@ -210,7 +214,7 @@
   <div class="main-grid">
     <div class="panel-left">
       <div class="section-bar">
-        <span id="left-header">発走スケジュール（最大12レース）</span>
+        <span id="left-header">発走スケジュール（未発走順・最大12レース）</span>
         <span id="left-count">12R 表示</span>
       </div>
       <div id="race-list"></div>
@@ -225,25 +229,31 @@
   </div>
 
   <div class="ticker-wrap">
-    <div id="ticker-text">公営競技 統合発走モニター稼働中 ／ 上部バーをタップで競技切替（BOAT・JRA・NAR・競輪・オート・ローカルJSON読込）</div>
+    <div id="ticker-text">公営競技 統合発走モニター稼働中 ／ 上部ボタンで競技切替・AUTO巡回 ／ 時計タップで詳細設定</div>
   </div>
 </div>
 
 <script>
   var state = {
-    sport: "BOAT", rowCount: 12, cardCount: 2,
-    langMode: "AUTO", curLang: "JP",
-    voiceOn: false, chimeOn: true,
-    simOffsetMin: 0, selectedIdx: 0,
+    sport: "JRA",
+    sportAuto: false,
+    rowCount: 12,
+    cardCount: 2,
+    langMode: "AUTO",
+    curLang: "JP",
+    voiceOn: false,
+    chimeOn: true,
+    simOffsetMin: 0,
+    selectedIdx: 0,
     races: new Array()
   };
 
   var SPORT_META = {
-    BOAT:   { label: "BOAT RACE", file: "boat.json",     count: 6,  subLabel: "展示" },
-    JRA:    { label: "JRA 中央競馬", file: "jra.json",   count: 16, subLabel: "馬体重" },
-    NAR:    { label: "NAR 地方競馬", file: "nar.json",   count: 12, subLabel: "馬体重" },
+    JRA:    { label: "JRA 中央競馬", file: "jra.json",    count: 16, subLabel: "馬体重" },
+    NAR:    { label: "NAR 地方競馬", file: "nar.json",    count: 12, subLabel: "馬体重" },
     KEIRIN: { label: "KEIRIN 競輪",  file: "keirin.json", count: 9,  subLabel: "競走得点" },
     AUTO:   { label: "AUTO オート",  file: "auto.json",   count: 8,  subLabel: "試走" },
+    BOAT:   { label: "BOAT RACE",    file: "boat.json",   count: 6,  subLabel: "展示" },
     MIX:    { label: "全競技 MIX",   file: "mix.json",    count: 8,  subLabel: "直前値" }
   };
 
@@ -279,22 +289,22 @@
     var now = getNowDate();
     var baseMin = now.getHours() * 60 + Math.floor(now.getMinutes() / 10) * 10;
     var samples = {
-      BOAT:   { venues: "平和島,住之江,大村,戸田,蒲郡,丸亀", titles: "予選特賞,準優勝戦,優勝戦,特選,一般戦,ドリーム", names: "峰 竜太,毒島 誠,桐生 順平,馬場 貴也,池田 浩二,茅原 悠紀", info: "A1" },
       JRA:    { venues: "中山,阪神,中京", titles: "3歳未勝利,特別戦,メイン重賞,最終レース", names: "ドウデュース,イクイノックス,リバティアイランド,ジャスティンパレス,タイトルホルダー,スターズオンアース", info: "502kg" },
       NAR:    { venues: "大井,川崎,船橋,浦和", titles: "C2選抜,B3特別,メイン重賞,ファイナル", names: "ミックファイア,イグナイター,ウシュバテソーロ,デルマソトガケ,キングズソード,メイショウハリオ", info: "488kg" },
       KEIRIN: { venues: "立川,京王閣,川崎,平塚,小倉", titles: "A級予選,S級予選,S級特選,決勝戦", names: "古性 優作,脇本 雄太,松浦 悠士,郡司 浩平,清水 裕友,深谷 知広,新山 響平,佐藤 慎太郎,眞杉 匠", info: "115.4" },
-      AUTO:   { venues: "川口,伊勢崎,浜松,飯塚,山陽", titles: "予選,準々決勝,準決勝戦,優勝戦", names: "青山 周平,鈴木 圭一郎,高橋 貢,中村 雅人,荒尾 聡,永井 大介,金子 大輔,早川 清太郎", info: "3.28" }
+      AUTO:   { venues: "川口,伊勢崎,浜松,飯塚,山陽", titles: "予選,準々決勝,準決勝戦,優勝戦", names: "青山 周平,鈴木 圭一郎,高橋 貢,中村 雅人,荒尾 聡,永井 大介,金子 大輔,早川 清太郎", info: "3.28" },
+      BOAT:   { venues: "平和島,住之江,大村,戸田,蒲郡,丸亀", titles: "予選特賞,準優勝戦,優勝戦,特選,一般戦,ドリーム", names: "峰 竜太,毒島 誠,桐生 順平,馬場 貴也,池田 浩二,茅原 悠紀", info: "A1" }
     };
 
     for (var i = 0; i < 12; i++) {
-      var curSp = (spKey === "MIX") ? ("BOAT,JRA,NAR,KEIRIN,AUTO".split(",").at(i % 5)) : spKey;
+      var curSp = (spKey === "MIX") ? ("JRA,NAR,KEIRIN,AUTO,BOAT".split(",").at(i % 5)) : spKey;
       var cfg = Reflect.get(samples, curSp);
       var meta = Reflect.get(SPORT_META, curSp);
       var vArr = cfg.venues.split(",");
       var tArr = cfg.titles.split(",");
       var nArr = cfg.names.split(",");
       var tMin = baseMin + (i * 10) + 5;
-      if (curSp === "JRA") tMin = (9 * 60 + 50) + (i * 35);
+      if (curSp === "JRA") tMin = (9 * 60 + 50) + (i * 15);
       var hh = Math.floor((tMin / 60) % 24);
       var mm = tMin % 60;
       var entries = new Array();
@@ -314,7 +324,7 @@
       }
       list.push({
         sport: curSp, venue: vArr.at(i % vArr.length),
-        rno: ((i % 12) + 1) + "R", title: tArr.at(i % tArr.length),
+        rno: (Math.floor(i / 2) + 1) + "R", title: tArr.at(i % tArr.length),
         time: pad2(hh) + ":" + pad2(mm), minVal: hh * 60 + mm, entries: entries
       });
     }
@@ -323,8 +333,6 @@
   function reloadCurrentSport() {
     var badge = document.getElementById("api-status");
     var meta = Reflect.get(SPORT_META, state.sport);
-    document.getElementById("sport-badge").textContent = meta.label;
-    document.getElementById("sport-badge").className = "sport-pill " + state.sport;
     badge.textContent = "読込中...";
     badge.className = "api-badge";
 
@@ -386,6 +394,7 @@
     };
     reader.readAsText(file);
   }
+
   function normalizeUniversalJson(json, defaultSport) {
     var arr = Array.isArray(json) ? json : (json.races || new Array());
     var out = new Array();
@@ -415,6 +424,7 @@
         time: dl, minVal: minVal, entries: entries
       });
     }
+    out.sort(function(a, b) { return a.minVal - b.minVal; });
     return out.length > 0 ? out : buildSportFallback(defaultSport);
   }
 
@@ -461,17 +471,34 @@
     return out;
   }
 
+  function getOrderedRaces() {
+    var now = getNowDate();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var upcoming = new Array();
+    var finished = new Array();
+    for (var i = 0; i < state.races.length; i++) {
+      var r = state.races.at(i);
+      if (r.minVal >= nowMin) {
+        upcoming.push(r);
+      } else {
+        finished.push(r);
+      }
+    }
+    return upcoming.concat(finished);
+  }
+
   function renderAll() {
     var now = getNowDate();
     var nowMin = now.getHours() * 60 + now.getMinutes();
+    var ordered = getOrderedRaces();
     var listEl = document.getElementById("race-list");
     listEl.innerHTML = "";
-    var maxRows = Math.min(state.rowCount, state.races.length);
+    var maxRows = Math.min(state.rowCount, ordered.length);
     document.getElementById("left-count").textContent = maxRows + "R 表示";
 
     var firstUpcoming = -1;
     for (var i = 0; i < maxRows; i++) {
-      var r = state.races.at(i);
+      var r = ordered.at(i);
       if (firstUpcoming === -1 && r.minVal >= nowMin) firstUpcoming = i;
       var row = document.createElement("div");
       row.className = "race-row";
@@ -493,15 +520,16 @@
         "<span class='" + stCls + "'>" + stText + "</span>";
       listEl.appendChild(row);
     }
-    renderLineup();
+    renderLineup(ordered);
   }
-  function renderLineup() {
+
+  function renderLineup(ordered) {
     var box = document.getElementById("lineup-container");
     box.innerHTML = "";
     box.className = state.cardCount === 1 ? "single-mode" : "";
     for (var c = 0; c < state.cardCount; c++) {
-      var idx = (state.selectedIdx + c) % Math.max(1, state.races.length);
-      var r = state.races.at(idx);
+      var idx = (state.selectedIdx + c) % Math.max(1, ordered.length);
+      var r = ordered.at(idx);
       if (!r) continue;
       var card = document.createElement("div");
       card.className = "race-card";
@@ -524,16 +552,39 @@
     }
   }
 
-  function switchSport(sp) {
+  function applySportChange(sp) {
     state.sport = sp;
     state.selectedIdx = 0;
-    var btns = document.querySelectorAll("#control-panel button");
+    var btns = document.querySelectorAll(".sport-bar .sp-btn");
     for (var i = 0; i < btns.length; i++) {
-      if (btns.item(i).id.indexOf("btn-sp-") === 0) {
-        btns.item(i).classList.toggle("active", btns.item(i).id === "btn-sp-" + sp);
+      var b = btns.item(i);
+      if (b.hasAttribute("data-sp")) {
+        b.classList.toggle("active", b.getAttribute("data-sp") === sp);
       }
     }
     reloadCurrentSport();
+  }
+
+  function manualSelectSport(sp) {
+    state.sportAuto = false;
+    var autoBtn = document.getElementById("btn-sport-auto");
+    autoBtn.textContent = "AUTO切替: OFF";
+    autoBtn.classList.remove("auto-on");
+    applySportChange(sp);
+  }
+
+  function toggleSportAuto() {
+    state.sportAuto = !state.sportAuto;
+    var autoBtn = document.getElementById("btn-sport-auto");
+    autoBtn.textContent = "AUTO切替: " + (state.sportAuto ? "ON" : "OFF");
+    autoBtn.classList.toggle("auto-on", state.sportAuto);
+  }
+
+  function rotateSportAuto() {
+    if (!state.sportAuto) return;
+    var order = "JRA,NAR,KEIRIN,AUTO,BOAT".split(",");
+    var nextIdx = (order.indexOf(state.sport) + 1) % order.length;
+    applySportChange(order.at(nextIdx));
   }
 
   function setRowCount(n) { state.rowCount = n; renderAll(); }
@@ -553,10 +604,10 @@
   function updateTicker() {
     var tEl = document.getElementById("ticker-text");
     var msgs = {
-      JP: "公営競技 統合モニター稼働中（BOAT・JRA・NAR・競輪・オート・ローカルJSON読込対応）",
-      EN: "Multi-Race Schedule & Lineup Monitor Active (BOAT / JRA / NAR / KEIRIN / AUTO / Local JSON)",
-      ZH: "公营竞技综合发车看板运行中（支持赛艇、中央赛马、地方赛马、竞轮、摩托车及本地JSON）",
-      KO: "공영 경기 통합 출발 모니터 가동 중 (보트레이스, JRA, NAR, 경륜, 오토레이스 및 로컬 JSON 지원)"
+      JP: "公営競技 統合モニター稼働中（JRA・NAR・競輪・オート・BOAT 上部ボタンで即切替／AUTO巡回対応）",
+      EN: "Multi-Race Monitor Active (JRA / NAR / KEIRIN / AUTO / BOAT Instant Switch & Auto-Rotation)",
+      ZH: "公营竞技综合看板运行中（顶部按钮支持中央赛马、地方赛马、竞轮、摩托车、赛艇即时切换与自动轮播）",
+      KO: "공영 경기 통합 모니터 가동 중 (상단 버튼으로 JRA, NAR, 경륜, 오토, 보트 즉시 전환 및 AUTO 순환)"
     };
     tEl.textContent = Reflect.get(msgs, state.curLang) || msgs.JP;
   }
@@ -568,14 +619,14 @@
   }
 
   var hideTimer = null;
-  document.getElementById("main-header").onclick = function() {
+  function toggleControlPanel() {
     var cp = document.getElementById("control-panel");
     cp.classList.toggle("visible");
     clearTimeout(hideTimer);
     if (cp.classList.contains("visible")) {
       hideTimer = setTimeout(function() { cp.classList.remove("visible"); }, 6000);
     }
-  };
+  }
 
   document.getElementById("ticker-text").addEventListener("animationend", function() {
     if (state.langMode === "AUTO") {
@@ -591,6 +642,7 @@
   });
 
   setInterval(updateClock, 1000);
+  setInterval(rotateSportAuto, 20000);
   setInterval(reloadCurrentSport, 1800000);
   updateClock();
   reloadCurrentSport();
