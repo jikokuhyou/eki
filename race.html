@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>公営競技 発走・締切案内ボード（たたき台）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background-color: #0b0c10;
+    color: #ffffff;
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  #app {
+    display: flex; flex-direction: column;
+    width: 100vw; height: 100vh;
+    padding: 12px 16px;
+  }
+
+  /* ヘッダー */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    background-color: #161822;
+    border-bottom: 2px solid #2c3142;
+    padding: 10px 18px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 1.5rem; font-weight: bold; letter-spacing: 0.05em; }
+  .header-sub { font-size: 0.9rem; color: #a0a8c0; margin-left: 12px; }
+  .clock-area { text-align: right; }
+  #clock-time { font-size: 1.8rem; font-weight: bold; font-variant-numeric: tabular-nums; color: #00e5ff; }
+  #clock-date { font-size: 0.85rem; color: #a0a8c0; }
+
+  /* 操作パネル（タップで表示・6秒無操作で自動非表示） */
+  #control-panel {
+    position: fixed; top: 76px; right: 16px; z-index: 100;
+    background: rgba(22, 24, 34, 0.96);
+    border: 1px solid #4a5268;
+    border-radius: 8px;
+    padding: 12px;
+    display: none;
+    flex-direction: column; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+    max-width: 92vw;
+  }
+  #control-panel.visible { display: flex; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ctrl-label { font-size: 0.8rem; color: #a0a8c0; min-width: 75px; }
+  button {
+    background: #252a3a; color: #fff; border: 1px solid #3d445c;
+    padding: 6px 10px; border-radius: 5px; font-size: 0.85rem; cursor: pointer;
+  }
+  button:hover { background: #343b52; }
+  button.active { background: #007acc; border-color: #33aaff; font-weight: bold; }
+
+  /* メインリスト（6行表示） */
+  #board-container {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .race-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 110px 150px 75px 1fr 110px 130px;
+    align-items: center;
+    gap: 12px;
+    background-color: #161822;
+    border: 1px solid #262b3d;
+    border-radius: 8px;
+    padding: 0 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .race-row:active { background-color: #222636; }
+
+  /* 先発（1行目）ゴールド強調 */
+  .race-row.first-row {
+    border: 2px solid #ffd700;
+    background: linear-gradient(90deg, rgba(255,215,0,0.12) 0%, rgba(22,24,34,1) 40%);
+    color: #ffd700;
+  }
+  .race-row.first-row .venue-text,
+  .race-row.first-row .race-num,
+  .race-row.first-row .deadline-time { color: #ffd700; }
+
+  /* 競技バッジ */
+  .badge-type {
+    text-align: center; font-weight: bold; font-size: 0.95rem;
+    padding: 5px 8px; border-radius: 5px; color: #fff;
+  }
+  .type-jra   { background-color: #1b7a3d; } /* 中央競馬 */
+  .type-nar   { background-color: #2e8b57; } /* 地方競馬 */
+  .type-boat  { background-color: #0066cc; } /* 競艇 */
+  .type-keirin{ background-color: #d9534f; } /* 競輪 */
+  .type-auto  { background-color: #8a2be2; } /* オートレース */
+
+  .venue-text { font-size: 1.45rem; font-weight: bold; white-space: nowrap; overflow: hidden; }
+  .race-num { font-size: 1.5rem; font-weight: bold; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* はみ出し横スクロール枠 */
+  .marquee-box {
+    overflow: hidden; white-space: nowrap; position: relative; width: 100%;
+  }
+  .marquee-text {
+    display: inline-block; font-size: 1.25rem;
+  }
+  .scrolling {
+    animation: scroll-left 10s linear infinite;
+  }
+  @keyframes scroll-left {
+    0%   { transform: translateX(0%); }
+    15%  { transform: translateX(0%); }
+    85%  { transform: translateX(var(--scroll-dist, -50%)); }
+    100% { transform: translateX(var(--scroll-dist, -50%)); }
+  }
+
+  .deadline-time { font-size: 1.55rem; font-weight: bold; text-align: right; font-variant-numeric: tabular-nums; }
+  .status-badge {
+    text-align: center; font-size: 0.95rem; font-weight: bold;
+    padding: 6px 8px; border-radius: 5px;
+    background: #252a3a; color: #e0e6f5;
+  }
+  .status-urgent { background: #d9381e; color: #fff; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+  /* 最下部テロップ */
+  footer {
+    margin-top: 10px;
+    background-color: #161822;
+    border-top: 2px solid #2c3142;
+    border-radius: 8px;
+    height: 44px;
+    display: flex; align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .ticker-label {
+    background: #ffd700; color: #0b0c10; font-weight: bold;
+    padding: 0 14px; height: 100%; display: flex; align-items: center;
+    z-index: 2; font-size: 0.95rem; flex-shrink: 0;
+  }
+  .ticker-wrap { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+  #ticker-content {
+    display: inline-block;
+    padding-left: 100%;
+    font-size: 1.1rem;
+    color: #f0f4ff;
+  }
+  .ticker-anim {
+    animation: ticker-move 16s linear 1;
+  }
+  @keyframes ticker-move {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header id="header-bar">
+    <div>
+      <span class="header-title" id="ui-title">公営競技 発走・締切案内</span>
+      <span class="header-sub" id="ui-lang-indicator">LANG: AUTO (JP)</span>
+    </div>
+    <div class="clock-area">
+      <div id="clock-time">00:00:00</div>
+      <div id="clock-date">2026/12/11 (FRI) [実時刻]</div>
+    </div>
+  </header>
+
+  <!-- 操作・検証バー（画面タップで開閉・6秒で自動非表示） -->
+  <div id="control-panel">
+    <div class="ctrl-row">
+      <span class="ctrl-label">音声・声:</span>
+      <button id="btn-audio" onclick="toggleAudio()">音声: OFF</button>
+      <button id="btn-voice" onclick="cycleVoice()">声: 標準</button>
+      <button id="btn-speech-mode" onclick="cycleSpeechMode()">発話: 日+英</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">表示言語:</span>
+      <button id="btn-lang-auto" class="active" onclick="setLangMode('AUTO')">AUTO (5秒)</button>
+      <button id="btn-lang-jp" onclick="setLangMode('JP')">JP</button>
+      <button id="btn-lang-en" onclick="setLangMode('EN')">EN</button>
+      <button id="btn-lang-zh" onclick="setLangMode('ZH')">ZH</button>
+      <button id="btn-lang-ko" onclick="setLangMode('KO')">KO</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">締切補正:</span>
+      <button onclick="changeOffset(-1)">-1分</button>
+      <span id="offset-val" style="font-size:0.85rem; min-width:45px; text-align:center;">0分</span>
+      <button onclick="changeOffset(1)">+1分</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">時刻検証:</span>
+      <button onclick="jumpTime(10, 0)">10:00 (昼)</button>
+      <button onclick="jumpTime(15, 20)">15:20 (メイン)</button>
+      <button onclick="jumpTime(20, 15)">20:15 (ナイター)</button>
+      <button onclick="shiftMinutes(-10)">-10分</button>
+      <button onclick="shiftMinutes(10)">+10分</button>
+      <button onclick="cycleDayType()">曜日切替</button>
+      <button onclick="resetTime()" style="background:#8b2635;">現在時刻</button>
+    </div>
+  </div>
+
+  <!-- 6行リスト -->
+  <main id="board-container"></main>
+
+  <!-- 最下部テロップ -->
+  <footer>
+    <div class="ticker-label" id="ticker-badge">INFO</div>
+    <div class="ticker-wrap">
+      <div id="ticker-content"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// === 1. 基本設定・状態管理 ===
+var LANGS = ['JP', 'EN', 'ZH', 'KO'];
+var currentLangIdx = 0;
+var langMode = 'AUTO'; // 'AUTO' | 'JP' | 'EN' | 'ZH' | 'KO'
+var audioEnabled = false;
+var speechMode = 'JP_EN'; // 'MULTI' | 'JP_EN' | 'JP_ONLY'
+var voiceIndex = 0;
+var deadlineOffsetMin = 0;
+
+// 時刻シミュレーション用
+var simOffsetMs = 0;
+var simDayOverride = null; // null = 実曜日, 0=日..6=土
+var hideTimer = null;
+var announcedKeys = {};
+
+// 4言語UI辞書
+var UI_TEXT = {
+  JP: { title: '公営競技 発走・締切案内', badge: 'お知らせ', urgent: '締切間近', open: '発売中', closed: '締切' },
+  EN: { title: 'RACE DEADLINE & SCHEDULE', badge: 'NOTICE', urgent: 'CLOSING SOON', open: 'ON SALE', closed: 'CLOSED' },
+  ZH: { title: '公营竞技 截止与发赛指南', badge: '公告', urgent: '即将截止', open: '发售中', closed: '已截止' },
+  KO: { title: '공영경기 마감 및 발주 안내', badge: '안내', urgent: '마감 임박', open: '발매중', closed: '마감' }
+};
+
+var TYPE_LABELS = {
+  jra:    { JP: '中央競馬', EN: 'JRA',    ZH: '中央赛马', KO: '중앙경마', cls: 'type-jra' },
+  nar:    { JP: '地方競馬', EN: 'NAR',    ZH: '地方赛马', KO: '지방경마', cls: 'type-nar' },
+  boat:   { JP: 'ボート',   EN: 'BOAT',   ZH: '赛艇',     KO: '경정',     cls: 'type-boat' },
+  keirin: { JP: '競輪',     EN: 'KEIRIN', ZH: '竞轮',     KO: '경륜',     cls: 'type-keirin' },
+  auto:   { JP: 'オート',   EN: 'AUTO',   ZH: '摩托赛',   KO: '오토',     cls: 'type-auto' }
+};
+
+// サンプルデータ（全競技混合・発走/締切時刻順）
+var SAMPLE_RACES = [
+  { id: 'r1', type: 'boat',   time: '10:15', rNum: '1R',  intl: false,
+    venue: { JP: '平和島', EN: 'HEIWAJIMA', ZH: '平和岛', KO: '헤이와지마' },
+    name:  { JP: '予選 第1レース', EN: 'Qualifying Race 1', ZH: '预选赛 第1场', KO: '예선 제1경주' } },
+  { id: 'r2', type: 'keirin', time: '10:32', rNum: '2R',  intl: false,
+    venue: { JP: '立川',   EN: 'TACHIKAWA', ZH: '立川',   KO: '다치카와' },
+    name:  { JP: 'Ａ級一般', EN: 'Class A General', ZH: 'A级一般赛', KO: 'A급 일반' } },
+  { id: 'r3', type: 'jra',    time: '15:25', rNum: '11R', intl: true,
+    venue: { JP: '東京',   EN: 'TOKYO',     ZH: '东京',   KO: '도쿄' },
+    name:  { JP: 'ジャパンカップ (G1) 国際招待', EN: 'Japan Cup (G1) International', ZH: '日本杯 (G1) 国际邀请赛', KO: '재팬컵 (G1) 국제초청' } },
+  { id: 'r4', type: 'jra',    time: '15:35', rNum: '11R', intl: false,
+    venue: { JP: '阪神',   EN: 'HANSHIN',   ZH: '阪神',   KO: '한신' },
+    name:  { JP: '京阪杯 (G3)', EN: 'Keihan Hai (G3)', ZH: '京阪杯 (G3)', KO: '게이한배 (G3)' } },
+  { id: 'r5', type: 'auto',   time: '16:10', rNum: '12R', intl: false,
+venue: { JP: '川口',   EN: 'KAWAGUCHI', ZH: '川口',   KO: '가와구치' },
+name:  { JP: '優勝戦 8周回', EN: 'Championship Final 8 Laps', ZH: '决赛 8圈', KO: '우승전 8바퀴' } },
+{ id: 'r6', type: 'nar',    time: '20:10', rNum: '11R', intl: false,
+venue: { JP: '大井',   EN: 'OI (TCK)',  ZH: '大井',   KO: '오이' },
+name:  { JP: '東京大賞典 (G1) トゥインクル', EN: 'Tokyo Daishoten (G1)', ZH: '东京大赏典 (G1)', KO: '도쿄대상전 (G1)' } },
+{ id: 'r7', type: 'boat',   time: '20:22', rNum: '11R', intl: false,
+venue: { JP: '桐生',   EN: 'KIRYU',     ZH: '桐生',   KO: '기류' },
+name:  { JP: '準優勝戦 ナイター', EN: 'Semi-Final Nighter', ZH: '半决赛 夜场', KO: '준우승전 나이터' } },
+{ id: 'r8', type: 'keirin', time: '20:35', rNum: '12R', intl: false,
+venue: { JP: '川崎',   EN: 'KAWASAKI',  ZH: '川崎',   KO: '가와사키' },
+name:  { JP: 'Ｓ級決勝 ナイター', EN: 'Class S Final Nighter', ZH: 'S级决赛 夜场', KO: 'S급 결승 나이터' } }
+];
+var TICKER_MESSAGES = {
+JP: '投票締切時刻の2分前までに購入手続きをお済ませください。勝馬投票券・舟券・車券は20歳になってから。',
+EN: 'Please complete your betting before the deadline. Betting tickets are only available to those aged 20 and over.',
+ZH: '请在投票截止时间前2分钟完成购买手续。未满20岁禁止购买彩票。',
+KO: '투표 마감 시간 2분 전까지 구매 절차를 마쳐주시기 바랍니다. 20세 미만은 구매할 수 없습니다.'
+};
+// === 2. 時刻取得・フォーマット ===
+function getNow() {
+return new Date(Date.now() + simOffsetMs);
+}
+function pad2(n) {
+return n < 10 ? '0' + n : '' + n;
+}
+function parseTimeToMinutes(hhmm) {
+var parts = hhmm.split(':');
+return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+}
+function formatMinutesToHHMM(totalMin) {
+var m = ((totalMin % 1440) + 1440) % 1440;
+var hh = Math.floor(m / 60);
+var mm = m % 60;
+return pad2(hh) + ':' + pad2(mm);
+}
+// === 3. 音声合成・電子チャイム（Web Audio & Web Speech API） ===
+function playChime() {
+try {
+var AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (!AudioCtx) return;
+var ctx = new AudioCtx();
+var freqs = [523.25, 659.25, 783.99, 1046.50]; // C5-E5-G5-C6
+for (var i = 0; i < freqs.length; i++) {
+var osc = ctx.createOscillator();
+var gain = ctx.createGain();
+osc.type = 'sine';
+osc.frequency.value = freqs[i];
+gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.14);
+gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start(ctx.currentTime + i * 0.14);
+osc.stop(ctx.currentTime + i * 0.14 + 0.5);
+}
+} catch (e) {}
+}
+function speakRace(race, adjTimeStr) {
+if (!('speechSynthesis' in window)) return;
+window.speechSynthesis.cancel();
+playChime();
+var seq = [];
+if (speechMode === 'JP_ONLY') {
+seq = ['JP'];
+} else if (speechMode === 'JP_EN') {
+seq = race.intl ? ['EN', 'JP'] : ['JP', 'EN'];
+} else {
+seq = race.intl ? ['EN', 'JP', 'ZH', 'KO'] : ['JP', 'EN', 'ZH', 'KO'];
+}
+var voices = window.speechSynthesis.getVoices();
+for (var i = 0; i < seq.length; i++) {
+var lang = seq[i];
+var text = '';
+if (lang === 'JP') {
+text = 'まもなく、' + race.venue.JP + '、' + race.rNum + '、' + race.name.JP + 'の投票を締め切ります。締切時刻は、' + adjTimeStr + 'です。';
+} else if (lang === 'EN') {
+text = 'Attention please. Betting for ' + race.venue.EN + ' Race ' + race.rNum + ', ' + race.name.EN + ', will close at ' + adjTimeStr + '.';
+} else if (lang === 'ZH') {
+text = race.venue.ZH + '，第' + race.rNum + '，' + race.name.ZH + '，即将截止投票。截止时间为' + adjTimeStr + '。';
+} else if (lang === 'KO') {
+text = race.venue.KO + ', ' + race.rNum + ', ' + race.name.KO + ' 투표가 곧 마감됩니다. 마감 시각은 ' + adjTimeStr + '입니다.';
+}
+var utter = new SpeechSynthesisUtterance(text);
+var langCode = lang === 'JP' ? 'ja-JP' : (lang === 'EN' ? 'en-US' : (lang === 'ZH' ? 'zh-CN' : 'ko-KR'));
+utter.lang = langCode;
+utter.rate = 1.0;
+// 声のバリエーション切替
+var matchedVoices = [];
+for (var v = 0; v < voices.length; v++) {
+if (voices[v].lang.indexOf(langCode.split('-')[0]) === 0) {
+matchedVoices.push(voices[v]);
+}
+}
+if (matchedVoices.length > 0) {
+utter.voice = matchedVoices[voiceIndex % matchedVoices.length];
+}
+(function(u, delayMs) {
+setTimeout(function() {
+window.speechSynthesis.speak(u);
+}, delayMs);
+})(utter, i === 0 ? 650 : 0);
+}
+}
+// === 4. 画面描画・更新 ===
+function getActiveLang() {
+return langMode === 'AUTO' ? LANGS[currentLangIdx] : langMode;
+}
+function updateBoard() {
+var now = getNow();
+var lang = getActiveLang();
+var ui = UI_TEXT[lang];
+// 時計表示
+var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+var dayIdx = simDayOverride !== null ? simDayOverride : now.getDay();
+var modeTag = (simOffsetMs === 0 && simDayOverride === null) ? '[実時刻]' : '[検証中]';
+document.getElementById('clock-time').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+document.getElementById('clock-date').textContent = now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) + ' (' + days[dayIdx] + ') ' + modeTag;
+document.getElementById('ui-title').textContent = ui.title;
+document.getElementById('ui-lang-indicator').textContent = 'LANG: ' + (langMode === 'AUTO' ? 'AUTO (' + lang + ')' : lang);
+document.getElementById('ticker-badge').textContent = ui.badge;
+var currentMin = now.getHours() * 60 + now.getMinutes();
+// 未締切レースを抽出（最大6件表示）
+var upcoming = [];
+for (var i = 0; i < SAMPLE_RACES.length; i++) {
+var r = SAMPLE_RACES[i];
+var rMin = parseTimeToMinutes(r.time) + deadlineOffsetMin;
+var diff = rMin - currentMin;
+if (diff >= -1) {
+upcoming.push({ race: r, adjMin: rMin, diff: diff });
+}
+}
+// 全て終了していたら翌日分として先頭から表示
+if (upcoming.length === 0) {
+for (var j = 0; j < Math.min(6, SAMPLE_RACES.length); j++) {
+var r2 = SAMPLE_RACES[j];
+var rMin2 = parseTimeToMinutes(r2.time) + deadlineOffsetMin;
+upcoming.push({ race: r2, adjMin: rMin2, diff: (rMin2 + 1440) - currentMin });
+}
+}
+var displayList = upcoming.slice(0, 6);
+var container = document.getElementById('board-container');
+container.innerHTML = '';
+for (var k = 0; k < displayList.length; k++) {
+var item = displayList[k];
+var race = item.race;
+var tInfo = TYPE_LABELS[race.type];
+var adjTimeStr = formatMinutesToHHMM(item.adjMin);
+var isFirst = (k === 0);
+var isUrgent = (item.diff >= 0 && item.diff <= 5);
+// 先発・締切5分前の自動音声発話
+if (isFirst && audioEnabled && item.diff === 3) {
+var announceKey = race.id + '_' + adjTimeStr;
+if (!announcedKeys[announceKey]) {
+announcedKeys[announceKey] = true;
+speakRace(race, adjTimeStr);
+}
+}
+var row = document.createElement('div');
+row.className = 'race-row' + (isFirst ? ' first-row' : '');
+// 行タップで手動音声アナウンス
+(function(rc, ts) {
+row.onclick = function(e) {
+e.stopPropagation();
+speakRace(rc, ts);
+};
+})(race, adjTimeStr);
+var statusText = item.diff < 0 ? ui.closed : (isUrgent ? ui.urgent + ' (' + item.diff + 'm)' : ui.open);
+var statusCls = isUrgent ? 'status-badge status-urgent' : 'status-badge';
+row.innerHTML =
+'' + tInfo[lang] + '' +
+'' + race.venue[lang] + '' +
+'' + race.rNum + '' +
+'' + race.name[lang] + '' +
+'' + adjTimeStr + '' +
+'' + statusText + '';
+container.appendChild(row);
+}
+// 文字はみ出し判定と横スクロール適用
+var boxes = container.getElementsByClassName('marquee-box');
+for (var b = 0; b < boxes.length; b++) {
+var box = boxes[b];
+var span = box.firstChild;
+if (span.scrollWidth > box.clientWidth) {
+var dist = -(span.scrollWidth - box.clientWidth + 20);
+span.style.setProperty('--scroll-dist', dist + 'px');
+span.className = 'marquee-text scrolling';
+}
+}
+}
+// === 5. 最下部テロップ（animationendで言語切替） ===
+var tickerLangIdx = 0;
+function startTicker() {
+var el = document.getElementById('ticker-content');
+var lang = langMode === 'AUTO' ? LANGS[tickerLangIdx] : langMode;
+el.textContent = TICKER_MESSAGES[lang];
+el.className = '';
+void el.offsetWidth; // リフロー強制
+el.className = 'ticker-anim';
+}
+document.getElementById('ticker-content').addEventListener('animationend', function() {
+tickerLangIdx = (tickerLangIdx + 1) % LANGS.length;
+startTicker();
+});
+// === 6. 操作パネル・検証コントロール ===
+function showControlPanel() {
+var panel = document.getElementById('control-panel');
+panel.classList.add('visible');
+if (hideTimer) clearTimeout(hideTimer);
+hideTimer = setTimeout(function() {
+panel.classList.remove('visible');
+}, 6000);
+}
+document.body.addEventListener('click', function() {
+showControlPanel();
+});
+document.getElementById('control-panel').addEventListener('click', function(e) {
+e.stopPropagation();
+showControlPanel();
+});
+function toggleAudio() {
+audioEnabled = !audioEnabled;
+var btn = document.getElementById('btn-audio');
+btn.textContent = '音声: ' + (audioEnabled ? 'ON' : 'OFF');
+btn.className = audioEnabled ? 'active' : '';
+if (audioEnabled) playChime();
+}
+function cycleVoice() {
+voiceIndex++;
+document.getElementById('btn-voice').textContent = '声: パターン' + ((voiceIndex % 3) + 1);
+}
+function cycleSpeechMode() {
+var modes = ['JP_EN', 'MULTI', 'JP_ONLY'];
+var labels = { JP_EN: '発話: 日+英', MULTI: '発話: 多言語', JP_ONLY: '発話: 日のみ' };
+var idx = (modes.indexOf(speechMode) + 1) % modes.length;
+speechMode = modes[idx];
+document.getElementById('btn-speech-mode').textContent = labels[speechMode];
+}
+function setLangMode(mode) {
+langMode = mode;
+var btns = ['AUTO', 'JP', 'EN', 'ZH', 'KO'];
+for (var i = 0; i < btns.length; i++) {
+var b = document.getElementById('btn-lang-' + btns[i].toLowerCase());
+if (b) b.className = (btns[i] === mode) ? 'active' : '';
+}
+updateBoard();
+startTicker();
+}
+function changeOffset(delta) {
+deadlineOffsetMin += delta;
+document.getElementById('offset-val').textContent = (deadlineOffsetMin > 0 ? '+' : '') + deadlineOffsetMin + '分';
+updateBoard();
+}
+function jumpTime(hh, mm) {
+var real = new Date();
+var target = new Date(real.getFullYear(), real.getMonth(), real.getDate(), hh, mm, 0);
+simOffsetMs = target.getTime() - real.getTime();
+announcedKeys = {};
+updateBoard();
+}
+function shiftMinutes(deltaMin) {
+simOffsetMs += deltaMin * 60 * 1000;
+updateBoard();
+}
+function cycleDayType() {
+if (simDayOverride === null) simDayOverride = 6; // 土曜
+else if (simDayOverride === 6) simDayOverride = 0; // 日曜
+else if (simDayOverride === 0) simDayOverride = 3; // 水曜(平日)
+else simDayOverride = null;
+updateBoard();
+}
+function resetTime() {
+simOffsetMs = 0;
+simDayOverride = null;
+deadlineOffsetMin = 0;
+announcedKeys = {};
+document.getElementById('offset-val').textContent = '0分';
+updateBoard();
+}
+// === 7. 初期化・タイマー起動 ===
+setInterval(function() {
+if (langMode === 'AUTO') {
+currentLangIdx = (currentLangIdx + 1) % LANGS.length;
+updateBoard();
+}
+}, 5000);
+setInterval(updateBoard, 1000);
+updateBoard();
+startTicker();
+
+</script>
+</body>
+</html>
