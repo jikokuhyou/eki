@@ -690,15 +690,35 @@
     document.getElementById("clock-date").textContent = d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate());
   }
 
+    var ADMIN_PASS = "8250"; // ← お好きな管理者パスワードに変更してください
+  var isAdminUnlocked = false;
   var hideTimer = null;
+
   function toggleControlPanel() {
     var cp = document.getElementById("control-panel");
+    if (!isAdminUnlocked) {
+      var input = prompt("管理者パスワードを入力してください");
+      if (input !== ADMIN_PASS) {
+        if (input !== null) alert("パスワードが違います");
+        return;
+      }
+      isAdminUnlocked = true;
+    }
     cp.classList.toggle("visible");
     clearTimeout(hideTimer);
     if (cp.classList.contains("visible")) {
-      hideTimer = setTimeout(function() { cp.classList.remove("visible"); }, 6000);
+      hideTimer = setTimeout(function() { cp.classList.remove("visible"); }, 8000);
     }
   }
+
+  // 右クリックおよびソース表示ショートカットの抑止
+  document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") || (e.ctrlKey && e.key === "u")) {
+      e.preventDefault();
+    }
+  });
+
 
   document.getElementById("ticker-text").addEventListener("animationend", function() {
     if (state.langMode === "AUTO") {
