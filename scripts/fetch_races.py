@@ -37,13 +37,12 @@ def collect_horse_races(sport_code):
     ymd = now.strftime("%Y%m%d")
     year_str = now.strftime("%Y")
     domain = "race" if sport_code == "JRA" else "nar"
-    base_host = "https:" + f"//{domain}.netkeiba.com"
+    base_host = "https://" + f"{domain}.netkeiba.com"
 
     races = list()
     seen_ids = list()
 
     try:
-        # 1. 開催一覧ページから最初のrace_id群を取得
         for path in [f"/top/race_list_sub.html?kaisai_date={ymd}", f"/top/race_list.html?kaisai_date={ymd}"]:
             soup = fetch_soup(base_host + path)
             raw_ids = re.findall(r"race_id=(\d{12})", str(soup))
@@ -51,7 +50,6 @@ def collect_horse_races(sport_code):
                 if rid.startswith(year_str) and rid not in seen_ids:
                     seen_ids.append(rid)
 
-        # 2. 最初に見つかったレースページを開き、ページ内の「他場リンク（中山・阪神・中京等）」から全場の10桁プレフィックスを収集
         prefixes = set()
         for rid in seen_ids:
             prefixes.add(rid[:10])
@@ -64,7 +62,6 @@ def collect_horse_races(sport_code):
                 if tid.startswith(year_str):
                     prefixes.add(tid[:10])
 
-        # 3. 見つかった全開催場（例: 2026060503, 2026070403, 2026090503）の1R〜12Rをすべて展開
         all_target_ids = list()
         for pref in sorted(prefixes):
             for r in range(1, 13):
@@ -136,117 +133,33 @@ def collect_horse_races(sport_code):
 
     races.sort(key=lambda x: x["time"])
     return races
-
-
-def collect_auto_races():
-    now = get_jst_now()
-    ymd = now.strftime("%Y-%m-%d")
-    base_host = "https:" + "//autorace.jp"
-    top_url = f"{base_host}/race_info/Program/{ymd}"
-
-    races = list()
-    try:
-        soup = fetch_soup(top_url)
-        links = soup.select("a[href*='/race_info/Program/']")
-        seen_urls = set()
-
-        for a_tag in links:
-            href = a_tag.get("href", "")
-            if not re.search(r"/Program/\d{4}-\d{2}-\d{2}/\d+/\d+", href):
-                continue
-            full_url = href if href.startswith("http") else (base_host + href)
-            if full_url in seen_urls:
-                continue
-            seen_urls.add(full_url)
-
-            if len(races) >= 12:
-                break
-
-            d_soup = fetch_soup(full_url)
-            txt = d_soup.get_text()
-            v_m = re.search(r"(川口|伊勢崎|浜松|飯塚|山陽)", txt)
-            venue = v_m.group(1) if v_m else "オート"
-
-            rno_m = re.search(r"(\d{1,2}R)", txt)
-            rno = rno_m.group(1) if rno_m else f"{len(races)+1}R"
-
-            time_m = re.search(r"発走予定[^\d]*(\d{2}:\d{2})", txt)
-            rtime = time_m.group(1) if time_m else "15:00"
-
-            entries = list()
-            rows = d_soup.select("table tbody tr")
-            for tr in rows:
-                tds = tr.find_all("td")
-                if len(tds) < 3:
-                    continue
-                num_txt = re.sub(r"\D", "", tds[0].get_text(strip=True))
-                if not num_txt:
-                    continue
-                num = int(num_txt)
-                if num < 1 or num > 8:
-                    continue
-                name_txt = tds[1].get_text(strip=True).split()[0] if tds[1].get_text(strip=True) else f"選手{num}"
-                trial_m = re.search(r"(3\.\d{2})", tr.get_text())
-                trial_txt = trial_m.group(1) if trial_m else "試走前"
-
-                entries.append({
-                    "waku": num,
-                    "num": num,
-                    "name": name_txt,
-                    "sub": "ハンデ",
-                    "val": trial_txt
-                })
-
-            if len(entries) >= 6:
-                races.append({
-                    "sport": "AUTO",
-                    "venue": venue,
-                    "rno": rno,
-                    "title": "オートレース",
-                    "time": rtime,
-                    "entries": entries
-                })
-    except Exception as e:
-        print(f"Error collecting AUTO: {e}")
-
-    races.sort(key=lambda x: x["time"])
-    return races
-
 def collect_keirin_races():
     now = get_jst_now()
     ymd_path = now.strftime("%Y/%m/%d")
-    ymd_compact = now.strftime("%Y%m%d")
-    base_host = "https:" + "https://kdreams.jp"
+    base_host = "https://kdreams.jp"
     top_url = f"{base_host}/racecard/{ymd_path}/"
 
     races = list()
     try:
         soup = fetch_soup(top_url)
         html_text = str(soup)
-        raw_links = re.findall(r'href="([^"]*/racecard/[^"]+)"', html_text)
+        jyo_urls = list()
+        for m in re.finditer(r'href="(/[a-z]+/racecard/\d{12,16}/?)"', html_text):
+            u = base_host + m.group(1)
+            if u not in jyo_urls:
+                jyo_urls.append(u)
+
+        print(f"KEIRIN found jyo_urls: {len(jyo_urls)}")
+
         detail_urls = list()
+        for j_url in jyo_urls[:4]:
+            j_soup = fetch_soup(j_url)
+            for m in re.finditer(r'href="(/[a-z]+/racecard/\d{16}/?)"', str(j_soup)):
+                du = base_host + m.group(1)
+                if du not in detail_urls:
+                    detail_urls.append(du)
 
-        for href in raw_links:
-            full = href if href.startswith("http") else (base_host + href)
-            if re.search(r"/\d{16}/?$", full) and ymd_compact in full:
-                if full not in detail_urls:
-                    detail_urls.append(full)
-
-        if len(detail_urls) == 0:
-            jyo_links = list()
-            for href in raw_links:
-                full = href if href.startswith("http") else (base_host + href)
-                if re.search(r"/[a-z]+/racecard/\d{16}/?$", full) and full not in jyo_links:
-                    jyo_links.append(full)
-            for j_url in jyo_links[:4]:
-                base_id = re.search(r"/(\d{14})\d{2}/?$", j_url)
-                if base_id:
-                    pref = base_id.group(1)
-                    prefix_url = j_url.split(pref)[0]
-                    for r in range(1, 13):
-                        detail_urls.append(f"{prefix_url}{pref}{r:02d}/")
-
-        print(f"KEIRIN target urls: {len(detail_urls)}")
+        print(f"KEIRIN detail_urls: {len(detail_urls)}")
 
         for full_url in detail_urls[:24]:
             d_soup = fetch_soup(full_url)
@@ -261,16 +174,15 @@ def collect_keirin_races():
             rtime = time_m.group(1) if time_m else "14:00"
 
             entries = list()
-            rows = d_soup.select("table.racecard_table tbody tr, tr[class*='car_']")
-            for tr in rows:
+            for tr in d_soup.select("table tr"):
                 tds = tr.find_all("td")
                 if len(tds) < 4:
                     continue
                 row_txt = tr.get_text(" ", strip=True)
-                car_m = re.search(r"\b([1-9])\b", tds[1].get_text(strip=True))
-                if not car_m:
+                car_txt = tds[1].get_text(strip=True) if len(tds) > 1 else ""
+                if not re.fullmatch(r"[1-9]", car_txt):
                     continue
-                num = int(car_m.group(1))
+                num = int(car_txt)
                 name_a = tr.select_one("a[href*='/player/']")
                 name_txt = name_a.get_text(strip=True) if name_a else f"選手{num}"
                 cls_m = re.search(r"\b(SS|S1|S2|A1|A2|L1)\b", row_txt)
@@ -278,25 +190,83 @@ def collect_keirin_races():
                 pt_m = re.search(r"\b(\d{2,3}\.\d{2})\b", row_txt)
                 pt_txt = pt_m.group(1) if pt_m else "-"
 
-                entries.append({
-                    "waku": num,
-                    "num": num,
-                    "name": name_txt,
-                    "sub": cls_txt,
-                    "val": pt_txt
-                })
+                if not any(e["num"] == num for e in entries):
+                    entries.append({
+                        "waku": num, "num": num,
+                        "name": name_txt, "sub": cls_txt, "val": pt_txt
+                    })
 
             if len(entries) >= 5:
+                entries.sort(key=lambda x: x["num"])
                 races.append({
-                    "sport": "KEIRIN",
-                    "venue": venue,
-                    "rno": rno,
-                    "title": "競輪戦",
-                    "time": rtime,
-                    "entries": entries
+                    "sport": "KEIRIN", "venue": venue, "rno": rno,
+                    "title": "競輪戦", "time": rtime, "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting KEIRIN: {e}")
+
+    races.sort(key=lambda x: x["time"])
+    return races
+
+def collect_auto_races():
+    now = get_jst_now()
+    ymd = now.strftime("%Y%m%d")
+    base_host = "https://oddspark.com"
+    top_url = f"{base_host}/autorace/RaceList.do?raceDy={ymd}"
+
+    races = list()
+    try:
+        soup = fetch_soup(top_url)
+        html_text = str(soup)
+        detail_urls = list()
+        for m in re.finditer(r'href="(/autorace/Syussouhyou\.do\?[^"]+)"', html_text):
+            u = base_host + m.group(1).replace("&amp;", "&")
+            if u not in detail_urls:
+                detail_urls.append(u)
+
+        print(f"AUTO detail_urls: {len(detail_urls)}")
+
+        for full_url in detail_urls[:24]:
+            d_soup = fetch_soup(full_url)
+            txt = d_soup.get_text()
+            v_m = re.search(r"(川口|伊勢崎|浜松|飯塚|山陽)", txt)
+            venue = v_m.group(1) if v_m else "オート"
+
+            rno_m = re.search(r"(\d{1,2}R)", txt)
+            rno = rno_m.group(1) if rno_m else f"{len(races)+1}R"
+
+            time_m = re.search(r"発走時間[^\d]*(\d{2}:\d{2})", txt)
+            rtime = time_m.group(1) if time_m else "15:00"
+
+            entries = list()
+            for tr in d_soup.select("table tr"):
+                tds = tr.find_all("td")
+                if len(tds) < 3:
+                    continue
+                car_txt = tds[0].get_text(strip=True)
+                if not re.fullmatch(r"[1-8]", car_txt):
+                    continue
+                num = int(car_txt)
+                row_txt = tr.get_text(" ", strip=True)
+                name_a = tr.select_one("a")
+                name_txt = name_a.get_text(strip=True) if name_a else f"選手{num}"
+                trial_m = re.search(r"\b(3\.\d{2})\b", row_txt)
+                trial_txt = trial_m.group(1) if trial_m else "試走前"
+
+                if not any(e["num"] == num for e in entries):
+                    entries.append({
+                        "waku": num, "num": num,
+                        "name": name_txt, "sub": "ハンデ", "val": trial_txt
+                    })
+
+            if len(entries) >= 6:
+                entries.sort(key=lambda x: x["num"])
+                races.append({
+                    "sport": "AUTO", "venue": venue, "rno": rno,
+                    "title": "オートレース", "time": rtime, "entries": entries
+                })
+    except Exception as e:
+        print(f"Error collecting AUTO: {e}")
 
     races.sort(key=lambda x: x["time"])
     return races
@@ -318,11 +288,10 @@ def main():
     if len(auto_list) > 0:
         save_race_json("auto.json", auto_list)
 
-    # 全競技MIX用の統合JSONも生成（発走時刻順）
     mix_list = (jra_list + nar_list + keirin_list + auto_list)
     mix_list.sort(key=lambda x: x["time"])
     if len(mix_list) > 0:
-        save_race_json("mix.json", mix_list[:12])
+        save_race_json("mix.json", mix_list[:36])
 
 if __name__ == "__main__":
     main()
