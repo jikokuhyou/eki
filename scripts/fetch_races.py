@@ -52,7 +52,7 @@ def collect_horse_races(sport_code):
 
         print(f"{sport_code} found {len(seen_ids)} race_ids")
 
-        for race_id in seen_ids[:12]:
+         for race_id in seen_ids[:36]:
             detail_url = f"{base_host}/race/shutuba.html?race_id={race_id}"
             d_soup = fetch_soup(detail_url)
 
