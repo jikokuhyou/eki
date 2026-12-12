@@ -39,28 +39,41 @@ def fetch_soup(url):
     resp.encoding = resp.apparent_encoding
     return BeautifulSoup(resp.text, "html.parser")
 
-def fetch_horse_result(base_host, race_id):
+def fetch_horse_result_detail(base_host, race_id):
+    payouts = []
+    res_summary = ""
     try:
         r_soup = fetch_soup(f"{base_host}/race/result.html?race_id={race_id}")
-        pay_tr = r_soup.select_one("tr.Sanrentan")
-        if pay_tr:
-            nums = [s.get_text(strip=True) for s in pay_tr.select(".Result span") if s.get_text(strip=True).isdigit()]
-            payout_td = pay_tr.select_one(".Payout")
-            pay_txt = payout_td.get_text(strip=True).split("円")[0] + "円" if payout_td else ""
-            if len(nums) >= 3:
-                return f"{nums[0]}-{nums[1]}-{nums[2]} {pay_txt}".strip()
-        ranks = []
-        for tr in r_soup.select("table.RaceTable01 tr.HorseList")[:3]:
-            rk = tr.select_one(".Rank")
-            um = tr.select_one("td[class^='Umaban']")
-            if rk and um and rk.get_text(strip=True) in ("1", "2", "3"):
-                ranks.append(um.get_text(strip=True))
-        if len(ranks) == 3:
-            return f"{ranks[0]}-{ranks[1]}-{ranks[2]}"
+        targets = [
+            ("Tansho", "単勝", "-"),
+            ("Fukusho", "複勝", "/"),
+            ("Umatan", "馬単", "-"),
+            ("Sanrentan", "3連単", "-")
+        ]
+        for cls_name, label, sep in targets:
+            tr = r_soup.select_one(f"tr.{cls_name}")
+            if not tr:
+                continue
+            res_td = tr.select_one(".Result")
+            pay_td = tr.select_one(".Payout")
+            if not res_td or not pay_td:
+                continue
+            raw_nums = [x for x in res_td.stripped_strings if re.search(r"\d", x)]
+            raw_pays = [x for x in pay_td.stripped_strings if "円" in x]
+            if not raw_nums or not raw_pays:
+                continue
+            if label == "複勝":
+                comb_str = "/".join(raw_nums[:3])
+                pay_str = "/".join(raw_pays[:3])
+            else:
+                comb_str = sep.join(raw_nums[:3])
+                pay_str = raw_pays[0]
+            payouts.append({"type": label, "comb": comb_str, "pay": pay_str})
+            if label == "3連単":
+                res_summary = f"{comb_str} {pay_str}"
     except Exception:
         pass
-    return ""
-
+    return res_summary, payouts
 def collect_horse_races(sport_code):
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
@@ -140,11 +153,11 @@ def collect_horse_races(sport_code):
                 })
 
             if len(entries) > 0:
-                res_str = fetch_horse_result(base_host, race_id) if rtime <= now_hm else ""
+                res_str, payouts = fetch_horse_result_detail(base_host, race_id) if rtime <= now_hm else ("", [])
                 races.append({
                     "sport": sport_code, "venue": venue, "rno": rno,
                     "title": title, "time": rtime, "result": res_str,
-                    "entries": entries
+                    "payouts": payouts, "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting {sport_code}: {e}")
@@ -152,24 +165,40 @@ def collect_horse_races(sport_code):
     races.sort(key=lambda x: x["time"])
     return races
 
-
-def fetch_oddspark_result(sess, detail_url):
+def fetch_oddspark_result_detail(sess, detail_url):
+    payouts = []
+    res_summary = ""
     try:
         res_url = detail_url.replace("Syussou", "Kekka").replace("RaceCard", "RaceResult")
         if res_url == detail_url:
-            return ""
+            return "", []
         time.sleep(0.6)
         r = sess.get(res_url, timeout=12)
         if r.status_code != 200:
-            return ""
+            return "", []
         r.encoding = r.apparent_encoding
         txt = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True)
-        m = re.search(r"3連単[^\d]*([1-9])\s*[-－=＝]\s*([1-9])\s*[-－=＝]\s*([1-9])\s*([\d,]+円)", txt)
-        if m:
-            return f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}"
+
+        m_tan = re.search(r"単勝[^\d]*([1-9])\s*([\d,]+円)", txt)
+        if m_tan:
+            payouts.append({"type": "単勝", "comb": m_tan.group(1), "pay": m_tan.group(2)})
+
+        m_2t = re.search(r"(?:2車単|2連単)[^\d]*([1-9])\s*[-－=＝]\s*([1-9])\s*([\d,]+円)", txt)
+        if m_2t:
+            payouts.append({"type": "2連単", "comb": f"{m_2t.group(1)}-{m_2t.group(2)}", "pay": m_2t.group(3)})
+
+        m_3f = re.search(r"3連複[^\d]*([1-9])\s*[-－=＝]\s*([1-9])\s*[-－=＝]\s*([1-9])\s*([\d,]+円)", txt)
+        if m_3f:
+            payouts.append({"type": "3連複", "comb": f"{m_3f.group(1)}-{m_3f.group(2)}-{m_3f.group(3)}", "pay": m_3f.group(4)})
+
+        m_3t = re.search(r"3連単[^\d]*([1-9])\s*[-－=＝]\s*([1-9])\s*[-－=＝]\s*([1-9])\s*([\d,]+円)", txt)
+        if m_3t:
+            comb = f"{m_3t.group(1)}-{m_3t.group(2)}-{m_3t.group(3)}"
+            payouts.append({"type": "3連単", "comb": comb, "pay": m_3t.group(4)})
+            res_summary = f"{comb} {m_3t.group(4)}"
     except Exception:
         pass
-    return ""
+    return res_summary, payouts
 
 def collect_keirin_races():
     now = get_jst_now()
@@ -251,18 +280,17 @@ def collect_keirin_races():
 
             if len(entries) >= 5:
                 entries.sort(key=lambda x: x["num"])
-                res_str = fetch_oddspark_result(sess, full_url) if rtime <= now_hm else ""
+                res_str, payouts = fetch_oddspark_result_detail(sess, full_url) if rtime <= now_hm else ("", [])
                 races.append({
                     "sport": "KEIRIN", "venue": venue, "rno": rno,
                     "title": "競輪戦", "time": rtime, "result": res_str,
-                    "entries": entries
+                    "payouts": payouts, "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting KEIRIN: {e}")
 
     races.sort(key=lambda x: x["time"])
     return races
-
 
 def collect_auto_races():
     now = get_jst_now()
@@ -349,17 +377,43 @@ def collect_auto_races():
 
             if len(entries) >= 6:
                 entries.sort(key=lambda x: x["num"])
-                res_str = fetch_oddspark_result(sess, full_url) if rtime <= now_hm else ""
+                res_str, payouts = fetch_oddspark_result_detail(sess, full_url) if rtime <= now_hm else ("", [])
                 races.append({
                     "sport": "AUTO", "venue": venue, "rno": rno,
                     "title": "オートレース", "time": rtime, "result": res_str,
-                    "entries": entries
+                    "payouts": payouts, "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting AUTO: {e}")
 
     races.sort(key=lambda x: x["time"])
     return races
+
+def extract_boat_payouts(rv):
+    payouts = []
+    if not rv:
+        return payouts
+    mapping = [
+        ("win", "単勝"),
+        ("place_show", "複勝"),
+        ("exacta", "2連単"),
+        ("trifecta", "3連単")
+    ]
+    for key, label in mapping:
+        item = rv.get(key)
+        if not item:
+            continue
+        arr = item if isinstance(item, list) else [item]
+        combs = []
+        pays = []
+        for x in arr:
+            if isinstance(x, dict) and x.get("combination"):
+                combs.append(str(x["combination"]))
+                p_val = x.get("payout")
+                pays.append(f"{int(p_val):,}円" if p_val else "-")
+        if combs:
+            payouts.append({"type": label, "comb": "/".join(combs), "pay": "/".join(pays)})
+    return payouts
 
 def collect_boat_races():
     base = "https://github.io"
@@ -379,12 +433,13 @@ def collect_boat_races():
             tm_m = re.search(r"(\d{1,2}):(\d{2})", str(p.get("race_closed_at", "")))
             rtime = f"{int(tm_m.group(1)):02d}:{int(tm_m.group(2)):02d}" if tm_m else "12:00"
 
-            res_str = ""
             rv = res_map.get((st, rc))
-            if rv and isinstance(rv.get("trifecta"), dict) and rv["trifecta"].get("combination"):
-                pay = rv["trifecta"].get("payout")
-                pay_s = f" {int(pay):,}円" if pay else ""
-                res_str = f"{rv['trifecta']['combination']}{pay_s}"
+            payouts = extract_boat_payouts(rv)
+            res_str = ""
+            for po in payouts:
+                if po["type"] == "3連単":
+                    res_str = f"{po['comb']} {po['pay']}"
+                    break
 
             pv = prev_map.get((st, rc))
             pv_boats = pv.get("boats", []) if pv else []
@@ -402,7 +457,8 @@ def collect_boat_races():
             races.append({
                 "sport": "BOAT", "venue": venue, "rno": f"{rc}R",
                 "title": p.get("race_title") or "一般戦",
-                "time": rtime, "result": res_str, "entries": entries
+                "time": rtime, "result": res_str,
+                "payouts": payouts, "entries": entries
             })
     except Exception as e:
         print(f"Error collecting BOAT: {e}")
