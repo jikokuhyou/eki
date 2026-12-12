@@ -83,7 +83,7 @@
   #race-list::-webkit-scrollbar { width: 5px; }
   #race-list::-webkit-scrollbar-thumb { background: #3d445c; border-radius: 3px; }
   .race-row {
-    display: grid; grid-template-columns: 74px 44px 1fr 60px 70px;
+    display: grid; grid-template-columns: 74px 44px 1fr 52px 92px;
     align-items: center; gap: 6px; background: #1e2130;
     border-radius: 5px; padding: 0 8px; border-left: 4px solid #3d445c;
     min-height: 36px; flex-shrink: 0; cursor: pointer;
@@ -105,13 +105,15 @@
   .r-title-wrap { overflow: hidden; white-space: nowrap; }
   .r-title { display: inline-block; font-size: 0.86rem; font-weight: bold; }
   .race-row.next-race .r-title { color: #ffd700; }
-  .r-time { font-size: 0.92rem; font-weight: bold; text-align: right; color: #38bdf8; }
+  .r-time { font-size: 0.9rem; font-weight: bold; text-align: right; color: #38bdf8; }
   .race-row.next-race .r-time { color: #ffd700; }
   .r-status {
-    font-size: 0.74rem; font-weight: bold; text-align: center;
+    font-size: 0.72rem; font-weight: bold; text-align: center;
     padding: 2px 4px; border-radius: 4px; background: #2d3348; color: #cbd5e1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .r-status.hot { background: #b91c1c; color: #fff; }
+  .r-status.done { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
   #lineup-container {
     display: grid; grid-template-columns: 1fr 1fr;
     gap: 8px; flex: 1; min-height: 0;
@@ -124,7 +126,12 @@
   .card-head {
     display: flex; justify-content: space-between; align-items: center;
     padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid #2c3142;
-    font-size: 0.82rem; font-weight: bold; flex-shrink: 0;
+    font-size: 0.82rem; font-weight: bold; flex-shrink: 0; gap: 4px;
+  }
+  .card-result-banner {
+    background: #064e3b; color: #a7f3d0; border: 1px solid #10b981;
+    border-radius: 4px; padding: 3px 6px; margin-bottom: 4px;
+    font-size: 0.78rem; font-weight: bold; text-align: center; flex-shrink: 0;
   }
   .boat-list {
     display: flex; flex-direction: column; gap: 2px;
@@ -278,6 +285,19 @@
     return d;
   }
 
+  function extractHHMM(rawStr, fallback) {
+    var s = String(rawStr || "");
+    var m = s.match(/(\d{1,2}):(\d{2})/);
+    if (m) {
+      var hh = Number(m[1]);
+      var mm = Number(m[2]);
+      if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+        return pad2(hh) + ":" + pad2(mm);
+      }
+    }
+    return fallback || "12:00";
+  }
+
   function calcHorseWaku(num, total) {
     if (total <= 8) return num;
     var base = Math.floor(total / 8);
@@ -290,7 +310,6 @@
     }
     return 8;
   }
-
   function buildSportFallback(spKey) {
     var list = new Array();
     var now = getNowDate();
@@ -332,7 +351,8 @@
       list.push({
         sport: curSp, venue: vArr.at(i % vArr.length),
         rno: (Math.floor(i / 2) + 1) + "R", title: tArr.at(i % tArr.length),
-        time: pad2(hh) + ":" + pad2(mm), minVal: hh * 60 + mm, entries: entries
+        time: pad2(hh) + ":" + pad2(mm), minVal: hh * 60 + mm,
+        result: "", entries: entries
       });
     }
     return list;
@@ -346,14 +366,16 @@
 
     if (state.sport === "BOAT") {
       var base = "https:" + "//boatraceopenapi.github.io";
+      var ts = "?v=" + Date.now();
       Promise.all([
-        fetch(base + "/programs/v2/today.json").then(function(r) { return r.json(); }),
-        fetch(base + "/previews/v2/today.json").then(function(r) { return r.json(); }).catch(function() { return null; })
+        fetch(base + "/programs/v2/today.json" + ts).then(function(r) { return r.json(); }),
+        fetch(base + "/previews/v2/today.json" + ts).then(function(r) { return r.json(); }).catch(function() { return null; }),
+        fetch(base + "/results/v2/today.json" + ts).then(function(r) { return r.json(); }).catch(function() { return null; })
       ]).then(function(res) {
-        var parsed = parseBoatApi(res.at(0), res.at(1));
+        var parsed = parseBoatApi(res.at(0), res.at(1), res.at(2));
         if (parsed.length > 0) {
           state.races = parsed;
-          badge.textContent = "BOAT LIVE API";
+          badge.textContent = "BOAT LIVE + 結果";
         } else {
           state.races = buildSportFallback("BOAT");
           badge.textContent = "BOAT デモ表示";
@@ -409,7 +431,7 @@
     for (var i = 0; i < arr.length; i++) {
       var item = arr.at(i);
       var sp = item.sport || defaultSport;
-      var dl = String(item.time || "12:00").slice(-5);
+      var dl = extractHHMM(item.time, "12:00");
       var pt = dl.split(":");
       var minVal = Number(pt.at(0)) * 60 + Number(pt.at(1));
       var src = item.entries || item.boats || new Array();
@@ -428,33 +450,73 @@
       out.push({
         sport: sp, venue: item.venue || "会場",
         rno: item.rno || ((i + 1) + "R"),
+        rnoNum: parseInt(String(item.rno || (i + 1)), 10) || (i + 1),
         title: item.title || "一般戦",
-        time: dl, minVal: minVal, entries: entries
+        time: dl, minVal: minVal,
+        result: item.result || "",
+        entries: entries
       });
     }
-    out.sort(function(a, b) { return a.minVal - b.minVal; });
+    out.sort(function(a, b) {
+      if (a.minVal !== b.minVal) return a.minVal - b.minVal;
+      return a.rnoNum - b.rnoNum;
+    });
     return out.length > 0 ? out : buildSportFallback(defaultSport);
   }
 
-  function parseBoatApi(progData, prevData) {
+  function formatBoatResult(resObj) {
+    if (!resObj) return "";
+    if (resObj.trifecta && resObj.trifecta.combination) {
+      var pay = resObj.trifecta.payout ? (" " + Number(resObj.trifecta.payout).toLocaleString() + "円") : "";
+      return String(resObj.trifecta.combination) + pay;
+    }
+    if (Array.isArray(resObj.boats) && resObj.boats.length >= 3) {
+      var sorted = resObj.boats.slice().filter(function(b) {
+        return Number(b.racer_place_number) >= 1 && Number(b.racer_place_number) <= 3;
+      }).sort(function(a, b) {
+        return Number(a.racer_place_number) - Number(b.racer_place_number);
+      });
+      if (sorted.length >= 3) {
+        return sorted[0].racer_boat_number + "-" + sorted[1].racer_boat_number + "-" + sorted[2].racer_boat_number;
+      }
+    }
+    return "";
+  }
+  function parseBoatApi(progData, prevData, resData) {
     var out = new Array();
     if (!progData || !progData.programs) return out;
     var pList = progData.programs;
     var vList = (prevData && prevData.previews) ? prevData.previews : new Array();
+    var rList = (resData && resData.results) ? resData.results : new Array();
+
     for (var i = 0; i < pList.length; i++) {
       var p = pList.at(i);
-      var jcd = pad2(Number(p.race_stadium_number || 1));
+      var stNum = Number(p.race_stadium_number || 1);
+      var rcNum = Number(p.race_number || 1);
+      var jcd = pad2(stNum);
       var vName = Reflect.get(JCD_MAP, jcd) || ("場" + jcd);
-      var dl = String(p.race_closed_at || "12:00").slice(-5);
+
+      var dl = extractHHMM(p.race_closed_at, "12:00");
       var pt = dl.split(":");
       var minVal = Number(pt.at(0)) * 60 + Number(pt.at(1));
+
       var prevMatch = null;
       for (var k = 0; k < vList.length; k++) {
         var pv = vList.at(k);
-        if (Number(pv.race_stadium_number) === Number(p.race_stadium_number) && Number(pv.race_number) === Number(p.race_number)) {
+        if (Number(pv.race_stadium_number) === stNum && Number(pv.race_number) === rcNum) {
           prevMatch = pv; break;
         }
       }
+
+      var resMatch = null;
+      for (var m = 0; m < rList.length; m++) {
+        var rv = rList.at(m);
+        if (Number(rv.race_stadium_number) === stNum && Number(rv.race_number) === rcNum) {
+          resMatch = rv; break;
+        }
+      }
+      var resultStr = formatBoatResult(resMatch);
+
       var entries = new Array();
       var bSrc = p.boats || new Array();
       for (var b = 0; b < 6; b++) {
@@ -471,13 +533,21 @@
         });
       }
       out.push({
-        sport: "BOAT", venue: vName, rno: (p.race_number || 1) + "R",
-        title: p.race_title || "一般戦", time: dl, minVal: minVal, entries: entries
+        sport: "BOAT", venue: vName,
+        rno: rcNum + "R", rnoNum: rcNum,
+        title: p.race_title || "一般戦",
+        time: dl, minVal: minVal,
+        result: resultStr,
+        entries: entries
       });
     }
-    out.sort(function(a, b) { return a.minVal - b.minVal; });
+    out.sort(function(a, b) {
+      if (a.minVal !== b.minVal) return a.minVal - b.minVal;
+      return a.rnoNum - b.rnoNum;
+    });
     return out;
   }
+
   function renderVenueTabs() {
     var wrap = document.getElementById("venue-tabs");
     if (!wrap) return;
@@ -526,7 +596,6 @@
     }
     return upcoming.concat(finished);
   }
-
   function renderAll() {
     renderVenueTabs();
     var now = getNowDate();
@@ -552,9 +621,22 @@
         state.selectedIdx = Number(this.getAttribute("data-idx"));
         renderAll();
       };
+
       var diff = r.minVal - nowMin;
-      var stText = diff < 0 ? "締切" : (diff <= 5 ? "まもなく" : diff + "分前");
-      var stCls = (diff >= 0 && diff <= 5) ? "r-status hot" : "r-status";
+      var stText = "";
+      var stCls = "r-status";
+      if (r.result) {
+        stText = r.result;
+        stCls = "r-status done";
+      } else if (diff < 0) {
+        stText = "締切(結果待)";
+      } else if (diff <= 5) {
+        stText = "まもなく";
+        stCls = "r-status hot";
+      } else {
+        stText = diff + "分前";
+      }
+
       row.innerHTML =
         "<span class='venue-badge " + r.sport + "'>" + r.venue + "</span>" +
         "<span class='r-num'>" + r.rno + "</span>" +
@@ -577,6 +659,7 @@
       var card = document.createElement("div");
       card.className = "race-card";
       var head = "<div class='card-head'><span>" + r.venue + " " + r.rno + " " + r.title + "</span><span style='color:#ffd700;'>締切 " + r.time + "</span></div>";
+      var resBanner = r.result ? ("<div class='card-result-banner'>【確定結果】3連単: " + r.result + "</div>") : "";
       var rowsHtml = "<div class='boat-list'>";
       for (var b = 0; b < r.entries.length; b++) {
         var bt = r.entries.at(b);
@@ -590,7 +673,7 @@
           "</div>";
       }
       rowsHtml += "</div>";
-      card.innerHTML = head + rowsHtml;
+      card.innerHTML = head + resBanner + rowsHtml;
       box.appendChild(card);
     }
   }
@@ -676,10 +759,10 @@
   function updateTicker() {
     var tEl = document.getElementById("ticker-text");
     var msgs = {
-      JP: "公営競技 統合モニター稼働中（JRA・NAR・競輪・オート・BOAT 上部ボタンで即切替／会場タブ絞り込み／後半メイン巡回）",
-      EN: "Multi-Race Monitor Active (Instant Sport Switch / Venue Filter Tabs / Main Race Auto-Rotation)",
-      ZH: "公营竞技综合看板运行中（顶部按钮即时切换／场馆标签筛选／主赛自动轮播）",
-      KO: "공영 경기 통합 모니터 가동 중 (상단 버튼 즉시 전환 / 경기장 탭 필터 / 메인 경주 자동 순환)"
+      JP: "公営競技 統合モニター稼働中（JRA・NAR・競輪・オート・BOAT 上部ボタンで即切替／会場タブ絞り込み／終了レース結果自動表示）",
+      EN: "Multi-Race Monitor Active (Instant Sport Switch / Venue Filter Tabs / Auto Race Results)",
+      ZH: "公营竞技综合看板运行中（顶部按钮即时切换／场馆标签筛选／完赛结果自动显示）",
+      KO: "공영 경기 통합 모니터 가동 중 (상단 버튼 즉시 전환 / 경기장 탭 필터 / 종료 경주 결과 자동 표시)"
     };
     tEl.textContent = Reflect.get(msgs, state.curLang) || msgs.JP;
   }
@@ -690,7 +773,7 @@
     document.getElementById("clock-date").textContent = d.getFullYear() + "/" + pad2(d.getMonth() + 1) + "/" + pad2(d.getDate());
   }
 
-    var ADMIN_PASS = "8250"; // ← お好きな管理者パスワードに変更してください
+  var ADMIN_PASS = "8250";
   var isAdminUnlocked = false;
   var hideTimer = null;
 
@@ -711,14 +794,12 @@
     }
   }
 
-  // 右クリックおよびソース表示ショートカットの抑止
   document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
   document.addEventListener("keydown", function(e) {
     if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") || (e.ctrlKey && e.key === "u")) {
       e.preventDefault();
     }
   });
-
 
   document.getElementById("ticker-text").addEventListener("animationend", function() {
     if (state.langMode === "AUTO") {
@@ -736,7 +817,7 @@
   setInterval(updateClock, 1000);
   setInterval(rotateRaceWindow, 15000);
   setInterval(rotateSportAuto, 25000);
-  setInterval(reloadCurrentSport, 1800000);
+  setInterval(reloadCurrentSport, 300000);
   updateClock();
   reloadCurrentSport();
 </script>
