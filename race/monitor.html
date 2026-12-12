@@ -128,11 +128,19 @@
     padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid #2c3142;
     font-size: 0.82rem; font-weight: bold; flex-shrink: 0; gap: 4px;
   }
-  .card-result-banner {
-    background: #064e3b; color: #a7f3d0; border: 1px solid #10b981;
-    border-radius: 4px; padding: 3px 6px; margin-bottom: 4px;
-    font-size: 0.78rem; font-weight: bold; text-align: center; flex-shrink: 0;
+  .card-result-box {
+    background: #063729; border: 1px solid #10b981;
+    border-radius: 4px; padding: 4px 6px; margin-bottom: 4px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px;
+    font-size: 0.72rem; flex-shrink: 0;
   }
+  .pay-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0, 0, 0, 0.25); padding: 1px 5px; border-radius: 3px;
+  }
+  .pay-type { color: #6ee7b7; font-weight: bold; margin-right: 4px; }
+  .pay-comb { color: #ffffff; font-weight: bold; }
+  .pay-val  { color: #fde047; font-weight: bold; margin-left: 4px; }
   .boat-list {
     display: flex; flex-direction: column; gap: 2px;
     flex: 1; min-height: 0; overflow: hidden;
@@ -425,7 +433,7 @@
     reader.readAsText(file);
   }
 
-  function normalizeUniversalJson(json, defaultSport) {
+   function normalizeUniversalJson(json, defaultSport) {
     var arr = Array.isArray(json) ? json : (json.races || new Array());
     var out = new Array();
     for (var i = 0; i < arr.length; i++) {
@@ -454,6 +462,7 @@
         title: item.title || "一般戦",
         time: dl, minVal: minVal,
         result: item.result || "",
+        payouts: Array.isArray(item.payouts) ? item.payouts : new Array(),
         entries: entries
       });
     }
@@ -464,24 +473,31 @@
     return out.length > 0 ? out : buildSportFallback(defaultSport);
   }
 
-  function formatBoatResult(resObj) {
-    if (!resObj) return "";
-    if (resObj.trifecta && resObj.trifecta.combination) {
-      var pay = resObj.trifecta.payout ? (" " + Number(resObj.trifecta.payout).toLocaleString() + "円") : "";
-      return String(resObj.trifecta.combination) + pay;
-    }
-    if (Array.isArray(resObj.boats) && resObj.boats.length >= 3) {
-      var sorted = resObj.boats.slice().filter(function(b) {
-        return Number(b.racer_place_number) >= 1 && Number(b.racer_place_number) <= 3;
-      }).sort(function(a, b) {
-        return Number(a.racer_place_number) - Number(b.racer_place_number);
-      });
-      if (sorted.length >= 3) {
-        return sorted[0].racer_boat_number + "-" + sorted[1].racer_boat_number + "-" + sorted[2].racer_boat_number;
+  function extractBoatPayouts(resObj) {
+    var list = new Array();
+    if (!resObj) return list;
+    var addOne = function(label, item) {
+      if (!item) return;
+      var arr = Array.isArray(item) ? item : new Array(item);
+      var combs = new Array();
+      var pays = new Array();
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i] && arr[i].combination) {
+          combs.push(String(arr[i].combination));
+          pays.push(arr[i].payout ? (Number(arr[i].payout).toLocaleString() + "円") : "-");
+        }
       }
-    }
-    return "";
+      if (combs.length > 0) {
+        list.push({ type: label, comb: combs.join("/"), pay: pays.join("/") });
+      }
+    };
+    addOne("単勝", resObj.win);
+    addOne("複勝", resObj.place_show);
+    addOne("2連単", resObj.exacta);
+    addOne("3連単", resObj.trifecta);
+    return list;
   }
+
   function parseBoatApi(progData, prevData, resData) {
     var out = new Array();
     if (!progData || !progData.programs) return out;
@@ -515,7 +531,14 @@
           resMatch = rv; break;
         }
       }
-      var resultStr = formatBoatResult(resMatch);
+      var payouts = extractBoatPayouts(resMatch);
+      var resultStr = "";
+      for (var x = 0; x < payouts.length; x++) {
+        if (payouts[x].type === "3連単") {
+          resultStr = payouts[x].comb + " " + payouts[x].pay;
+          break;
+        }
+      }
 
       var entries = new Array();
       var bSrc = p.boats || new Array();
@@ -537,7 +560,7 @@
         rno: rcNum + "R", rnoNum: rcNum,
         title: p.race_title || "一般戦",
         time: dl, minVal: minVal,
-        result: resultStr,
+        result: resultStr, payouts: payouts,
         entries: entries
       });
     }
@@ -648,7 +671,7 @@
     renderLineup(ordered);
   }
 
-  function renderLineup(ordered) {
+   function renderLineup(ordered) {
     var box = document.getElementById("lineup-container");
     box.innerHTML = "";
     box.className = state.cardCount === 1 ? "single-mode" : "";
@@ -659,7 +682,19 @@
       var card = document.createElement("div");
       card.className = "race-card";
       var head = "<div class='card-head'><span>" + r.venue + " " + r.rno + " " + r.title + "</span><span style='color:#ffd700;'>締切 " + r.time + "</span></div>";
-      var resBanner = r.result ? ("<div class='card-result-banner'>【確定結果】3連単: " + r.result + "</div>") : "";
+
+      var resHtml = "";
+      if (r.payouts && r.payouts.length > 0) {
+        resHtml = "<div class='card-result-box'>";
+        for (var p = 0; p < r.payouts.length; p++) {
+          var po = r.payouts[p];
+          resHtml += "<div class='pay-item'><span><span class='pay-type'>" + po.type + "</span><span class='pay-comb'>" + po.comb + "</span></span><span class='pay-val'>" + po.pay + "</span></div>";
+        }
+        resHtml += "</div>";
+      } else if (r.result) {
+        resHtml = "<div class='card-result-box'><div class='pay-item' style='grid-column:1/-1;'><span><span class='pay-type'>確定</span><span class='pay-comb'>" + r.result + "</span></span></div></div>";
+      }
+
       var rowsHtml = "<div class='boat-list'>";
       for (var b = 0; b < r.entries.length; b++) {
         var bt = r.entries.at(b);
@@ -673,7 +708,7 @@
           "</div>";
       }
       rowsHtml += "</div>";
-      card.innerHTML = head + resBanner + rowsHtml;
+      card.innerHTML = head + resHtml + rowsHtml;
       box.appendChild(card);
     }
   }
