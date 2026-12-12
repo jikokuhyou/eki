@@ -11,6 +11,13 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"
 }
 
+JCD_MAP = {
+    "01": "桐生", "02": "戸田", "03": "江戸川", "04": "平和島", "05": "多摩川", "06": "浜名湖",
+    "07": "蒲郡", "08": "常滑", "09": "津", "10": "三国", "11": "びわこ", "12": "住之江",
+    "13": "尼崎", "14": "鳴門", "15": "丸亀", "16": "児島", "17": "宮島", "18": "徳山",
+    "19": "下関", "20": "若松", "21": "芦屋", "22": "福岡", "23": "唐津", "24": "大村"
+}
+
 def get_jst_now():
     jst = datetime.timezone(datetime.timedelta(hours=9))
     return datetime.datetime.now(jst)
@@ -32,10 +39,33 @@ def fetch_soup(url):
     resp.encoding = resp.apparent_encoding
     return BeautifulSoup(resp.text, "html.parser")
 
+def fetch_horse_result(base_host, race_id):
+    try:
+        r_soup = fetch_soup(f"{base_host}/race/result.html?race_id={race_id}")
+        pay_tr = r_soup.select_one("tr.Sanrentan")
+        if pay_tr:
+            nums = [s.get_text(strip=True) for s in pay_tr.select(".Result span") if s.get_text(strip=True).isdigit()]
+            payout_td = pay_tr.select_one(".Payout")
+            pay_txt = payout_td.get_text(strip=True).split("円")[0] + "円" if payout_td else ""
+            if len(nums) >= 3:
+                return f"{nums[0]}-{nums[1]}-{nums[2]} {pay_txt}".strip()
+        ranks = []
+        for tr in r_soup.select("table.RaceTable01 tr.HorseList")[:3]:
+            rk = tr.select_one(".Rank")
+            um = tr.select_one("td[class^='Umaban']")
+            if rk and um and rk.get_text(strip=True) in ("1", "2", "3"):
+                ranks.append(um.get_text(strip=True))
+        if len(ranks) == 3:
+            return f"{ranks[0]}-{ranks[1]}-{ranks[2]}"
+    except Exception:
+        pass
+    return ""
+
 def collect_horse_races(sport_code):
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
     year_str = now.strftime("%Y")
+    now_hm = now.strftime("%H:%M")
     domain = "race" if sport_code == "JRA" else "nar"
     base_host = "https://" + domain + ".netkeiba." + "com"
 
@@ -110,18 +140,41 @@ def collect_horse_races(sport_code):
                 })
 
             if len(entries) > 0:
+                res_str = fetch_horse_result(base_host, race_id) if rtime <= now_hm else ""
                 races.append({
                     "sport": sport_code, "venue": venue, "rno": rno,
-                    "title": title, "time": rtime, "entries": entries
+                    "title": title, "time": rtime, "result": res_str,
+                    "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting {sport_code}: {e}")
 
     races.sort(key=lambda x: x["time"])
     return races
+
+
+def fetch_oddspark_result(sess, detail_url):
+    try:
+        res_url = detail_url.replace("Syussou", "Kekka").replace("RaceCard", "RaceResult")
+        if res_url == detail_url:
+            return ""
+        time.sleep(0.6)
+        r = sess.get(res_url, timeout=12)
+        if r.status_code != 200:
+            return ""
+        r.encoding = r.apparent_encoding
+        txt = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True)
+        m = re.search(r"3連単[^\d]*([1-9])\s*[-－=＝]\s*([1-9])\s*[-－=＝]\s*([1-9])\s*([\d,]+円)", txt)
+        if m:
+            return f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}"
+    except Exception:
+        pass
+    return ""
+
 def collect_keirin_races():
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
+    now_hm = now.strftime("%H:%M")
     base_host = "https://" + "www." + "oddspark." + "com"
 
     races = list()
@@ -198,9 +251,11 @@ def collect_keirin_races():
 
             if len(entries) >= 5:
                 entries.sort(key=lambda x: x["num"])
+                res_str = fetch_oddspark_result(sess, full_url) if rtime <= now_hm else ""
                 races.append({
                     "sport": "KEIRIN", "venue": venue, "rno": rno,
-                    "title": "競輪戦", "time": rtime, "entries": entries
+                    "title": "競輪戦", "time": rtime, "result": res_str,
+                    "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting KEIRIN: {e}")
@@ -208,9 +263,11 @@ def collect_keirin_races():
     races.sort(key=lambda x: x["time"])
     return races
 
+
 def collect_auto_races():
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
+    now_hm = now.strftime("%H:%M")
     base_host = "https://" + "www." + "oddspark." + "com"
 
     races = list()
@@ -292,14 +349,65 @@ def collect_auto_races():
 
             if len(entries) >= 6:
                 entries.sort(key=lambda x: x["num"])
+                res_str = fetch_oddspark_result(sess, full_url) if rtime <= now_hm else ""
                 races.append({
                     "sport": "AUTO", "venue": venue, "rno": rno,
-                    "title": "オートレース", "time": rtime, "entries": entries
+                    "title": "オートレース", "time": rtime, "result": res_str,
+                    "entries": entries
                 })
     except Exception as e:
         print(f"Error collecting AUTO: {e}")
 
     races.sort(key=lambda x: x["time"])
+    return races
+
+def collect_boat_races():
+    base = "https://github.io"
+    races = list()
+    try:
+        prog = requests.get(f"{base}/programs/v2/today.json", timeout=15).json().get("programs", [])
+        prev_raw = requests.get(f"{base}/previews/v2/today.json", timeout=15).json().get("previews", [])
+        res_raw = requests.get(f"{base}/results/v2/today.json", timeout=15).json().get("results", [])
+
+        prev_map = {(int(x["race_stadium_number"]), int(x["race_number"])): x for x in prev_raw}
+        res_map = {(int(x["race_stadium_number"]), int(x["race_number"])): x for x in res_raw}
+
+        for p in prog:
+            st = int(p.get("race_stadium_number", 1))
+            rc = int(p.get("race_number", 1))
+            venue = JCD_MAP.get(f"{st:02d}", f"場{st:02d}")
+            tm_m = re.search(r"(\d{1,2}):(\d{2})", str(p.get("race_closed_at", "")))
+            rtime = f"{int(tm_m.group(1)):02d}:{int(tm_m.group(2)):02d}" if tm_m else "12:00"
+
+            res_str = ""
+            rv = res_map.get((st, rc))
+            if rv and isinstance(rv.get("trifecta"), dict) and rv["trifecta"].get("combination"):
+                pay = rv["trifecta"].get("payout")
+                pay_s = f" {int(pay):,}円" if pay else ""
+                res_str = f"{rv['trifecta']['combination']}{pay_s}"
+
+            pv = prev_map.get((st, rc))
+            pv_boats = pv.get("boats", []) if pv else []
+            entries = list()
+            for idx, b in enumerate(p.get("boats", [])[:6]):
+                ex_val = "--.--"
+                if idx < len(pv_boats) and pv_boats[idx].get("racer_exhibition_time"):
+                    ex_val = f"{float(pv_boats[idx]['racer_exhibition_time']):.2f}"
+                entries.append({
+                    "waku": idx + 1, "num": idx + 1,
+                    "name": b.get("racer_name") or f"選手{idx+1}",
+                    "sub": b.get("racer_class_number") or "A1",
+                    "val": ex_val
+                })
+            races.append({
+                "sport": "BOAT", "venue": venue, "rno": f"{rc}R",
+                "title": p.get("race_title") or "一般戦",
+                "time": rtime, "result": res_str, "entries": entries
+            })
+    except Exception as e:
+        print(f"Error collecting BOAT: {e}")
+
+    races.sort(key=lambda x: (x["time"], int(re.sub(r"\D", "", x["rno"]) or 0)))
     return races
 
 def main():
@@ -319,10 +427,14 @@ def main():
     if len(auto_list) > 0:
         save_race_json("auto.json", auto_list)
 
-    mix_list = (jra_list + nar_list + keirin_list + auto_list)
+    boat_list = collect_boat_races()
+    if len(boat_list) > 0:
+        save_race_json("boat.json", boat_list)
+
+    mix_list = (jra_list + nar_list + keirin_list + auto_list + boat_list)
     mix_list.sort(key=lambda x: x["time"])
     if len(mix_list) > 0:
-        save_race_json("mix.json", mix_list[:36])
+        save_race_json("mix.json", mix_list[:48])
 
 if __name__ == "__main__":
     main()
