@@ -473,10 +473,10 @@
     return out.length > 0 ? out : buildSportFallback(defaultSport);
   }
 
-  function extractBoatPayouts(resObj) {
+   function extractBoatPayouts(resObj) {
     var list = new Array();
     if (!resObj) return list;
-    var pSrc = resObj.payouts || resObj;
+    var pSrc = (resObj.payouts && !Array.isArray(resObj.payouts)) ? resObj.payouts : resObj;
     var addOne = function(label, keys) {
       var item = null;
       for (var k = 0; k < keys.length; k++) {
@@ -500,14 +500,15 @@
         list.push({ type: label, comb: combs.join("/"), pay: pays.join("/") });
       }
     };
-    addOne("単勝", ["win", "tansho"]);
-    addOne("複勝", ["place_show", "place", "fukusho"]);
-    addOne("2連単", ["exacta", "nirentan"]);
-    addOne("3連複", ["trio", "sanrenpuku"]);
-    addOne("3連単", ["trifecta", "sanrentan"]);
-    addOne("ワイド", ["quinella_place", "wide"]);
+    addOne("単勝", ["race_win", "win", "tansho"]);
+    addOne("複勝", ["race_place_show", "place_show", "place", "fukusho"]);
+    addOne("2連単", ["race_exacta", "exacta", "nirentan"]);
+    addOne("3連複", ["race_trio", "trio", "sanrenpuku"]);
+    addOne("3連単", ["race_trifecta", "trifecta", "sanrentan"]);
+    addOne("ワイド", ["race_quinella_place", "quinella_place", "wide"]);
     return list;
   }
+
 
   function parseBoatApi(progData, prevData, resData) {
     var out = new Array();
