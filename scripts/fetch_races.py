@@ -48,6 +48,8 @@ def fetch_horse_result_detail(base_host, race_id):
             ("Tansho", "単勝", "-"),
             ("Fukusho", "複勝", "/"),
             ("Umatan", "馬単", "-"),
+            ("Wide", "ワイド", "/"),
+            ("Sanrenpuku", "3連複", "-"),
             ("Sanrentan", "3連単", "-")
         ]
         for cls_name, label, sep in targets:
@@ -62,7 +64,7 @@ def fetch_horse_result_detail(base_host, race_id):
             raw_pays = [x for x in pay_td.stripped_strings if "円" in x]
             if not raw_nums or not raw_pays:
                 continue
-            if label == "複勝":
+            if label in ("複勝", "ワイド"):
                 comb_str = "/".join(raw_nums[:3])
                 pay_str = "/".join(raw_pays[:3])
             else:
@@ -74,6 +76,7 @@ def fetch_horse_result_detail(base_host, race_id):
     except Exception:
         pass
     return res_summary, payouts
+
 def collect_horse_races(sport_code):
     now = get_jst_now()
     ymd = now.strftime("%Y%m%d")
@@ -393,24 +396,33 @@ def extract_boat_payouts(rv):
     payouts = []
     if not rv:
         return payouts
+    p_src = rv.get("payouts") if isinstance(rv.get("payouts"), dict) else rv
     mapping = [
-        ("win", "単勝"),
-        ("place_show", "複勝"),
-        ("exacta", "2連単"),
-        ("trifecta", "3連単")
+        (["win", "tansho"], "単勝"),
+        (["place_show", "place", "fukusho"], "複勝"),
+        (["exacta", "nirentan"], "2連単"),
+        (["trio", "sanrenpuku"], "3連複"),
+        (["trifecta", "sanrentan"], "3連単"),
+        (["quinella_place", "wide"], "ワイド")
     ]
-    for key, label in mapping:
-        item = rv.get(key)
+    for keys, label in mapping:
+        item = None
+        for k in keys:
+            if p_src.get(k):
+                item = p_src.get(k)
+                break
         if not item:
             continue
         arr = item if isinstance(item, list) else [item]
         combs = []
         pays = []
         for x in arr:
-            if isinstance(x, dict) and x.get("combination"):
-                combs.append(str(x["combination"]))
-                p_val = x.get("payout")
-                pays.append(f"{int(p_val):,}円" if p_val else "-")
+            if isinstance(x, dict):
+                c = x.get("combination") or x.get("numbers") or x.get("kumiban")
+                p_val = x.get("payout") or x.get("amount") or x.get("haraimodoshi")
+                if c:
+                    combs.append(str(c))
+                    pays.append(f"{int(p_val):,}円" if p_val else "-")
         if combs:
             payouts.append({"type": label, "comb": "/".join(combs), "pay": "/".join(pays)})
     return payouts
