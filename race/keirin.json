@@ -1,0 +1,991 @@
+{
+  "updated_at": "2026-12-12 20:43:04",
+  "races": [
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "1R",
+      "title": "競輪戦",
+      "time": "20:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "秋山　太洋",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "菅藤　　智",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "松本　一志",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "伊藤　　翼",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "丸山　勝也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "重　　一徳",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "梶應　弘樹",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "1R",
+      "title": "競輪戦",
+      "time": "20:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "秋山　太洋",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "菅藤　　智",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "松本　一志",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "伊藤　　翼",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "丸山　勝也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "重　　一徳",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "梶應　弘樹",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "2R",
+      "title": "競輪戦",
+      "time": "21:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "山本　　真",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "町田　勝志",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "相川　　巧",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "森　　佑樹",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "工藤　考生",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "亀井　宏佳",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "川口　秀人",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "2R",
+      "title": "競輪戦",
+      "time": "21:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "山本　　真",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "町田　勝志",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "相川　　巧",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "森　　佑樹",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "工藤　考生",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "亀井　宏佳",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "川口　秀人",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "3R",
+      "title": "競輪戦",
+      "time": "21:20",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "久保田智之",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "加藤　昌平",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "中野　　良",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "坂本　敏也",
+          "sub": "S1",
+          "val": "71.25"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "三登　誉哲",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "住村　　実",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐藤　裕輝",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "3R",
+      "title": "競輪戦",
+      "time": "21:20",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "久保田智之",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "加藤　昌平",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "中野　　良",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "坂本　敏也",
+          "sub": "S1",
+          "val": "71.25"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "三登　誉哲",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "住村　　実",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐藤　裕輝",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "4R",
+      "title": "競輪戦",
+      "time": "21:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "長川　達哉",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "本間　慎吾",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "楠本　政明",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "高尾　剛文",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "小林　宏年",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "鈴木　規純",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐藤　康恭",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "4R",
+      "title": "競輪戦",
+      "time": "21:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "長川　達哉",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "本間　慎吾",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "楠本　政明",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "高尾　剛文",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "小林　宏年",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "鈴木　規純",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐藤　康恭",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "5R",
+      "title": "競輪戦",
+      "time": "22:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "入江　航太",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "江本　博明",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "二條　祐也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "小岩　哲也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "深瀬　泰我",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "山田　和巧",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "米澤　大輔",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "5R",
+      "title": "競輪戦",
+      "time": "22:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "入江　航太",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "江本　博明",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "二條　祐也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "小岩　哲也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "深瀬　泰我",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "山田　和巧",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "米澤　大輔",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "6R",
+      "title": "競輪戦",
+      "time": "22:20",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "岡田　啓渡",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "荒木　伸哉",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "長松　大祐",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "栗田　万生",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "橋谷　成海",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "山崎　充央",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "榎本　光男",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "6R",
+      "title": "競輪戦",
+      "time": "22:20",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "岡田　啓渡",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "荒木　伸哉",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "長松　大祐",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "栗田　万生",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "橋谷　成海",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "山崎　充央",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "榎本　光男",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "7R",
+      "title": "競輪戦",
+      "time": "22:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "好永　　晃",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "林　　　昴",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "稲村　好将",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "松田　昂己",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "佐藤　正吾",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "小林　　健",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "柏野　健吾",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "7R",
+      "title": "競輪戦",
+      "time": "22:40",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "好永　　晃",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "林　　　昴",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "稲村　好将",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "松田　昂己",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "佐藤　正吾",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "小林　　健",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "柏野　健吾",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "8R",
+      "title": "競輪戦",
+      "time": "23:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "龍野琳太郎",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "片山　智晴",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "保科　千春",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "櫻木　雄太",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "加賀美智史",
+          "sub": "S1",
+          "val": "82.12"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "白川　有司",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐々木孝司",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "8R",
+      "title": "競輪戦",
+      "time": "23:00",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "龍野琳太郎",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "片山　智晴",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "保科　千春",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "櫻木　雄太",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "加賀美智史",
+          "sub": "S1",
+          "val": "82.12"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "白川　有司",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "佐々木孝司",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    },
+    {
+      "sport": "KEIRIN",
+      "venue": "静岡",
+      "rno": "9R",
+      "title": "競輪戦",
+      "time": "23:20",
+      "entries": [
+        {
+          "waku": 1,
+          "num": 1,
+          "name": "藤田　祐大",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 2,
+          "num": 2,
+          "name": "中村　健志",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 3,
+          "num": 3,
+          "name": "杉山　悠也",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 4,
+          "num": 4,
+          "name": "守谷　陽介",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 5,
+          "num": 5,
+          "name": "加賀山　淳",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 6,
+          "num": 6,
+          "name": "相澤　政宏",
+          "sub": "S1",
+          "val": "-"
+        },
+        {
+          "waku": 7,
+          "num": 7,
+          "name": "吉田　優斗",
+          "sub": "S1",
+          "val": "-"
+        }
+      ]
+    }
+  ]
+}
