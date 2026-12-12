@@ -476,25 +476,36 @@
   function extractBoatPayouts(resObj) {
     var list = new Array();
     if (!resObj) return list;
-    var addOne = function(label, item) {
+    var pSrc = resObj.payouts || resObj;
+    var addOne = function(label, keys) {
+      var item = null;
+      for (var k = 0; k < keys.length; k++) {
+        if (pSrc[keys[k]]) { item = pSrc[keys[k]]; break; }
+      }
       if (!item) return;
       var arr = Array.isArray(item) ? item : new Array(item);
       var combs = new Array();
       var pays = new Array();
       for (var i = 0; i < arr.length; i++) {
-        if (arr[i] && arr[i].combination) {
-          combs.push(String(arr[i].combination));
-          pays.push(arr[i].payout ? (Number(arr[i].payout).toLocaleString() + "円") : "-");
+        var x = arr[i];
+        if (!x) continue;
+        var c = x.combination || x.numbers || x.kumiban || "";
+        var p = x.payout || x.amount || x.haraimodoshi || 0;
+        if (c) {
+          combs.push(String(c));
+          pays.push(p ? (Number(p).toLocaleString() + "円") : "-");
         }
       }
       if (combs.length > 0) {
         list.push({ type: label, comb: combs.join("/"), pay: pays.join("/") });
       }
     };
-    addOne("単勝", resObj.win);
-    addOne("複勝", resObj.place_show);
-    addOne("2連単", resObj.exacta);
-    addOne("3連単", resObj.trifecta);
+    addOne("単勝", ["win", "tansho"]);
+    addOne("複勝", ["place_show", "place", "fukusho"]);
+    addOne("2連単", ["exacta", "nirentan"]);
+    addOne("3連複", ["trio", "sanrenpuku"]);
+    addOne("3連単", ["trifecta", "sanrentan"]);
+    addOne("ワイド", ["quinella_place", "wide"]);
     return list;
   }
 
