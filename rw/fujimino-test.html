@@ -260,12 +260,12 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
   const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]),cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD;
   const cached=getCachedStopInfo(tr,isWe),wkMin=(cached&&cached.wkMin)?cached.wkMin:0,cars=getCarsCount(tr,cached),egk=calcHigashiKoenji(tr,isWe,wkMin),delaySp=buildDelaySpeechForTrain(tr,egk);
   const ikbTm=(tr.tp==="TJ-Liner")?((cached&&(cached.endTm||(cached.majors&&cached.majors[0]&&cached.majors[0].tm)))||fromSm(tr.sm+24)):"";
-const enMsg=(voiceMode>=1)?buildEnAnnFujimino(tr,isApproaching,egk,ikbTm):"";
+const enMsg=(voiceMode===1||voiceMode===4)?buildEnAnnFujimino(tr,isApproaching,egk,ikbTm):"";
 const destZh=tr.dArr[3]||tr.dArr[2]||tr.dKey,destKo=tr.dArr[4]||tr.dKey;
 const tpZh={"TJ-Liner":"TJ Liner","KawagoeLimitedExpress":"川越特急",RapidExpress:"快速急行",Express:"急行",SemiExpress:"准急","F-Liner":"F-Liner快速急行",Local:"普通列车"}[tr.tp]||"列车";
 const tpKo={"TJ-Liner":"TJ 라이너","KawagoeLimitedExpress":"가와고에 특급",RapidExpress:"쾌속급행",Express:"급행",SemiExpress:"준급","F-Liner":"F라이너 쾌속급행",Local:"보통 열차"}[tr.tp]||"열차";
-const zhMsg=(voiceMode===2)?("ZH:"+(isApproaching?"请注意，":"")+tr.t+"开往"+destZh+"的东武东上线"+tpZh+"，将在"+tr.p+"号站台发车。"):"";
-const koMsg=(voiceMode===2)?("KO:"+(isApproaching?"잠시 후 ":"")+tr.t+"발 "+destKo+"행 도부 도조선 "+tpKo+"가 "+tr.p+"번선에서 출발합니다."):"";
+const zhMsg=(voiceMode===2||voiceMode===4)?("ZH:"+(isApproaching?"请注意，":"")+tr.t+"开往"+destZh+"的东武东上线"+tpZh+"，将在"+tr.p+"号站台发车。"):"";
+const koMsg=(voiceMode===3||voiceMode===4)?("KO:"+(isApproaching?"잠시 후 ":"")+tr.t+"발 "+destKo+"행 도부 도조선 "+tpKo+"가 "+tr.p+"번선에서 출발합니다."):"";
 const isMetroLocal=(tr.isMetro&&tr.tp!=="F-Liner");
 const typeSp=(tr.tp==="F-Liner")?"エフライナー、かいそくきゅうこう":(isMetroLocal||cleanL==="普通"?"ふつう":(cleanL==="急行"?"きゅうこう":cleanL));
 const thruSp=tr.isYura?"、ゆうらくちょうせん直通":(tr.isFuku?"、ふくとしんせん直通":"");
@@ -430,15 +430,20 @@ document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation(
 const enbEl=document.getElementById("enb");
 if(enbEl)enbEl.addEventListener("click",ev=>{
   ev.stopPropagation();showControls();
-  voiceMode=(voiceMode+1)%3;
-  const labels=["日のみ","日+英","多言語"];
+  voiceMode=(voiceMode+1)%5;
+  const labels=["日のみ","日+英","日+中","日+韓","多言語"];
+  const bgColors=["#333","#1a3a2a","#3b1c1c","#1c2a44","#2d1b4e"];
+  const bdColors=["#888","#0f6","#f87171","#60a5fa","#c084fc"];
+  const txColors=["#ccc","#9f9","#fecaca","#bfdbfe","#e9d5ff"];
   enbEl.textContent=labels[voiceMode];
-  enbEl.style.background=voiceMode===2?"#2d1b4e":(voiceMode===1?"#1a3a2a":"#333");
-  enbEl.style.borderColor=voiceMode===2?"#c084fc":(voiceMode===1?"#0f6":"#888");
-  enbEl.style.color=voiceMode===2?"#e9d5ff":(voiceMode===1?"#9f9":"#ccc");
-  if(voiceMode===0)speakParts(["日本語のみの音声に切り替えました。"]);
-  else if(voiceMode===1)speakParts(["日英音声に切り替えました。","EN:English announcement is enabled."]);
-  else speakParts(["多言語音声に切り替えました。","EN:Multilingual announcement is enabled.","ZH:已切换为多语言广播。","KO:다국어 안내 방송으로 전환되었습니다."]);
+  enbEl.style.background=bgColors[voiceMode];
+  enbEl.style.borderColor=bdColors[voiceMode];
+  enbEl.style.color=txColors[voiceMode];
+  if(voiceMode===0)speakParts(["日本語のみの音声に固定しました。"]);
+  else if(voiceMode===1)speakParts(["日英音声に固定しました。","EN:English announcement is enabled."]);
+  else if(voiceMode===2)speakParts(["日中音声に固定しました。","ZH:已切换为中文广播。"]);
+  else if(voiceMode===3)speakParts(["日韓音声に固定しました。","KO:한국어 안내 방송으로 전환되었습니다."]);
+  else speakParts(["4言語すべての音声に固定しました。","EN:Multilingual announcement is enabled.","ZH:已切换为多语言广播。","KO:다국어 안내 방송으로 전환되었습니다."]);
 });
 document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}});
 document.getElementById("spb").addEventListener("click",ev=>{
