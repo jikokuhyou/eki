@@ -1091,7 +1091,7 @@ function draw(){
     lSig=sig;b.innerHTML="";
       ls.forEach(function(f,i){
       var absIdx = pgIdx * 8 + i, rL = effLang(f, l);
-      var r=el((absIdx===0?"row top1":"row")+(f.isArr?" is-arr":""),"");r.onclick=function(ev){ev.stopPropagation();showC();speak(annMulti(f,false));};
+      var r=el((absIdx===0?"row top1":"row")+(f.isArr?" is-arr":""),"");r.onclick=function(ev){ev.stopPropagation();showC();speak(ann(f,false));};
       var DTAG=f.isArr?A("到着","ARR","到达","도착"):A("出発","DEP","出发","출발");
       var ow=el("ord","");ow.appendChild(el(f.isArr?"dir-tag dir-arr":"dir-tag dir-dep",DTAG[rL]||DTAG[0]));r.appendChild(ow);
       var bg=el("bg "+f.cls+(f.mergedCs?" bg-cs-wrap":""),""),mb=el("bg-main",""),mfl=el("bg-fl",f.fl),mal=el("bg-al",rL===0?f.al:f.alEn);
