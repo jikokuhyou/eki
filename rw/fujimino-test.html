@@ -117,7 +117,7 @@ const RW_NAMES={"Tobu.Tojo":"東武東上線","TokyoMetro.Yurakucho":"有楽町�
 const RW_YOMI={"Tobu.Tojo":"とうぶとうじょうせん","TokyoMetro.Yurakucho":"ゆうらくちょうせん","TokyoMetro.Fukutoshin":"ふくとしんせん","TokyoMetro.Marunouchi":"まるのうちせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん","Sotetsu.Main":"そうてつほんせん"};
 let wd=[],hd=[],wkFukuWd=[],wkFukuHd=[],wkMetroWd=[],wkMetroHd=[],wkTobuWd=[],wkTobuHd=[],sjMaruWd=[],sjMaruHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let ttMapWd={},ttMapHd={},lastStructSig="",lastTickerTxt="";
-let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
+let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
@@ -173,7 +173,6 @@ function buildDelaySpeechForTrain(tr,egk){
   return msgs.join("");
 }
 function playChime(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();[659.25,523.25].forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.42);gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.3,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.85);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.9);});}catch(e){}}
-function speakParts(parts){
 function speakParts(parts){
   playChime();
   try{
@@ -428,8 +427,32 @@ if(wkM)wkM.addEventListener("click",ev=>{ev.stopPropagation();showControls();set
 if(wkP)wkP.addEventListener("click",ev=>{ev.stopPropagation();showControls();setWalkMin(walkMinSetting+1,false);});
 document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showControls();lockedLang=(lockedLang>=4)?-1:(lockedLang+1);draw();});
 document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showControls();refreshJaVoices();if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}else{document.getElementById("vcb").textContent="声:標準";}speakParts(["ふじみ野駅、音声を切り替えました。"]);});
-const enbEl=document.getElementById("enb");if(enbEl)enbEl.addEventListener("click",ev=>{ev.stopPropagation();showControls();enVoiceOn=!enVoiceOn;enbEl.textContent=enVoiceOn?"日+英":"日のみ";enbEl.style.background=enVoiceOn?"#1a3a2a":"#333";enbEl.style.borderColor=enVoiceOn?"#0f6":"#888";enbEl.style.color=enVoiceOn?"#9f9":"#ccc";speakParts(enVoiceOn?["英語音声を追加しました。","EN:English announcement is now enabled."]:["日本語のみの音声に切り替えました。"]);});
-document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}const spb=document.getElementById("spb");if(!voiceOn){voiceOn=true;spb.textContent="音声ON";spb.className="sp on";const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);if(currentTop)speakParts(buildAnnounceParts(currentTop,false,curWe,0));}else{voiceOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
-load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);</script>
+const enbEl=document.getElementById("enb");
+if(enbEl)enbEl.addEventListener("click",ev=>{
+  ev.stopPropagation();showControls();
+  voiceMode=(voiceMode+1)%3;
+  const labels=["日のみ","日+英","多言語"];
+  enbEl.textContent=labels[voiceMode];
+  enbEl.style.background=voiceMode===2?"#2d1b4e":(voiceMode===1?"#1a3a2a":"#333");
+  enbEl.style.borderColor=voiceMode===2?"#c084fc":(voiceMode===1?"#0f6":"#888");
+  enbEl.style.color=voiceMode===2?"#e9d5ff":(voiceMode===1?"#9f9":"#ccc");
+  if(voiceMode===0)speakParts(["日本語のみの音声に切り替えました。"]);
+  else if(voiceMode===1)speakParts(["日英音声に切り替えました。","EN:English announcement is enabled."]);
+  else speakParts(["多言語音声に切り替えました。","EN:Multilingual announcement is enabled.","ZH:已切换为多语言广播。","KO:다국어 안내 방송으로 전환되었습니다."]);
+});
+document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}});
+document.getElementById("spb").addEventListener("click",ev=>{
+  ev.stopPropagation();showControls();
+  const spb=document.getElementById("spb");
+  if(!voiceOn){
+    voiceOn=true;spb.textContent="音声ON";spb.className="sp on";
+    try{if("speechSynthesis" in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("");u.volume=0;window.speechSynthesis.speak(u);}}catch(e){}
+    const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,curWe,0));
+  }else{
+    voiceOn=false;spb.textContent="音声OFF";spb.className="sp";
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
+});load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);</script>
 </body>
 </html>
