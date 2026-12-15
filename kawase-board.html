@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>実務特化型 総合市況ボード（コピペ即時反映版）</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #131722;
+      color: #d1d4dc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Meiryo", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .ticker-container {
+      width: 100%;
+      height: 44px;
+      border-bottom: 1px solid #2a2e39;
+      flex-shrink: 0;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 510px 1fr 360px;
+      gap: 8px;
+      padding: 8px;
+      flex: 1;
+      height: calc(100vh - 44px);
+      box-sizing: border-box;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      min-height: 0;
+    }
+    .panel {
+      background-color: #1e222d;
+      border-radius: 6px;
+      border: 1px solid #2a2e39;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel-header {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      background-color: #262b38;
+      border-bottom: 1px solid #2a2e39;
+      color: #e0e3eb;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .widget-box {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+      overflow-y: auto;
+    }
+    .widget-box::-webkit-scrollbar, .news-list::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .widget-box::-webkit-scrollbar-thumb, .news-list::-webkit-scrollbar-thumb {
+      background: #363a45;
+      border-radius: 3px;
+    }
+    .stock-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .stock-table th {
+      position: sticky;
+      top: 0;
+      background-color: #181c27;
+      color: #868993;
+      font-weight: 600;
+      padding: 6px 6px;
+      text-align: right;
+      border-bottom: 1px solid #2a2e39;
+      z-index: 1;
+    }
+    .stock-table th:first-child, .stock-table td:first-child {
+      text-align: left;
+      padding-left: 10px;
+    }
+    .stock-table td {
+      padding: 5.5px 6px;
+      text-align: right;
+      border-bottom: 1px solid #252934;
+      font-variant-numeric: tabular-nums;
+    }
+    .stock-table tr {
+      cursor: pointer;
+      transition: background-color 0.1s;
+    }
+    .stock-table tr:hover {
+      background-color: #262b38;
+    }
+    .up { color: #089981; font-weight: 600; }
+    .down { color: #f23645; font-weight: 600; }
+    .flat { color: #d1d4dc; }
+    .code-sub { color: #868993; font-size: 10px; margin-right: 4px; }
+    .movers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: #2a2e39;
+      height: 100%;
+    }
+    .movers-col {
+      background-color: #1e222d;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .movers-subhead {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 6px;
+      border-bottom: 1px solid #2a2e39;
+      margin-bottom: 4px;
+    }
+    .mover-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 4px 6px;
+      border-bottom: 1px solid #252934;
+      cursor: pointer;
+    }
+    .mover-row:hover {
+      background-color: #262b38;
+    }
+    .news-list {
+      overflow-y: auto;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      height: 100%;
+      box-sizing: border-box;
+    }
+    .news-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      background-color: #171b26;
+      border-bottom: 1px solid #252934;
+      padding: 5px 7px;
+      text-decoration: none;
+      color: #d1d4dc;
+      border-radius: 3px;
+    }
+    .news-item:hover {
+      background-color: #262b38;
+      color: #ffffff;
+    }
+    .news-title {
+      font-size: 12px;
+      line-height: 1.35;
+      flex: 1;
+    }
+    .badge-result {
+      display: inline-block;
+      background-color: #2962ff;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 4px;
+      border-radius: 2px;
+      margin-right: 4px;
+    }
+    .news-time {
+      font-size: 10px;
+      color: #868993;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-action {
+      background: #2962ff;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .btn-action:hover { background: #1e53e5; }
+    .btn-sub {
+      background: #363a45;
+      color: #d1d4dc;
+    }
+    .btn-sub:hover { background: #434651; }
+
+    /* コピペ貼り付け用モーダル */
+    .paste-modal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(19, 23, 34, 0.96);
+      z-index: 10;
+      padding: 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .paste-textarea {
+      flex: 1;
+      width: 100%;
+      background: #131722;
+      color: #d1d4dc;
+      border: 1px solid #2962ff;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 11px;
+      resize: none;
+      box-sizing: border-box;
+    }
+    @media (max-width: 1200px) {
+      body { height: auto; overflow: auto; }
+      .main-grid { grid-template-columns: 1fr; height: auto; }
+      .col-stack { height: auto; }
+      .panel { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ticker-container" id="tv-ticker"></div>
+
+  <div class="main-grid">
+    <div class="col-stack">
+      <div class="panel" style="flex: 1.45;">
+        <div class="panel-header">
+          <span>旧指定銘柄12社（現在値・前日比・始値・高値・安値・出来高）</span>
+          <div>
+            <span id="jp-date-label" style="font-size:10px;color:#868993;margin-right:4px;">未貼付</span>
+            <button class="btn-action" onclick="openPasteModal()">📋 貼付</button>
+            <button class="btn-action btn-sub" onclick="openYahooLinks()">Y!開く</button>
+          </div>
+        </div>
+        <div class="widget-box" id="jp-stocks-box">
+          <!-- 貼り付けモーダル -->
+          <div class="paste-modal" id="paste-modal">
+            <div style="font-size:12px;font-weight:bold;color:#fff;">Yahoo!ファイナンスの表（または個別ページ全体 Ctrl+A → Ctrl+C）をここに貼り付けてください</div>
+            <textarea class="paste-textarea" id="paste-input" placeholder="ここに Ctrl+V で貼り付けると自動で数値を取り込みます..."></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <button class="btn-action btn-sub" onclick="closePasteModal()">閉じる</button>
+              <button class="btn-action" onclick="parsePastedText()">反映する</button>
+            </div>
+          </div>
+          <div id="jp-table-area"></div>
+        </div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">旧指定銘柄 上昇率上位・下落率上位（自動算出）</div>
+        <div class="widget-box" id="jp-movers-box"></div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="panel" style="flex: 1.55;">
+        <div class="panel-header">詳細チャート（日経225指数 / NYダウ / WTI原油 / 金 切替可）</div>
+        <div class="widget-box" id="tv-chart"></div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">
+          <span>スポーツ試合結果・勝敗速報（結果重視抽出）</span>
+          <span style="color:#2962ff; font-size:11px;">結果優先フィルタON</span>
+        </div>
+        <div class="news-list" id="news-sports">読み込み中...</div>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="panel" style="height: 145px; flex-shrink: 0;">
+        <div class="panel-header">為替相場（主要通貨）</div>
+        <div class="widget-box" id="tv-fx-mini"></div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">国内ニュース（海外重複除外済）</div>
+        <div class="news-list" id="news-domestic">読み込み中...</div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-header">海外ニュース（国際統一）</div>
+        <div class="news-list" id="news-world">読み込み中...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const _0x431ebc=_0x1a84;(function(_0x3a224c,_0x1d4656){const _0x2ef04d=_0x1a84,_0x2f87ac=_0x3a224c();while(!![]){try{const _0x2fdaf6=parseInt(_0x2ef04d(0x159))/0x1+parseInt(_0x2ef04d(0x176))/0x2+parseInt(_0x2ef04d(0x15d))/0x3*(parseInt(_0x2ef04d(0x194))/0x4)+-parseInt(_0x2ef04d(0x12a))/0x5*(-parseInt(_0x2ef04d(0x107))/0x6)+-parseInt(_0x2ef04d(0x155))/0x7+parseInt(_0x2ef04d(0x191))/0x8*(parseInt(_0x2ef04d(0x186))/0x9)+-parseInt(_0x2ef04d(0x19c))/0xa;if(_0x2fdaf6===_0x1d4656)break;else _0x2f87ac['push'](_0x2f87ac['shift']());}catch(_0x5252e6){_0x2f87ac['push'](_0x2f87ac['shift']());}}}(_0x43c8,0xc9dea));function _0x43c8(){const _0x376ab7=['/nhk','items','tradingview-widget-container__widget','米ドル/円','6182395OjtGRc','slice','jp-date-label','.com','toLocaleTimeString','down','sort','https:','/com','FX_IDC:EURUSD','none','status','</span><span\x20class=\x22','100%','adaptive','東京海上','has','async','json','indexOf','noopener\x20noreferrer','stringify','test','priority','<tr\x20onclick=\x22window.open(\x27','parse','パナソニック','abs','getElementById','<div\x20style=\x22padding:15px;font-size:12px;color:#868993;\x22>上の表にYahoo!ファイナンスのデータを貼り付けると、ここに上昇率・下落率ランキングが自動表示されます。</div>','finance.yahoo.co','flat','forEach','8031','jp-movers-box','map','貼付反映\x20','TVC:GOLD','news-domestic','</td><td>','金価格(GOLD)','addEventListener','paste','2732163qssoiV','6701','3407','getItem','200398RbymFi','nhk','ドル/円','paste-input','1059ePuGoG','FX_IDC:EURJPY','FOREXCOM:SPXUSD','FOREXCOM:DJI','width','paste-modal','style','open','news-world','8803','appendChild','7011','_blank','data','</td><td\x20class=\x22','embed-widget-market-overview.js','</div></div>','<div\x20class=\x22mover-row\x22\x20onclick=\x22window.open(\x27','diff','setItem','high','tradingview-widget-container','isResult','text/javascript','all','1518516dhauMx','7203','WTI原油先物','</tbody></table>','.T\x27,\x20\x27_blank\x27)\x22><td><span\x20class=\x22code-sub\x22>','filter','6752','code','pct','tv-ticker','未貼付（右上の📋貼付を押す）','S&P\x20500','match','三井物産','height','ユーロ/円','4491MeznZa','/v1/api.json?count=40&rss_url=','className','toLocaleString','TVC:USOIL','type','low','住友電工','.T\x27,\x20\x27_blank\x27)\x22><span>','3402','<span\x20class=\x22badge-result\x22>結果</span>','20248axveSX','round','2-digit','6776nyBKON','title','href','updatedAt','createElement','8766','FOREXCOM:JP225','/n-data/conf/na/rss/cat6.xml','28399190xZjmjH','div','FX_IDC:USDJPY','</span>','</span><span\x20class=\x22news-time\x22>','</td></tr>','ソニーG','innerHTML','平和不動産','Asia/Tokyo','display','link','concat','toFixed','トヨタ','rel','<div\x20style=\x22padding:10px;font-size:12px;color:#868993;\x22>該当する記事がありません。</div>','<table\x20class=\x22stock-table\x22><thead><tr><th>銘柄</th><th>現在値</th><th>前日比</th><th>始値</th><th>高値</th><th>安値</th><th>出来高</th></tr></thead><tbody>','target','tv-chart','6MtvRSj','<div\x20class=\x22movers-grid\x22><div\x20class=\x22movers-col\x22><div\x20class=\x22movers-subhead\x20up\x22>▲\x20上昇率上位</div>','.jp','ユーロ/米ドル','com','join','ja-JP','銘柄コード（8803,\x207203など）と価格が見つかりませんでした。Yahoo!ファイナンスの一覧画面や個別ページをコピーして貼り付けてください。','news-item','push','volume','dark','focus','length','pubDate','旭化成','close','replace','value','description','<div\x20style=\x22padding:10px;font-size:12px;color:#868993;\x22>通信エラーが発生しました。</div>','s3.tradingview','name','flex','embed-widget-ticker-tape.js','ENEOS','<span\x20class=\x22news-title\x22>','news-sports','%</span></div>','/quote/','/external-embedding/'];_0x43c8=function(){return _0x376ab7;};return _0x43c8();}const tvBase=[_0x431ebc(0x131),'',_0x431ebc(0x11c),_0x431ebc(0x10b)][_0x431ebc(0x10c)]('/')[_0x431ebc(0x118)](_0x431ebc(0x132),_0x431ebc(0x12d))+_0x431ebc(0x125);function loadTVWidget(_0x4ac334,_0x10d98a,_0x2cf73f){const _0x11b0ad=_0x431ebc,_0x1ed738=document[_0x11b0ad(0x146)](_0x4ac334),_0xe694c7=document[_0x11b0ad(0x198)](_0x11b0ad(0x19d));_0xe694c7[_0x11b0ad(0x188)]=_0x11b0ad(0x172),_0xe694c7[_0x11b0ad(0x163)][_0x11b0ad(0x184)]=_0x11b0ad(0x137),_0xe694c7[_0x11b0ad(0x163)]['width']='100%';const _0x51e876=document['createElement'](_0x11b0ad(0x19d));_0x51e876['className']=_0x11b0ad(0x128),_0x51e876['style']['height']=_0x11b0ad(0x137),_0x51e876[_0x11b0ad(0x163)][_0x11b0ad(0x161)]='100%';const _0x188b1e=document['createElement']('script');_0x188b1e[_0x11b0ad(0x18b)]=_0x11b0ad(0x174),_0x188b1e['src']=tvBase+_0x10d98a,_0x188b1e[_0x11b0ad(0x13b)]=!![],_0x188b1e['text']=JSON[_0x11b0ad(0x13f)](_0x2cf73f),_0xe694c7[_0x11b0ad(0x167)](_0x51e876),_0xe694c7['appendChild'](_0x188b1e),_0x1ed738[_0x11b0ad(0x167)](_0xe694c7);}loadTVWidget(_0x431ebc(0x17f),_0x431ebc(0x11f),{'symbols':[{'proName':_0x431ebc(0x19a),'title':'日経225(先物連動)'},{'proName':'FOREXCOM:DJI','title':'NYダウ'},{'proName':_0x431ebc(0x18a),'title':_0x431ebc(0x178)},{'proName':_0x431ebc(0x14f),'title':_0x431ebc(0x152)},{'proName':'FX_IDC:USDJPY','title':_0x431ebc(0x15b)},{'proName':_0x431ebc(0x15f),'title':_0x431ebc(0x181)}],'showSymbolLogo':!![],'isTransparent':!![],'displayMode':_0x431ebc(0x138),'colorTheme':'dark','locale':'ja'}),loadTVWidget(_0x431ebc(0x106),'embed-widget-advanced-chart.js',{'autosize':!![],'symbol':'FOREXCOM:JP225','interval':'15','timezone':_0x431ebc(0xfc),'theme':'dark','style':'1','locale':'ja','enable_publishing':![],'allow_symbol_change':!![],'watchlist':[_0x431ebc(0x19a),_0x431ebc(0x160),'TVC:USOIL','TVC:GOLD',_0x431ebc(0xf5)],'calendar':![]}),loadTVWidget('tv-fx-mini',_0x431ebc(0x16c),{'colorTheme':_0x431ebc(0x112),'dateRange':'1D','showChart':![],'locale':'ja','width':_0x431ebc(0x137),'height':_0x431ebc(0x137),'isTransparent':!![],'showSymbolLogo':!![],'tabs':[{'title':'為替','symbols':[{'s':_0x431ebc(0xf5),'d':_0x431ebc(0x129)},{'s':_0x431ebc(0x15e),'d':_0x431ebc(0x185)},{'s':_0x431ebc(0x133),'d':_0x431ebc(0x10a)}]}]});const masterStocks=[{'code':_0x431ebc(0x166),'name':_0x431ebc(0xfb)},{'code':_0x431ebc(0x18f),'name':'東レ'},{'code':_0x431ebc(0x157),'name':_0x431ebc(0x116)},{'code':'5020','name':_0x431ebc(0x120)},{'code':'5802','name':_0x431ebc(0x18d)},{'code':_0x431ebc(0x156),'name':'NEC'},{'code':_0x431ebc(0x17c),'name':_0x431ebc(0x144)},{'code':'6758','name':_0x431ebc(0xf9)},{'code':_0x431ebc(0x168),'name':'三菱重工'},{'code':_0x431ebc(0x177),'name':_0x431ebc(0x101)},{'code':_0x431ebc(0x14b),'name':_0x431ebc(0x183)},{'code':_0x431ebc(0x199),'name':_0x431ebc(0x139)}],yfBase=[_0x431ebc(0x131),'','finance.yahoo.co','jp']['join']('/')[_0x431ebc(0x118)]('/jp',_0x431ebc(0x109))+_0x431ebc(0x124),STORAGE_KEY='my_market_board_jp_stocks_v1';function loadSavedStocks(){const _0x47c8a7=_0x431ebc;try{const _0x246007=localStorage[_0x47c8a7(0x158)](STORAGE_KEY);if(_0x246007)return JSON[_0x47c8a7(0x143)](_0x246007);}catch(_0x4d022f){}const _0x59d4e0={};return masterStocks[_0x47c8a7(0x14a)](_0x4d0bed=>{const _0xd0f404=_0x47c8a7;_0x59d4e0[_0x4d0bed[_0xd0f404(0x17d)]]={'code':_0x4d0bed[_0xd0f404(0x17d)],'name':_0x4d0bed['name'],'close':NaN,'diff':NaN,'pct':NaN,'open':NaN,'high':NaN,'low':NaN,'volume':0x0};}),{'updatedAt':_0x47c8a7(0x180),'data':_0x59d4e0};}function saveStocks(_0x5affdd){const _0x13deee=_0x431ebc;try{localStorage[_0x13deee(0x170)](STORAGE_KEY,JSON[_0x13deee(0x13f)](_0x5affdd));}catch(_0x26641c){}}function fmtNum(_0xce97d){const _0x17ba9b=_0x431ebc;if(_0xce97d===null||_0xce97d===undefined||isNaN(_0xce97d))return'-';return Number['isInteger'](_0xce97d)?_0xce97d['toLocaleString']('ja-JP'):_0xce97d[_0x17ba9b(0x189)]('ja-JP',{'minimumFractionDigits':0x1,'maximumFractionDigits':0x1});}function fmtVol(_0x39f0db){const _0x4be1b=_0x431ebc;if(!_0x39f0db||isNaN(_0x39f0db))return'-';if(_0x39f0db>=0xf4240)return(_0x39f0db/0xf4240)[_0x4be1b(0x100)](0x2)+'M';if(_0x39f0db>=0x3e8)return Math[_0x4be1b(0x192)](_0x39f0db/0x3e8)[_0x4be1b(0x189)]('ja-JP')+'K';return _0x39f0db[_0x4be1b(0x189)](_0x4be1b(0x10d));}function renderStockTables(){const _0x4add18=_0x431ebc,_0x3735cf=loadSavedStocks();document[_0x4add18(0x146)](_0x4add18(0x12c))['textContent']=_0x3735cf[_0x4add18(0x197)];const _0x3bdc60=document[_0x4add18(0x146)]('jp-table-area'),_0x4a269d=document['getElementById'](_0x4add18(0x14c));let _0x44614c=_0x4add18(0x104);const _0x166803=new Array();masterStocks[_0x4add18(0x14a)](_0x1a27f3=>{const _0x2ad178=_0x4add18,_0x5b2f65=_0x3735cf[_0x2ad178(0x16a)][_0x1a27f3[_0x2ad178(0x17d)]]||{'code':_0x1a27f3[_0x2ad178(0x17d)],'name':_0x1a27f3[_0x2ad178(0x11d)]},_0x326539=!isNaN(_0x5b2f65['close']);if(_0x326539&&!isNaN(_0x5b2f65[_0x2ad178(0x17e)]))_0x166803[_0x2ad178(0x110)](_0x5b2f65);const _0x324c5b=!_0x326539?_0x2ad178(0x149):_0x5b2f65['diff']>0x0?'up':_0x5b2f65['diff']<0x0?'down':_0x2ad178(0x149),_0x535c8c=_0x326539&&_0x5b2f65[_0x2ad178(0x16f)]>0x0?'+':'',_0x200dfa=!_0x326539?'-':''[_0x2ad178(0xff)](_0x535c8c)[_0x2ad178(0xff)](fmtNum(_0x5b2f65[_0x2ad178(0x16f)]),'\x20(')[_0x2ad178(0xff)](_0x535c8c)[_0x2ad178(0xff)](fmtNum(_0x5b2f65[_0x2ad178(0x17e)]),'%)');_0x44614c+=_0x2ad178(0x142)['concat'](yfBase)[_0x2ad178(0xff)](_0x1a27f3[_0x2ad178(0x17d)],_0x2ad178(0x17a))['concat'](_0x1a27f3[_0x2ad178(0x17d)],_0x2ad178(0xf6))[_0x2ad178(0xff)](_0x1a27f3[_0x2ad178(0x11d)],_0x2ad178(0x16b))[_0x2ad178(0xff)](_0x324c5b,'\x22>')['concat'](fmtNum(_0x5b2f65[_0x2ad178(0x117)]),_0x2ad178(0x16b))[_0x2ad178(0xff)](_0x324c5b,'\x22>')['concat'](_0x200dfa,_0x2ad178(0x151))[_0x2ad178(0xff)](fmtNum(_0x5b2f65['open']),_0x2ad178(0x151))[_0x2ad178(0xff)](fmtNum(_0x5b2f65[_0x2ad178(0x171)]),_0x2ad178(0x151))[_0x2ad178(0xff)](fmtNum(_0x5b2f65[_0x2ad178(0x18c)]),_0x2ad178(0x151))[_0x2ad178(0xff)](fmtVol(_0x5b2f65[_0x2ad178(0x111)]),_0x2ad178(0xf8));}),_0x44614c+=_0x4add18(0x179),_0x3bdc60['innerHTML']=_0x44614c;if(_0x166803[_0x4add18(0x114)]===0x0){_0x4a269d[_0x4add18(0xfa)]=_0x4add18(0x147);return;}const _0x49cdf6=[..._0x166803][_0x4add18(0x130)]((_0xb4bb8f,_0x1d23bc)=>_0x1d23bc[_0x4add18(0x17e)]-_0xb4bb8f[_0x4add18(0x17e)])['slice'](0x0,0x6),_0x2e2841=[..._0x166803]['sort']((_0x4e367e,_0x553879)=>_0x4e367e[_0x4add18(0x17e)]-_0x553879[_0x4add18(0x17e)])[_0x4add18(0x12b)](0x0,0x6);let _0x582db3=_0x4add18(0x108);_0x49cdf6[_0x4add18(0x14a)](_0x112976=>{const _0x5f26d7=_0x4add18,_0x59bc08=_0x112976[_0x5f26d7(0x17e)]>0x0?'+':'',_0x1ff573=_0x112976[_0x5f26d7(0x17e)]>=0x0?'up':_0x5f26d7(0x12f);_0x582db3+=_0x5f26d7(0x16e)['concat'](yfBase)[_0x5f26d7(0xff)](_0x112976['code'],'.T\x27,\x20\x27_blank\x27)\x22><span>')[_0x5f26d7(0xff)](_0x112976[_0x5f26d7(0x17d)],'\x20')[_0x5f26d7(0xff)](_0x112976[_0x5f26d7(0x11d)],_0x5f26d7(0x136))[_0x5f26d7(0xff)](_0x1ff573,'\x22>')['concat'](_0x59bc08)[_0x5f26d7(0xff)](_0x112976[_0x5f26d7(0x17e)]['toFixed'](0x2),_0x5f26d7(0x123));}),_0x582db3+='</div><div\x20class=\x22movers-col\x22><div\x20class=\x22movers-subhead\x20down\x22>▼\x20下落率上位</div>',_0x2e2841[_0x4add18(0x14a)](_0x1596e7=>{const _0x264967=_0x4add18,_0x2b8366=_0x1596e7[_0x264967(0x17e)]>0x0?'+':'',_0x3a537c=_0x1596e7[_0x264967(0x17e)]>=0x0?'up':'down';_0x582db3+=_0x264967(0x16e)[_0x264967(0xff)](yfBase)['concat'](_0x1596e7[_0x264967(0x17d)],_0x264967(0x18e))['concat'](_0x1596e7[_0x264967(0x17d)],'\x20')['concat'](_0x1596e7[_0x264967(0x11d)],_0x264967(0x136))[_0x264967(0xff)](_0x3a537c,'\x22>')[_0x264967(0xff)](_0x2b8366)[_0x264967(0xff)](_0x1596e7[_0x264967(0x17e)][_0x264967(0x100)](0x2),_0x264967(0x123));}),_0x582db3+=_0x4add18(0x16d),_0x4a269d[_0x4add18(0xfa)]=_0x582db3;}function openPasteModal(){const _0x2d0851=_0x431ebc,_0x4385c3=document[_0x2d0851(0x146)]('paste-modal'),_0x47fa14=document[_0x2d0851(0x146)]('paste-input');_0x4385c3[_0x2d0851(0x163)][_0x2d0851(0xfd)]=_0x2d0851(0x11e),_0x47fa14[_0x2d0851(0x119)]='',_0x47fa14[_0x2d0851(0x113)]();}function closePasteModal(){const _0x160813=_0x431ebc;document['getElementById'](_0x160813(0x162))[_0x160813(0x163)][_0x160813(0xfd)]=_0x160813(0x134);}function openYahooLinks(){const _0x3a16f9=_0x431ebc,_0x3acbc8=masterStocks['map'](_0x364b48=>_0x364b48[_0x3a16f9(0x17d)]+'.T')['join'](','),_0x57d728=[_0x3a16f9(0x131),'',_0x3a16f9(0x148),'jp'][_0x3a16f9(0x10c)]('/')[_0x3a16f9(0x118)]('/jp',_0x3a16f9(0x109))+'/search/?query='+encodeURIComponent(masterStocks[_0x3a16f9(0x14d)](_0x3ee692=>_0x3ee692['code'])['join']('\x20'));window[_0x3a16f9(0x164)](_0x57d728,_0x3a16f9(0x169));}function parsePastedText(){const _0x3d4ebd=_0x431ebc,_0xbf8b33=document['getElementById'](_0x3d4ebd(0x15c))['value'];if(!_0xbf8b33['trim']())return;const _0x5bf279=loadSavedStocks();let _0x3e58f2=0x0;masterStocks['forEach'](_0x45d206=>{const _0x1315ec=_0x3d4ebd,_0x33c679=_0xbf8b33[_0x1315ec(0x13d)](_0x45d206[_0x1315ec(0x17d)]);if(_0x33c679===-0x1)return;const _0x254ac5=_0xbf8b33[_0x1315ec(0x12b)](_0x33c679,_0x33c679+0x1c2),_0x58a873=/([+-][0-9,]+(?:\.[0-9]+)?)\s*[\(（]([+-]?[0-9.]+)%[\)）]/,_0x51666b=_0x254ac5[_0x1315ec(0x182)](_0x58a873),_0x424354=_0x254ac5[_0x1315ec(0x118)](_0x45d206[_0x1315ec(0x17d)],'')['match'](/(?<![0-9.+-])[0-9,]+(?:\.[0-9]+)?(?![0-9.%])/g);if(_0x424354&&_0x424354[_0x1315ec(0x114)]>=0x1){const _0x27cee3=_0x424354['map'](_0x537917=>parseFloat(_0x537917['replace'](/,/g,'')))[_0x1315ec(0x17b)](_0x3fb4e3=>!isNaN(_0x3fb4e3));if(_0x27cee3[_0x1315ec(0x114)]>0x0){const _0x3ca069=_0x5bf279[_0x1315ec(0x16a)][_0x45d206[_0x1315ec(0x17d)]]||{'code':_0x45d206[_0x1315ec(0x17d)],'name':_0x45d206[_0x1315ec(0x11d)]};_0x3ca069[_0x1315ec(0x117)]=_0x27cee3[0x0];_0x51666b&&(_0x3ca069['diff']=parseFloat(_0x51666b[0x1][_0x1315ec(0x118)](/,/g,'')),_0x3ca069[_0x1315ec(0x17e)]=parseFloat(_0x51666b[0x2]));const _0x2e79cc=_0x27cee3[_0x1315ec(0x12b)](0x1)[_0x1315ec(0x17b)](_0xc7a085=>_0xc7a085!==Math[_0x1315ec(0x145)](_0x3ca069[_0x1315ec(0x16f)]));if(_0x2e79cc[_0x1315ec(0x114)]>=0x4)_0x3ca069[_0x1315ec(0x164)]=_0x2e79cc[0x0],_0x3ca069['high']=_0x2e79cc[0x1],_0x3ca069[_0x1315ec(0x18c)]=_0x2e79cc[0x2],_0x3ca069[_0x1315ec(0x111)]=_0x2e79cc[0x3];else _0x2e79cc['length']>=0x3&&(_0x3ca069[_0x1315ec(0x164)]=_0x2e79cc[0x0],_0x3ca069['high']=_0x2e79cc[0x1],_0x3ca069[_0x1315ec(0x18c)]=_0x2e79cc[0x2]);_0x5bf279[_0x1315ec(0x16a)][_0x45d206['code']]=_0x3ca069,_0x3e58f2++;}}});if(_0x3e58f2>0x0){const _0x5e5ef8=new Date();_0x5bf279[_0x3d4ebd(0x197)]=_0x3d4ebd(0x14e)+_0x5e5ef8[_0x3d4ebd(0x12e)](_0x3d4ebd(0x10d),{'hour':'2-digit','minute':_0x3d4ebd(0x193)}),saveStocks(_0x5bf279),renderStockTables(),closePasteModal();}else alert(_0x3d4ebd(0x10e));}document[_0x431ebc(0x146)]('paste-input')[_0x431ebc(0x153)](_0x431ebc(0x154),function(){setTimeout(parsePastedText,0x32);});const apiBase=['https:','','api.rss2json',_0x431ebc(0x10b)][_0x431ebc(0x10c)]('/')[_0x431ebc(0x118)](_0x431ebc(0x132),_0x431ebc(0x12d))+_0x431ebc(0x187),nhkHost=[_0x431ebc(0x131),'','news.web',_0x431ebc(0x15a)][_0x431ebc(0x10c)]('/')[_0x431ebc(0x118)](_0x431ebc(0x126),'.nhk'),domesticRss=nhkHost+'/n-data/conf/na/rss/cat0.xml',worldRss=nhkHost+_0x431ebc(0x19b),sportsRss=nhkHost+'/n-data/conf/na/rss/cat7.xml';function formatTime(_0x28be30){const _0x38d773=_0x431ebc,_0x4eb6a7=new Date(_0x28be30);return isNaN(_0x4eb6a7)?'':_0x4eb6a7[_0x38d773(0x12e)](_0x38d773(0x10d),{'hour':'2-digit','minute':_0x38d773(0x193)});}function _0x1a84(_0x323857,_0x3b0921){_0x323857=_0x323857-0xf5;const _0x43c87a=_0x43c8();let _0x1a844c=_0x43c87a[_0x323857];return _0x1a844c;}function renderNewsItems(_0x5c0eaa,_0x2700b4,_0xbe66e3=![]){const _0x4a4bbb=_0x431ebc,_0xaac47a=document[_0x4a4bbb(0x146)](_0x5c0eaa);if(!_0x2700b4||_0x2700b4[_0x4a4bbb(0x114)]===0x0){_0xaac47a[_0x4a4bbb(0xfa)]=_0x4a4bbb(0x103);return;}_0xaac47a[_0x4a4bbb(0xfa)]='',_0x2700b4[_0x4a4bbb(0x12b)](0x0,0x1e)[_0x4a4bbb(0x14a)](_0x59c5cc=>{const _0x42b021=_0x4a4bbb,_0x226b9d=document['createElement']('a');_0x226b9d['className']=_0x42b021(0x10f),_0x226b9d[_0x42b021(0x196)]=_0x59c5cc[_0x42b021(0xfe)],_0x226b9d[_0x42b021(0x105)]='_blank',_0x226b9d[_0x42b021(0x102)]=_0x42b021(0x13e);const _0x1fcd21=_0xbe66e3&&_0x59c5cc[_0x42b021(0x173)]?_0x42b021(0x190):'';_0x226b9d[_0x42b021(0xfa)]=_0x42b021(0x121)[_0x42b021(0xff)](_0x1fcd21,'・')[_0x42b021(0xff)](_0x59c5cc[_0x42b021(0x195)],_0x42b021(0xf7))[_0x42b021(0xff)](formatTime(_0x59c5cc[_0x42b021(0x115)]),_0x42b021(0xf6)),_0xaac47a['appendChild'](_0x226b9d);});}async function updateDomesticAndWorld(){const _0x4ef2c4=_0x431ebc;try{const [_0x21fd72,_0x2c5e04]=await Promise[_0x4ef2c4(0x175)]([fetch(apiBase+encodeURIComponent(worldRss))['then'](_0x1addc1=>_0x1addc1['json']()),fetch(apiBase+encodeURIComponent(domesticRss))['then'](_0x2d4820=>_0x2d4820[_0x4ef2c4(0x13c)]())]),_0x2fb23d=_0x21fd72['status']==='ok'&&_0x21fd72[_0x4ef2c4(0x127)]?_0x21fd72[_0x4ef2c4(0x127)]:new Array(),_0x5d90e5=_0x2c5e04[_0x4ef2c4(0x135)]==='ok'&&_0x2c5e04[_0x4ef2c4(0x127)]?_0x2c5e04['items']:new Array(),_0x48eee3=new Set(_0x2fb23d[_0x4ef2c4(0x14d)](_0x13c7bc=>_0x13c7bc[_0x4ef2c4(0xfe)])),_0x29e4a5=new Set(_0x2fb23d[_0x4ef2c4(0x14d)](_0x1a187b=>_0x1a187b['title']['trim']())),_0x16ff8c=_0x5d90e5[_0x4ef2c4(0x17b)](_0x7f3a20=>!_0x48eee3['has'](_0x7f3a20[_0x4ef2c4(0xfe)])&&!_0x29e4a5[_0x4ef2c4(0x13a)](_0x7f3a20[_0x4ef2c4(0x195)]['trim']()));renderNewsItems(_0x4ef2c4(0x165),_0x2fb23d),renderNewsItems(_0x4ef2c4(0x150),_0x16ff8c);}catch(_0x1d0ff8){document[_0x4ef2c4(0x146)](_0x4ef2c4(0x150))[_0x4ef2c4(0xfa)]=_0x4ef2c4(0x11b);}}async function updateSportsResults(){const _0x47e7a9=_0x431ebc,_0x1fcfa9=document[_0x47e7a9(0x146)](_0x47e7a9(0x122));try{const _0x57a0f0=await fetch(apiBase+encodeURIComponent(sportsRss)),_0x425421=await _0x57a0f0[_0x47e7a9(0x13c)]();if(_0x425421['status']!=='ok'||!_0x425421[_0x47e7a9(0x127)])return;const _0x260839=/[0-9０-９]+\s*[-－対]\s*[0-9０-９]+/,_0x5777cc=/(勝利|敗れる|敗戦|優勝|準優勝|制す|連勝|連敗|突破|進出|敗退|決定|白星|黒星|逆転|引き分け|快勝|惜敗|完封|金メダル|銀メダル|銅メダル|日本新|世界新|達成|記録|順位|結果|成績|初V|連覇)/,_0x3ba703=_0x425421['items'][_0x47e7a9(0x14d)](_0x2d22e1=>{const _0x796cbf=_0x47e7a9,_0x1ace45=_0x2d22e1[_0x796cbf(0x195)]+'\x20'+(_0x2d22e1[_0x796cbf(0x11a)]||''),_0x137806=_0x260839[_0x796cbf(0x140)](_0x2d22e1['title']),_0x44f89b=_0x5777cc[_0x796cbf(0x140)](_0x1ace45);return{..._0x2d22e1,'isResult':_0x137806||_0x44f89b,'priority':_0x137806?0x2:_0x44f89b?0x1:0x0};});_0x3ba703[_0x47e7a9(0x130)]((_0x2b0131,_0x1e0f80)=>_0x1e0f80[_0x47e7a9(0x141)]-_0x2b0131[_0x47e7a9(0x141)]),renderNewsItems('news-sports',_0x3ba703,!![]);}catch(_0x2c4486){_0x1fcfa9[_0x47e7a9(0xfa)]=_0x47e7a9(0x11b);}}renderStockTables(),updateDomesticAndWorld(),updateSportsResults(),setInterval(()=>{updateDomesticAndWorld(),updateSportsResults();},0xa*0x3c*0x3e8);
+  </script>
+
+</body>
+</html>

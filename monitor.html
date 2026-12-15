@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>公営競技 統合発走・出走表モニター</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background-color: #0b0c10; color: #ffffff;
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    overflow: hidden; user-select: none;
+  }
+  #app {
+    display: flex; flex-direction: column;
+    width: 100vw; height: 100vh; padding: 8px 12px;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    background-color: #161822; border-bottom: 2px solid #2c3142;
+    padding: 6px 12px; border-radius: 7px; margin-bottom: 8px; flex-shrink: 0; gap: 8px;
+  }
+  .header-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .header-title { font-size: 1.05rem; font-weight: bold; color: #38bdf8; cursor: pointer; }
+  .sport-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .sp-btn {
+    background: #232838; color: #cbd5e1; border: 1px solid #3d445c;
+    padding: 4px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; cursor: pointer;
+  }
+  .sp-btn.active[data-sp="JRA"] { background: #15803d; border-color: #4ade80; color: #fff; }
+  .sp-btn.active[data-sp="NAR"] { background: #b45309; border-color: #fbbf24; color: #fff; }
+  .sp-btn.active[data-sp="KEIRIN"] { background: #be123c; border-color: #fb7185; color: #fff; }
+  .sp-btn.active[data-sp="AUTO"] { background: #6d28d9; border-color: #c084fc; color: #fff; }
+  .sp-btn.active[data-sp="BOAT"] { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .sp-btn.active[data-sp="MIX"] { background: #0f766e; border-color: #2dd4bf; color: #fff; }
+  .sp-btn.auto-on { background: #059669; border-color: #34d399; color: #fff; }
+  .api-badge {
+    font-size: 0.7rem; padding: 2px 6px; border-radius: 4px;
+    background: #1e3a5f; color: #7dd3fc; border: 1px solid #0284c7;
+  }
+  .api-badge.fallback { background: #422006; color: #fdba74; border-color: #d97706; }
+  .clock-area { text-align: right; cursor: pointer; flex-shrink: 0; }
+  #clock-time { font-size: 1.35rem; font-weight: bold; color: #00e5ff; line-height: 1.1; }
+  #clock-date { font-size: 0.72rem; color: #a0a8c0; }
+  #control-panel {
+    position: fixed; top: 58px; right: 14px; z-index: 100;
+    background: rgba(22, 24, 34, 0.97); border: 1px solid #4a5268;
+    border-radius: 8px; padding: 10px 12px; display: none;
+    flex-direction: column; gap: 8px; max-width: 95vw;
+  }
+  #control-panel.visible { display: flex; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .ctrl-label { font-size: 0.78rem; color: #a0a8c0; min-width: 68px; }
+  button, .file-btn {
+    background: #252a3a; color: #fff; border: 1px solid #3d445c;
+    padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; cursor: pointer;
+  }
+  button.active { background: #007acc; border-color: #33aaff; font-weight: bold; }
+  .main-grid {
+    display: grid; grid-template-columns: 1.05fr 1.25fr;
+    gap: 10px; flex: 1; min-height: 0;
+  }
+  .panel-left, .panel-right {
+    background: #161822; border-radius: 7px; padding: 8px 10px;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .section-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #2c3142;
+    font-size: 0.84rem; color: #a0a8c0; flex-shrink: 0; gap: 6px;
+  }
+  .venue-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .v-tab {
+    background: #232838; color: #cbd5e1; border: 1px solid #3d445c;
+    padding: 2px 7px; border-radius: 4px; font-size: 0.74rem; font-weight: bold; cursor: pointer;
+  }
+  .v-tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  #race-list {
+    display: flex; flex-direction: column; gap: 3px;
+    flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth;
+  }
+  #race-list::-webkit-scrollbar { width: 5px; }
+  #race-list::-webkit-scrollbar-thumb { background: #3d445c; border-radius: 3px; }
+  .race-row {
+    display: grid; grid-template-columns: 74px 44px 1fr 52px 92px;
+    align-items: center; gap: 6px; background: #1e2130;
+    border-radius: 5px; padding: 0 8px; border-left: 4px solid #3d445c;
+    min-height: 36px; flex-shrink: 0; cursor: pointer;
+  }
+  .race-row.next-race {
+    background: #272415; border-left-color: #ffd700;
+    box-shadow: inset 0 0 0 1px rgba(255, 215, 0, 0.35);
+  }
+  .race-row.selected-race { outline: 1px solid #38bdf8; background: #1c2c44; }
+  .venue-badge {
+    font-size: 0.76rem; font-weight: bold; text-align: center;
+    padding: 2px 4px; border-radius: 4px; background: #0284c7; color: #fff;
+  }
+  .venue-badge.JRA { background: #15803d; }
+  .venue-badge.NAR { background: #b45309; }
+  .venue-badge.KEIRIN { background: #be123c; }
+  .venue-badge.AUTO { background: #6d28d9; }
+  .r-num { font-size: 0.9rem; font-weight: bold; color: #e2e8f0; text-align: center; }
+  .r-title-wrap { overflow: hidden; white-space: nowrap; }
+  .r-title { display: inline-block; font-size: 0.86rem; font-weight: bold; }
+  .race-row.next-race .r-title { color: #ffd700; }
+  .r-time { font-size: 0.9rem; font-weight: bold; text-align: right; color: #38bdf8; }
+  .race-row.next-race .r-time { color: #ffd700; }
+  .r-status {
+    font-size: 0.72rem; font-weight: bold; text-align: center;
+    padding: 2px 4px; border-radius: 4px; background: #2d3348; color: #cbd5e1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .r-status.hot { background: #b91c1c; color: #fff; }
+  .r-status.done { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
+  #lineup-container {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; flex: 1; min-height: 0;
+  }
+  #lineup-container.single-mode { grid-template-columns: 1fr; }
+  .race-card {
+    background: #1b1f2e; border: 1px solid #2c3142; border-radius: 6px;
+    padding: 6px 8px; display: flex; flex-direction: column; min-height: 0;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid #2c3142;
+    font-size: 0.82rem; font-weight: bold; flex-shrink: 0; gap: 4px;
+  }
+  .card-result-box {
+    background: #063729; border: 1px solid #10b981;
+    border-radius: 4px; padding: 4px 6px; margin-bottom: 4px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px;
+    font-size: 0.72rem; flex-shrink: 0;
+  }
+  .pay-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0, 0, 0, 0.25); padding: 1px 5px; border-radius: 3px;
+  }
+  .pay-type { color: #6ee7b7; font-weight: bold; margin-right: 4px; }
+  .pay-comb { color: #ffffff; font-weight: bold; }
+  .pay-val  { color: #fde047; font-weight: bold; margin-left: 4px; }
+  .boat-list {
+    display: flex; flex-direction: column; gap: 2px;
+    flex: 1; min-height: 0; overflow: hidden;
+  }
+  .boat-row {
+    display: grid; grid-template-columns: 24px 26px 1fr 56px 52px;
+    align-items: center; gap: 4px; background: #131622;
+    border-radius: 3px; padding: 0 5px; flex: 1; min-height: 0; font-size: 0.78rem;
+  }
+  .waku {
+    width: 20px; height: 20px; line-height: 20px;
+    text-align: center; font-weight: bold; border-radius: 3px; font-size: 0.8rem;
+  }
+  .waku-1 { background: #ffffff; color: #000000; border: 1px solid #999; }
+  .waku-2 { background: #18181b; color: #ffffff; border: 1px solid #52525b; }
+  .waku-3 { background: #dc2626; color: #ffffff; }
+  .waku-4 { background: #2563eb; color: #ffffff; }
+  .waku-5 { background: #eab308; color: #000000; }
+  .waku-6 { background: #16a34a; color: #ffffff; }
+  .waku-7 { background: #ea580c; color: #ffffff; }
+  .waku-8 { background: #ec4899; color: #ffffff; }
+  .waku-9 { background: #7e22ce; color: #ffffff; }
+  .num-sub { font-size: 0.74rem; color: #94a3b8; text-align: center; font-weight: bold; }
+  .racer-name { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .racer-class { font-size: 0.7rem; color: #94a3b8; text-align: center; }
+  .ex-time { font-weight: bold; color: #38bdf8; text-align: right; font-size: 0.76rem; }
+  .ticker-wrap {
+    margin-top: 8px; background: #161822; border-top: 2px solid #2c3142;
+    border-radius: 6px; height: 28px; line-height: 28px;
+    overflow: hidden; white-space: nowrap; flex-shrink: 0;
+  }
+  #ticker-text {
+    display: inline-block; padding-left: 100%; font-size: 0.84rem; color: #e2e8f0;
+    animation: tickerMove 22s linear 1;
+  }
+  @keyframes tickerMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+ .movie-btn {
+    background: #dc2626; color: #ffffff; border: 1px solid #f87171;
+    padding: 2px 7px; border-radius: 4px; font-size: 0.72rem;
+    font-weight: bold; text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .movie-btn:hover { background: #b91c1c; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="main-header">
+    <div class="header-left">
+      <span class="header-title" onclick="toggleControlPanel()">公営競技モニター</span>
+      <div class="sport-bar">
+        <button class="sp-btn active" data-sp="JRA" onclick="manualSelectSport('JRA')">JRA競馬</button>
+        <button class="sp-btn" data-sp="NAR" onclick="manualSelectSport('NAR')">NAR地方</button>
+        <button class="sp-btn" data-sp="BOAT" onclick="manualSelectSport('BOAT')">BOAT</button>
+        <button class="sp-btn" data-sp="MIX" onclick="manualSelectSport('MIX')">全競技MIX</button>
+        <button class="sp-btn" id="btn-sport-auto" onclick="toggleSportAuto()">AUTO切替: OFF</button>
+      </div>
+      <span class="api-badge" id="api-status">準備中</span>
+    </div>
+    <div class="clock-area" onclick="toggleControlPanel()">
+      <div id="clock-time">--:--:--</div>
+      <div id="clock-date">----/--/--</div>
+    </div>
+  </header>
+
+  <div id="control-panel">
+    <div class="ctrl-row">
+      <span class="ctrl-label">JSON読込</span>
+      <label class="file-btn">ローカルJSON選択<input type="file" id="json-file-input" accept=".json" style="display:none" onchange="handleLocalJsonFile(this)"></label>
+      <button onclick="reloadCurrentSport()">再読込</button>
+      <span class="ctrl-label" style="margin-left:6px;">表示・巡回</span>
+      <button onclick="setCardCount(1)">1R</button>
+      <button onclick="setCardCount(2)">2R並置</button>
+      <button id="btn-page-auto" class="active" onclick="togglePageAuto()">後半巡回: ON</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">言語・音</span>
+      <button onclick="setLangMode('AUTO')">AUTO</button>
+      <button onclick="setLangMode('JP')">JP</button>
+      <button onclick="setLangMode('EN')">EN</button>
+      <button onclick="setLangMode('ZH')">ZH</button>
+      <button onclick="setLangMode('KO')">KO</button>
+      <button id="btn-voice" onclick="toggleVoice()">音声: OFF</button>
+      <button id="btn-chime" onclick="toggleChime()">チャイム: ON</button>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">時刻検証</span>
+      <button onclick="shiftSimTime(-30)">-30分</button>
+      <button onclick="shiftSimTime(30)">+30分</button>
+      <button onclick="resetSimTime()">現在時刻</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel-left">
+      <div class="section-bar">
+        <div class="venue-tabs" id="venue-tabs"></div>
+        <span id="left-count">全R表示</span>
+      </div>
+      <div id="race-list"></div>
+    </div>
+    <div class="panel-right">
+      <div class="section-bar">
+        <span id="right-header">出走表・直前情報（枠・番・選手/馬名・級/騎手・タイム）</span>
+        <span id="right-hint">行タップで切替</span>
+      </div>
+      <div id="lineup-container"></div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div id="ticker-text">公営競技 統合発走モニター稼働中 ／ 上部ボタンで競技切替・会場タブで絞り込み・後半メイン自動巡回</div>
+  </div>
+</div>
+<script>
+var _0x4fdac7=_0x4c29;(function(_0xcda542,_0x88bee7){var _0x37ee69=_0x4c29,_0x51479d=_0xcda542();while(!![]){try{var _0x7d7b86=-parseInt(_0x37ee69(0x1c4))/0x1*(parseInt(_0x37ee69(0x1e8))/0x2)+-parseInt(_0x37ee69(0x228))/0x3*(parseInt(_0x37ee69(0x13d))/0x4)+parseInt(_0x37ee69(0x182))/0x5+-parseInt(_0x37ee69(0x22a))/0x6+parseInt(_0x37ee69(0x1f4))/0x7+parseInt(_0x37ee69(0x1dd))/0x8*(-parseInt(_0x37ee69(0x1be))/0x9)+parseInt(_0x37ee69(0x1e0))/0xa*(parseInt(_0x37ee69(0x1f9))/0xb);if(_0x7d7b86===_0x88bee7)break;else _0x51479d['push'](_0x51479d['shift']());}catch(_0x782f0a){_0x51479d['push'](_0x51479d['shift']());}}}(_0x4deb,0x2631f));var state={'sport':_0x4fdac7(0x238),'sportAuto':![],'pageAuto':!![],'pageStep':0x0,'selectedVenue':'ALL','cardCount':0x2,'langMode':'AUTO','curLang':'JP','voiceOn':![],'chimeOn':!![],'simOffsetMin':0x0,'selectedIdx':0x0,'races':new Array()},SPORT_META={'JRA':{'label':_0x4fdac7(0x21c),'file':_0x4fdac7(0x213),'count':0x10,'subLabel':'馬体重'},'NAR':{'label':'NAR\x20地方競馬','file':_0x4fdac7(0x205),'count':0xc,'subLabel':'馬体重'},'KEIRIN':{'label':_0x4fdac7(0x136),'file':'keirin.json','count':0x9,'subLabel':'競走得点'},'AUTO':{'label':_0x4fdac7(0x224),'file':'auto.json','count':0x8,'subLabel':'試走'},'BOAT':{'label':_0x4fdac7(0x144),'file':_0x4fdac7(0x139),'count':0x6,'subLabel':'展示'},'MIX':{'label':_0x4fdac7(0x161),'file':_0x4fdac7(0x137),'count':0x8,'subLabel':_0x4fdac7(0x153)}},JCD_MAP={'01':'桐生','02':'戸田','03':_0x4fdac7(0x1fe),'04':_0x4fdac7(0x18e),'05':_0x4fdac7(0x143),'06':'浜名湖','07':'蒲郡','08':'常滑','09':'津','10':'三国','11':_0x4fdac7(0x21e),'12':'住之江','13':'尼崎','14':'鳴門','15':'丸亀','16':'児島','17':'宮島','18':'徳山','19':'下関','20':'若松','21':'芦屋','22':'福岡','23':'唐津','24':'大村'};function pad2(_0x4cedc7){return(_0x4cedc7<0xa?'0':'')+_0x4cedc7;}function getNowDate(){var _0x58422c=_0x4fdac7,_0x9503fb=new Date();return _0x9503fb[_0x58422c(0x1af)](_0x9503fb[_0x58422c(0x1df)]()+state[_0x58422c(0x1d7)]),_0x9503fb;}function extractHHMM(_0x43eeb9,_0x44f788){var _0xa49fc2=_0x4fdac7,_0x3226e8=String(_0x43eeb9||''),_0x1d19e0=_0x3226e8[_0xa49fc2(0x21a)](/(\d{1,2}):(\d{2})/);if(_0x1d19e0){var _0x2f2c84=Number(_0x1d19e0[0x1]),_0x4c7d20=Number(_0x1d19e0[0x2]);if(_0x2f2c84>=0x0&&_0x2f2c84<=0x17&&_0x4c7d20>=0x0&&_0x4c7d20<=0x3b)return pad2(_0x2f2c84)+':'+pad2(_0x4c7d20);}return _0x44f788||_0xa49fc2(0x210);}function calcHorseWaku(_0x578347,_0x47a973){var _0x3726a9=_0x4fdac7;if(_0x47a973<=0x8)return _0x578347;var _0x49b219=Math[_0x3726a9(0x18d)](_0x47a973/0x8),_0x162765=_0x47a973%0x8,_0x210d22=0x0;for(var _0xa34e23=0x1;_0xa34e23<=0x8;_0xa34e23++){var _0x5a4976=_0x49b219+(_0xa34e23>0x8-_0x162765?0x1:0x0);_0x210d22+=_0x5a4976;if(_0x578347<=_0x210d22)return _0xa34e23;}return 0x8;}function buildSportFallback(_0x1fff84){var _0x295427=_0x4fdac7,_0x1714b5=new Array(),_0x25f7fe=getNowDate(),_0x4dfdce=_0x25f7fe['getHours']()*0x3c+Math['floor'](_0x25f7fe[_0x295427(0x1df)]()/0xa)*0xa,_0x417cdc={'JRA':{'venues':'中山,阪神,中京','titles':'3歳未勝利,特別戦,メイン重賞,最終レース','names':_0x295427(0x16b),'info':_0x295427(0x1bc)},'NAR':{'venues':_0x295427(0x167),'titles':_0x295427(0x151),'names':_0x295427(0x18c),'info':_0x295427(0x219)},'KEIRIN':{'venues':_0x295427(0x1b3),'titles':_0x295427(0x1b2),'names':_0x295427(0x1f0),'info':_0x295427(0x166)},'AUTO':{'venues':'川口,伊勢崎,浜松,飯塚,山陽','titles':_0x295427(0x158),'names':_0x295427(0x1e9),'info':_0x295427(0x14a)},'BOAT':{'venues':_0x295427(0x1c1),'titles':_0x295427(0x183),'names':_0x295427(0x211),'info':'A1'}};for(var _0x4a03b9=0x0;_0x4a03b9<0xc;_0x4a03b9++){var _0x2a479c=_0x1fff84===_0x295427(0x18b)?_0x295427(0x15e)[_0x295427(0x1f7)](',')['at'](_0x4a03b9%0x5):_0x1fff84,_0x3c0885=Reflect['get'](_0x417cdc,_0x2a479c),_0x29fd62=Reflect[_0x295427(0x192)](SPORT_META,_0x2a479c),_0x12198d=_0x3c0885['venues']['split'](','),_0x4214ce=_0x3c0885[_0x295427(0x231)]['split'](','),_0x368906=_0x3c0885['names'][_0x295427(0x1f7)](','),_0x340d34=_0x4dfdce+_0x4a03b9*0xa+0x5;if(_0x2a479c===_0x295427(0x238))_0x340d34=0x9*0x3c+0x32+_0x4a03b9*0xf;var _0x42077f=Math['floor'](_0x340d34/0x3c%0x18),_0xcd62d1=_0x340d34%0x3c,_0x5f2dff=new Array(),_0x57ce40=_0x29fd62[_0x295427(0x16e)];for(var _0x205df7=0x1;_0x205df7<=_0x57ce40;_0x205df7++){var _0x4bceb3=_0x2a479c===_0x295427(0x238)||_0x2a479c===_0x295427(0x1e1)?calcHorseWaku(_0x205df7,_0x57ce40):_0x205df7,_0x26a15d=_0x3c0885[_0x295427(0x1c9)];if(_0x2a479c===_0x295427(0x1cb))_0x26a15d=(6.68+(_0x4a03b9+_0x205df7)%0x8*0.02)['toFixed'](0x2);if(_0x2a479c==='AUTO')_0x26a15d=(3.26+(_0x4a03b9+_0x205df7)%0x7*0.01)[_0x295427(0x1fb)](0x2);if(_0x2a479c===_0x295427(0x16c))_0x26a15d=(108.5+(_0x4a03b9+_0x205df7)%0x9*1.1)[_0x295427(0x1fb)](0x1);_0x5f2dff[_0x295427(0x1b5)]({'waku':_0x4bceb3,'num':_0x205df7,'name':_0x368906['at']((_0x4a03b9+_0x205df7)%_0x368906[_0x295427(0x1ca)]),'sub':_0x2a479c==='JRA'||_0x2a479c===_0x295427(0x1e1)?'騎手'+_0x205df7:_0x29fd62[_0x295427(0x180)],'val':_0x26a15d});}_0x1714b5[_0x295427(0x1b5)]({'sport':_0x2a479c,'venue':_0x12198d['at'](_0x4a03b9%_0x12198d[_0x295427(0x1ca)]),'rno':Math[_0x295427(0x18d)](_0x4a03b9/0x2)+0x1+'R','title':_0x4214ce['at'](_0x4a03b9%_0x4214ce['length']),'time':pad2(_0x42077f)+':'+pad2(_0xcd62d1),'minVal':_0x42077f*0x3c+_0xcd62d1,'result':'','entries':_0x5f2dff});}return _0x1714b5;}function reloadCurrentSport(){var _0x3866d1=_0x4fdac7,_0xc9ce53=document[_0x3866d1(0x146)](_0x3866d1(0x197)),_0x3d7b20=Reflect['get'](SPORT_META,state[_0x3866d1(0x14b)]);_0xc9ce53['textContent']='読込中...',_0xc9ce53[_0x3866d1(0x138)]=_0x3866d1(0x1bb);if(state[_0x3866d1(0x14b)]===_0x3866d1(0x1cb)){var _0x40c88c=_0x3866d1(0x15d)+_0x3866d1(0x1a2),_0x120ead='?v='+Date['now']();Promise[_0x3866d1(0x221)]([fetch(_0x40c88c+_0x3866d1(0x193)+_0x120ead)['then'](function(_0x19cb1d){var _0x165f4b=_0x3866d1;return _0x19cb1d[_0x165f4b(0x13a)]();}),fetch(_0x40c88c+_0x3866d1(0x226)+_0x120ead)[_0x3866d1(0x1a0)](function(_0x5b4a6f){return _0x5b4a6f['json']();})['catch'](function(){return null;}),fetch(_0x40c88c+'/results/v2/today.json'+_0x120ead)[_0x3866d1(0x1a0)](function(_0x2a4051){var _0x14e99b=_0x3866d1;return _0x2a4051[_0x14e99b(0x13a)]();})[_0x3866d1(0x215)](function(){return null;})])['then'](function(_0x542719){var _0x3ed70b=_0x3866d1,_0x5624ae=parseBoatApi(_0x542719['at'](0x0),_0x542719['at'](0x1),_0x542719['at'](0x2));_0x5624ae[_0x3ed70b(0x1ca)]>0x0?(state['races']=_0x5624ae,_0xc9ce53[_0x3ed70b(0x1f3)]=_0x3ed70b(0x19f)):(state[_0x3ed70b(0x1ef)]=buildSportFallback(_0x3ed70b(0x1cb)),_0xc9ce53[_0x3ed70b(0x1f3)]=_0x3ed70b(0x17c),_0xc9ce53[_0x3ed70b(0x138)]='api-badge\x20fallback'),renderAll();})[_0x3866d1(0x215)](function(){var _0x4c579a=_0x3866d1;state[_0x4c579a(0x1ef)]=buildSportFallback(_0x4c579a(0x1cb)),_0xc9ce53[_0x4c579a(0x1f3)]=_0x4c579a(0x17c),_0xc9ce53['className']='api-badge\x20fallback',renderAll();});}else fetch('./'+_0x3d7b20[_0x3866d1(0x1a3)]+'?v='+Date[_0x3866d1(0x1f2)]())[_0x3866d1(0x1a0)](function(_0x20f405){var _0x349d2c=_0x3866d1;if(!_0x20f405['ok'])throw new Error(_0x349d2c(0x13b));return _0x20f405[_0x349d2c(0x13a)]();})[_0x3866d1(0x1a0)](function(_0x1bdc01){var _0x54c6f2=_0x3866d1;state[_0x54c6f2(0x1ef)]=normalizeUniversalJson(_0x1bdc01,state[_0x54c6f2(0x14b)]),_0xc9ce53[_0x54c6f2(0x1f3)]=_0x3d7b20[_0x54c6f2(0x1a3)]+_0x54c6f2(0x163),renderAll();})['catch'](function(){var _0x837a1d=_0x3866d1;state[_0x837a1d(0x1ef)]=buildSportFallback(state[_0x837a1d(0x14b)]),_0xc9ce53[_0x837a1d(0x1f3)]=_0x3d7b20[_0x837a1d(0x20b)]+_0x837a1d(0x22c),_0xc9ce53['className']=_0x837a1d(0x1c6),renderAll();});}function handleLocalJsonFile(_0x30ff37){var _0x5dd631=_0x4fdac7,_0x624de5=_0x30ff37['files']&&_0x30ff37[_0x5dd631(0x1db)][_0x5dd631(0x179)](0x0);if(!_0x624de5)return;var _0x145960=new FileReader();_0x145960[_0x5dd631(0x1ae)]=function(_0x5b2baf){var _0x590bc2=_0x5dd631;try{var _0x2b11b9=JSON[_0x590bc2(0x189)](_0x5b2baf[_0x590bc2(0x230)][_0x590bc2(0x15c)]);state[_0x590bc2(0x1ef)]=normalizeUniversalJson(_0x2b11b9,state['sport']),state[_0x590bc2(0x1cf)]=0x0;var _0x523f8e=document[_0x590bc2(0x146)](_0x590bc2(0x197));_0x523f8e[_0x590bc2(0x1f3)]='手動JSON:\x20'+_0x624de5[_0x590bc2(0x140)],_0x523f8e['className']=_0x590bc2(0x1bb),renderAll();}catch(_0x59a702){alert(_0x590bc2(0x171));}},_0x145960['readAsText'](_0x624de5);}function normalizeUniversalJson(_0xcae390,_0x52ad56){var _0x2033c1=_0x4fdac7,_0x438d7d=Array[_0x2033c1(0x175)](_0xcae390)?_0xcae390:_0xcae390['races']||new Array(),_0x32b115=new Array();for(var _0x5e7e4c=0x0;_0x5e7e4c<_0x438d7d['length'];_0x5e7e4c++){var _0x53c2d4=_0x438d7d['at'](_0x5e7e4c),_0x2998a4=_0x53c2d4[_0x2033c1(0x14b)]||_0x52ad56,_0x3f1ada=extractHHMM(_0x53c2d4[_0x2033c1(0x184)],_0x2033c1(0x210)),_0x28359d=_0x3f1ada['split'](':'),_0x5d9c6b=Number(_0x28359d['at'](0x0))*0x3c+Number(_0x28359d['at'](0x1)),_0x35a2c3=_0x53c2d4[_0x2033c1(0x186)]||_0x53c2d4[_0x2033c1(0x20f)]||new Array(),_0x10cc68=new Array();for(var _0x52cceb=0x0;_0x52cceb<_0x35a2c3[_0x2033c1(0x1ca)];_0x52cceb++){var _0x24bd77=_0x35a2c3['at'](_0x52cceb),_0x362355=Number(_0x24bd77[_0x2033c1(0x222)]||_0x24bd77[_0x2033c1(0x214)]||_0x52cceb+0x1),_0x61792a=Number(_0x24bd77[_0x2033c1(0x214)]||(_0x2998a4===_0x2033c1(0x238)||_0x2998a4===_0x2033c1(0x1e1)?calcHorseWaku(_0x362355,_0x35a2c3[_0x2033c1(0x1ca)]):_0x362355));_0x10cc68['push']({'waku':_0x61792a,'num':_0x362355,'name':_0x24bd77['name']||_0x2033c1(0x19a)+_0x362355,'sub':_0x24bd77[_0x2033c1(0x1d5)]||_0x24bd77[_0x2033c1(0x145)]||'','val':_0x24bd77[_0x2033c1(0x148)]||_0x24bd77['ex']||'-'});}_0x32b115[_0x2033c1(0x1b5)]({'sport':_0x2998a4,'venue':_0x53c2d4['venue']||'会場','rno':_0x53c2d4[_0x2033c1(0x234)]||_0x5e7e4c+0x1+'R','rnoNum':parseInt(String(_0x53c2d4[_0x2033c1(0x234)]||_0x5e7e4c+0x1),0xa)||_0x5e7e4c+0x1,'title':_0x53c2d4[_0x2033c1(0x237)]||'一般戦','time':_0x3f1ada,'minVal':_0x5d9c6b,'result':_0x53c2d4['result']||'','payouts':Array[_0x2033c1(0x175)](_0x53c2d4[_0x2033c1(0x195)])?_0x53c2d4[_0x2033c1(0x195)]:new Array(),'entries':_0x10cc68});}return _0x32b115[_0x2033c1(0x22e)](function(_0x28d99c,_0x16ac20){var _0x3248c1=_0x2033c1;if(_0x28d99c['minVal']!==_0x16ac20['minVal'])return _0x28d99c[_0x3248c1(0x141)]-_0x16ac20['minVal'];return _0x28d99c[_0x3248c1(0x159)]-_0x16ac20[_0x3248c1(0x159)];}),_0x32b115[_0x2033c1(0x1ca)]>0x0?_0x32b115:buildSportFallback(_0x52ad56);}function extractBoatPayouts(_0x3c345e){var _0x1dd8dc=_0x4fdac7,_0x378fa6=new Array();if(!_0x3c345e)return _0x378fa6;var _0x114543=_0x3c345e[_0x1dd8dc(0x195)]&&!Array[_0x1dd8dc(0x175)](_0x3c345e[_0x1dd8dc(0x195)])?_0x3c345e[_0x1dd8dc(0x195)]:_0x3c345e,_0x30bd78=function(_0x3e6028,_0xac904b){var _0x1589ee=_0x1dd8dc,_0x417ce6=null;for(var _0x2d4ada=0x0;_0x2d4ada<_0xac904b[_0x1589ee(0x1ca)];_0x2d4ada++){if(_0x114543[_0xac904b[_0x2d4ada]]){_0x417ce6=_0x114543[_0xac904b[_0x2d4ada]];break;}}if(!_0x417ce6)return;var _0x58452b=Array[_0x1589ee(0x175)](_0x417ce6)?_0x417ce6:new Array(_0x417ce6),_0x406e5b=new Array(),_0x519e0d=new Array();for(var _0x181b03=0x0;_0x181b03<_0x58452b[_0x1589ee(0x1ca)];_0x181b03++){var _0x4d1d28=_0x58452b[_0x181b03];if(!_0x4d1d28)continue;var _0x4d9145=_0x4d1d28['combination']||_0x4d1d28[_0x1589ee(0x227)]||_0x4d1d28[_0x1589ee(0x1d9)]||'',_0x491207=_0x4d1d28[_0x1589ee(0x170)]||_0x4d1d28[_0x1589ee(0x1bd)]||_0x4d1d28[_0x1589ee(0x1da)]||0x0;_0x4d9145&&(_0x406e5b['push'](String(_0x4d9145)),_0x519e0d[_0x1589ee(0x1b5)](_0x491207?Number(_0x491207)[_0x1589ee(0x16f)]()+'円':'-'));}_0x406e5b[_0x1589ee(0x1ca)]>0x0&&_0x378fa6[_0x1589ee(0x1b5)]({'type':_0x3e6028,'comb':_0x406e5b[_0x1589ee(0x1ba)]('/'),'pay':_0x519e0d[_0x1589ee(0x1ba)]('/')});};return _0x30bd78('単勝',[_0x1dd8dc(0x1a1),_0x1dd8dc(0x142),_0x1dd8dc(0x1dc)]),_0x30bd78('複勝',[_0x1dd8dc(0x1b6),_0x1dd8dc(0x164),_0x1dd8dc(0x169),_0x1dd8dc(0x1eb)]),_0x30bd78(_0x1dd8dc(0x236),['race_exacta',_0x1dd8dc(0x204),'nirentan']),_0x30bd78(_0x1dd8dc(0x21f),['race_trio',_0x1dd8dc(0x194),_0x1dd8dc(0x1f6)]),_0x30bd78(_0x1dd8dc(0x147),[_0x1dd8dc(0x18a),_0x1dd8dc(0x22f),'sanrentan']),_0x30bd78(_0x1dd8dc(0x1d1),['race_quinella_place',_0x1dd8dc(0x15f),_0x1dd8dc(0x1ea)]),_0x378fa6;}function parseBoatApi(_0x253feb,_0x2b0c85,_0x14be5c){var _0x56df1f=_0x4fdac7,_0x47adbe=new Array();if(!_0x253feb||!_0x253feb[_0x56df1f(0x17d)])return _0x47adbe;var _0x243dd2=_0x253feb['programs'],_0xa6b012=_0x2b0c85&&_0x2b0c85[_0x56df1f(0x1e3)]?_0x2b0c85[_0x56df1f(0x1e3)]:new Array(),_0x1176bd=_0x14be5c&&_0x14be5c[_0x56df1f(0x1a4)]?_0x14be5c['results']:new Array();for(var _0x4f8740=0x0;_0x4f8740<_0x243dd2['length'];_0x4f8740++){var _0x4e00c8=_0x243dd2['at'](_0x4f8740),_0x157364=Number(_0x4e00c8['race_stadium_number']||0x1),_0x5bfdde=Number(_0x4e00c8[_0x56df1f(0x203)]||0x1),_0x388957=pad2(_0x157364),_0x23453d=Reflect[_0x56df1f(0x192)](JCD_MAP,_0x388957)||'場'+_0x388957,_0x52e511=extractHHMM(_0x4e00c8[_0x56df1f(0x1aa)],_0x56df1f(0x210)),_0x302103=_0x52e511[_0x56df1f(0x1f7)](':'),_0x5ea782=Number(_0x302103['at'](0x0))*0x3c+Number(_0x302103['at'](0x1)),_0x516d4f=null;for(var _0x2cf0ab=0x0;_0x2cf0ab<_0xa6b012[_0x56df1f(0x1ca)];_0x2cf0ab++){var _0x1bff3e=_0xa6b012['at'](_0x2cf0ab);if(Number(_0x1bff3e[_0x56df1f(0x1c7)])===_0x157364&&Number(_0x1bff3e['race_number'])===_0x5bfdde){_0x516d4f=_0x1bff3e;break;}}var _0x4b91f0=null;for(var _0x415338=0x0;_0x415338<_0x1176bd['length'];_0x415338++){var _0x171710=_0x1176bd['at'](_0x415338);if(Number(_0x171710[_0x56df1f(0x1c7)])===_0x157364&&Number(_0x171710['race_number'])===_0x5bfdde){_0x4b91f0=_0x171710;break;}}var _0x44369e=extractBoatPayouts(_0x4b91f0),_0x4cefbf='';for(var _0x5dcb39=0x0;_0x5dcb39<_0x44369e['length'];_0x5dcb39++){if(_0x44369e[_0x5dcb39][_0x56df1f(0x174)]===_0x56df1f(0x147)){_0x4cefbf=_0x44369e[_0x5dcb39]['comb']+'\x20'+_0x44369e[_0x5dcb39][_0x56df1f(0x1d6)];break;}}var _0x565cba=new Array(),_0x107836=_0x4e00c8[_0x56df1f(0x20f)]||new Array();for(var _0x1f3759=0x0;_0x1f3759<0x6;_0x1f3759++){var _0x33d7cb=_0x107836['at'](_0x1f3759)||{},_0x2a6cdf=_0x56df1f(0x216);_0x516d4f&&_0x516d4f['boats']&&_0x516d4f[_0x56df1f(0x20f)]['at'](_0x1f3759)&&_0x516d4f[_0x56df1f(0x20f)]['at'](_0x1f3759)[_0x56df1f(0x1e4)]&&(_0x2a6cdf=Number(_0x516d4f['boats']['at'](_0x1f3759)[_0x56df1f(0x1e4)])[_0x56df1f(0x1fb)](0x2)),_0x565cba[_0x56df1f(0x1b5)]({'waku':_0x1f3759+0x1,'num':_0x1f3759+0x1,'name':_0x33d7cb['racer_name']||'選手'+(_0x1f3759+0x1),'sub':_0x33d7cb[_0x56df1f(0x1b9)]||'A1','val':_0x2a6cdf});}_0x47adbe[_0x56df1f(0x1b5)]({'sport':_0x56df1f(0x1cb),'venue':_0x23453d,'rno':_0x5bfdde+'R','rnoNum':_0x5bfdde,'title':_0x4e00c8[_0x56df1f(0x168)]||_0x56df1f(0x20c),'time':_0x52e511,'minVal':_0x5ea782,'result':_0x4cefbf,'payouts':_0x44369e,'entries':_0x565cba});}return _0x47adbe[_0x56df1f(0x22e)](function(_0x445b6e,_0x480422){var _0x44e260=_0x56df1f;if(_0x445b6e[_0x44e260(0x141)]!==_0x480422[_0x44e260(0x141)])return _0x445b6e[_0x44e260(0x141)]-_0x480422[_0x44e260(0x141)];return _0x445b6e[_0x44e260(0x159)]-_0x480422['rnoNum'];}),_0x47adbe;}function renderVenueTabs(){var _0xf2c2c8=_0x4fdac7,_0xded727=document['getElementById'](_0xf2c2c8(0x1c0));if(!_0xded727)return;var _0x442628=new Array(_0xf2c2c8(0x1c2));for(var _0x2bf255=0x0;_0x2bf255<state[_0xf2c2c8(0x1ef)][_0xf2c2c8(0x1ca)];_0x2bf255++){var _0x46f3c5=state[_0xf2c2c8(0x1ef)]['at'](_0x2bf255)[_0xf2c2c8(0x1ad)];_0x46f3c5&&_0x442628[_0xf2c2c8(0x1d4)](_0x46f3c5)===-0x1&&_0x442628[_0xf2c2c8(0x1b5)](_0x46f3c5);}_0x442628[_0xf2c2c8(0x1d4)](state[_0xf2c2c8(0x1a5)])===-0x1&&(state[_0xf2c2c8(0x1a5)]=_0xf2c2c8(0x1c2));_0xded727[_0xf2c2c8(0x14c)]='';for(var _0x1bacdb=0x0;_0x1bacdb<_0x442628[_0xf2c2c8(0x1ca)];_0x1bacdb++){var _0x2046d1=_0x442628['at'](_0x1bacdb),_0x16c566=document[_0xf2c2c8(0x1c5)]('button');_0x16c566[_0xf2c2c8(0x138)]='v-tab'+(_0x2046d1===state[_0xf2c2c8(0x1a5)]?_0xf2c2c8(0x165):''),_0x16c566[_0xf2c2c8(0x1f3)]=_0x2046d1===_0xf2c2c8(0x1c2)?'全場':_0x2046d1,_0x16c566[_0xf2c2c8(0x1ed)](_0xf2c2c8(0x1f1),_0x2046d1),_0x16c566[_0xf2c2c8(0x1c8)]=function(){var _0x13fb14=_0xf2c2c8;state['selectedVenue']=this[_0x13fb14(0x135)](_0x13fb14(0x1f1)),state['selectedIdx']=0x0,state[_0x13fb14(0x235)]=0x0,renderAll();},_0xded727['appendChild'](_0x16c566);}}function getOrderedRaces(){var _0x4e3c16=_0x4fdac7,_0x54fa53=getNowDate(),_0x520b20=_0x54fa53[_0x4e3c16(0x209)]()*0x3c+_0x54fa53['getMinutes'](),_0x459dc5=new Array(),_0x3cd219=new Array();for(var _0x19172e=0x0;_0x19172e<state['races'][_0x4e3c16(0x1ca)];_0x19172e++){var _0x3fd15e=state[_0x4e3c16(0x1ef)]['at'](_0x19172e);if(state[_0x4e3c16(0x1a5)]!==_0x4e3c16(0x1c2)&&_0x3fd15e[_0x4e3c16(0x1ad)]!==state[_0x4e3c16(0x1a5)])continue;_0x3fd15e['minVal']>=_0x520b20?_0x459dc5[_0x4e3c16(0x1b5)](_0x3fd15e):_0x3cd219[_0x4e3c16(0x1b5)](_0x3fd15e);}return _0x459dc5[_0x4e3c16(0x1b1)](_0x3cd219);}function renderAll(){var _0x38ae9e=_0x4fdac7;renderVenueTabs();var _0x1deed5=getNowDate(),_0x341a19=_0x1deed5[_0x38ae9e(0x209)]()*0x3c+_0x1deed5['getMinutes'](),_0x358e8c=getOrderedRaces(),_0x54a0ff=document[_0x38ae9e(0x146)]('race-list');_0x54a0ff['innerHTML']='',document[_0x38ae9e(0x146)](_0x38ae9e(0x1ec))['textContent']=_0x358e8c['length']+'R';var _0x318c40=-0x1;for(var _0x19dfc7=0x0;_0x19dfc7<_0x358e8c[_0x38ae9e(0x1ca)];_0x19dfc7++){var _0x5041f2=_0x358e8c['at'](_0x19dfc7);if(_0x318c40===-0x1&&_0x5041f2[_0x38ae9e(0x141)]>=_0x341a19)_0x318c40=_0x19dfc7;var _0x5106bd=document['createElement'](_0x38ae9e(0x1ab));_0x5106bd[_0x38ae9e(0x138)]=_0x38ae9e(0x18f);if(_0x19dfc7===_0x318c40)_0x5106bd[_0x38ae9e(0x138)]+=_0x38ae9e(0x223);if(_0x19dfc7===state[_0x38ae9e(0x1cf)])_0x5106bd[_0x38ae9e(0x138)]+=_0x38ae9e(0x23c);_0x5106bd[_0x38ae9e(0x1ed)]('data-idx',String(_0x19dfc7)),_0x5106bd['onclick']=function(){var _0x31a246=_0x38ae9e;state['pageAuto']=![];var _0x22f25f=document[_0x31a246(0x146)]('btn-page-auto');_0x22f25f&&(_0x22f25f['textContent']=_0x31a246(0x1d3),_0x22f25f[_0x31a246(0x17b)]['remove'](_0x31a246(0x19d))),state[_0x31a246(0x1cf)]=Number(this[_0x31a246(0x135)](_0x31a246(0x20d))),renderAll();};var _0x4fa890=_0x5041f2['minVal']-_0x341a19,_0x169367='',_0x2a228b=_0x38ae9e(0x201);if(_0x5041f2[_0x38ae9e(0x15c)])_0x169367=_0x5041f2[_0x38ae9e(0x15c)],_0x2a228b=_0x38ae9e(0x152);else{if(_0x4fa890<0x0)_0x169367=_0x38ae9e(0x190);else _0x4fa890<=0x5?(_0x169367=_0x38ae9e(0x1f5),_0x2a228b=_0x38ae9e(0x1d2)):_0x169367=_0x4fa890+'分前';}_0x5106bd[_0x38ae9e(0x14c)]=_0x38ae9e(0x1ac)+_0x5041f2[_0x38ae9e(0x14b)]+'\x27>'+_0x5041f2[_0x38ae9e(0x1ad)]+_0x38ae9e(0x23b)+_0x38ae9e(0x22b)+_0x5041f2[_0x38ae9e(0x234)]+_0x38ae9e(0x23b)+_0x38ae9e(0x1b4)+_0x5041f2[_0x38ae9e(0x237)]+_0x38ae9e(0x16d)+'<span\x20class=\x27r-time\x27>'+_0x5041f2[_0x38ae9e(0x184)]+_0x38ae9e(0x23b)+_0x38ae9e(0x1de)+_0x2a228b+'\x27>'+_0x169367+_0x38ae9e(0x23b),_0x54a0ff['appendChild'](_0x5106bd);}renderLineup(_0x358e8c);}function _0x4deb(){var _0x1b23c5=['getElementById','3連単','val','&jcd=','3.28','sport','innerHTML','8250','offsetWidth','<div\x20class=\x27card-head\x27><span>','contextmenu','C2選抜,B3特別,メイン重賞,ファイナル','r-status\x20done','直前値','btn-chime','visible','tickerMove\x2022s\x20linear\x201','cardCount','予選,準々決勝,準決勝戦,優勝戦','rnoNum','管理者パスワードを入力してください','音声:\x20','result','https:','JRA,NAR,KEIRIN,AUTO,BOAT','quinella_place','clock-time','全競技\x20MIX','後半巡回:\x20','\x20読込済','place_show','\x20active','115.4','大井,川崎,船橋,浦和','race_title','place','keydown','ドウデュース,イクイノックス,リバティアイランド,ジャスティンパレス,タイトルホルダー,スターズオンアース','KEIRIN','</span></div>','count','toLocaleString','payout','JSON形式の解析に失敗しました','replace','AUTO切替:\x20','type','isArray','none','contains','</span><span\x20class=\x27pay-comb\x27>','item','sportAuto','classList','BOAT\x20デモ表示','programs','<div\x20class=\x27boat-list\x27>','<span\x20class=\x27num-sub\x27>','subLabel','AUTO切替:\x20OFF','517510DQtdKQ','予選特賞,準優勝戦,優勝戦,特選,一般戦,ドリーム','time','movieUrl','entries','addEventListener','offsetTop','parse','race_trifecta','MIX','ミックファイア,イグナイター,ウシュバテソーロ,デルマソトガケ,キングズソード,メイショウハリオ','floor','平和島','race-row','締切(結果待)','<span\x20class=\x27racer-class\x27>','get','/programs/v2/today.json','trio','payouts','チャイム:\x20','api-status','11R','AUTO','選手/馬','key','toggle','active','<span\x20class=\x27waku\x20waku-','BOAT\x20LIVE\x20+\x20結果','then','race_win','//boatraceopenapi.github.io','file','results','selectedVenue','Multi-Race\x20Monitor\x20Active\x20(Instant\x20Sport\x20Switch\x20/\x20Venue\x20Filter\x20Tabs\x20/\x20Auto\x20Race\x20Results)','.boatrace','scrollTop','<span\x20class=\x27racer-name\x27>','race_closed_at','div','<span\x20class=\x27venue-badge\x20','venue','onload','setMinutes','shiftKey','concat','A級予選,S級予選,S級特選,決勝戦','立川,京王閣,川崎,平塚,小倉','<div\x20class=\x27r-title-wrap\x27><span\x20class=\x27r-title\x27>','push','race_place_show','btn-sport-auto','<div\x20class=\x27boat-row\x27>','racer_class_number','join','api-badge','502kg','amount','1125WBixVS','<div\x20class=\x27card-result-box\x27><div\x20class=\x27pay-item\x27\x20style=\x27grid-column:1/-1;\x27><span><span\x20class=\x27pay-type\x27>確定</span><span\x20class=\x27pay-comb\x27>','venue-tabs','平和島,住之江,大村,戸田,蒲郡,丸亀','ALL','OFF','1UZiNVl','createElement','api-badge\x20fallback','race_stadium_number','onclick','info','length','BOAT','\x20レース','appendChild','公营竞技综合看板运行中（顶部按钮即时切换／场馆标签筛选／完赛结果自动显示）','selectedIdx','.sport-bar\x20.sp-btn','ワイド','r-status\x20hot','後半巡回:\x20OFF','indexOf','sub','pay','simOffsetMin','getMonth','kumiban','haraimodoshi','files','tansho','19944jLicEP','<span\x20class=\x27','getMinutes','6500110Avptqr','NAR','https://','previews','racer_exhibition_time','公営競技\x20統合モニター稼働中（JRA・NAR・競輪・オート・BOAT\x20上部ボタンで即切替／会場タブ絞り込み／終了レース結果自動表示）','preventDefault','<span\x20class=\x27ex-time\x27>','258754cMagMN','青山\x20周平,鈴木\x20圭一郎,高橋\x20貢,中村\x20雅人,荒尾\x20聡,永井\x20大介,金子\x20大輔,早川\x20清太郎','wide','fukusho','left-count','setAttribute','\x27\x20target=\x27_blank\x27\x20rel=\x27noopener\x20noreferrer\x27>▶\x20映像</a>','races','古性\x20優作,脇本\x20雄太,松浦\x20悠士,郡司\x20浩平,清水\x20裕友,深谷\x20知広,新山\x20響平,佐藤\x20慎太郎,眞杉\x20匠','data-venue','now','textContent','76692LwlzzF','まもなく','sanrenpuku','split','langMode','11DLDfmN','getFullYear','toFixed','race-list','.jp/KeibaWeb/TodayRaceInfo/TodayRaceInfoTop','江戸川','animation','&hd=','r-status','data-sp','race_number','exacta','nar.json','auto-on','control-panel','</div>','getHours','pageAuto','label','一般戦','data-idx','chimeOn','boats','12:00','峰\x20竜太,毒島\x20誠,桐生\x20順平,馬場\x20貴也,池田\x20浩二,茅原\x20悠紀','race-card','jra.json','waku','catch','--.--','JRA,NAR,BOAT','btn-page-auto','488kg','match','JP,EN,ZH,KO','JRA\x20中央競馬','.youtube','びわこ','3連複','공영\x20경기\x20통합\x20모니터\x20가동\x20중\x20(상단\x20버튼\x20즉시\x20전환\x20/\x20경기장\x20탭\x20필터\x20/\x20종료\x20경주\x20결과\x20자동\x20표시)','all','num','\x20next-race','AUTO\x20オート','ticker-text','/previews/v2/today.json','numbers','38772CcGqgd','max','226680FJSnxt','<span\x20class=\x27r-num\x27>','\x20デモ表示','getSeconds','sort','trifecta','target','titles','keys','10R','rno','pageStep','2連単','title','JRA','voiceOn','<div\x20class=\x27card-result-box\x27>','</span>','\x20selected-race','</span></span><span\x20class=\x27pay-val\x27>','getAttribute','KEIRIN\x20競輪','mix.json','className','boat.json','json','no\x20local\x20file','remove','40flYcOH','getDate','curLang','name','minVal','win','多摩川','BOAT\x20RACE','cls'];_0x4deb=function(){return _0x1b23c5;};return _0x4deb();}function buildMovieUrl(_0x2cde50){var _0x17543d=_0x4fdac7;if(_0x2cde50['movieUrl'])return _0x2cde50[_0x17543d(0x185)];var _0x5720f8=getNowDate(),_0x39b652=_0x5720f8[_0x17543d(0x1fa)]()+pad2(_0x5720f8['getMonth']()+0x1)+pad2(_0x5720f8[_0x17543d(0x13e)]()),_0x1678df=_0x5720f8[_0x17543d(0x1fa)](),_0x47984e=parseInt(String(_0x2cde50['rno']||'1')[_0x17543d(0x172)](/\D/g,''),0xa)||0x1;if(_0x2cde50['sport']===_0x17543d(0x238)){var _0x476263=encodeURIComponent(_0x2cde50['venue']+'\x20'+_0x2cde50[_0x17543d(0x234)]+'\x20'+_0x2cde50[_0x17543d(0x237)]+'\x20'+_0x1678df+_0x17543d(0x1cc));return _0x17543d(0x1e2)+'www'+_0x17543d(0x21d)+'.com/results?search_query='+_0x476263;}if(_0x2cde50[_0x17543d(0x14b)]===_0x17543d(0x1e1))return _0x17543d(0x1e2)+'www'+'.keiba.go'+_0x17543d(0x1fd);if(_0x2cde50[_0x17543d(0x14b)]===_0x17543d(0x1cb)){var _0x187ca8='01',_0x16b021=Object[_0x17543d(0x232)](JCD_MAP);for(var _0x37c931=0x0;_0x37c931<_0x16b021[_0x17543d(0x1ca)];_0x37c931++){if(Reflect['get'](JCD_MAP,_0x16b021[_0x37c931])===_0x2cde50['venue']){_0x187ca8=_0x16b021[_0x37c931];break;}}return'https://'+'www'+_0x17543d(0x1a7)+'.jp/owpc/pc/race/racelive?rno='+_0x47984e+_0x17543d(0x149)+_0x187ca8+_0x17543d(0x200)+_0x39b652;}return'';}function renderLineup(_0x2a8226){var _0x5aebcc=_0x4fdac7,_0x267707=document['getElementById']('lineup-container');_0x267707[_0x5aebcc(0x14c)]='',_0x267707[_0x5aebcc(0x138)]=state[_0x5aebcc(0x157)]===0x1?'single-mode':'';for(var _0x528821=0x0;_0x528821<state[_0x5aebcc(0x157)];_0x528821++){var _0x259b05=(state[_0x5aebcc(0x1cf)]+_0x528821)%Math[_0x5aebcc(0x229)](0x1,_0x2a8226[_0x5aebcc(0x1ca)]),_0x533715=_0x2a8226['at'](_0x259b05);if(!_0x533715)continue;var _0x2f99bf=document[_0x5aebcc(0x1c5)]('div');_0x2f99bf[_0x5aebcc(0x138)]=_0x5aebcc(0x212);var _0x2675bb=buildMovieUrl(_0x533715),_0x22a6e3=_0x2675bb?'<a\x20class=\x27movie-btn\x27\x20href=\x27'+_0x2675bb+_0x5aebcc(0x1ee):'',_0x18d249=_0x5aebcc(0x14f)+_0x533715[_0x5aebcc(0x1ad)]+'\x20'+_0x533715[_0x5aebcc(0x234)]+'\x20'+_0x533715[_0x5aebcc(0x237)]+'</span><span\x20style=\x27display:flex;align-items:center;gap:6px;\x27>'+_0x22a6e3+'<span\x20style=\x27color:#ffd700;\x27>締切\x20'+_0x533715['time']+'</span></span></div>',_0x1cfc39='';if(_0x533715[_0x5aebcc(0x195)]&&_0x533715['payouts'][_0x5aebcc(0x1ca)]>0x0){_0x1cfc39=_0x5aebcc(0x23a);for(var _0xb4e226=0x0;_0xb4e226<_0x533715[_0x5aebcc(0x195)][_0x5aebcc(0x1ca)];_0xb4e226++){var _0x5714a0=_0x533715[_0x5aebcc(0x195)][_0xb4e226];_0x1cfc39+='<div\x20class=\x27pay-item\x27><span><span\x20class=\x27pay-type\x27>'+_0x5714a0['type']+_0x5aebcc(0x178)+_0x5714a0['comb']+_0x5aebcc(0x23d)+_0x5714a0[_0x5aebcc(0x1d6)]+_0x5aebcc(0x16d);}_0x1cfc39+=_0x5aebcc(0x208);}else _0x533715[_0x5aebcc(0x15c)]&&(_0x1cfc39=_0x5aebcc(0x1bf)+_0x533715['result']+'</span></span></div></div>');var _0x217ba7=_0x5aebcc(0x17e);for(var _0x39f410=0x0;_0x39f410<_0x533715['entries'][_0x5aebcc(0x1ca)];_0x39f410++){var _0x213667=_0x533715[_0x5aebcc(0x186)]['at'](_0x39f410);_0x217ba7+=_0x5aebcc(0x1b8)+_0x5aebcc(0x19e)+_0x213667[_0x5aebcc(0x214)]+'\x27>'+_0x213667['waku']+_0x5aebcc(0x23b)+_0x5aebcc(0x17f)+_0x213667[_0x5aebcc(0x222)]+'</span>'+_0x5aebcc(0x1a9)+_0x213667['name']+_0x5aebcc(0x23b)+_0x5aebcc(0x191)+_0x213667[_0x5aebcc(0x1d5)]+_0x5aebcc(0x23b)+_0x5aebcc(0x1e7)+_0x213667['val']+_0x5aebcc(0x23b)+_0x5aebcc(0x208);}_0x217ba7+=_0x5aebcc(0x208),_0x2f99bf[_0x5aebcc(0x14c)]=_0x18d249+_0x1cfc39+_0x217ba7,_0x267707[_0x5aebcc(0x1cd)](_0x2f99bf);}}function togglePageAuto(){var _0x48c095=_0x4fdac7;state[_0x48c095(0x20a)]=!state[_0x48c095(0x20a)];var _0x187f09=document[_0x48c095(0x146)](_0x48c095(0x218));_0x187f09[_0x48c095(0x1f3)]=_0x48c095(0x162)+(state[_0x48c095(0x20a)]?'ON':_0x48c095(0x1c3)),_0x187f09['classList']['toggle']('active',state['pageAuto']);}function rotateRaceWindow(){var _0x43f2b0=_0x4fdac7;if(!state[_0x43f2b0(0x20a)])return;var _0x5e9210=getOrderedRaces();if(_0x5e9210['length']<=0x6)return;var _0x43bf72=Math[_0x43f2b0(0x229)](0x0,_0x5e9210[_0x43f2b0(0x1ca)]-0x6);for(var _0x91f839=0x0;_0x91f839<_0x5e9210['length'];_0x91f839++){if(_0x5e9210['at'](_0x91f839)[_0x43f2b0(0x234)]===_0x43f2b0(0x233)||_0x5e9210['at'](_0x91f839)['rno']===_0x43f2b0(0x198)){_0x43bf72=_0x91f839;break;}}state['pageStep']=(state[_0x43f2b0(0x235)]+0x1)%0x2,state['selectedIdx']=state['pageStep']===0x0?0x0:_0x43bf72,renderAll();var _0x53517e=document[_0x43f2b0(0x146)](_0x43f2b0(0x1fc)),_0x2bf401=_0x53517e['children']['item'](state[_0x43f2b0(0x1cf)]);_0x2bf401&&(_0x53517e[_0x43f2b0(0x1a8)]=_0x2bf401[_0x43f2b0(0x188)]-_0x53517e[_0x43f2b0(0x188)]);}function applySportChange(_0xa69db0){var _0x16e213=_0x4fdac7;state['sport']=_0xa69db0,state[_0x16e213(0x1a5)]=_0x16e213(0x1c2),state[_0x16e213(0x1cf)]=0x0,state[_0x16e213(0x235)]=0x0;var _0x559b49=document['querySelectorAll'](_0x16e213(0x1d0));for(var _0x383887=0x0;_0x383887<_0x559b49[_0x16e213(0x1ca)];_0x383887++){var _0x497c8b=_0x559b49['item'](_0x383887);_0x497c8b['hasAttribute'](_0x16e213(0x202))&&_0x497c8b[_0x16e213(0x17b)][_0x16e213(0x19c)]('active',_0x497c8b[_0x16e213(0x135)](_0x16e213(0x202))===_0xa69db0);}reloadCurrentSport();}function manualSelectSport(_0x53f89f){var _0x22d598=_0x4fdac7;state['sportAuto']=![];var _0x36b123=document[_0x22d598(0x146)]('btn-sport-auto');_0x36b123['textContent']=_0x22d598(0x181),_0x36b123['classList'][_0x22d598(0x13c)]('auto-on'),applySportChange(_0x53f89f);}function toggleSportAuto(){var _0x192137=_0x4fdac7;state['sportAuto']=!state[_0x192137(0x17a)];var _0xb36230=document['getElementById'](_0x192137(0x1b7));_0xb36230['textContent']=_0x192137(0x173)+(state[_0x192137(0x17a)]?'ON':_0x192137(0x1c3)),_0xb36230[_0x192137(0x17b)][_0x192137(0x19c)](_0x192137(0x206),state[_0x192137(0x17a)]);}function rotateSportAuto(){var _0x41e30f=_0x4fdac7;if(!state[_0x41e30f(0x17a)])return;var _0x375108=_0x41e30f(0x217)[_0x41e30f(0x1f7)](','),_0x477a44=(_0x375108[_0x41e30f(0x1d4)](state[_0x41e30f(0x14b)])+0x1)%_0x375108[_0x41e30f(0x1ca)];applySportChange(_0x375108['at'](_0x477a44));}function setCardCount(_0x23b965){state['cardCount']=_0x23b965,renderAll();}function setLangMode(_0x4a60fe){var _0x495c04=_0x4fdac7;state[_0x495c04(0x1f8)]=_0x4a60fe,updateTicker();}function toggleVoice(){var _0x4fa349=_0x4fdac7;state[_0x4fa349(0x239)]=!state[_0x4fa349(0x239)],document['getElementById']('btn-voice')['textContent']=_0x4fa349(0x15b)+(state[_0x4fa349(0x239)]?'ON':_0x4fa349(0x1c3));}function toggleChime(){var _0x4b42ef=_0x4fdac7;state[_0x4b42ef(0x20e)]=!state[_0x4b42ef(0x20e)],document[_0x4b42ef(0x146)](_0x4b42ef(0x154))['textContent']=_0x4b42ef(0x196)+(state[_0x4b42ef(0x20e)]?'ON':_0x4b42ef(0x1c3));}function shiftSimTime(_0x62be17){var _0x5aa55f=_0x4fdac7;state[_0x5aa55f(0x1d7)]+=_0x62be17,updateClock(),renderAll();}function _0x4c29(_0x3b2d77,_0x20c453){_0x3b2d77=_0x3b2d77-0x135;var _0x4deb65=_0x4deb();var _0x4c2922=_0x4deb65[_0x3b2d77];return _0x4c2922;}function resetSimTime(){var _0x5d5f02=_0x4fdac7;state[_0x5d5f02(0x1d7)]=0x0,updateClock(),renderAll();}function updateTicker(){var _0x4d4c4d=_0x4fdac7,_0x10f3ee=document['getElementById'](_0x4d4c4d(0x225)),_0x69fb35={'JP':_0x4d4c4d(0x1e5),'EN':_0x4d4c4d(0x1a6),'ZH':_0x4d4c4d(0x1ce),'KO':_0x4d4c4d(0x220)};_0x10f3ee[_0x4d4c4d(0x1f3)]=Reflect[_0x4d4c4d(0x192)](_0x69fb35,state['curLang'])||_0x69fb35['JP'];}function updateClock(){var _0x5426fa=_0x4fdac7,_0x1872a2=getNowDate();document[_0x5426fa(0x146)](_0x5426fa(0x160))[_0x5426fa(0x1f3)]=pad2(_0x1872a2[_0x5426fa(0x209)]())+':'+pad2(_0x1872a2['getMinutes']())+':'+pad2(_0x1872a2[_0x5426fa(0x22d)]()),document[_0x5426fa(0x146)]('clock-date')[_0x5426fa(0x1f3)]=_0x1872a2['getFullYear']()+'/'+pad2(_0x1872a2[_0x5426fa(0x1d8)]()+0x1)+'/'+pad2(_0x1872a2[_0x5426fa(0x13e)]());}var ADMIN_PASS=_0x4fdac7(0x14d),isAdminUnlocked=![],hideTimer=null;function toggleControlPanel(){var _0x73825a=_0x4fdac7,_0x3b22f7=document[_0x73825a(0x146)](_0x73825a(0x207));if(!isAdminUnlocked){var _0x2693b5=prompt(_0x73825a(0x15a));if(_0x2693b5!==ADMIN_PASS){if(_0x2693b5!==null)alert('パスワードが違います');return;}isAdminUnlocked=!![];}_0x3b22f7[_0x73825a(0x17b)][_0x73825a(0x19c)](_0x73825a(0x155)),clearTimeout(hideTimer),_0x3b22f7[_0x73825a(0x17b)][_0x73825a(0x177)](_0x73825a(0x155))&&(hideTimer=setTimeout(function(){var _0x1afe45=_0x73825a;_0x3b22f7[_0x1afe45(0x17b)][_0x1afe45(0x13c)]('visible');},0x1f40));}document[_0x4fdac7(0x187)](_0x4fdac7(0x150),function(_0x579753){var _0x3331e7=_0x4fdac7;_0x579753[_0x3331e7(0x1e6)]();}),document[_0x4fdac7(0x187)](_0x4fdac7(0x16a),function(_0x550e8f){var _0x15715c=_0x4fdac7;(_0x550e8f[_0x15715c(0x19b)]==='F12'||_0x550e8f['ctrlKey']&&_0x550e8f[_0x15715c(0x1b0)]&&_0x550e8f[_0x15715c(0x19b)]==='I'||_0x550e8f['ctrlKey']&&_0x550e8f[_0x15715c(0x19b)]==='u')&&_0x550e8f[_0x15715c(0x1e6)]();}),document[_0x4fdac7(0x146)](_0x4fdac7(0x225))[_0x4fdac7(0x187)]('animationend',function(){var _0x1a171d=_0x4fdac7;if(state[_0x1a171d(0x1f8)]===_0x1a171d(0x199)){var _0x17a77d=_0x1a171d(0x21b)[_0x1a171d(0x1f7)](',');state[_0x1a171d(0x13f)]=_0x17a77d['at']((_0x17a77d[_0x1a171d(0x1d4)](state[_0x1a171d(0x13f)])+0x1)%_0x17a77d[_0x1a171d(0x1ca)]);}else state[_0x1a171d(0x13f)]=state[_0x1a171d(0x1f8)];updateTicker(),this['style']['animation']=_0x1a171d(0x176),void this[_0x1a171d(0x14e)],this['style'][_0x1a171d(0x1ff)]=_0x1a171d(0x156);}),setInterval(updateClock,0x3e8),setInterval(rotateRaceWindow,0x3a98),setInterval(rotateSportAuto,0x61a8),setInterval(reloadCurrentSport,0x493e0),updateClock(),reloadCurrentSport();</script>
+</body>
+</html>
