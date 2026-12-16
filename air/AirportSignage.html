@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>羽田・成田・新幹線 総合サイネージランチャー</title>
+<title>成田・羽田・新幹線 総合サイネージランチャー</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif}
 iframe{width:100%;height:100%;border:none;display:block}
 #bar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.92);border:1.5px solid #38bdf8;border-top:none;border-radius:0 0 12px 12px;padding:6px 14px;display:flex;align-items:center;gap:8px;color:#fff;font-size:.82rem;box-shadow:0 4px 16px rgba(0,0,0,.6);transition:opacity .4s}
 #bar.hide{opacity:0;pointer-events:none}
-.btn{background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:.8rem}
+.btn{background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:bold;font-size:.8rem;white-space:nowrap}
 .btn.on{background:#0284c7;border-color:#7dd3fc;color:#fff}
 .btn.nrt.on{background:#d97706;border-color:#fde68a;color:#fff}
 .btn.shk.on{background:#003b82;border-color:#ff8833;color:#fff}
@@ -21,7 +21,7 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
 </head>
 <body>
 <div id="bar">
-  <span style="color:#94a3b8;font-weight:bold">サイネージ:</span>
+  <span style="color:#94a3b8;font-weight:bold;white-space:nowrap">サイネージ:</span>
   <button type="button" class="btn nrt on" id="bNrtInt">成田国際</button>
   <button type="button" class="btn" id="bHndDom">羽田国内</button>
   <button type="button" class="btn" id="bHndInt">羽田国際</button>
@@ -38,15 +38,16 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
   <span id="cd">20秒</span>
   <button type="button" class="btn" id="bFs" style="border-color:#fbbf24;color:#fde68a">全画面</button>
 </div>
-<iframe id="frm" src="./NaritaAir.html?fs=1&typ=INT&v=3" allow="autoplay"></iframe>
+<iframe id="frm" src="./NaritaAir.html?fs=1&typ=INT&v=4" allow="autoplay"></iframe>
 <script>
 const PAGES = [
-  "./NaritaAir.html?fs=1&typ=INT&v=3",
-  "./HanedaAir.html?fs=1&typ=DOM&v=3",
-  "./HanedaAir.html?fs=1&typ=INT&v=3",
-  "../rw/shinkansen-tokyo.html?fs=1&v=3"
+  "./NaritaAir.html?fs=1&typ=INT&v=4",
+  "./HanedaAir.html?fs=1&typ=DOM&v=4",
+  "./HanedaAir.html?fs=1&typ=INT&v=4",
+  "../rw/shinkansen-tokyo.html?fs=1&v=4"
 ];
 let cur = 0, autoCycle = true, intervalSec = 20, leftSec = 20, hideT = null;
+
 function showBar(){
   const b = document.getElementById("bar");
   b.classList.remove("hide");
@@ -80,7 +81,7 @@ function toggleCycle(){
 }
 
 function changeSec(){
-  intervalSec = Number(document.getElementById("secSel").value) || 60;
+  intervalSec = Number(document.getElementById("secSel").value) || 20;
   leftSec = intervalSec;
   updateCd();
   showBar();
@@ -105,12 +106,15 @@ function toggleFs(){
   }catch(e){}
   showBar();
 }
-document.getElementById("bHnd").addEventListener("click", () => switchTo(0, true));
-document.getElementById("bNrt").addEventListener("click", () => switchTo(1, true));
-document.getElementById("bShk").addEventListener("click", () => switchTo(2, true));
+
+document.getElementById("bNrtInt").addEventListener("click", () => switchTo(0, true));
+document.getElementById("bHndDom").addEventListener("click", () => switchTo(1, true));
+document.getElementById("bHndInt").addEventListener("click", () => switchTo(2, true));
+document.getElementById("bShk").addEventListener("click", () => switchTo(3, true));
 document.getElementById("bCyc").addEventListener("click", toggleCycle);
 document.getElementById("secSel").addEventListener("change", changeSec);
 document.getElementById("bFs").addEventListener("click", toggleFs);
+
 setInterval(() => {
   if(!autoCycle) return;
   leftSec--;
