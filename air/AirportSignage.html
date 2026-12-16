@@ -22,8 +22,9 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
 <body>
 <div id="bar">
   <span style="color:#94a3b8;font-weight:bold">サイネージ:</span>
-  <button type="button" class="btn on" id="bHnd">羽田</button>
-  <button type="button" class="btn nrt" id="bNrt">成田</button>
+  <button type="button" class="btn nrt on" id="bNrtInt">成田国際</button>
+  <button type="button" class="btn" id="bHndDom">羽田国内</button>
+  <button type="button" class="btn" id="bHndInt">羽田国際</button>
   <button type="button" class="btn shk" id="bShk">新幹線</button>
   <button type="button" class="btn cyc on" id="bCyc">自動巡回ON</button>
   <select id="secSel">
@@ -37,9 +38,14 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
   <span id="cd">20秒</span>
   <button type="button" class="btn" id="bFs" style="border-color:#fbbf24;color:#fde68a">全画面</button>
 </div>
-<iframe id="frm" src="./HanedaAir.html?fs=1" allow="autoplay"></iframe>
+<iframe id="frm" src="./NaritaAir.html?fs=1&typ=INT&v=3" allow="autoplay"></iframe>
 <script>
-const PAGES = ["./HanedaAir.html?fs=1&v=2", "./NaritaAir.html?fs=1&v=2", "../rw/shinkansen-tokyo.html?fs=1&v=2"];
+const PAGES = [
+  "./NaritaAir.html?fs=1&typ=INT&v=3",
+  "./HanedaAir.html?fs=1&typ=DOM&v=3",
+  "./HanedaAir.html?fs=1&typ=INT&v=3",
+  "../rw/shinkansen-tokyo.html?fs=1&v=3"
+];
 let cur = 0, autoCycle = true, intervalSec = 20, leftSec = 20, hideT = null;
 function showBar(){
   const b = document.getElementById("bar");
@@ -54,9 +60,10 @@ document.addEventListener("touchstart", showBar, {passive:true});
 function switchTo(idx, manual){
   cur = idx;
   document.getElementById("frm").src = PAGES[cur];
-  document.getElementById("bHnd").classList.toggle("on", cur === 0);
-  document.getElementById("bNrt").classList.toggle("on", cur === 1);
-  document.getElementById("bShk").classList.toggle("on", cur === 2);
+  document.getElementById("bNrtInt").classList.toggle("on", cur === 0);
+  document.getElementById("bHndDom").classList.toggle("on", cur === 1);
+  document.getElementById("bHndInt").classList.toggle("on", cur === 2);
+  document.getElementById("bShk").classList.toggle("on", cur === 3);
   leftSec = intervalSec;
   updateCd();
   if(manual) showBar();
