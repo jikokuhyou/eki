@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;flex-shrink:0;cursor:pointer;gap:8px}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);height:74px;min-height:74px;max-height:74px;padding:0 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;flex-shrink:0;cursor:pointer;gap:8px;overflow:hidden}
 .st{display:flex;align-items:center;gap:.8vw}
 .sh{width:48px;height:36px;border-radius:7px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1.05;flex-shrink:0}
 .nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold;white-space:nowrap}
@@ -21,9 +21,9 @@ header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;disp
 .vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1d3557;border:1px solid #66ccff;color:#cce6ff;margin-left:5px;font-weight:bold;cursor:pointer}
 .lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
 .lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
-.dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold;margin-top:2px}
-.ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.35vh .65vw;gap:.3vh;min-height:0}
+.dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold;margin-top:3px}
+.ck{text-align:right;flex-shrink:0;line-height:1.08}.dt{font-size:clamp(.7rem,.95vw,.88rem);color:#ccc}.tm{font-size:clamp(1.25rem,2.2vw,1.9rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:4px .65vw;gap:3px;min-height:0}
 .row{flex:1;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.45vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1d2333;border:1.5px solid #3b4663}
@@ -43,17 +43,12 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .rem{font-size:clamp(.74rem,1.12vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:2px solid #444;padding:.5vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer{background:#11131a;border-top:2px solid #444;height:38px;min-height:38px;max-height:38px;padding:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.5vw,1.28rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
 :fullscreen #testbar { display: none !important; }
 :-webkit-full-screen #testbar { display: none !important; }
-header { height: 7.8vh !important; min-height: 54px !important; max-height: 68px !important; padding: 0 1.2vw !important; overflow: hidden !important; }
-.ck { line-height: 1.05 !important; }
-.dt { font-size: clamp(.7rem, .95vw, .88rem) !important; }
-.tm { font-size: clamp(1.25rem, 2.2vw, 1.9rem) !important; }
-footer { height: 4.4vh !important; min-height: 32px !important; max-height: 40px !important; padding: 0 !important; display: flex !important; align-items: center !important; }
 </style>
 </head>
 <body>
