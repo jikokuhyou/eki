@@ -272,6 +272,10 @@ function checkTrainInfo(){
         nextDelays[rwKey]=extractDelayCause(info,txTxt);
       }
     });
+     activeDelays=nextDelays;
+    setTicker(alerts.length>0?("⚠ 新幹線 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：東海道新幹線・山陽新幹線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
+  }).catch(()=>{});
+}
 function buildDelaySpeechForTrain(tr){const keys=Object.keys(activeDelays);if(!keys.length)return "";let msgs=new Array(),seenCauses={};keys.forEach(k=>{const isSanyo=(k.indexOf("Sanyo")!==-1);if(isSanyo&&tr.dKey!=="Hakata"&&tr.dKey!=="Hiroshima"&&tr.dKey!=="Okayama"&&tr.dKey!=="Himeji")return;const rwYomi=isSanyo?"さんようしんかんせん":"とうかいどうしんかんせん",cause=activeDelays[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));});return msgs.join("");}
 function playChime(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();new Array(523.25,659.25,783.99).forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.26);gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.28,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.8);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.85);});}catch(e){}}
 function speakParts(parts){
