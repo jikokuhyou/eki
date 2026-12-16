@@ -415,12 +415,14 @@ document.getElementById("spb").addEventListener("click",ev=>{
     voiceOn=true;spb.textContent="音声ON";spb.className="sp on";
     try{if("speechSynthesis" in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("");u.volume=0;window.speechSynthesis.speak(u);}}catch(e){}
     if(currentTop)speakParts(buildAnnounceParts(currentTop,false,0));
-  }else{
+}else{
     voiceOn=false;spb.textContent="音声OFF";spb.className="sp";
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
-    if(new URLSearchParams(location.search).get("fs")==="1"){
-  const tb=document.getElementById("testbar");if(tb)tb.style.display="none";
   }
+});
+if(new URLSearchParams(location.search).get("fs")==="1"){
+  const tb=document.getElementById("testbar");if(tb)tb.style.display="none";
+}
 });
 init();draw();checkTrainInfo();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
