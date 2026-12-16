@@ -48,9 +48,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .cr{font-size:clamp(.64rem,.92vw,.8rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 4px;margin:1px 0}
 .rem{font-size:clamp(.72rem,1.12vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
 .ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
-footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer.alert{background:#7a0000;border-top:2px solid #ff4444}
+footer.alert .tc{color:#fff}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 38s linear 1}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
-</style>
 </head>
 <body>
 <header id="hd">
@@ -93,6 +94,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
   <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分</button>
   <button type="button" id="dwbtn" onclick="cycleTestDay()" style="background:#2b2518;color:#ffd700;border:1px solid #aa8833;padding:4px 8px;border-radius:4px;cursor:pointer">曜日:実曜日</button>
   <button type="button" onclick="resetTest()" style="background:#0055aa;color:#fff;border:1px solid #66ccff;padding:4px 9px;border-radius:4px;cursor:pointer;font-weight:bold">現在時刻</button>
+  <button type="button" id="twxbtn" onclick="toggleTestWx()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似悪天候：OFF</button>
 </div>
 <main id="bd"></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
@@ -1012,11 +1014,13 @@ function getDstLang(dst){
 function ann(f,ap){
   var hm=f.t.split(":").map(Number),tNo=f.tm.slice(1,2),termSp="第"+tNo+"ターミナル"+(f.isDom?"国内線":"国際線");
   var dz=(typeof DST_ZH!=="undefined"&&DST_ZH[f.dst])||f.dstEn,dk=(typeof DST_KO!=="undefined"&&DST_KO[f.dst])||f.dstEn,dl=getDstLang(f.dst);
+  var cleanDk=String(dk||"").replace(/[（(]/g," ").replace(/[）)]/g,"").trim();
+  var cleanFlKo=String(f.fl||"").replace(/^([A-Z0-9]{2})0*(\d+)$/,"$1 $2");
   if(f.isArr){
-    var jpA=A(at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください。");
-    var enA="EN:"+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+".";
+    var jpA=A((wxSpeechJa?wxSpeechJa:"")+at(hm,0)+"時"+at(hm,1)+"分着、"+f.dstY+"発、"+f.flSp+"は、"+termSp+"に到着いたします。","到着ロビーでお待ちください。");
+    var enA="EN:"+(wxSpeechEn?wxSpeechEn+" ":"")+f.alEn+" flight "+f.fl+" from "+f.dstEn+" arrives at "+f.t+" at Terminal "+tNo+".";
     var zhA="ZH:由"+dz+"飞来的"+f.fl+"次航班，预定于"+f.t+"到达第"+tNo+"航站楼。";
-    var koA="KO:"+dk+"발 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에 도착합니다.";
+    var koA="KO:"+cleanDk+" 발, "+cleanFlKo+" 편은, "+f.t+" 에 제"+tNo+"터미널에 도착합니다.";
     if(voiceMode===0)return jpA;
     if(f.isDom)return jpA.concat(A(enA));
     if(voiceMode===1)return A(enA).concat(jpA);
@@ -1025,10 +1029,10 @@ function ann(f,ap){
     return A(enA).concat(jpA);
   }
   var lm=leadMin(f),secSp=fmtMSp(f.sm-lm);
-  var jpD=A(at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。");
-  var enD="EN:"+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+".";
+  var jpD=A((wxSpeechJa?wxSpeechJa:"")+at(hm,0)+"時"+at(hm,1)+"分発、"+f.flSp+"、"+f.dstY+"行きは、"+termSp+"から出発します。","保安検査は、"+secSp+"ごろまでの通過を目安にしてください。");
+  var enD="EN:"+(wxSpeechEn?wxSpeechEn+" ":"")+f.alEn+" flight "+f.fl+" to "+f.dstEn+" departs at "+f.t+" from Terminal "+tNo+".";
   var zhD="ZH:前往"+dz+"的"+f.fl+"次航班，将于"+f.t+"从第"+tNo+"航站楼起飞。";
-  var koD="KO:"+dk+"행 "+f.fl+"편은 "+f.t+"에 제"+tNo+"터미널에서 출발합니다.";
+  var koD="KO:"+cleanDk+" 행, "+cleanFlKo+" 편은, "+f.t+" 에 제"+tNo+"터미널에서 출발합니다.";
   if(voiceMode===0)return jpD;
   if(f.isDom)return jpD.concat(A(enD));
   if(voiceMode===1)return A(enD).concat(jpD);
@@ -1090,8 +1094,7 @@ function draw(){
     lSig=sig;b.innerHTML="";
       ls.forEach(function(f,i){
       var absIdx = pgIdx * 8 + i, rL = effLang(f, l);
-      var r=el((absIdx===0?"row top1":"row")+(f.isArr?" is-arr":""),"");r.onclick=function(ev){ev.stopPropagation();showC();speak(annMulti(f,false));};
-      var DTAG=f.isArr?A("到着","ARR","到达","도착"):A("出発","DEP","出发","출발");
+　　  var r=el((absIdx===0?"row top1":"row")+(f.isArr?" is-arr":""),"");r.onclick=function(ev){ev.stopPropagation();showC();speak(ann(f,false));};      var DTAG=f.isArr?A("到着","ARR","到达","도착"):A("出発","DEP","出发","출발");
       var ow=el("ord","");ow.appendChild(el(f.isArr?"dir-tag dir-arr":"dir-tag dir-dep",DTAG[rL]||DTAG[0]));r.appendChild(ow);
       var bg=el("bg "+f.cls+(f.mergedCs?" bg-cs-wrap":""),""),mb=el("bg-main",""),mfl=el("bg-fl",f.fl),mal=el("bg-al",rL===0?f.al:f.alEn);
       mb.appendChild(mfl);mb.appendChild(mal);bg.appendChild(mb);
@@ -1175,21 +1178,115 @@ document.getElementById("vcb").addEventListener("click",function(ev){ev.stopProp
 var enb=document.getElementById("enb");enb.textContent="多言語";
 enb.addEventListener("click",function(ev){ev.stopPropagation();showC();voiceMode=(voiceMode+1)%3;var LBL=A("日のみ","日+英","多言語");enb.textContent=LBL[voiceMode];enb.style.background=voiceMode>0?"#1a3a2a":"#333";enb.style.borderColor=voiceMode>0?"#0f6":"#888";enb.style.color=voiceMode>0?"#9f9":"#ccc";});
 document.getElementById("spb").addEventListener("click",function(ev){ev.stopPropagation();showC();var spb=document.getElementById("spb");if(!vOn){vOn=true;spb.textContent="音声ON";spb.className="sp on";if(topFl)speak(annMulti(topFl,false));}else{vOn=false;spb.textContent="音声OFF";spb.className="sp";if("speechSynthesis" in window)window.speechSynthesis.cancel();}});
+var wxAlertJa="",wxAlertEn="",wxSpeechJa="",wxSpeechEn="",testWxOn=false;
+var JMA_WARN_NAMES={"02":"暴風雪警報","03":"大雨警報","04":"洪水警報","05":"暴風警報","06":"大雪警報","07":"波浪警報","08":"高潮警報","32":"暴風雪特別警報","33":"大雨特別警報","35":"暴風特別警報","36":"大雪特別警報"};
+
+function toggleTestWx(){
+  testWxOn=!testWxOn;
+  var b=document.getElementById("twxbtn");
+  if(b){b.textContent="疑似悪天候："+(testWxOn?"ON":"OFF");b.style.background=testWxOn?"#c00":"#422";}
+  if(testWxOn){
+    wxAlertJa="⚠ 気象・運航注意情報（テスト） ⚠　【成田空港周辺：暴風警報発表中／最大瞬間風速 22m/s】悪天候のため、発着便に大幅な遅延・欠航・目的地変更が発生する可能性があります。最新の運航状況は各航空会社でご確認ください。";
+    wxAlertEn="⚠ WEATHER & FLIGHT ALERT (TEST) ⚠ [Narita Airport: Storm Warning / Wind 22m/s] Severe weather may cause significant flight delays, cancellations, or diversions. Please check with your airline.";
+    wxSpeechJa="ただいま、成田空港周辺の悪天候および暴風警報のため、発着便に遅延や欠航が発生するおそれがあります。";
+    wxSpeechEn="Attention. Due to severe weather warnings around Narita Airport, flights may be delayed or canceled.";
+  }else{
+    wxAlertJa="";wxAlertEn="";wxSpeechJa="";wxSpeechEn="";
+    checkNaritaWeather();
+  }
+  runNaritaTicker();
+}
+
+async function checkNaritaWeather(){
+  if(testWxOn)return;
+  var warnsJa=[],warnsEn=[],spJa=[],spEn=[];
+  try{
+    var jmaUrl="https://jma.go.jp"+"/bosai/warning/data/warning/120000.json";
+    var jmaRes=await fetch(jmaUrl).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    if(jmaRes&&Array.isArray(jmaRes.areaTypes)){
+      jmaRes.areaTypes.forEach(function(atp){
+        (atp.areas||[]).forEach(function(ar){
+          if(ar.code==="1221100"){
+            (ar.warnings||[]).forEach(function(w){
+              if((w.status==="発表"||w.status==="継続")&&JMA_WARN_NAMES[w.code]){
+                if(warnsJa.indexOf(JMA_WARN_NAMES[w.code])===-1)warnsJa.push(JMA_WARN_NAMES[w.code]);
+              }
+            });
+          }
+        });
+      });
+    }
+    if(warnsJa.length>0){
+      warnsEn.push("Weather Warning ("+warnsJa.join(", ")+")");
+      spJa.push("現在、成田空港周辺に、"+warnsJa.join("、")+"が発表されております。");
+      spEn.push("A weather warning is currently in effect around Narita Airport.");
+    }
+  }catch(e){}
+  try{
+    var omUrl="https://open-meteo.com"+"/v1/forecast?latitude=35.7720&longitude=140.3929&current=weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms";
+    var omRes=await fetch(omUrl).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    if(omRes&&omRes.current){
+      var ws=Math.round(Number(omRes.current.wind_speed_10m)||0);
+      var wg=Math.round(Number(omRes.current.wind_gusts_10m)||0);
+      var wc=Number(omRes.current.weather_code)||0;
+      if(ws>=15||wg>=20){
+        warnsJa.push("強風注意（風速"+ws+"m/s・最大"+wg+"m/s）");
+        warnsEn.push("Strong Winds ("+ws+"m/s, gusts "+wg+"m/s)");
+        spJa.push("現在、空港周辺で風速"+ws+"メートルの強い風が吹いております。");
+        spEn.push("Strong winds of "+ws+" meters per second are currently reported at the airport.");
+      }
+      if(wc>=95){
+        warnsJa.push("雷雨検知");warnsEn.push("Thunderstorm");
+        spJa.push("現在、空港周辺で雷雨が発生しております。");
+        spEn.push("Thunderstorms are currently occurring near the airport.");
+      }else if((wc>=71&&wc<=77)||wc===85||wc===86){
+        warnsJa.push("降雪検知");warnsEn.push("Snowfall");
+        spJa.push("現在、空港周辺で雪が降っております。");
+        spEn.push("Snowfall is currently reported at the airport.");
+      }else if(wc===45||wc===48){
+        warnsJa.push("濃霧・視界不良");warnsEn.push("Dense Fog");
+        spJa.push("現在、視界不良となっております。");
+        spEn.push("Low visibility due to fog is reported.");
+      }
+    }
+  }catch(e){}
+  if(warnsJa.length>0){
+    wxAlertJa="⚠ 気象・運航注意情報 ⚠　【成田空港周辺："+warnsJa.join(" ／ ")+"】悪天候の影響により、発着便に遅延・欠航・ダイバートが発生する可能性があります。最新の運航状況は各航空会社でご確認ください。";
+    wxAlertEn="⚠ WEATHER & FLIGHT ALERT ⚠ [Narita Airport: "+warnsEn.join(" / ")+"] Adverse weather may cause flight delays, cancellations, or diversions. Please check your airline for live updates.";
+    wxSpeechJa=spJa.join("")+"発着便に遅延や欠航が発生するおそれがあります。";
+    wxSpeechEn=spEn.join("")+" Flights may be delayed or canceled.";
+  }else{
+    wxAlertJa="";wxAlertEn="";wxSpeechJa="";wxSpeechEn="";
+  }
+  runNaritaTicker();
+}
+
 var TKR_MSG=A(
   "【成田空港 旅客案内】悪天候や機材繰り等により、便の遅延・欠航・使用ターミナルや搭乗口が変更となる場合があります。最新の運航状況は各航空会社の公式サイトまたは空港内インフォメーションでご確認ください。また、液体物の機内持ち込み制限や保安検査場の混雑にご注意ください。",
   "[Narita Airport Information] Flights may be delayed, canceled, or subject to terminal/gate changes due to weather or operational reasons. Please check with your airline for the latest flight status and allow extra time for security screening."
 );
 var tkrIdx=0,tkrEl=document.getElementById("tkr");
-if(tkrEl){
-  tkrEl.textContent=TKR_MSG[0];
-  tkrEl.addEventListener("animationend",function(){
-    tkrIdx=(lockL===0||lockL===1)?lockL:((tkrIdx+1)%TKR_MSG.length);
-    tkrEl.style.animation="none";
-    tkrEl.textContent=TKR_MSG[tkrIdx];
-    void tkrEl.offsetWidth;
-    tkrEl.style.animation="s 38s linear 1";
-  });
+function runNaritaTicker(){
+  var ft=document.getElementById("ft");
+  if(!tkrEl)return;
+  var isAl=Boolean(wxAlertJa);
+  if(ft)ft.className=isAl?"alert":"";
+  var msgList=isAl?A(wxAlertJa,wxAlertEn):TKR_MSG;
+  tkrEl.style.animation="none";
+  tkrEl.textContent=msgList[tkrIdx%msgList.length];
+  void tkrEl.offsetWidth;
+  var sec=Math.max(24,Math.round(tkrEl.scrollWidth/55));
+  tkrEl.style.animation="s "+sec+"s linear 1";
 }
+if(tkrEl){
+  tkrEl.addEventListener("animationend",function(){
+    tkrIdx=(lockL===0||lockL===1)?lockL:((tkrIdx+1)%2);
+    runNaritaTicker();
+  });
+  runNaritaTicker();
+}
+checkNaritaWeather();
+setInterval(checkNaritaWeather,600000);
 syncAllBtns();draw();
 setInterval(function(){
   pgTimer++;
