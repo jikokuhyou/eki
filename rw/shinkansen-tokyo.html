@@ -77,6 +77,7 @@ footer.alert .tc{color:#fff}
 <main id="bd"></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+let walkMinSetting=Number(localStorage.getItem("shinkansen_tokyo_walk_min")!==null?localStorage.getItem("shinkansen_tokyo_walk_min"):0);
 const WORKER_URL = "https://odpt-proxy." + "kei-masakiyo" + ".workers.dev/";
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 window.testOffsetMin=0;window.testWe=null;window.testDelayOn=false;
