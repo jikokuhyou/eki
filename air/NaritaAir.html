@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f59e0b;flex-shrink:0;cursor:pointer;gap:8px}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);height:74px;min-height:74px;max-height:74px;padding:0 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f59e0b;flex-shrink:0;cursor:pointer;gap:8px;overflow:hidden}
 .st{display:flex;align-items:center;gap:.75vw}
 .bd{width:48px;height:36px;border-radius:7px;background:#fff;color:#0f2038;border:2px solid #f59e0b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1.05;flex-shrink:0}
 .nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold;white-space:nowrap}
@@ -20,8 +20,8 @@ header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;disp
 .vc{background:#442233;border:1px solid #ff88bb;color:#ffccdd}
 .lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
 .dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold;margin-top:2px}
-.ck{text-align:right;flex-shrink:0;cursor:pointer}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.35vh .65vw;gap:.3vh;min-height:0}
+.ck{text-align:right;flex-shrink:0;cursor:pointer;line-height:1.08}.dt{font-size:clamp(.7rem,.95vw,.88rem);color:#ccc}.tm{font-size:clamp(1.25rem,2.2vw,1.9rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:4px .65vw;gap:3px;min-height:0}
 .row{flex:1;display:grid;grid-template-columns:5.8vw 17vw 9.8vw 1fr 12vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.45vw;min-height:0;cursor:pointer}
 .row.top1{background:#1d2333;border:1.5px solid #3b4663}
 .ord{display:flex;align-items:center;justify-content:center}
@@ -48,17 +48,12 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .cr{font-size:clamp(.64rem,.92vw,.8rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:0 4px;margin:1px 0}
 .rem{font-size:clamp(.72rem,1.12vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums}
 .ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
-footer{background:#11131a;border-top:2px solid #444;padding:.5vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer{background:#11131a;border-top:2px solid #444;height:38px;min-height:38px;max-height:38px;padding:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 footer.alert .tc{color:#fff}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(1.05rem,1.75vw,1.45rem);font-weight:bold;color:#fd5;animation:s 38s linear 1}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.5vw,1.28rem);font-weight:bold;color:#fd5;animation:s 38s linear 1}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 :fullscreen #testbar { display: none !important; }
 :-webkit-full-screen #testbar { display: none !important; }
-header { height: 7.8vh !important; min-height: 54px !important; max-height: 68px !important; padding: 0 1.2vw !important; overflow: hidden !important; }
-.ck { line-height: 1.05 !important; }
-.dt { font-size: clamp(.7rem, .95vw, .88rem) !important; }
-.tm { font-size: clamp(1.25rem, 2.2vw, 1.9rem) !important; }
-footer { height: 4.4vh !important; min-height: 32px !important; max-height: 40px !important; padding: 0 !important; display: flex !important; align-items: center !important; }
 </style>
 </head>
 <body>
