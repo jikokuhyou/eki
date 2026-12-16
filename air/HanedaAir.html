@@ -68,8 +68,8 @@ footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 footer.alert .tc{color:#fff}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.5vw,1.28rem);font-weight:bold;color:#fd5}
 @keyframes tickerRun{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
-:fullscreen #testbar { display: none !important; }
-:-webkit-full-screen #testbar { display: none !important; }
+:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
+body.is-fs #hd .grp,body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
 </style>
 </head>
 <body>
