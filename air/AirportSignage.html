@@ -22,11 +22,11 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
 <body>
 <div id="bar">
   <span style="color:#94a3b8;font-weight:bold">サイネージ:</span>
-  <button type="button" class="btn on" id="bHnd" onclick="switchTo(0,true)">羽田</button>
-  <button type="button" class="btn nrt" id="bNrt" onclick="switchTo(1,true)">成田</button>
-  <button type="button" class="btn shk" id="bShk" onclick="switchTo(2,true)">新幹線</button>
-  <button type="button" class="btn cyc on" id="bCyc" onclick="toggleCycle()">自動巡回ON</button>
-<select id="secSel" onchange="changeSec()">
+  <button type="button" class="btn on" id="bHnd">羽田</button>
+  <button type="button" class="btn nrt" id="bNrt">成田</button>
+  <button type="button" class="btn shk" id="bShk">新幹線</button>
+  <button type="button" class="btn cyc on" id="bCyc">自動巡回ON</button>
+  <select id="secSel">
     <option value="20" selected>20秒(2頁)</option>
     <option value="24">24秒(3頁)</option>
     <option value="30">30秒</option>
@@ -35,7 +35,7 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
     <option value="300">5分</option>
   </select>
   <span id="cd">20秒</span>
-  <button type="button" class="btn" onclick="toggleFs()" style="border-color:#fbbf24;color:#fde68a">全画面</button>
+  <button type="button" class="btn" id="bFs" style="border-color:#fbbf24;color:#fde68a">全画面</button>
 </div>
 <iframe id="frm" src="./HanedaAir.html?fs=1" allow="autoplay"></iframe>
 <scripconst PAGES = ["./HanedaAir.html?fs=1&v=2", "./NaritaAir.html?fs=1&v=2", "../rw/shinkansen-tokyo.html?fs=1&v=2"];
@@ -97,7 +97,12 @@ function toggleFs(){
   }catch(e){}
   showBar();
 }
-
+document.getElementById("bHnd").addEventListener("click", () => switchTo(0, true));
+document.getElementById("bNrt").addEventListener("click", () => switchTo(1, true));
+document.getElementById("bShk").addEventListener("click", () => switchTo(2, true));
+document.getElementById("bCyc").addEventListener("click", toggleCycle);
+document.getElementById("secSel").addEventListener("change", changeSec);
+document.getElementById("bFs").addEventListener("click", toggleFs);
 setInterval(() => {
   if(!autoCycle) return;
   leftSec--;
