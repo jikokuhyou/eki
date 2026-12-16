@@ -9,10 +9,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#001d42,#003b82);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #ff6600;flex-shrink:0;cursor:pointer}
+header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;flex-shrink:0;cursor:pointer;gap:8px}
 .st{display:flex;align-items:center;gap:.8vw}
 .sh{width:38px;height:38px;border-radius:8px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
-.nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
+.nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold;white-space:nowrap}
 .db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #ff8833;color:#ff8833;margin-left:8px}
 .wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
 .ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}.ctrls.hide{opacity:0;pointer-events:none}
@@ -21,10 +21,10 @@ header{background:linear-gradient(90deg,#001d42,#003b82);padding:.55vh 1.5vw;dis
 .vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1d3557;border:1px solid #66ccff;color:#cce6ff;margin-left:5px;font-weight:bold;cursor:pointer}
 .lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
 .lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
-.dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
+.dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold;margin-top:2px}
 .ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
-main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.3vh .65vw;gap:.25vh;min-height:0}
-.row{flex:1;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.5vw;min-height:0;cursor:pointer;transition:background .15s}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.35vh .65vw;gap:.32vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .5vw;gap:.45vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1c202e;border:2px solid #ffd700}
 .bg{font-size:clamp(.82rem,1.38vw,1.2rem);font-weight:bold;text-align:center;padding:.2vh .15vw;border-radius:5px;white-space:nowrap;overflow:hidden}
@@ -43,7 +43,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:space-between;pad
 .rem{font-size:clamp(.74rem,1.15vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
+footer{background:#11131a;border-top:2px solid #444;padding:.5vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
