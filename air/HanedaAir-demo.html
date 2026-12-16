@@ -26,7 +26,7 @@ header{background:linear-gradient(90deg,#0f2038,#1b3a5c);padding:.5vh 1.2vw;disp
 .sp{background:#222;border:1px solid #888;color:#ccc;font-weight:normal}.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
 .vc{background:#442233;border:1px solid #ff88bb;color:#ffccdd}
 .lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
-.dr{font-size:clamp(.68rem,1vw,.86rem);color:#ffd700;font-weight:bold;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr{font-size:clamp(.78rem,1.15vw,.96rem);color:#ffd700;font-weight:bold;margin-top:3px;line-height:1.25;white-space:normal}
 .ck{text-align:right;flex-shrink:0;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid transparent}
 .ck:active{border-color:#ffd700;background:rgba(255,215,0,.1)}
 .dt{font-size:clamp(.7rem,.95vw,.88rem);color:#cbd5e1}
@@ -144,10 +144,10 @@ const HDR_NM={
   MIX:A("羽田空港 総合発着案内","Haneda All Departures & Arrivals","羽田机场 综合出发与到达","하네다공항 종합출도착")
 };
 const HDR_DR=A(
-  "▼ T1・T2・T3 国際線・国内線総合案内（国内線：出発20分前／国際線：出発60分前保安検査目安｜ゲート当日確認）",
-  "▼ T1/T2/T3 Intl & Dom Flight Info (Security: Dom -20m / Intl -60m | Check gate on day)",
-  "▼ T1/T2/T3 国际·国内综合航班信息（安检参考：国内出发前20分/国际前60分｜登机口当天确认）",
-  "▼ T1/T2/T3 국제·국내 종합 운항 안내(보안검색 기준: 국내선 -20분/국제선 -60분｜탑승구 당일 확인)"
+  "▼ T1・T2・T3 発着案内（保安検査目安：国内 -20分／国際 -60分｜搭乗口は当日確認）",
+  "▼ T1/T2/T3 Flight Info (Security: Dom -20m / Intl -60m | Check gate on day)",
+  "▼ T1/T2/T3 航班信息（安检参考：国内 -20分／国际 -60分｜登机口当天确认）",
+  "▼ T1/T2/T3 운항 안내（보안검색 기준：국내 -20분／국제 -60분｜탑승구 당일 확인）"
 );
 const ORDS=A(
   A("先発","次発","次々発","4便目","5便目","6便目","7便目","8便目"),
