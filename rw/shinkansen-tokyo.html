@@ -78,6 +78,7 @@ footer.alert .tc{color:#fff}
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
 const WORKER_URL = "https://odpt-proxy." + "kei-masakiyo" + ".workers.dev/";
+const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
 window.testOffsetMin=0;window.testWe=null;window.testDelayOn=false;
 function getTestNow(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;}
 window.setTest=function(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);window.testOffsetMin=Math.round((t-now)/60000);window.testWe=isWe;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
