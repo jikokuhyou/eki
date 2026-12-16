@@ -1750,8 +1750,7 @@ async function checkHanedaWeather(){
     }
   }catch(e){}
   try{
-    const omUrl="https://open-meteo.com";
-    const omRes=await fetch(omUrl).then(r=>r.ok?r.json():null).catch(()=>null);
+　　const omUrl="https://open-meteo.com"+"/v1/forecast?latitude=35.5494&longitude=139.7798&current=weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms";    const omRes=await fetch(omUrl).then(r=>r.ok?r.json():null).catch(()=>null);
     if(omRes&&omRes.current){
       const ws=Math.round(Number(omRes.current.wind_speed_10m)||0);
       const wg=Math.round(Number(omRes.current.wind_gusts_10m)||0);
@@ -1908,7 +1907,7 @@ const enTxt="EN:"+(wxSpeechEn?wxSpeechEn+" ":"")+(isDep?(f.alEn+" flight "+f.fl+
   const zhTxt="ZH:"+(isDep?("前往"+f.dstZh+"的"+f.fl+"次航班，预定"+f.t+"从第"+tNo+"航站楼出发。请在"+fmtM(f.sm-f.lead)+"前通过安检。"):("来自"+f.dstZh+"的"+f.fl+"次航班，预定"+f.t+"抵达第"+tNo+"航站楼。"));
 const cleanDstKo=String(f.dstKo||"").replace(/[（(]/g," ").replace(/[）)]/g,"").trim();
 const cleanFlKo=String(f.fl||"").replace(/^([A-Z0-9]{2})0*(\d+)$/,"$1 $2");
-const koTxt="KO:"+(isDep?(cleanDstKo+" 행, "+cleanFlKo+" 편은, "+f.t+" 에 제"+tNo+"터미널에서 출발
+const koTxt="KO:"+(isDep?(cleanDstKo+" 행, "+cleanFlKo+" 편은, "+f.t+" 에 제"+tNo+"터미널에서 출발합니다. "+fmtM(f.sm-f.lead)+" 까지 보안검색을 마쳐주시기 바랍니다."):(cleanDstKo+" 발, "+cleanFlKo+" 편은, "+f.t+" 에 제"+tNo+"터미널에 도착합니다."));
   if(f.reg==="KR")return A(koTxt,enTxt,jaTxt);
   if(f.reg==="CN")return A(zhTxt,enTxt,jaTxt);
   if(f.reg==="OT")return A(enTxt,jaTxt);
