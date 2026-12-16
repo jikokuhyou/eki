@@ -36,7 +36,75 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
 </div>
 <iframe id="frm" src="./HanedaAir.html?fs=1" allow="autoplay"></iframe>
 <script>
-const _0x7a3167=_0x41a6;(function(_0x6c6894,_0x53a02e){const _0x4dca12=_0x41a6,_0xe8bb85=_0x6c6894();while(!![]){try{const _0x47763d=-parseInt(_0x4dca12(0x138))/0x1+-parseInt(_0x4dca12(0x139))/0x2+parseInt(_0x4dca12(0x137))/0x3*(-parseInt(_0x4dca12(0x147))/0x4)+-parseInt(_0x4dca12(0x146))/0x5*(parseInt(_0x4dca12(0x13c))/0x6)+parseInt(_0x4dca12(0x14a))/0x7+-parseInt(_0x4dca12(0x148))/0x8*(-parseInt(_0x4dca12(0x13d))/0x9)+parseInt(_0x4dca12(0x12e))/0xa;if(_0x47763d===_0x53a02e)break;else _0xe8bb85['push'](_0xe8bb85['shift']());}catch(_0x337e6d){_0xe8bb85['push'](_0xe8bb85['shift']());}}}(_0x29d9,0x23e3f));const PAGES=['./HanedaAir.html?fs=1','./NaritaAir.html?fs=1'];let cur=0x0,autoCycle=!![],intervalSec=0x3c,leftSec=0x3c,hideT=null;function showBar(){const _0x48abf4=_0x41a6,_0x1e73d0=document[_0x48abf4(0x143)](_0x48abf4(0x141));_0x1e73d0['classList']['remove']('hide'),clearTimeout(hideT),hideT=setTimeout(()=>_0x1e73d0[_0x48abf4(0x12f)][_0x48abf4(0x13f)](_0x48abf4(0x14f)),0x1770);}showBar(),document[_0x7a3167(0x132)](_0x7a3167(0x140),showBar),document['addEventListener'](_0x7a3167(0x14e),showBar,{'passive':!![]});function switchTo(_0x49af25,_0x2d5a6e){const _0x5ce0aa=_0x7a3167;cur=_0x49af25,document[_0x5ce0aa(0x143)]('frm')[_0x5ce0aa(0x142)]=PAGES[cur],document[_0x5ce0aa(0x143)](_0x5ce0aa(0x14d))[_0x5ce0aa(0x12f)]['toggle']('on',cur===0x0),document['getElementById']('bNrt')[_0x5ce0aa(0x12f)][_0x5ce0aa(0x13b)]('on',cur===0x1),leftSec=intervalSec,updateCd();if(_0x2d5a6e)showBar();}function toggleCycle(){const _0x3ab0ef=_0x7a3167;autoCycle=!autoCycle;const _0x53d61e=document[_0x3ab0ef(0x143)](_0x3ab0ef(0x13a));_0x53d61e[_0x3ab0ef(0x14b)]=autoCycle?_0x3ab0ef(0x133):_0x3ab0ef(0x144),_0x53d61e[_0x3ab0ef(0x12f)][_0x3ab0ef(0x13b)]('on',autoCycle);if(autoCycle)leftSec=intervalSec;updateCd(),showBar();}function _0x41a6(_0x30b491,_0x519b47){_0x30b491=_0x30b491-0x12e;const _0x29d9c3=_0x29d9();let _0x41a612=_0x29d9c3[_0x30b491];return _0x41a612;}function changeSec(){const _0x90b2b8=_0x7a3167;intervalSec=Number(document[_0x90b2b8(0x143)](_0x90b2b8(0x14c))['value'])||0x3c,leftSec=intervalSec,updateCd(),showBar();}function updateCd(){const _0x16afb2=_0x7a3167,_0x3868c6=document[_0x16afb2(0x143)]('cd');if(!autoCycle){_0x3868c6[_0x16afb2(0x14b)]=_0x16afb2(0x135);return;}_0x3868c6[_0x16afb2(0x14b)]=leftSec>=0x3c?Math[_0x16afb2(0x134)](leftSec/0x3c)+'分'+(leftSec%0x3c?leftSec%0x3c+'秒':''):leftSec+'秒';}function toggleFs(){const _0x449161=_0x7a3167;try{const _0x40f61a=document[_0x449161(0x149)];if(!document[_0x449161(0x145)]&&!document[_0x449161(0x136)]){if(_0x40f61a['requestFullscreen'])_0x40f61a[_0x449161(0x150)]()['catch'](()=>{});else{if(_0x40f61a['webkitRequestFullscreen'])_0x40f61a[_0x449161(0x130)]();}}else{if(document[_0x449161(0x13e)])document[_0x449161(0x13e)]();else{if(document[_0x449161(0x131)])document[_0x449161(0x131)]();}}}catch(_0x1a5c89){}showBar();}function _0x29d9(){const _0x3105bf=['198553YrjpuD','362632EBUuAz','bCyc','toggle','24iqYFoX','75114eFNUlJ','exitFullscreen','add','mousemove','bar','src','getElementById','自動巡回OFF','fullscreenElement','366315vqsEfb','7628qOZqij','48zMDWBN','documentElement','427707OVeICf','textContent','secSel','bHnd','touchstart','hide','requestFullscreen','7983800zkqXYI','classList','webkitRequestFullscreen','webkitExitFullscreen','addEventListener','自動巡回ON','floor','固定中','webkitFullscreenElement','141SXxMOI'];_0x29d9=function(){return _0x3105bf;};return _0x29d9();}setInterval(()=>{if(!autoCycle)return;leftSec--,leftSec<=0x0?switchTo(cur===0x0?0x1:0x0,![]):updateCd();},0x3e8);
+const PAGES = ["./HanedaAir.html?fs=1", "./NaritaAir.html?fs=1", "../rw/shinkansen-tokyo.html?fs=1"];
+let cur = 0, autoCycle = true, intervalSec = 60, leftSec = 60, hideT = null;
+
+function showBar(){
+  const b = document.getElementById("bar");
+  b.classList.remove("hide");
+  clearTimeout(hideT);
+  hideT = setTimeout(() => b.classList.add("hide"), 6000);
+}
+showBar();
+document.addEventListener("mousemove", showBar);
+document.addEventListener("touchstart", showBar, {passive:true});
+
+function switchTo(idx, manual){
+  cur = idx;
+  document.getElementById("frm").src = PAGES[cur];
+  document.getElementById("bHnd").classList.toggle("on", cur === 0);
+  document.getElementById("bNrt").classList.toggle("on", cur === 1);
+  leftSec = intervalSec;
+  updateCd();
+  if(manual) showBar();
+}
+
+function toggleCycle(){
+  autoCycle = !autoCycle;
+  const b = document.getElementById("bCyc");
+  b.textContent = autoCycle ? "自動巡回ON" : "自動巡回OFF";
+  b.classList.toggle("on", autoCycle);
+  if(autoCycle) leftSec = intervalSec;
+  updateCd();
+  showBar();
+}
+
+function changeSec(){
+  intervalSec = Number(document.getElementById("secSel").value) || 60;
+  leftSec = intervalSec;
+  updateCd();
+  showBar();
+}
+
+function updateCd(){
+  const cd = document.getElementById("cd");
+  if(!autoCycle){ cd.textContent = "固定中"; return; }
+  cd.textContent = leftSec >= 60 ? (Math.floor(leftSec/60) + "分" + (leftSec%60 ? (leftSec%60)+"秒" : "")) : (leftSec + "秒");
+}
+
+function toggleFs(){
+  try{
+    const e = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(e.requestFullscreen) e.requestFullscreen().catch(()=>{});
+      else if(e.webkitRequestFullscreen) e.webkitRequestFullscreen();
+    }else{
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }catch(e){}
+  showBar();
+}
+
+setInterval(() => {
+  if(!autoCycle) return;
+  leftSec--;
+  if(leftSec <= 0){
+    switchTo(cur === 0 ? 1 : 0, false);
+  }else{
+    updateCd();
+  }
+}, 1000);
 </script>
 </body>
 </html>
