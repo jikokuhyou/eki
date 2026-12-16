@@ -38,7 +38,8 @@ select{background:#0f172a;color:#ffd700;border:1px solid #64748b;border-radius:6
   <button type="button" class="btn" id="bFs" style="border-color:#fbbf24;color:#fde68a">全画面</button>
 </div>
 <iframe id="frm" src="./HanedaAir.html?fs=1" allow="autoplay"></iframe>
-<scripconst PAGES = ["./HanedaAir.html?fs=1&v=2", "./NaritaAir.html?fs=1&v=2", "../rw/shinkansen-tokyo.html?fs=1&v=2"];
+<script>
+const PAGES = ["./HanedaAir.html?fs=1&v=2", "./NaritaAir.html?fs=1&v=2", "../rw/shinkansen-tokyo.html?fs=1&v=2"];
 let cur = 0, autoCycle = true, intervalSec = 20, leftSec = 20, hideT = null;
 function showBar(){
   const b = document.getElementById("bar");
