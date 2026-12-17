@@ -216,67 +216,54 @@ const isFkExp=FK_FAST(connFk.tp);
 const ikbArrMin=connFk.sm+(isFkExp?7:11);
 const wkArrMin=connFk.sm+(isFkExp?18:25);
 let bestRegular=null;
-  if(routeMode!==2){
-  if(TB_REACH_FJM.test(connFk.dKey)){
-    const fjmArr=wkArrMin+getTobuFromWakoshiMin(connFk.tp);
-    bestRegular={mode:"DIRECT",fjmArr:fjmArr,fkTr:connFk,tbTr:null};
-  }else if(TB_SHIKI.test(connFk.dKey)){
-    const shikiArr=wkArrMin+7;
+   if(routeMode!==2){
+    // 1. 副都心線から東武東上線への直通列車
+    if(TB_REACH_FJM.test(connFk.dKey)){
+      const fjmArr=wkArrMin+getTobuFromWakoshiMin(connFk.tp);
+      bestRegular={mode:"DIRECT",fjmArr:fjmArr,fkTr:connFk,tbTr:null};
+    }else if(TB_SHIKI.test(connFk.dKey)){
+      const shikiArr=wkArrMin+7;
+      for(let i=0;i<wkList.length;i++){
+        const tb=nthOf(wkList,i);
+        if(tb.tp==="TJ-Liner")continue;
+        if(!TB_REACH_FJM.test(tb.dKey))continue;
+        const tbShikiDep=tb.sm+(tb.tp==="Local"?7:5);
+        if(tbShikiDep>=shikiArr+2&&tbShikiDep<=shikiArr+40){
+          const fjmArr=tb.sm+getTobuFromWakoshiMin(tb.tp);
+          bestRegular={mode:"SHIKI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
+          break;
+        }
+      }
+    }
+    // 2. 和光市駅で東武東上線（一般列車）へ乗換（夜間の間隔に合わせ40分まで検索）
     for(let i=0;i<wkList.length;i++){
-      const tb=wkList[i];
+      const tb=nthOf(wkList,i);
       if(tb.tp==="TJ-Liner")continue;
       if(!TB_REACH_FJM.test(tb.dKey))continue;
-      const tbShikiDep=tb.sm+(tb.tp==="Local"?7:5);
-      if(tbShikiDep>=shikiArr+2&&tbShikiDep<=shikiArr+25){
+      if(tb.sm>=wkArrMin+3&&tb.sm<=wkArrMin+40){
         const fjmArr=tb.sm+getTobuFromWakoshiMin(tb.tp);
-        bestRegular={mode:"SHIKI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
+        if(!bestRegular||fjmArr<bestRegular.fjmArr){
+          bestRegular={mode:"WAKOSHI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
+        }
         break;
       }
     }
   }
-
-const fjmArr=wkArrMin+getTobuFromWakoshiMin(connFk.tp);
-bestRegular={mode:"DIRECT",fjmArr:fjmArr,fkTr:connFk,tbTr:null};
-}else if(TB_SHIKI.test(connFk.dKey)){
-const shikiArr=wkArrMin+7;
-for(let i=0;i<wkList.length;i++){
-const tb=wkList[i];
-if(tb.tp==="TJ-Liner")continue;
-if(!TB_REACH_FJM.test(tb.dKey))continue;
-const tbShikiDep=tb.sm+(tb.tp==="Local"?7:5);
-if(tbShikiDep>=shikiArr+2&&tbShikiDep<=shikiArr+25){
-const fjmArr=tb.sm+getTobuFromWakoshiMin(tb.tp);
-bestRegular={mode:"SHIKI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
-break;
-}
-}
-}
-// 2. 和光市駅で東武東上線（一般列車）へ乗換
-for(let i=0;i<wkList.length;i++){
-const tb=wkList[i];
-if(tb.tp==="TJ-Liner")continue;
-if(!TB_REACH_FJM.test(tb.dKey))continue;
-if(tb.sm>=wkArrMin+3&&tb.sm<=wkArrMin+25){
-const fjmArr=tb.sm+getTobuFromWakoshiMin(tb.tp);
-if(!bestRegular||fjmArr<bestRegular.fjmArr){
-bestRegular={mode:"WAKOSHI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
-}
-break;
-}
-}
-// 3. 副都心線で池袋下車 ➔ 池袋から東武東上線（一般列車）へ乗換
-for(let i=0;i<ikbList.length;i++){
-const tb=ikbList[i];
-if(tb.tp==="TJ-Liner")continue;
-if(!TB_REACH_FJM.test(tb.dKey))continue;
-if(tb.sm>=ikbArrMin+5&&tb.sm<=ikbArrMin+25){
-const fjmArr=tb.sm+getTobuRideMin(tb.tp);
-if(!bestRegular||fjmArr<bestRegular.fjmArr){
-bestRegular={mode:"IKEBUKURO",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
-}
-break;
-}
-}
+  // 「ルート:最速(0)」または「ルート:池袋(2)」の時（または和光市に終電等で接続がない時のみ）池袋乗換を計算
+  if(routeMode!==1 || !bestRegular){
+    for(let i=0;i<ikbList.length;i++){
+      const tb=nthOf(ikbList,i);
+      if(tb.tp==="TJ-Liner")continue;
+      if(!TB_REACH_FJM.test(tb.dKey))continue;
+      if(tb.sm>=ikbArrMin+5&&tb.sm<=ikbArrMin+40){
+        const fjmArr=tb.sm+getTobuRideMin(tb.tp);
+        if(!bestRegular||fjmArr<bestRegular.fjmArr){
+          bestRegular={mode:"IKEBUKURO",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
+        }
+        break;
+      }
+    }
+  }
 // 4. TJライナー補足（池袋または和光市発で一般列車より早く着く場合）
 let tjHint=null;
 for(let i=0;i<ikbList.length;i++){
@@ -368,8 +355,7 @@ navEn=" Transfer at Shinjuku-sanchome to the "+nav.fkTr.t+" Fukutoshin Line "+fk
 }
 if(nav.tjHint){
 const thm=nav.tjHint.depTm.split(":"),ahm=nav.tjHint.arrTm.split(":"),stYomi=(nav.tjHint.sta==="池袋")?"いけぶくろ":"わこうし";
-navJa+="なお、"+stYomi+"、"+Number(thm[0])+"時"+Number(thm[1])+"分発の、てぃーじぇーライナーをご利用の場合は、"+Number(ahm[0])+"時"+Number(ahm[1])+"分に到着いたします。";
-}
+navJa+="なお、"+stYomi+"、"+Number(thm[0])+"時"+Number(thm[1])+"分発の、ティージェイ、ライナーをご利用の場合は、"+Number(ahm[0])+"時"+Number(ahm[1])+"分に到着いたします。";}
 }
 const enMsg=(voiceMode===1||voiceMode===4)?(isApproaching?("EN:Attention please. The Marunouchi Line Local train bound for "+destEn+", departing at "+tr.t+", is now arriving at Track "+tr.p+"."+navEn):("EN:The Marunouchi Line Local train bound for "+destEn+", departing at "+tr.t+", will leave from Track "+tr.p+"."+navEn)):"";
 const zhMsg=(voiceMode===2||voiceMode===4)?("ZH:"+(isApproaching?"请注意，":"")+tr.t+"开往"+destZh+"的丸之内线列车，将在"+tr.p+"号站台发车。"):"";
