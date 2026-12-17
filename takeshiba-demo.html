@@ -57,7 +57,7 @@ main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between
 .ds{font-size:clamp(1.25rem,2.15vw,1.95rem);font-weight:bold;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
 .sb{display:inline-block;font-size:clamp(.9rem,1.42vw,1.28rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
-.sb.scr{animation:pan 12s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+.sb.scr{animation:pan 16s linear infinite}@keyframes pan{0%,10%{transform:translateX(0);opacity:1}88%,95%{transform:translateX(var(--dx));opacity:1}97%{transform:translateX(var(--dx));opacity:0}98%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 .tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .25vw;border-radius:6px;line-height:1.15;height:86%}
 .tn{font-size:clamp(.8rem,1.22vw,1.08rem);font-weight:bold;color:#fff;white-space:nowrap}
 .cr{font-size:clamp(.7rem,1.05vw,.9rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:1px 5px;margin:2px 0;white-space:nowrap}
@@ -91,7 +91,7 @@ body.is-fs #hd .grp,body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
           <span class="sp" id="spb">音声OFF</span>
           <span class="vc" id="vcb">声:1</span>
           <span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span>
-          <span class="lg" id="lgb">AUTO:JP</span>
+          <span class="lg" id="lgb">AUTO:日+英</span>
           <span class="vc wkbtn" data-w="0">0分</span>
           <span class="vc wkbtn" data-w="5">5分</span>
           <span class="vc wkbtn" data-w="10">10分</span>
@@ -120,7 +120,7 @@ body.is-fs #hd .grp,body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
 <script>
 let walkMinSetting=Number(localStorage.getItem("tks_walk_min")!==null?localStorage.getItem("tks_walk_min"):0);
 const A=function(){return Array.prototype.slice.call(arguments);},at=function(a,i){return a[i];},p=n=>n<10?"0"+n:""+n;
-const L_SEQ=A(0,0,1,2,3),L_TAG=A("JP","JP","EN","ZH","KO");
+const L_SEQ=A(0,0,1,2,3);
 const DAY_NM=A("日","月","火","水","木","金","土");
 const HDR_NM={
 ALL:A("竹芝客船ターミナル 出港案内","Takeshiba Passenger Terminal","竹芝客船码头 出港案内","다케시바 여객터미널 출항 안내"),
@@ -159,7 +159,8 @@ dstEn: at(c,7), dstZh: at(c,8), dstKo: at(c,9),
 shipSp: at(c,10), dstY: at(c,11), lead: 30
 };
 }).sort((a,b) => a.sm - b.sm);
-let vOn=false,spKey="",topV=null,aCtx=null,lSig="",jaV=A(),vIdx=0,lockL=-1,hideT=null,testOff=0,voiceMode=1,fTyp="ALL",tkrLang=0,startMs=Date.now();
+// textMode: -2 = AUTO:日+英(デフォルト), -1 = AUTO:多言語, 0 = 固定:JP, 1 = 固定:EN, 2 = 固定:ZH, 3 = 固定:KO
+let vOn=false,spKey="",topV=null,aCtx=null,lSig="",jaV=A(),vIdx=0,textMode=-2,hideT=null,testOff=0,voiceMode=1,fTyp="ALL",tkrLang=0,startMs=Date.now();
 const TKR_MSGS = A(
 "【竹芝客船ターミナル 旅客案内】伊豆諸島・小笠原諸島行き定期船および東京湾クルーズ船の出港案内です。乗船券の引き換え・お手荷物の預け入れ・乗船手続きは出港30分前までにお済ませください。また、強風・高波などの海上気象状況により、条件付き運航（抜港）や欠航となる場合があります。",
 "[Takeshiba Terminal Info] Please complete ticket exchange, baggage check-in, and boarding procedures at least 30 minutes prior to departure. Sailings may be conditional or canceled due to strong winds or high waves."
@@ -284,7 +285,7 @@ let lang="ja-JP",txt=s,vc=jaVoice,rt=1.05;
 if(s.startsWith("EN:")){lang="en-US";txt=s.slice(3);vc=enVoice;rt=0.98;}
 else if(s.startsWith("ZH:")){lang="zh-CN";txt=s.slice(3);vc=zhVoice;rt=1.0;}
 else if(s.startsWith("KO:")){lang="ko-KR";txt=s.slice(3);vc=koVoice;rt=1.0;}
-else{txt=(idx===0?"、、":"")+s;}
+else{txt=(idx===0?"、、":"")+s.replace(/発着所/g,"はっちゃくじょ");}
 const u=new SpeechSynthesisUtterance(txt);
 u.lang=lang;if(vc)u.voice=vc;u.rate=rt;u.pitch=1.08;
 window.speechSynthesis.speak(u);
@@ -293,30 +294,53 @@ window.speechSynthesis.speak(u);
 }
 function ann(v,ap){
 const hm=v.t.split(":").map(Number),brdSp=fmtMSp(v.sm-v.lead);
-const jaTxt=(wxSpeechJa?wxSpeechJa:"")+(ap?"まもなく、乗船開始および手続きの目安時刻です。":"")+at(hm,0)+"時"+at(hm,1)+"分発、"+v.shipSp+"、"+v.dstY+"行きは、竹芝桟橋、"+v.berth+"から出港いたします。乗船手続きは、"+brdSp+"ごろまでにお済ませください。";
-const enTxt=(voiceMode===1||voiceMode===4)?("EN:"+(wxSpeechEn?wxSpeechEn+" ":"")+"Attention please. "+v.ship+" bound for "+v.dstEn+", departing at "+v.t+", will depart from "+v.berth+". Please complete boarding procedures by "+fmtM(v.sm-v.lead)+"."):"";
-const zhTxt=(voiceMode===2||voiceMode===4)?("ZH:"+v.t+"开往"+v.dstZh+"的"+v.ship+"，将在"+v.berth+"出港。请在"+fmtM(v.sm-v.lead)+"前办理登船手续。"):"";
-const koTxt=(voiceMode===3||voiceMode===4)?("KO:"+v.t+" 출항 "+v.dstKo+" 행 "+v.ship+" 선박은 "+v.berth+" 에서 출항합니다. "+fmtM(v.sm-v.lead)+" 까지 승선 수속을 마쳐주시기 바랍니다."):"";
+const isCrz=(v.typ==="CRZ");
+const dstPartJa=isCrz?(v.dstY+"の、"+v.shipSp):(v.shipSp+"、"+v.dstY+"行き");
+const jaTxt=(wxSpeechJa?wxSpeechJa:"")+(ap?"まもなく、乗船開始および手続きの目安時刻です。":"")+at(hm,0)+"時"+at(hm,1)+"分発、"+dstPartJa+"は、竹芝桟橋、"+v.berth+"から出港いたします。乗船手続きは、"+brdSp+"ごろまでにお済ませください。";
+const enDest=isCrz?v.dstEn:("bound for "+v.dstEn);
+const enTxt=(voiceMode===1||voiceMode===4)?("EN:"+(wxSpeechEn?wxSpeechEn+" ":"")+"Attention please. "+v.ship+" "+enDest+", departing at "+v.t+", will depart from "+v.berth+". Please complete boarding procedures by "+fmtM(v.sm-v.lead)+"."):"";
+const zhDest=isCrz?(v.dstZh+"的"+v.ship):("开往"+v.dstZh+"的"+v.ship);
+const zhTxt=(voiceMode===2||voiceMode===4)?("ZH:"+v.t+zhDest+"，将在"+v.berth+"出港。请在"+fmtM(v.sm-v.lead)+"前办理登船手续。"):"";
+const koDest=isCrz?(v.dstKo+" "+v.ship):(v.dstKo+" 행 "+v.ship);
+const koTxt=(voiceMode===3||voiceMode===4)?("KO:"+v.t+" 출항 "+koDest+" 선박은 "+v.berth+" 에서 출항합니다. "+fmtM(v.sm-v.lead)+" 까지 승선 수속을 마쳐주시기 바랍니다."):"";
 return A(jaTxt,enTxt,zhTxt,koTxt);
 }
 function getDstLang(v,l){return l===1?v.dstEn:l===2?v.dstZh:l===3?v.dstKo:v.dst;}
 function getSubLang(v,l){
 const brdT=fmtM(v.sm-v.lead);
+if(textMode===-2){
+return v.co+" ｜ 乗船手続き "+brdT+"頃まで (Boarding by "+brdT+" | Dep "+v.t+")";
+}
 if(l===1)return v.co+" | Boarding by "+brdT+" | Dep "+v.t;
 if(l===2)return v.co+" ｜ 登船截止 "+brdT+" ｜ 定刻 "+v.t+"开";
 if(l===3)return v.co+" ｜ 승선 마감 "+brdT+" ｜ 정시 "+v.t+" 출항";
 return v.co+" ｜ 乗船手続き "+brdT+"頃まで ｜ 定刻 "+v.t+"出港";
 }
+function updateScrollMetric(sb,sw){
+const over=sb.scrollWidth-sw.clientWidth;
+if(over>4){
+sb.style.setProperty("--dx","-"+(over+16)+"px");
+if(!sb.classList.contains("scr")){
+sb.style.animationDuration=Math.max(12,Math.min(24,Math.round((over+160)/36)))+"s";
+sb.className="sb scr";
+}
+}else{
+sb.className="sb";
+sb.style.removeProperty("--dx");
+}
+}
 function draw(){
-const n=getNow(),w=n.getDay(),gL=lockL>=0?lockL:at(L_SEQ,Math.floor((Date.now()-startMs)/5000)%5);
+const n=getNow(),w=n.getDay();
+const gL=(textMode>=0)?textMode:(textMode===-2?0:at(L_SEQ,Math.floor((Date.now()-startMs)/5000)%5));
 document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+at(DAY_NM,w)+")";
 document.getElementById("tm").textContent=p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds());
 document.getElementById("stnm").textContent=at(HDR_NM[fTyp]||HDR_NM.ALL,gL);
 document.getElementById("stdr").textContent=at(HDR_DR,gL);
 document.getElementById("wkb").textContent=walkMinSetting>0?("移動+"+walkMinSetting+"分"):"桟橋内(0分〜)";
 const lgb=document.getElementById("lgb");
-lgb.textContent=(lockL>=0?"固定:":"AUTO:")+at(A("JP","EN","ZH","KO"),gL);
-lgb.className=lockL>=0?"lg lock":"lg";
+const modeLabels={"-2":"AUTO:日+英","-1":"AUTO:多言語","0":"固定:JP","1":"固定:EN","2":"固定:ZH","3":"固定:KO"};
+lgb.textContent=modeLabels[String(textMode)]||"AUTO:日+英";
+lgb.className=textMode>=0?"lg lock":"lg";
 const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
 const lim=v=>v.sm-v.lead;
 const ls=VOYAGES.filter(v=>{
@@ -331,7 +355,8 @@ return;
 }
 topV=at(ls,0);
 const isWxWarn=Boolean(wxAlertJa);
-const sig=fTyp+""+gL+""+isWxWarn+"*"+ls.map(v=>v.t+v.ship).join("|");
+// 言語切替（gL・textMode）では行のDOMを壊さず、テロップのスクロールをリセットさせない
+const sig=fTyp+""+isWxWarn+""+ls.map(v=>v.t+v.ship).join("|");
 if(sig!==lSig){
 lSig=sig;b.innerHTML="";
 ls.forEach((v,i)=>{
@@ -364,12 +389,22 @@ tw.appendChild(el("cr",isCrz?"予約・当日券":"乗船券引換"));
 tw.appendChild(el("rem",""));
 r.appendChild(tw);
 b.appendChild(r);
-const ov=sb.scrollWidth-sw.clientWidth;
-if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}
+updateScrollMetric(sb,sw);
 });
 }
 Array.from(b.children).forEach((r,i)=>{
 const v=at(ls,i);if(!v)return;
+const isCrz=(v.typ==="CRZ");
+const catEl=r.querySelector(".cat-b");
+if(catEl){const ct=at(at(CAT_LBL,gL),isCrz?1:0);if(catEl.textContent!==ct)catEl.textContent=ct;}
+if(isWxWarn){
+const coEl=r.querySelector(".bg-co");
+if(coEl){const wt=at(A("⚠ 条件付運航・欠航注意","⚠ Weather Advisory","⚠ 视海况可能停航","⚠ 기상악화 결항주의"),gL);if(coEl.textContent!==wt)coEl.textContent=wt;}
+}
+const subEl=r.querySelector(".dp-sub");
+if(subEl){const st=(gL===1?"Dep ":gL===2?"开船 ":gL===3?"출항 ":"出港 ")+v.t;if(subEl.textContent!==st)subEl.textContent=st;}
+const dsEl=r.querySelector(".ds");
+if(dsEl){const dt=getDstLang(v,gL);if(dsEl.textContent!==dt)dsEl.textContent=dt;}
 const deadS=lim(v)*60-cs,mLeft=Math.ceil(deadS/60);
 const ap=(deadS<=120&&deadS>=0);
 if(i===0&&ap&&vOn){
@@ -380,8 +415,7 @@ const sb=r.querySelector(".sb"),sw=r.querySelector(".sb-wrap");
 const nt=ap?at(AP_MSG,gL):getSubLang(v,gL);
 if(sb.textContent!==nt){
 sb.textContent=nt;
-const ov=sb.scrollWidth-sw.clientWidth;
-if(ov>4){sb.style.setProperty("--dx","-"+(ov+16)+"px");sb.className="sb scr";}else sb.className="sb";
+updateScrollMetric(sb,sw);
 }
 const remEl=r.querySelector(".rem");
 remEl.textContent=mLeft<=0?"乗船締切間近":("乗船まで"+mLeft+"分");
@@ -408,7 +442,13 @@ lSig="";draw();
 document.querySelectorAll(".wkbtn").forEach(btn=>btn.addEventListener("click",()=>{showC();setWalkMin(Number(btn.getAttribute("data-w")),true);}));
 document.getElementById("wk_m").addEventListener("click",()=>{showC();setWalkMin(walkMinSetting-1,false);});
 document.getElementById("wk_p").addEventListener("click",()=>{showC();setWalkMin(walkMinSetting+1,false);});
-document.getElementById("lgb").addEventListener("click",()=>{showC();lockL=lockL>=3?-1:lockL+1;draw();});
+document.getElementById("lgb").addEventListener("click",()=>{
+showC();
+const seq=A(-2,-1,0,1,2,3);
+const idx=seq.indexOf(textMode);
+textMode=at(seq,(idx+1)%seq.length);
+draw();
+});
 document.getElementById("vcb").addEventListener("click",()=>{
 showC();refV();
 if(jaV.length){vIdx=(vIdx+1)%jaV.length;document.getElementById("vcb").textContent="声:"+(vIdx+1)+"/"+jaV.length;}
@@ -467,7 +507,7 @@ x.className="md typbtn"+(x.getAttribute("data-typ")===fTyp?(fTyp==="CRZ"?" on-cr
 if(new URLSearchParams(location.search).get("fs")==="1"){
 document.body.classList.add("is-fs");
 }
-draw();setInterval(draw,1000);
+draw();setInterval(draw,1000)
 </script>
 </body>
 </html>
