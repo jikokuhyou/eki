@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>関ヶ原の合戦 動くアニメーション布陣図（1600年9月15日）</title>
+  <style>
+    :root {
+      --bg-dark: #14181f;
+      --panel-bg: #1e2530;
+      --border: #333e4f;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --east-color: #3b82f6;
+      --west-color: #ef4444;
+      --neutral-color: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    header {
+      padding: 16px 24px;
+      background: linear-gradient(90deg, #1a2234, #281b22);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background-color: #242b23;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .timeline-box {
+      padding: 16px 24px;
+      background-color: #181e27;
+      border-top: 1px solid var(--border);
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .phase-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #fbbf24;
+    }
+
+    .phase-time {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .phase-desc {
+      margin: 0 0 14px 0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      min-height: 3em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    button.secondary {
+      background-color: #334155;
+    }
+
+    button.secondary:hover {
+      background-color: #475569;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: #fbbf24;
+      cursor: pointer;
+    }
+
+    .speed-select {
+      padding: 7px 10px;
+      background-color: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>関ヶ原の合戦 動く布陣図（慶長5年9月15日）</h1>
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>東軍（徳川家康）</div>
+      <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>西軍（石田三成）</div>
+      <div class="legend-item"><span class="dot" style="background:#eab308;"></span>日和見・寝返り勢</div>
+    </div>
+  </header>
+
+  <div class="canvas-wrap">
+    <canvas id="battleCanvas" width="1000" height="625"></canvas>
+  </div>
+
+  <div class="timeline-box">
+    <div class="phase-header">
+      <span class="phase-title" id="phaseTitle">第1段階：開戦前・早朝の布陣</span>
+      <span class="phase-time" id="phaseTime">午前7時30分頃</span>
+    </div>
+    <p class="phase-desc" id="phaseDesc"></p>
+
+    <div class="controls">
+      <button id="playPauseBtn">▶ 再生</button>
+      <button id="prevBtn" class="secondary">◀ 前へ</button>
+      <button id="nextBtn" class="secondary">次へ ▶</button>
+      <input type="range" id="progressSlider" min="0" max="500" value="0">
+      <select id="speedSelect" class="speed-select">
+        <option value="0.5">0.5倍速</option>
+        <option value="1" selected>1.0倍速</option>
+        <option value="2">2.0倍速</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("battleCanvas");
+const ctx = canvas.getContext("2d");
+
+const playPauseBtn = document.getElementById("playPauseBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const progressSlider = document.getElementById("progressSlider");
+const speedSelect = document.getElementById("speedSelect");
+const phaseTitle = document.getElementById("phaseTitle");
+const phaseTime = document.getElementById("phaseTime");
+const phaseDesc = document.getElementById("phaseDesc");
+
+const phases = [
+  {
+    title: "第1段階：開戦前・早朝の鶴翼の陣",
+    time: "午前7時30分頃（濃霧の中）",
+    desc: "西軍（石田三成・宇喜多秀家・大谷吉継ら）は関ヶ原の西〜南西の山麓に布陣し、東軍を包み込む『鶴翼の陣』を形成。松尾山の小早川秀秋、南宮山の毛利秀元らは動かず戦況を静観。"
+  },
+  {
+    title: "第2段階：開戦・井伊直政の抜け駆けと激突",
+    time: "午前8時00分頃",
+    desc: "濃霧が晴れると同時に、東軍先鋒の福島正則隊と抜け駆けした井伊直政・松平忠吉隊が宇喜多秀家隊へ発砲し開戦。石田三成隊、小西行長隊、大谷吉継隊と東軍諸隊が中央で激しく衝突。"
+  },
+  {
+    title: "第3段階：一進一退の攻防と家康本陣の前進",
+    time: "午前10時00分〜11時00分頃",
+    desc: "西軍は地の利と石田隊の猛防戦により善戦し、戦況は一進一退の膠着状態に。痺れを切らした徳川家康は本陣を桃配山から前線へと進め、松尾山の小早川秀秋に向けて威嚇の『問鉄砲』を撃ち込む。"
+  },
+  {
+    title: "第4段階：小早川秀秋の寝返りと大谷隊壊滅",
+    time: "正午（12時00分頃）",
+    desc: "問鉄砲に決断を迫られた松尾山の小早川秀秋（約1万5千）が東軍へ寝返り、山を下って大谷吉継隊の側面を急襲。脇坂安治ら4隊もこれに呼応して寝返り、奮戦していた大谷隊は壊滅。"
+  },
+  {
+    title: "第5段階：西軍総崩れと島津隊の敵中突破",
+    time: "午後1時00分〜2時00分頃",
+    desc: "右翼を失った西軍は小西隊・宇喜多隊・石田隊の順に総崩れとなり敗走。南宮山の毛利勢は吉川広家の工作（弁当作戦）により最後まで動かず。孤立した島津義弘隊は家康本陣前を正面突破して退却（島津の退き口）。"
+  },
+  {
+    title: "第6段階：東軍の勝利・合戦終結",
+    time: "午後2時30分頃",
+    desc: "約6時間の激戦の末、東軍が圧勝。徳川家康は床几に座り首実検を行い、天下分け目の戦いは終結した。"
+  }
+];
+
+// 武将ユニット定義（各フェーズごとの座標 x, y と状態 status: east / west / neutral / defeated / retreating）
+const units = [
+  // 東軍
+  {
+    name: "徳川家康", troops: "30,000", side: "east", isCommander: true,
+    states: [
+      { x: 850, y: 420, side: "east" },
+      { x: 830, y: 410, side: "east" },
+      { x: 640, y: 370, side: "east" },
+      { x: 580, y: 360, side: "east" },
+      { x: 510, y: 340, side: "east" },
+      { x: 460, y: 330, side: "east" }
+    ]
+  },
+  {
+    name: "福島正則", troops: "6,000", side: "east",
+    states: [
+      { x: 620, y: 380, side: "east" },
+      { x: 460, y: 380, side: "east" },
+      { x: 430, y: 380, side: "east" },
+      { x: 400, y: 380, side: "east" },
+      { x: 320, y: 360, side: "east" },
+      { x: 280, y: 340, side: "east" }
+    ]
+  },
+  {
+    name: "井伊・松平", troops: "6,600", side: "east",
+    states: [
+      { x: 640, y: 330, side: "east" },
+      { x: 470, y: 330, side: "east" },
+      { x: 440, y: 320, side: "east" },
+      { x: 410, y: 310, side: "east" },
+      { x: 340, y: 290, side: "east" },
+      { x: 300, y: 280, side: "east" }
+    ]
+  },
+  {
+    name: "黒田・細川", troops: "10,500", side: "east",
+    states: [
+      { x: 600, y: 240, side: "east" },
+      { x: 430, y: 210, side: "east" },
+      { x: 400, y: 200, side: "east" },
+      { x: 380, y: 195, side: "east" },
+      { x: 300, y: 185, side: "east" },
+      { x: 260, y: 180, side: "east" }
+    ]
+  },
+  {
+    name: "藤堂・京極", troops: "5,500", side: "east",
+    states: [
+      { x: 610, y: 450, side: "east" },
+      { x: 470, y: 460, side: "east" },
+      { x: 440, y: 470, side: "east" },
+      { x: 410, y: 470, side: "east" },
+      { x: 360, y: 460, side: "east" },
+      { x: 330, y: 450, side: "east" }
+    ]
+  },
+  {
+    name: "池田・浅野", troops: "11,000", side: "east",
+    states: [
+      { x: 760, y: 500, side: "east" },
+      { x: 750, y: 510, side: "east" },
+      { x: 740, y: 515, side: "east" },
+      { x: 740, y: 515, side: "east" },
+      { x: 720, y: 500, side: "east" },
+      { x: 680, y: 480, side: "east" }
+    ]
+  },
+
+  // 西軍
+  {
+    name: "石田三成", troops: "6,000", side: "west", isCommander: true,
+    states: [
+      { x: 260, y: 180, side: "west" },
+      { x: 320, y: 195, side: "west" },
+      { x: 340, y: 200, side: "west" },
+      { x: 330, y: 195, side: "west" },
+      { x: 180, y: 120, side: "retreating" },
+      { x: 110, y: 80, side: "defeated" }
+    ]
+  },
+  {
+    name: "島津義弘", troops: "1,500", side: "west",
+    states: [
+      { x: 270, y: 260, side: "west" },
+      { x: 310, y: 265, side: "west" },
+      { x: 320, y: 265, side: "west" },
+      { x: 320, y: 265, side: "west" },
+      { x: 470, y: 420, side: "retreating" },
+      { x: 520, y: 580, side: "retreating" }
+    ]
+  },
+  {
+    name: "小西行長", troops: "4,000", side: "west",
+    states: [
+      { x: 280, y: 330, side: "west" },
+      { x: 370, y: 325, side: "west" },
+      { x: 380, y: 325, side: "west" },
+      { x: 360, y: 325, side: "west" },
+      { x: 160, y: 240, side: "retreating" },
+      { x: 90, y: 200, side: "defeated" }
+    ]
+  },
+  {
+    name: "宇喜多秀家", troops: "17,000", side: "west",
+    states: [
+      { x: 300, y: 400, side: "west" },
+      { x: 390, y: 385, side: "west" },
+      { x: 400, y: 385, side: "west" },
+      { x: 370, y: 390, side: "west" },
+      { x: 180, y: 350, side: "retreating" },
+      { x: 100, y: 330, side: "defeated" }
+    ]
+  },
+  {
+    name: "大谷吉継", troops: "5,700", side: "west",
+    states: [
+      { x: 310, y: 480, side: "west" },
+      { x: 380, y: 475, side: "west" },
+      { x: 390, y: 480, side: "west" },
+      { x: 340, y: 490, side: "west" },
+      { x: 270, y: 500, side: "defeated" },
+      { x: 270, y: 500, side: "defeated" }
+    ]
+  },
+
+  // 寝返り・日和見勢
+  {
+    name: "小早川秀秋", troops: "15,600", side: "neutral",
+    states: [
+{ x: 240, y: 560, side: "neutral" },
+{ x: 240, y: 560, side: "neutral" },
+{ x: 250, y: 550, side: "neutral" },
+{ x: 320, y: 505, side: "east" },
+{ x: 280, y: 440, side: "east" },
+{ x: 240, y: 400, side: "east" }
+]
+},
+{
+name: "脇坂安治ら", troops: "4,200", side: "neutral",
+states: [
+{ x: 360, y: 530, side: "neutral" },
+{ x: 370, y: 525, side: "neutral" },
+{ x: 370, y: 525, side: "neutral" },
+{ x: 355, y: 500, side: "east" },
+{ x: 300, y: 470, side: "east" },
+{ x: 270, y: 450, side: "east" }
+]
+},
+{
+name: "毛利秀元・吉川", troops: "16,000", side: "neutral",
+states: [
+{ x: 750, y: 575, side: "neutral" },
+{ x: 750, y: 575, side: "neutral" },
+{ x: 750, y: 575, side: "neutral" },
+{ x: 750, y: 575, side: "neutral" },
+{ x: 750, y: 575, side: "neutral" },
+{ x: 780, y: 590, side: "retreating" }
+]
+}
+];
+let progress = 0; // 0 〜 500（各100ごとに1フェーズ遷移）
+let isPlaying = false;
+let lastTimestamp = 0;
+function drawTerrain() {
+// 背景ベース
+ctx.fillStyle = "#232b22";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+// 山地の表現（笹尾山・天満山・松尾山・南宮山・桃配山）
+const mountains = [
+{ x: 220, y: 140, rx: 110, ry: 70, label: "笹尾山" },
+{ x: 210, y: 340, rx: 95, ry: 85, label: "天満山" },
+{ x: 210, y: 570, rx: 120, ry: 60, label: "松尾山（標高293m）" },
+{ x: 760, y: 585, rx: 150, ry: 55, label: "南宮山" },
+{ x: 870, y: 420, rx: 95, ry: 65, label: "桃配山" }
+];
+mountains.forEach(m => {
+const grad = ctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, m.rx);
+grad.addColorStop(0, "rgba(74, 93, 66, 0.7)");
+grad.addColorStop(1, "rgba(35, 43, 34, 0)");
+ctx.fillStyle = grad;
+ctx.beginPath();
+ctx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "rgba(203, 213, 225, 0.55)";
+ctx.font = "12px sans-serif";
+ctx.textAlign = "center";
+ctx.fillText(m.label, m.x, m.y + 4);
+});
+// 中山道（街道ライン）
+ctx.strokeStyle = "rgba(214, 194, 153, 0.35)";
+ctx.lineWidth = 5;
+ctx.setLineDash([10, 6]);
+ctx.beginPath();
+ctx.moveTo(980, 460);
+ctx.quadraticCurveTo(600, 410, 350, 420);
+ctx.quadraticCurveTo(180, 430, 40, 390);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = "rgba(214, 194, 153, 0.5)";
+ctx.font = "11px sans-serif";
+ctx.fillText("中山道", 550, 432);
+}
+function drawEffects(phaseIndex, t) {
+// 第2〜4段階：中央前線での衝突エフェクト
+if (phaseIndex >= 1 && phaseIndex <= 3) {
+const sparks = [
+{ x: 425, y: 380 },
+{ x: 420, y: 325 },
+{ x: 385, y: 200 },
+{ x: 425, y: 470 }
+];
+sparks.forEach((s, idx) => {
+const pulse = 10 + Math.sin(Date.now() / 120 + idx) * 5;
+ctx.fillStyle = "rgba(251, 146, 60, 0.45)";
+ctx.beginPath();
+ctx.arc(s.x, s.y, pulse, 0, Math.PI * 2);
+ctx.fill();
+});
+}
+// 第3段階：家康本陣から松尾山への「問鉄砲」
+if (phaseIndex === 2) {
+const startX = 640, startY = 370;
+const endX = 250, endY = 550;
+const shotProgress = (Date.now() % 1200) / 1200;
+const bx = startX + (endX - startX) * shotProgress;
+const by = startY + (endY - startY) * shotProgress;
+ctx.strokeStyle = "rgba(250, 204, 21, 0.45)";
+ctx.lineWidth = 2;
+ctx.setLineDash([5, 5]);
+ctx.beginPath();
+ctx.moveTo(startX, startY);
+ctx.lineTo(endX, endY);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = "#fde047";
+ctx.beginPath();
+ctx.arc(bx, by, 5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#fde047";
+ctx.font = "bold 12px sans-serif";
+ctx.fillText("問鉄砲（威嚇射撃）", (startX + endX) / 2, (startY + endY) / 2 - 10);
+}
+// 第4段階：小早川隊の突撃矢印
+if (phaseIndex === 3) {
+ctx.strokeStyle = "#38bdf8";
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(250, 550);
+ctx.lineTo(335, 495);
+ctx.stroke();
+ctx.fillStyle = "#38bdf8";
+ctx.font = "bold 13px sans-serif";
+ctx.fillText("寝返り突撃！", 260, 515);
+}
+// 第5段階：島津隊の敵中突破ライン
+if (phaseIndex === 4) {
+ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+ctx.lineWidth = 2.5;
+ctx.setLineDash([6, 4]);
+ctx.beginPath();
+ctx.moveTo(320, 265);
+ctx.lineTo(470, 420);
+ctx.lineTo(520, 580);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = "#fca5a5";
+ctx.font = "bold 12px sans-serif";
+ctx.fillText("島津の退き口（敵中突破）", 545, 505);
+}
+}
+function getUnitColor(side) {
+if (side === "east") return "#3b82f6";
+if (side === "west") return "#ef4444";
+if (side === "neutral") return "#eab308";
+if (side === "retreating") return "#f87171";
+return "#64748b";
+}
+function drawUnits() {
+const phaseIndex = Math.min(Math.floor(progress / 100), phases.length - 2);
+const t = (progress % 100) / 100;
+// イージング補間
+const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+drawEffects(phaseIndex, ease);
+units.forEach(u => {
+const s1 = u.states[phaseIndex];
+const s2 = u.states[phaseIndex + 1];
+const x = s1.x + (s2.x - s1.x) * ease;
+const y = s1.y + (s2.y - s1.y) * ease;
+const currentSide = ease > 0.5 ? s2.side : s1.side;
+const color = getUnitColor(currentSide);
+ctx.save();
+if (currentSide === "defeated") {
+ctx.globalAlpha = 0.45;
+}
+// 部隊アイコン（本陣は二重丸）
+ctx.fillStyle = color;
+ctx.beginPath();
+ctx.arc(x, y, u.isCommander ? 15 : 11, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = "#ffffff";
+ctx.lineWidth = u.isCommander ? 2.5 : 1.5;
+ctx.stroke();
+if (u.isCommander) {
+ctx.beginPath();
+ctx.arc(x, y, 19, 0, Math.PI * 2);
+ctx.strokeStyle = color;
+ctx.lineWidth = 1.5;
+ctx.stroke();
+}
+// 武将名ラベル背景
+const label = currentSide === "defeated" ? ${u.name}（壊滅） : u.name;
+ctx.font = "bold 12px sans-serif";
+const textW = ctx.measureText(label).width;
+ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+ctx.fillRect(x - textW / 2 - 4, y - 33, textW + 8, 17);
+ctx.fillStyle = "#ffffff";
+ctx.textAlign = "center";
+ctx.fillText(label, x, y - 20);
+// 兵力表示
+ctx.font = "10px sans-serif";
+ctx.fillStyle = "#cbd5e1";
+ctx.fillText(u.troops, x, y + 24);
+ctx.restore();
+});
+// 第1段階の濃霧オーバーレイ
+if (progress < 90) {
+const fogAlpha = 0.28 * (1 - progress / 90);
+ctx.fillStyle = rgba(226, 232, 240, ${fogAlpha});
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+}
+function updateUI() {
+const currentPhaseIdx = Math.min(Math.floor(progress / 100), phases.length - 1);
+phaseTitle.textContent = phases[currentPhaseIdx].title;
+phaseTime.textContent = phases[currentPhaseIdx].time;
+phaseDesc.textContent = phases[currentPhaseIdx].desc;
+progressSlider.value = Math.round(progress);
+}
+function render(timestamp) {
+if (!lastTimestamp) lastTimestamp = timestamp;
+const delta = (timestamp - lastTimestamp) / 1000;
+lastTimestamp = timestamp;
+if (isPlaying) {
+const speed = parseFloat(speedSelect.value);
+progress += delta * 28 * speed;
+if (progress >= 500) {
+progress = 500;
+isPlaying = false;
+playPauseBtn.textContent = "↻ 最初から再生";
+}
+updateUI();
+}
+drawTerrain();
+drawUnits();
+requestAnimationFrame(render);
+}
+playPauseBtn.addEventListener("click", () => {
+if (progress >= 500) {
+progress = 0;
+}
+isPlaying = !isPlaying;
+playPauseBtn.textContent = isPlaying ? "⏸ 一時停止" : "▶ 再生";
+});
+prevBtn.addEventListener("click", () => {
+isPlaying = false;
+playPauseBtn.textContent = "▶ 再生";
+const currentStep = Math.ceil(progress / 100);
+progress = Math.max(0, (currentStep - 1) * 100);
+updateUI();
+});
+nextBtn.addEventListener("click", () => {
+isPlaying = false;
+playPauseBtn.textContent = "▶ 再生";
+const currentStep = Math.floor(progress / 100);
+progress = Math.min(500, (currentStep + 1) * 100);
+updateUI();
+});
+progressSlider.addEventListener("input", (e) => {
+isPlaying = false;
+playPauseBtn.textContent = "▶ 再生";
+progress = parseFloat(e.target.value);
+updateUI();
+});
+updateUI();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
