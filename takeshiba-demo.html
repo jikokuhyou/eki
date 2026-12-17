@@ -33,37 +33,37 @@ header{background:linear-gradient(90deg,#08243b,#0e4d78);flex:0 0 auto;min-heigh
 #testbar{background:#161a26;border-bottom:1.5px solid #00d4ff;padding:2px 8px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:.72rem;flex:0 0 auto}
 .tbtn{background:#283044;color:#fff;border:1px solid #526080;padding:1px 5px;border-radius:4px;cursor:pointer;font-size:.7rem}
 .tbtn:active{background:#0284c7}
-main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;padding:4px .65vw;gap:3px;min-height:0;overflow:hidden}
-.row{flex:1 1 0;display:grid;grid-template-columns:6.2vw 17.5vw 9.6vw 1fr 12.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.45vw;min-height:0;max-height:100%;overflow:hidden;cursor:pointer;transition:background .15s}
+main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;padding:5px .65vw;gap:4px;min-height:0;overflow:hidden}
+.row{flex:1 1 0;display:grid;grid-template-columns:6.4vw 18vw 10vw 1fr 12.2vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:8px;padding:0 .6vw;gap:.5vw;min-height:0;max-height:100%;overflow:hidden;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1d2333;border:1.5px solid #3b4663}
 .ord-box{display:flex;align-items:center;justify-content:center}
-.cat-b{font-size:clamp(.88rem,1.42vw,1.25rem);font-weight:900;padding:3px 6px;border-radius:5px;color:#fff;flex-shrink:0;line-height:1.1;width:100%;text-align:center}
+.cat-b{font-size:clamp(.92rem,1.5vw,1.32rem);font-weight:900;padding:4px 6px;border-radius:6px;color:#fff;flex-shrink:0;line-height:1.1;width:100%;text-align:center}
 .cat-isl{background:#0284c7}
 .cat-crz{background:#d97706}
-.bg{font-size:clamp(.76rem,1.2vw,1.05rem);font-weight:bold;text-align:center;padding:.15vh .2vw;border-radius:5px;white-space:nowrap;overflow:hidden;line-height:1.06}
-.bg-ship{display:block;line-height:1.08}
-.bg-co{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.05;overflow:hidden;text-overflow:ellipsis}
-.bg-co.warn{background:#dc2626;color:#fff;font-weight:bold;opacity:1;border-radius:3px;padding:1px 3px;margin-top:1px;animation:b 1.2s infinite}
+.bg{font-size:clamp(.88rem,1.42vw,1.25rem);font-weight:bold;text-align:center;padding:.3vh .25vw;border-radius:6px;white-space:nowrap;overflow:hidden;line-height:1.12}
+.bg-ship{display:block;line-height:1.12}
+.bg-co{display:block;font-size:.66em;font-weight:normal;opacity:.94;line-height:1.1;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.bg-co.warn{background:#dc2626;color:#fff;font-weight:bold;opacity:1;border-radius:4px;padding:2px 4px;margin-top:3px;animation:b 1.2s infinite}
+@keyframes b{50%{opacity:.45}}
 .co-jet{background:#005bac;color:#fff;border:1px solid #66ccff}
 .co-lrg{background:#003366;color:#fff;border:1px solid #ffd700}
 .co-oga{background:#006644;color:#fff;border:1px solid #6ee7b7}
 .co-crz{background:#7c2d12;color:#fff;border:1px solid #fdba74}
-.dp-box{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02}
-.dp{font-size:clamp(1.2rem,2.1vw,1.85rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
-.bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dp-sub{font-size:clamp(.66rem,.96vw,.84rem);color:#94a3b8;font-weight:bold;margin-top:1px;font-variant-numeric:tabular-nums}
-.dbox{display:flex;align-items:center;gap:1.2vw;overflow:hidden;white-space:nowrap}
-.ds{font-size:clamp(1.08rem,1.85vw,1.68rem);font-weight:bold;flex-shrink:0}
+.dp-box{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.dp{font-size:clamp(1.45rem,2.55vw,2.2rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dp-sub{font-size:clamp(.72rem,1.05vw,.92rem);color:#94a3b8;font-weight:bold;margin-top:2px;font-variant-numeric:tabular-nums}
+.dbox{display:flex;align-items:center;gap:1.5vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.25rem,2.15vw,1.95rem);font-weight:bold;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.8rem,1.25vw,1.12rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb{display:inline-block;font-size:clamp(.9rem,1.42vw,1.28rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{animation:pan 12s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
-.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.15vh .2vw;border-radius:5px;line-height:1.1;height:86%}
-.tn{font-size:clamp(.74rem,1.1vw,.96rem);font-weight:bold;color:#fff;white-space:nowrap}
-.cr{font-size:clamp(.66rem,.98vw,.84rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:3px;padding:0 4px;margin:1px 0;white-space:nowrap}
-.rem{font-size:clamp(.74rem,1.15vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.2vh .25vw;border-radius:6px;line-height:1.15;height:86%}
+.tn{font-size:clamp(.8rem,1.22vw,1.08rem);font-weight:bold;color:#fff;white-space:nowrap}
+.cr{font-size:clamp(.7rem,1.05vw,.9rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:4px;padding:1px 5px;margin:2px 0;white-space:nowrap}
+.rem{font-size:clamp(.8rem,1.25vw,1.08rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bl-rem{color:#ff6666}
-.ms{text-align:center;font-size:1.25rem;color:#ccc;margin:auto}
+.ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto}
 footer{background:#11131a;border-top:2px solid #444;flex:0 0 auto;height:38px;padding:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;transition:background .3s}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 footer.alert .tc{color:#fff}
@@ -106,7 +106,7 @@ body.is-fs #hd .grp,body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
 </header>
 <div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">
   <span style="color:#00d4ff;font-weight:bold">【運航検証】</span>
-  <button type="button" class="tbtn" onclick="setTest(7,30)">07:30(朝ジェット船)</button>
+  <button type="button" class="tbtn" onclick="setTest(7,15)">07:15(朝ジェット船)</button>
   <button type="button" class="tbtn" onclick="setTest(10,30)">10:30(おがさわら丸)</button>
   <button type="button" class="tbtn" onclick="setTest(18,30)">18:30(夜クルーズ)</button>
   <button type="button" class="tbtn" onclick="setTest(21,30)">21:30(夜行大型客船)</button>
@@ -151,12 +151,12 @@ const SHIPS_RAW = [
 ];
 const VOYAGES = SHIPS_RAW.map(line => {
 const c = line.split("|");
-const hm = c[1].split(":").map(Number);
+const hm = at(c,1).split(":").map(Number);
 return {
-typ: c[0], t: c[1], sm: hm[0]*60 + hm[1],
-ship: c[2], co: c[3], dst: c[4], berth: c[5], cls: c[6],
-dstEn: c[7], dstZh: c[8], dstKo: c[9],
-shipSp: c[10], dstY: c[11], lead: 30
+typ: at(c,0), t: at(c,1), sm: at(hm,0)*60 + at(hm,1),
+ship: at(c,2), co: at(c,3), dst: at(c,4), berth: at(c,5), cls: at(c,6),
+dstEn: at(c,7), dstZh: at(c,8), dstKo: at(c,9),
+shipSp: at(c,10), dstY: at(c,11), lead: 30
 };
 }).sort((a,b) => a.sm - b.sm);
 let vOn=false,spKey="",topV=null,aCtx=null,lSig="",jaV=A(),vIdx=0,lockL=-1,hideT=null,testOff=0,voiceMode=1,fTyp="ALL",tkrLang=0,startMs=Date.now();
@@ -195,14 +195,14 @@ runTicker();
 }
 async function checkMarineWeather(){
 if(testWxOn)return;
-let warnsJa=[],warnsEn=[],spJa=[],spEn=[];
+let warnsJa=new Array(),warnsEn=new Array(),spJa=new Array(),spEn=new Array();
 try{
 const jmaRes=await fetch("jma.go.jp"+"/bosai/warning/data/warning/130000.json").then(r=>r.ok?r.json():null).catch(()=>null);
 if(jmaRes&&Array.isArray(jmaRes.areaTypes)){
 jmaRes.areaTypes.forEach(atp=>{
-(atp.areas||[]).forEach(ar=>{
+(atp.areas||new Array()).forEach(ar=>{
 if(ar.code==="1310300"||ar.code==="1336100"){
-(ar.warnings||[]).forEach(w=>{
+(ar.warnings||new Array()).forEach(w=>{
 if((w.status==="発表"||w.status==="継続")&&JMA_WARN_NAMES[w.code]){
 if(warnsJa.indexOf(JMA_WARN_NAMES[w.code])===-1)warnsJa.push(JMA_WARN_NAMES[w.code]);
 }
@@ -322,7 +322,7 @@ const lim=v=>v.sm-v.lead;
 const ls=VOYAGES.filter(v=>{
 if(fTyp!=="ALL"&&v.typ!==fTyp)return false;
 return lim(v)>=cm+walkMinSetting;
-}).slice(0,8);
+}).slice(0,6);
 const b=document.getElementById("bd");
 if(!ls.length){
 const eKey="E_"+fTyp;
@@ -331,25 +331,23 @@ return;
 }
 topV=at(ls,0);
 const isWxWarn=Boolean(wxAlertJa);
-const sig=fTyp+"*"+gL+"*"+isWxWarn+"*"+ls.map(v=>v.t+v.ship).join("|");
+const sig=fTyp+""+gL+""+isWxWarn+"*"+ls.map(v=>v.t+v.ship).join("|");
 if(sig!==lSig){
 lSig=sig;b.innerHTML="";
 ls.forEach((v,i)=>{
 const isCrz=(v.typ==="CRZ");
 const r=el(i===0?"row top1":"row","");
 r.onclick=ev=>{ev.stopPropagation();showC();if(vOn)speak(ann(v,false));};
-
 const ob=el("ord-box","");
 ob.appendChild(el("cat-b "+(isCrz?"cat-crz":"cat-isl"),at(at(CAT_LBL,gL),isCrz?1:0)));
 r.appendChild(ob);
-
 const bg=el("bg "+v.cls,"");
 bg.appendChild(el("bg-ship",v.ship));
 if(isWxWarn){
-  const wTxt=at(A("⚠ 条件付運航・欠航注意","⚠ Weather Advisory","⚠ 视海况可能停航","⚠ 기상악화 결항주의"),gL);
-  bg.appendChild(el("bg-co warn",wTxt));
+const wTxt=at(A("⚠ 条件付運航・欠航注意","⚠ Weather Advisory","⚠ 视海况可能停航","⚠ 기상악화 결항주의"),gL);
+bg.appendChild(el("bg-co warn",wTxt));
 }else{
-  bg.appendChild(el("bg-co",v.co.replace(/（.*）/,"")));
+bg.appendChild(el("bg-co",v.co.replace(/（.*）/,"")));
 }
 r.appendChild(bg);
 const dpb=el("dp-box","");
