@@ -536,7 +536,7 @@ else if(voiceMode===2)speakParts(["日中音声に固定しました。","ZH:已
 else if(voiceMode===3)speakParts(["日韓音声に固定しました。","KO:한국어 안내 방송으로 전환되었습니다."]);
 else speakParts(["4言語すべての音声に固定しました。","EN:Multilingual announcement is enabled.","ZH:已切换为多语言广播。","KO:다국어 안내 방송으로 전환되었습니다."]);
 });
-document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}});
+document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}});
 document.getElementById("spb").addEventListener("click",ev=>{
 ev.stopPropagation();showControls();
 const spb=document.getElementById("spb");
