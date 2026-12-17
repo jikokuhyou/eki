@@ -95,8 +95,9 @@ const ORDS=[["先発","次発","次々発","4本目","5本目"],["1st","2nd","3r
 const SP_ORD_PREFIX=["次の電車は、","その次の電車は、","3本目の電車は、","4本目の電車は、","5本目の電車は、"];
 const AP_MSG=["★ いま出発で間に合う","★ Leave Now to Catch!","★ 現在出發剛好趕上","★ 现在出发刚好赶上","★ 지금 출발하면 탑승 가능"];
 const DS={
-Ikebukuro:["池　袋","Ikebukuro","池袋","池袋","이케부쿠로"],
-Shinjuku:["新　宿","Shinjuku","新宿","新宿","신주쿠"],
+Ikebukuro:new Array("池　袋","Ikebukuro","池袋","池袋","이케부쿠로"),
+ShinjukuSanchome:new Array("新宿三丁目","Shinjuku-sanchome","新宿三丁目","新宿三丁目","신주쿠산초메"),
+Shinjuku:new Array("新　宿","Shinjuku","新宿","新宿","신주쿠"),
 Myogadani:["茗荷谷","Myogadani","茗荷谷","茗荷谷","묘가다니"],
 Otsuka:["大　塚","Otsuka","大塚","大塚","오쓰카"],
 Korakuen:["後楽園","Korakuen","後樂園","后乐园","고라쿠엔"],
@@ -104,7 +105,7 @@ Tokyo:["東　京","Tokyo","東京","東京","도쿄"],
 Ginza:["銀　座","Ginza","銀座","銀座","긴자"],
 NakanoSakaue:["中野坂上","Nakano-sakaue","中野坂上","中野坂上","나카노사카우에"]
 };
-const YOMI={"池袋":"いけぶくろ","新宿":"しんじゅく","茗荷谷":"みょうがだに","大塚":"おおつか","後楽園":"こうらくえん","東京":"とうきょう","銀座":"ぎんざ","中野坂上":"なかのさかうえ"};
+const YOMI={"池袋":"いけぶくろ","新宿三丁目":"しんじゅくさんちょうめ","新宿":"しんじゅく","茗荷谷":"みょうがだに","大塚":"おおつか","後楽園":"こうらくえん","東京":"とうきょう","銀座":"ぎんざ","中野坂上":"なかのさかうえ"};
 const RW_NAMES={"TokyoMetro.Marunouchi":"丸ノ内線","TokyoMetro.Fukutoshin":"副都心線","Tobu.Tojo":"東武東上線","Tokyu.Toyoko":"東急東横線","Minatomirai.Minatomirai":"みなとみらい線"};
 const RW_YOMI={"TokyoMetro.Marunouchi":"まるのうちせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん"};
 let mrWd=[],mrHd=[],sjFkWd=[],sjFkHd=[],wkTbWd=[],wkTbHd=[],ikbTbWd=[],ikbTbHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
