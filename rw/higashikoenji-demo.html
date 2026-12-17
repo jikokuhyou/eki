@@ -60,7 +60,8 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="m04"><span style="font-size:.62rem">M</span><span style="font-size:1.05rem">04</span></div>
     <div>
-      <div><span class="nm" id="stnm">東高円寺駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span></div>
+      <div><span class="nm" id="stnm">東高円寺駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="vc" id="rtb" style="background:#004422;border-color:#0f6;color:#9f9">ルート:最速</span><span class="sp" id="spb">音声OFF</span>
+<span class="vc" id="vcb">声:3</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span></div>
       <div class="dr" id="stdr">▲ 2番線 新宿・池袋方面（新宿三丁目・副都心線経由 ➔ ふじみ野到着ナビ）</div>
     </div>
   </div>
@@ -107,7 +108,7 @@ const RW_NAMES={"TokyoMetro.Marunouchi":"丸ノ内線","TokyoMetro.Fukutoshin":"
 const RW_YOMI={"TokyoMetro.Marunouchi":"まるのうちせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん"};
 let mrWd=[],mrHd=[],sjFkWd=[],sjFkHd=[],wkTbWd=[],wkTbHd=[],ikbTbWd=[],ikbTbHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let lastStructSig="",lastTickerTxt="";
-let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
+let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,routeMode=0,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
@@ -215,8 +216,25 @@ const isFkExp=FK_FAST(connFk.tp);
 const ikbArrMin=connFk.sm+(isFkExp?7:11);
 const wkArrMin=connFk.sm+(isFkExp?18:25);
 let bestRegular=null;
-// 1. 副都心線から東武東上線への直通列車
-if(TB_REACH_FJM.test(connFk.dKey)){
+  if(routeMode!==2){
+  if(TB_REACH_FJM.test(connFk.dKey)){
+    const fjmArr=wkArrMin+getTobuFromWakoshiMin(connFk.tp);
+    bestRegular={mode:"DIRECT",fjmArr:fjmArr,fkTr:connFk,tbTr:null};
+  }else if(TB_SHIKI.test(connFk.dKey)){
+    const shikiArr=wkArrMin+7;
+    for(let i=0;i<wkList.length;i++){
+      const tb=wkList[i];
+      if(tb.tp==="TJ-Liner")continue;
+      if(!TB_REACH_FJM.test(tb.dKey))continue;
+      const tbShikiDep=tb.sm+(tb.tp==="Local"?7:5);
+      if(tbShikiDep>=shikiArr+2&&tbShikiDep<=shikiArr+25){
+        const fjmArr=tb.sm+getTobuFromWakoshiMin(tb.tp);
+        bestRegular={mode:"SHIKI",fjmArr:fjmArr,fkTr:connFk,tbTr:tb};
+        break;
+      }
+    }
+  }
+
 const fjmArr=wkArrMin+getTobuFromWakoshiMin(connFk.tp);
 bestRegular={mode:"DIRECT",fjmArr:fjmArr,fkTr:connFk,tbTr:null};
 }else if(TB_SHIKI.test(connFk.dKey)){
@@ -418,6 +436,25 @@ ok=1;draw();checkTrainInfo();
 }catch(e){b.textContent="取得エラー: "+e.message;}
 }
 function updateScrollMetric(sb,sw){const over=sb.scrollWidth-sw.clientWidth;if(over>4){sb.style.setProperty("--dx","-"+(over+16)+"px");if(!sb.classList.contains("scr")){sb.style.animationDuration=Math.max(7,Math.min(16,Math.round((over+130)/40)))+"s";sb.className="sb scr";}}else{sb.className="sb";sb.style.removeProperty("--dx");}}
+const rtbEl=document.getElementById("rtb");
+if(rtbEl)rtbEl.addEventListener("click",ev=>{
+  ev.stopPropagation();showControls();
+  routeMode=(routeMode+1)%3;
+  const labels=["ルート:最速","ルート:和光市","ルート:池袋"];
+  const bgs=["#004422","#003366","#552200"];
+  const bds=["#0f6","#66ccff","#ff9900"];
+  const cols=["#9f9","#99ddff","#ffd700"];
+  rtbEl.textContent=labels[routeMode];
+  rtbEl.style.background=bgs[routeMode];
+  rtbEl.style.borderColor=bds[routeMode];
+  rtbEl.style.color=cols[routeMode];
+  lastStructSig="";if(ok)draw();
+  if(voiceOn){
+    const sp=["最速ルート自動比較に切り替えました。","和光市、および直通優先ルートに切り替えました。","池袋乗り換えルートに切り替えました。"][routeMode];
+    speakParts([sp]);
+  }
+});
+
 function draw(){
 const n=getTestNow(),w=n.getDay(),we=(testWe!==null)?testWe:(w===0||w===6),lang=(lockedLang>=0)?lockedLang:nthOf(LANG_SEQ,Math.floor(n.getSeconds()/5)%6);
 document.getElementById("dt").textContent=n.getFullYear()+"/"+p(n.getMonth()+1)+"/"+p(n.getDate())+" ("+"日月火水木金土".charAt(w)+")";
