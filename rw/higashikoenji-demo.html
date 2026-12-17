@@ -60,7 +60,8 @@ footer.alert .tc{color:#fff}
   <div class="st">
     <div class="m04"><span style="font-size:.62rem">M</span><span style="font-size:1.05rem">04</span></div>
     <div>
-      <div><span class="nm" id="stnm">東高円寺駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="vc" id="rtb" style="background:#004422;border-color:#0f6;color:#9f9">ルート:最速</span><span class="sp" id="spb">音声OFF</span>
+      <div><span class="nm" id="stnm">東高円寺駅</span><span class="db" id="dia">読込中</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="vc" id="rtb" style="background:#003366;border-color:#66ccff;color:#99ddff">ルート:和光市</span>
+<span class="sp" id="spb">音声OFF</span>
 <span class="vc" id="vcb">声:3</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span></div>
       <div class="dr" id="stdr">▲ 2番線 新宿・池袋方面（新宿三丁目・副都心線経由 ➔ ふじみ野到着ナビ）</div>
     </div>
@@ -108,7 +109,7 @@ const RW_NAMES={"TokyoMetro.Marunouchi":"丸ノ内線","TokyoMetro.Fukutoshin":"
 const RW_YOMI={"TokyoMetro.Marunouchi":"まるのうちせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん"};
 let mrWd=[],mrHd=[],sjFkWd=[],sjFkHd=[],wkTbWd=[],wkTbHd=[],ikbTbWd=[],ikbTbHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let lastStructSig="",lastTickerTxt="";
-let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,routeMode=0,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
+let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,routeMode=1,activeDelays={},testOffsetMin=0,testWe=null,testDelayOn=false;
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
