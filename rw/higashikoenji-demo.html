@@ -427,7 +427,7 @@ document.getElementById("wkb").textContent=walkMinSetting>0?nthOf([walkMinSettin
 const lgb=document.getElementById("lgb");lgb.textContent=(lockedLang>=0?"固定:":"AUTO:")+nthOf(LANG_TAG,lang);lgb.className=lockedLang>=0?"lg lock":"lg";
 if(!ok)return;
 const d=document.getElementById("dia");d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);d.style.color=d.style.borderColor=we?"#f66":"#ffd700";
-const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha60+n.getMinutes(),cs=ha3600+n.getMinutes()*60+n.getSeconds();
+const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=ha*60+n.getMinutes(),cs=ha*3600+n.getMinutes()*60+n.getSeconds();
 const minSm=cm+walkMinSetting,ls=(we?mrHd:mrWd).filter(x=>x.sm>=minSm).slice(0,5),b=document.getElementById("bd");
 if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の池袋方面（丸ノ内線）の運転は終了しました"));}return;}
 currentTop=ls[0];
@@ -444,8 +444,7 @@ if(nav)segs.push(buildNavTexts(nav,lang));
 else segs.push(nthOf(["新宿三丁目 乗換（本日のふじみ野方面接続終了）","Via Shinjuku-3 (End of Fujimino connections)","經新宿三丁目（往富士見野末班車已過）","经新宿三丁目（往富士见野末班车已过）","신주쿠3가 환승 (후지미노 방면 막차 종료)"],lang));
 return{tr:tr,ap:ap,nav:nav,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};
 });
-const structSig=rowInfos.map(x=>x.tr.t+""+x.tr.dKey+""+x.ap+"_"+(x.nav?x.nav.fjmTm:"")).join("|"),ordList=nthOf(ORDS,lang),cLabel=carsLabel(6,lang);
-const typeLabel=nthOf(["普　通","Local","普通","普通","보통"],lang);
+const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.dKey+"*"+x.ap+"_"+(x.nav?x.nav.fjmTm:"")).join("|"),ordList=nthOf(ORDS,lang),cLabel=carsLabel(6,lang);const typeLabel=nthOf(["普　通","Local","普通","普通","보통"],lang);
 if(structSig!==lastStructSig){
 lastStructSig=structSig;b.innerHTML="";
 rowInfos.forEach((info,i)=>{
