@@ -190,6 +190,7 @@ wxSpeechEn="Attention. Due to high wave and strong wind warnings in Tokyo Bay, s
 wxAlertJa="";wxAlertEn="";wxSpeechJa="";wxSpeechEn="";
 checkMarineWeather();
 }
+lSig="";draw();
 runTicker();
 }
 async function checkMarineWeather(){
@@ -244,6 +245,7 @@ wxSpeechEn=spEn.join("")+" Sailings may be delayed or canceled.";
 }else{
 wxAlertJa="";wxAlertEn="";wxSpeechJa="";wxSpeechEn="";
 }
+lSig="";draw();
 runTicker();
 }
 function runTicker(){
