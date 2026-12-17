@@ -564,7 +564,7 @@ ctx.lineWidth = 1.5;
 ctx.stroke();
 }
 // 武将名ラベル背景
-const label = currentSide === "defeated" ? ${u.name}（壊滅） : u.name;
+const label = currentSide === "defeated" ? u.name + "（壊滅）" : u.name;
 ctx.font = "bold 12px sans-serif";
 const textW = ctx.measureText(label).width;
 ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
@@ -581,7 +581,7 @@ ctx.restore();
 // 第1段階の濃霧オーバーレイ
 if (progress < 90) {
 const fogAlpha = 0.28 * (1 - progress / 90);
-ctx.fillStyle = rgba(226, 232, 240, ${fogAlpha});
+ctx.fillStyle = "rgba(226, 232, 240, " + fogAlpha + ")";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 }
