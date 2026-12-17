@@ -11,7 +11,9 @@
 html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 header{background:linear-gradient(90deg,#0f2038,#1b3a5c);flex:0 0 auto;min-height:68px;padding:.55vh 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;cursor:pointer;gap:8px;z-index:10}
 .st{display:flex;align-items:center;gap:.65vw;min-width:0;flex:1}
-.sh{width:52px;height:36px;border-radius:7px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05;flex-shrink:0}
+.sh{width:52px;height:36px;border-radius:7px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05;flex-shrink:0;overflow:hidden}
+.sh span:first-child{font-size:.56rem!important;line-height:1}
+.sh span:last-child{font-size:.82rem!important;line-height:1.1;letter-spacing:-.04em}
 #hd .st > div:last-child{min-width:0;flex:1}
 #hd .st > div:last-child > div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold;white-space:nowrap}
@@ -26,7 +28,7 @@ header{background:linear-gradient(90deg,#0f2038,#1b3a5c);flex:0 0 auto;min-heigh
 .ck{text-align:right;flex-shrink:0;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid transparent;line-height:1.08}
 .dt{font-size:clamp(.7rem,.95vw,.88rem);color:#cbd5e1}
 .tm{font-size:clamp(1.25rem,2.2vw,1.9rem);font-weight:bold;font-variant-numeric:tabular-nums;color:#fff}
-main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;padding:10px .65vw 4px;gap:3px;min-height:0;overflow:hidden}
+main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;padding:4px .65vw;gap:3px;min-height:0;overflow:hidden}
 .row{flex:1 1 0;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.45vw;min-height:0;max-height:100%;overflow:hidden;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
 .row.top1{background:#1d2333;border:1.5px solid #3b4663}
@@ -52,6 +54,7 @@ footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 footer.alert .tc{color:#fff}
 :fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
 body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
+:fullscreen main,:-webkit-full-screen main,body.is-fs main{padding-top:12px!important}
 </style>
 </head>
 <body>
