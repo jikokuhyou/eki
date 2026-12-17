@@ -44,6 +44,7 @@ main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between
 .bg{font-size:clamp(.76rem,1.2vw,1.05rem);font-weight:bold;text-align:center;padding:.15vh .2vw;border-radius:5px;white-space:nowrap;overflow:hidden;line-height:1.06}
 .bg-ship{display:block;line-height:1.08}
 .bg-co{display:block;font-size:.62em;font-weight:normal;opacity:.92;line-height:1.05;overflow:hidden;text-overflow:ellipsis}
+.bg-co.warn{background:#dc2626;color:#fff;font-weight:bold;opacity:1;border-radius:3px;padding:1px 3px;margin-top:1px;animation:b 1.2s infinite}
 .co-jet{background:#005bac;color:#fff;border:1px solid #66ccff}
 .co-lrg{background:#003366;color:#fff;border:1px solid #ffd700}
 .co-oga{background:#006644;color:#fff;border:1px solid #6ee7b7}
@@ -327,19 +328,27 @@ if(lSig!==eKey){lSig=eKey;topV=null;b.innerHTML="";b.appendChild(el("ms","本日
 return;
 }
 topV=at(ls,0);
-const sig=fTyp+""+gL+""+ls.map(v=>v.t+v.ship).join("|");
+const isWxWarn=Boolean(wxAlertJa);
+const sig=fTyp+"*"+gL+"*"+isWxWarn+"*"+ls.map(v=>v.t+v.ship).join("|");
 if(sig!==lSig){
 lSig=sig;b.innerHTML="";
 ls.forEach((v,i)=>{
 const isCrz=(v.typ==="CRZ");
 const r=el(i===0?"row top1":"row","");
 r.onclick=ev=>{ev.stopPropagation();showC();if(vOn)speak(ann(v,false));};
+
 const ob=el("ord-box","");
 ob.appendChild(el("cat-b "+(isCrz?"cat-crz":"cat-isl"),at(at(CAT_LBL,gL),isCrz?1:0)));
 r.appendChild(ob);
+
 const bg=el("bg "+v.cls,"");
 bg.appendChild(el("bg-ship",v.ship));
-bg.appendChild(el("bg-co",v.co.replace(/（.*）/,"")));
+if(isWxWarn){
+  const wTxt=at(A("⚠ 条件付運航・欠航注意","⚠ Weather Advisory","⚠ 视海况可能停航","⚠ 기상악화 결항주의"),gL);
+  bg.appendChild(el("bg-co warn",wTxt));
+}else{
+  bg.appendChild(el("bg-co",v.co.replace(/（.*）/,"")));
+}
 r.appendChild(bg);
 const dpb=el("dp-box","");
 dpb.appendChild(el("dp",fmtM(lim(v))));
