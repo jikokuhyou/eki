@@ -557,16 +557,18 @@ document.body.classList.add("is-fs");
 }
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 /* === 検証バー独立化・一括パッチ === */
+/* === 検証バー独立化・一括パッチ === */
 (function(){
   window.isTesting = false;
-  let _realActiveDelays = (typeof activeDelays !== "undefined") ? activeDelays : {};
+  let _realActiveDelays = {};
   try {
     Object.defineProperty(window, "activeDelays", {
+      configurable: true,
       get: function(){
-        const d = (typeof activeDelays !== "undefined" && activeDelays !== window.activeDelays) ? activeDelays : _realActiveDelays;
-        return (window.isTesting && !(typeof testDelayOn !== "undefined" && testDelayOn) && !window.testDelayOn) ? {} : d;
+        const isDly = (typeof testDelayOn !== "undefined" && testDelayOn) || Boolean(window.testDelayOn);
+        return (window.isTesting && !isDly) ? {} : _realActiveDelays;
       },
-      set: function(v){ _realActiveDelays = v; }
+      set: function(v){ _realActiveDelays = v || {}; }
     });
   } catch(e){}
 
