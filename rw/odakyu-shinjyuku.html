@@ -292,7 +292,7 @@ out.push(cur);
 }
 return out;
 }
-function fetchWithTimeout(url,ms){return Promise.race([fetch(url),new Promise((,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);}
+function fetchWithTimeout(url,ms){return Promise.race([fetch(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);}
 function checkInfo(){
 if(window.testDelayOn)return;
 const iu=WORKER_URL+"?path="+encodeURIComponent("/api/v4/odpt:TrainInformation");
