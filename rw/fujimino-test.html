@@ -162,12 +162,33 @@ const DEFAULT_TICKER="各列車の行をタップするとその列車の詳細�
 function setTicker(txt,isAlert){if(txt===lastTickerTxt)return;lastTickerTxt=txt;const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");ft.className=isAlert?"alert":"";tkr.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tkr.scrollWidth/48));tkr.style.animation="none";void tkr.offsetWidth;tkr.style.animation="s "+sec+"s linear infinite";});}
 setTicker(DEFAULT_TICKER,false);
 function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&m[1]){const clean=m[1].replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
+const DELAY_HIT_RE = /遅延|遅れ|見合わせ|運休|乱れ|中止|折返し|徐行|不通/;
+const DELAY_IGNORE_RE = /平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧/;
+
 function checkTrainInfo(){
-  if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
-  Promise.all(HOSTS.map(h=>fetch("https://"+h+"/api/v4/odpt:TrainInformation?acl:consumerKey="+TKS[0]).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(res=>{
+  if(testDelayOn)return;
+  fetch(WORKER_URL+"?path="+encodeURIComponent("/api/v4/odpt:TrainInformation")).then(r=>r.ok?r.json():[]).catch(()=>[]).then(res=>{
     let alerts=[],seenRw={},nextDelays={};
-    res.flat().forEach(info=>{const rwKey=String(info["odpt:railway"]||"").split(":").pop();if(!RW_NAMES[rwKey]||seenRw[rwKey])return;seenRw[rwKey]=true;const stObj=info["odpt:trainInformationStatus"],stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"",txObj=info["odpt:trainInformationText"],txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){alerts.push("【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt);nextDelays[rwKey]=extractDelayCause(info,txTxt);}});
-    activeDelays=nextDelays;setTicker(alerts.length>0?("⚠ 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：東武東上線・有楽町線・副都心線・丸ノ内線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
+    res.flat().forEach(info=>{
+      const rwKey=String(info["odpt:railway"]||"").split(":").pop();
+      if(!RW_NAMES[rwKey]||seenRw[rwKey])return;
+      seenRw[rwKey]=true;
+      const stObj=info["odpt:trainInformationStatus"],stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"";
+      const txObj=info["odpt:trainInformationText"],txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
+      if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
+        const fullInfoTxt=stTxt+" "+txTxt;
+        const isRealDelay=DELAY_HIT_RE.test(fullInfoTxt)&&!DELAY_IGNORE_RE.test(fullInfoTxt);
+        alerts.push({text:"【"+RW_NAMES[rwKey]+(stTxt?"："+stTxt:"")+"】"+txTxt,severe:isRealDelay});
+        if(isRealDelay){
+          nextDelays[rwKey]=extractDelayCause(info,txTxt);
+        }
+      }
+    });
+    activeDelays=nextDelays;
+    const hasSevere=alerts.some(a=>a.severe);
+    const alertTexts=alerts.map(a=>a.text);
+    const normalMsg="【運行情報："+Object.values(RW_NAMES).join("・")+"は平常通り運転しています】　"+DEFAULT_TICKER;
+    setTicker(alertTexts.length>0?((hasSevere?"⚠ 運行情報 ⚠　":"【お知らせ】")+alertTexts.join("　／　")):normalMsg,hasSevere);
   }).catch(()=>{});
 }
 function buildDelaySpeechForTrain(tr,egk){
