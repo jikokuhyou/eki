@@ -84,6 +84,7 @@ footer.alert .tc{color:#fff}
 <main id="bd"><div class="ms">東高円寺駅・新宿三丁目駅・和光市駅・池袋駅の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+const effDelays=()=>(window.isTesting&&!testDelayOn)?{}:window.activeDelays;
 let walkMinSetting=Number(localStorage.getItem("egk_walk_min")!==null?localStorage.getItem("egk_walk_min"):10);
 const WORKER_URL="https://odpt-proxy."+"kei-masakiyo"+".workers.dev/";
 const LANG_SEQ=[0,0,1,2,3,4],LANG_TAG=["JP","EN","繁體","简体","한국어"];
@@ -179,7 +180,7 @@ function buildDelaySpeechForTrain(tr,nav){
 let keys=["TokyoMetro.Marunouchi"];
 if(nav){keys.push("TokyoMetro.Fukutoshin","Tobu.Tojo");}
 let msgs=[],seenCauses={};
-keys.forEach(k=>{if((window.isTesting&&!testDelayOn)?{}:activeDelays)[k]!==undefined){const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=((window.isTesting&&!testDelayOn)?{}:activeDelays)[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));}});
+keys.forEach(k=>{if[k]!==undefined){const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));}});
 return msgs.join("");
 }
 function playChime(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();[659.25,523.25].forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.42);gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.3,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.85);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.9);});}catch(e){}}
@@ -385,7 +386,7 @@ const enMsg=(voiceMode===1||voiceMode===4)?(isApproaching?("EN:Attention please.
 const zhMsg=(voiceMode===2||voiceMode===4)?("ZH:"+(isApproaching?"请注意，":"")+tr.t+"开往"+destZh+"的丸之内线列车，将在"+tr.p+"号站台发车。"):"";
 const koMsg=(voiceMode===3||voiceMode===4)?("KO:"+(isApproaching?"잠시 후 ":"")+tr.t+"발 "+destKo+"행 마루노우치선 열차가 "+tr.p+"번선에서 출발합니다."):"";
 const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、丸ノ内線、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、丸ノ内線、"+readD+"行きです。この電車は、6両編成です。到着のホームは、"+tr.p+"番線になります。");
-if(((window.isTesting&&!testDelayOn)?{}:activeDelays)["TokyoMetro.Marunouchi"]!==undefined)return[part1,tr.lastSp,delaySp,enMsg,zhMsg,koMsg];
+if(["TokyoMetro.Marunouchi"]!==undefined)return[part1,tr.lastSp,delaySp,enMsg,zhMsg,koMsg];
 return[part1,tr.lastSp,navJa,delaySp,enMsg,zhMsg,koMsg];
 }
 async function load(){
@@ -481,7 +482,7 @@ currentTop=ls[0];
 const rowInfos=ls.map((tr,i)=>{
 const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0);
 if(i===0&&ap&&voiceOn){const key=tr.t+"_"+tr.dKey,hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,we,0));}}
-const isMrDelay=(((window.isTesting&&!testDelayOn)?{}:activeDelays)["TokyoMetro.Marunouchi"]!==undefined),nav=isMrDelay?null:calcFujiminoNav(tr,we);
+const isMrDelay=(["TokyoMetro.Marunouchi"]!==undefined),nav=isMrDelay?null:calcFujiminoNav(tr,we);
 let segs=[];if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
 if(isMrDelay){
 segs.push(nthOf(["⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"],lang));
