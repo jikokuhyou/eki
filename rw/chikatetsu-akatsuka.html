@@ -55,7 +55,6 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
-:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
 </style>
 </head>
 <body>
@@ -126,7 +125,7 @@ window.isTesting=false;
 window.activeDelays={};
 const effDelays=()=>(window.isTesting&&!testDelayOn)?{}:window.activeDelays;
 const DELAY_HIT_RE=/遅延|遅れ|見合わせ|運休|乱れ|中止|折返し|徐行|不通/;
-const DELAY_IGNORE_RE=/平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧|予報|可能性|見込み|予定|計画|おそれ/;
+const DELAY_IGNORE_RE=/平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧|予報|可能性|見込み|予定|計画|影響により.*おそれ/;
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+Math.imul(testOffsetMin,60000)):d;}
 function setTest(h,m,isWe){window.isTesting=true;const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){window.isTesting=true;testOffsetMin+=add;lastStructSig="";draw();}
@@ -161,7 +160,7 @@ function markLastTrains(list){
 const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語・徒歩時間）が6秒間表示されます。";
 function setTicker(txt,isAlert){if(txt===lastTickerTxt)return;lastTickerTxt=txt;const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");ft.className=isAlert?"alert":"";tkr.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tkr.scrollWidth/48));tkr.style.animation="none";void tkr.offsetWidth;tkr.style.animation="s "+sec+"s linear infinite";});}
 setTicker(DEFAULT_TICKER,false);
-function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&nthOf(m,1)){const clean=nthOf(m,1).replace(/^.+?(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
+function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&nthOf(m,1)){const clean=nthOf(m,1).replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
 function checkTrainInfo(){
   if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
 fetch(WORKER_URL+"?path="+encodeURIComponent("/api/v4/odpt:TrainInformation")).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()).then(res=>{
@@ -335,12 +334,12 @@ if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null
 currentTop=nthOf(ls,0);
 const rowInfos=ls.map((tr,i)=>{
 const diffSec=Math.imul(tr.sm,60)-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0),cars=getCarsCount(tr);
-if(i===0&&ap&&voiceOn){const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
+if(i===0&&ap&&voiceOn){const key=tr.t+""+nthOf(tr.rtArr,0)+""+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
 const info=getDisplayAndSpeech(tr,fullList,lang);
 const apTxt=walkMinSetting>0?nthOf(AP_MSG_WALK,lang):nthOf(AP_MSG,lang);
 return{tr:tr,ap:ap,cars:cars,txt:ap?apTxt:nthOf(info,0),rem:formatRem(diffMin,lang)};
 });
-const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.isY+"*"+x.tr.tp+"*"+x.tr.dKey+"*"+x.ap+"_"+x.cars).join("|"),ordList=nthOf(ORDS,lang);
+const structSig=rowInfos.map(x=>x.tr.t+""+x.tr.isY+""+x.tr.tp+""+x.tr.dKey+""+x.ap+"_"+x.cars).join("|"),ordList=nthOf(ORDS,lang);
 if(structSig!==lastStructSig){
 lastStructSig=structSig;b.innerHTML="";
 rowInfos.forEach((info,i)=>{
@@ -402,6 +401,5 @@ if("speechSynthesis" in window)window.speechSynthesis.cancel();
 });
 if(new URLSearchParams(location.search).get("fs")==="1"){document.body.classList.add("is-fs");}
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
-</script>
 </body>
 </html>
