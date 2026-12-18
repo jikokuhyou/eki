@@ -110,7 +110,8 @@ const RW_NAMES={"TokyoMetro.Marunouchi":"丸ノ内線","TokyoMetro.Fukutoshin":"
 const RW_YOMI={"TokyoMetro.Marunouchi":"まるのうちせん","TokyoMetro.Fukutoshin":"ふくとしんせん","Tobu.Tojo":"とうぶとうじょうせん","Tokyu.Toyoko":"とうきゅうとうよこせん","Minatomirai.Minatomirai":"みなとみらいせん"};
 let mrWd=[],mrHd=[],sjFkWd=[],sjFkHd=[],wkTbWd=[],wkTbHd=[],ikbTbWd=[],ikbTbHd=[],ok=0,voiceOn=false,spokenKey="",currentTop=null,audioCtx=null;
 let lastStructSig="",lastTickerTxt="";
-let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,routeMode=1,window.activeDelays={};,testOffsetMin=0,testWe=null,testDelayOn=false;
+let jaVoicesList=[],selectedVoiceIdx=2,lockedLang=0,hideTimer=null,voiceMode=1,routeMode=1,testOffsetMin=0,testWe=null,testDelayOn=false;
+window.activeDelays={};
 function getTestNow(){const d=new Date();return testOffsetMin?new Date(d.getTime()+testOffsetMin*60000):d;}
 function setTest(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);testOffsetMin=Math.round((t-now)/60000);testWe=isWe;lastStructSig="";draw();}
 function shiftTest(add){testOffsetMin+=add;lastStructSig="";draw();}
