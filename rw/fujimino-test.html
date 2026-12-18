@@ -82,6 +82,7 @@ footer.alert .tc{color:#fff}
 <main id="bd"><div class="ms">ふじみ野駅・和光市駅・新宿三丁目駅の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
 <script>
+window.isTesting=false;function getEffDelays(){return(window.isTesting&&!window.testDelayOn)?{}:(typeof activeDelays!=="undefined"?activeDelays:{});}
 let walkMinSetting=Number(localStorage.getItem("fj_walk_min")!==null?localStorage.getItem("fj_walk_min"):10);
 const TKS=["9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6"];
 const HOSTS=["api-challenge.odpt.org","api.odpt.org"];
@@ -417,7 +418,42 @@ document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation(
 document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showControls();refreshJaVoices();if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}else{document.getElementById("vcb").textContent="声:標準";}speakParts(["ふじみ野駅、音声を切り替えました。"]);});
 const enbEl=document.getElementById("enb");if(enbEl)enbEl.addEventListener("click",ev=>{ev.stopPropagation();showControls();enVoiceOn=!enVoiceOn;enbEl.textContent=enVoiceOn?"日+英":"日のみ";enbEl.style.background=enVoiceOn?"#1a3a2a":"#333";enbEl.style.borderColor=enVoiceOn?"#0f6":"#888";enbEl.style.color=enVoiceOn?"#9f9":"#ccc";speakParts(enVoiceOn?["英語音声を追加しました。","EN:English announcement is now enabled."]:["日本語のみの音声に切り替えました。"]);});
 document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}});
-  load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
+load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
+(function(){
+  window.isTesting = false;
+  let _realActiveDelays = (typeof activeDelays !== "undefined") ? activeDelays : {};
+  try {
+    Object.defineProperty(window, "activeDelays", {
+      get: function(){
+        const d = (typeof activeDelays !== "undefined" && activeDelays !== window.activeDelays) ? activeDelays : _realActiveDelays;
+        return (window.isTesting && !(typeof testDelayOn !== "undefined" && testDelayOn) && !window.testDelayOn) ? {} : d;
+      },
+      set: function(v){ _realActiveDelays = v; }
+    });
+  } catch(e){}
+
+  const _origSetTest = window.setTest || (typeof setTest === "function" ? setTest : null);
+  if(_origSetTest){
+    window.setTest = setTest = function(){
+      window.isTesting = true;
+      return _origSetTest.apply(this, arguments);
+    };
+  }
+  const _origShiftTest = window.shiftTest || (typeof shiftTest === "function" ? shiftTest : null);
+  if(_origShiftTest){
+    window.shiftTest = shiftTest = function(){
+      window.isTesting = true;
+      return _origShiftTest.apply(this, arguments);
+    };
+  }
+  const _origResetTest = window.resetTest || (typeof resetTest === "function" ? resetTest : null);
+  if(_origResetTest){
+    window.resetTest = resetTest = function(){
+      window.isTesting = false;
+      return _origResetTest.apply(this, arguments);
+    };
+  }
+})();  
 </script>
 </body>
 </html>
