@@ -18,7 +18,7 @@ header{background:linear-gradient(90deg,#1b1e26,#2a2f3d);padding:.55vh 1.5vw;dis
 .wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
 .ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}
 .ctrls.hide{opacity:0;pointer-events:none}
-.sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px;cursor:pointer}
+.sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#333;border:1px solid #888;color:#ccc;margin-left:6px}
 .sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
 .vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#442233;border:1px solid #ff88bb;color:#ffccdd;margin-left:5px;font-weight:bold;cursor:pointer}
 .lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
@@ -55,7 +55,6 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
-:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
 </style>
 </head>
 <body>
@@ -69,18 +68,18 @@ footer.alert .tc{color:#fff}
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:4px 10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.76rem;flex-shrink:0">
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
-  <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
-  <button type="button" onclick="setTest(10,30,true)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px;cursor:pointer">休日10:30(日中・乗換)</button>
-  <button type="button" onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px;cursor:pointer">平日18:15(夕方ラッシュ)</button>
-  <button type="button" onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:3px 7px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
-  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:3px 7px;border-radius:4px;cursor:pointer">-10分戻す</button>
-  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:3px 7px;border-radius:4px;cursor:pointer">-1分戻す</button>
-  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px;cursor:pointer">+1分進める</button>
-  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:3px 7px;border-radius:4px;cursor:pointer">+10分進める</button>
-  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:3px 7px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
-  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:3px 7px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
+  <button type="button" onclick="setTest(7,30,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日07:30(朝ラッシュ)</button>
+  <button type="button" onclick="setTest(10,30,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日10:30(日中・乗換)</button>
+  <button type="button" onclick="setTest(18,15,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日18:15(夕方ラッシュ)</button>
+  <button type="button" onclick="setTest(23,50,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日23:50(最終)</button>
+  <button type="button" onclick="shiftTest(-10)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-10分戻す</button>
+  <button type="button" onclick="shiftTest(-1)" style="background:#324;color:#fff;border:1px solid #648;padding:4px 8px;border-radius:4px;cursor:pointer">-1分戻す</button>
+  <button type="button" onclick="shiftTest(1)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+1分進める</button>
+  <button type="button" onclick="shiftTest(10)" style="background:#243;color:#fff;border:1px solid #486;padding:4px 8px;border-radius:4px;cursor:pointer">+10分進める</button>
+  <button type="button" id="tdelay" onclick="toggleTestDelay()" style="background:#422;color:#fff;border:1px solid #844;padding:4px 8px;border-radius:4px;cursor:pointer">疑似遅延：OFF</button>
+  <button type="button" onclick="resetTest()" style="background:#222;color:#ccc;border:1px solid #666;padding:4px 8px;border-radius:4px;cursor:pointer">現在時刻に戻す</button>
 </div>
 <main id="bd"><div class="ms">地下鉄赤塚駅（1番線）の時刻表を取得中...</div></main>
 <footer id="ft"><div class="tc" id="tkr"></div></footer>
@@ -150,18 +149,18 @@ function markLastTrains(list){
   list.forEach(tr=>{
     const isDL=(tr.sm===lastByDest[tr.dKey]),isYL=(tr.isY&&tr.sm===lastY),isFL=(!tr.isY&&tr.sm===lastF),isAL=(tr.sm===lastAll);
     tr.isLast=(isDL||isYL||isFL||isAL);
-    const dClean=tr.dArr[0].replace(/\s+/g,""),rDest=YOMI[dClean]||dClean;
+    const dClean=nthOf(tr.dArr,0).replace(/\s+/g,""),rDest=YOMI[dClean]||dClean;
     if(isAL){tr.lastTxt=new Array("1番線 最終電車","Last Train of the Day","1號月台 末班車","1号站台 末班车","1번선 막차");tr.lastSp="本日の、1番線、最終電車です。";}
     else if(isYL){tr.lastTxt=new Array("有楽町線 最終","Last Yurakucho Line","有樂町線 末班車","有乐町线 末班车","유라쿠초선 막차");tr.lastSp="有楽町線の、最終電車です。";}
     else if(isFL){tr.lastTxt=new Array("副都心線 最終","Last Fukutoshin Line","副都心線 末班車","副都心线 末班车","후쿠토신선 막차");tr.lastSp="副都心線の、最終電車です。";}
-    else if(isDL){tr.lastTxt=new Array(dClean+"行 最終","Last for "+tr.dArr[1],"往"+tr.dArr[2]+" 末班車","往"+tr.dArr[3]+" 末班车",tr.dArr[4]+"행 막차");tr.lastSp=rDest+"行きの、最終電車です。";}
+    else if(isDL){tr.lastTxt=new Array(dClean+"行 最終","Last for "+nthOf(tr.dArr,1),"往"+nthOf(tr.dArr,2)+" 末班車","往"+nthOf(tr.dArr,3)+" 末班车",nthOf(tr.dArr,4)+"행 막차");tr.lastSp=rDest+"行きの、最終電車です。";}
     else{tr.lastTxt=null;tr.lastSp="";}
   });
 }
 const DEFAULT_TICKER="各列車の行をタップすると詳細案内を音声でお知らせします。画面をタップすると上部の操作ボタン（音声・声・言語・徒歩時間）が6秒間表示されます。";
 function setTicker(txt,isAlert){if(txt===lastTickerTxt)return;lastTickerTxt=txt;const ft=document.getElementById("ft"),tkr=document.getElementById("tkr");ft.className=isAlert?"alert":"";tkr.textContent=txt;requestAnimationFrame(function(){const sec=Math.max(52,Math.round(tkr.scrollWidth/48));tkr.style.animation="none";void tkr.offsetWidth;tkr.style.animation="s "+sec+"s linear infinite";});}
 setTicker(DEFAULT_TICKER,false);
-function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&m[1]){const clean=m[1].replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
+function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&nthOf(m,1)){const clean=nthOf(m,1).replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
 function checkTrainInfo(){
   if(typeof testDelayOn!=="undefined"&&testDelayOn)return;
 fetch(WORKER_URL+"?path="+encodeURIComponent("/api/v4/odpt:TrainInformation")).then(r=>r.ok?r.json():new Array()).catch(()=>new Array()).then(res=>{
@@ -211,20 +210,20 @@ else{const u=new SpeechSynthesisUtterance((idx===0?"、、":"")+seg);u.lang="ja-
 function getShinjukuArrivalSm(tr,list){
 if(tr.isY){
 const ktkArr=tr.sm+7;let best=null;
-for(let i=0;i<list.length;i++){const c=list[i];if(!c.isY&&c.dKey!=="Ikebukuro"&&c.dKey!=="KotakeMukaihara"&&c.sm>=tr.sm+1&&c.sm<=tr.sm+14){const cKtkDep=c.sm+7;if(cKtkDep>=ktkArr+1){const ride=(c.tp==="Express"||c.tp==="CommuterExpress"||c.tp==="F-Liner")?11:15;const arr=cKtkDep+ride;if(!best||arr<best.arr)best={arr:arr,conn:c,ktkDep:cKtkDep};}}}
+for(let i=0;i<list.length;i++){const c=nthOf(list,i);if(!c.isY&&c.dKey!=="Ikebukuro"&&c.dKey!=="KotakeMukaihara"&&c.sm>=tr.sm+1&&c.sm<=tr.sm+14){const cKtkDep=c.sm+7;if(cKtkDep>=ktkArr+1){const ride=(c.tp==="Express"||c.tp==="CommuterExpress"||c.tp==="F-Liner")?11:15;const arr=cKtkDep+ride;if(!best||arr<best.arr)best={arr:arr,conn:c,ktkDep:cKtkDep};}}}
 return best;
 }else{
 if(tr.dKey==="Ikebukuro"||tr.dKey==="KotakeMukaihara")return null;
 const ktkDep=tr.sm+7,isExp=(tr.tp==="Express"||tr.tp==="CommuterExpress"||tr.tp==="F-Liner");
 let best={arr:ktkDep+(isExp?11:15),conn:null,ktkDep:ktkDep};
-if(!isExp){for(let i=0;i<list.length;i++){const nx=list[i];if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress"||nx.tp==="F-Liner")&&nx.sm>tr.sm&&nx.sm<=tr.sm+8){const nxArr=(nx.sm+7)+11;if(nxArr<best.arr)best={arr:nxArr,conn:nx,ktkDep:nx.sm+7};}}}
+if(!isExp){for(let i=0;i<list.length;i++){const nx=nthOf(list,i);if(!nx.isY&&(nx.tp==="Express"||nx.tp==="CommuterExpress"||nx.tp==="F-Liner")&&nx.sm>tr.sm&&nx.sm<=tr.sm+8){const nxArr=(nx.sm+7)+11;if(nxArr<best.arr)best={arr:nxArr,conn:nx,ktkDep:nx.sm+7};}}}
 return best;
 }
 }
 function judgeShinjukuPriority(tr,list){
 const cur=getShinjukuArrivalSm(tr,list);if(!cur)return{type:"NONE"};
 let earliestLater=null;
-for(let i=0;i<list.length;i++){const nx=list[i];if(nx.sm>tr.sm&&nx.sm<=tr.sm+15){const res=getShinjukuArrivalSm(nx,list);if(res&&(!earliestLater||res.arr<earliestLater.arr))earliestLater={tr:nx,res:res};}}
+for(let i=0;i<list.length;i++){const nx=nthOf(list,i);if(nx.sm>tr.sm&&nx.sm<=tr.sm+15){const res=getShinjukuArrivalSm(nx,list);if(res&&(!earliestLater||res.arr<earliestLater.arr))earliestLater={tr:nx,res:res};}}
 if(earliestLater&&earliestLater.res.arr<cur.arr)return{type:"LATER_FAST",cur:cur,later:earliestLater};
 if(tr.isY&&cur.conn){const isConnExp=(cur.conn.tp==="Express"||cur.conn.tp==="CommuterExpress"||cur.conn.tp==="F-Liner");return{type:isConnExp?"Y_CONN_EXP":"Y_CONN_LC",cur:cur};}
 if(!tr.isY&&cur.conn)return{type:"F_OVERTAKE",cur:cur};
@@ -249,7 +248,7 @@ return new Array(lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす
 }
 if(jd.type==="LATER_FAST"){
 const lt=jd.later.tr,lNm=lt.isY?"有楽町線（小竹向原乗換）":(lt.tp==="CommuterExpress"?"副都心線通勤急行":(lt.tp==="Express"||lt.tp==="F-Liner"?"副都心線エフライナー":"副都心線"));
-const dArr=new Array(yBase+" ｜ 新宿三丁目・渋谷は後続"+lt.t+"発が先着",yBase+" | Later "+lt.t+" arrives 1st at Shinjuku-3",yBase+" ｜ 往新宿三丁目・澀谷搭"+lt.t+"班次較快",yBase+" ｜ 往新宿三丁目・涩谷搭"+lt.t+"班次较快",yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착");
+const dArr=new Array(yBase+" ｜ 新宿三丁目・渋谷は後続"+lt.t+"発が先着",yBase+" | Later "+lt.t+" arrives 1st at Shinjuku-3",yBase+" ｜ 往新宿三丁目・澀谷搭"+lt.t+"班次較快",yBase+" ｜ 往新宿三丁目・澀谷搭"+lt.t+"班次较快",yBase+" | 신주쿠3가·시부야는 후속 "+lt.t+"발 선착");
 return new Array(lastStr+nthOf(dArr,lang),lastSp+"ながたちょう、とよす方面です。","しんじゅくさんちょうめ、しぶや方面へおいでのかたは、あとの"+Number(lt.t.slice(0,2))+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。");
 }
 return new Array(lastStr+yBase,lastSp+"ながたちょう、とよす方面です。","");
@@ -270,7 +269,7 @@ return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"途中、ひがしし�
 }
 if(jd.type==="LATER_FAST"){
 const lt=jd.later.tr,lNm=lt.isY?"有楽町線（小竹向原乗換）":(lt.tp==="CommuterExpress"?"通勤急行":(lt.tp==="F-Liner"?"エフライナー":"きゅうこう"));
-const ovArr=new Array("新宿三丁目・渋谷は後続"+lt.t+"発が先着 ｜ "+nthOf(dArr,0),"Later "+lt.t+" arrives 1st at Shinjuku-3 ｜ "+nthOf(dArr,1),"往新宿三丁目・澀谷搭"+lt.t+"班次較快 ｜ "+nthOf(dArr,2),"往新宿三丁目・涩谷搭"+lt.t+"班次较快 ｜ "+nthOf(dArr,3),"신주쿠3가·시부야는 후속 "+lt.t+"발 선착 ｜ "+nthOf(dArr,4));
+const ovArr=new Array("新宿三丁目・渋谷は後続"+lt.t+"発が先着 ｜ "+nthOf(dArr,0),"Later "+lt.t+" arrives 1st at Shinjuku-3 ｜ "+nthOf(dArr,1),"往新宿三丁目・澀谷搭"+lt.t+"班次較快 ｜ "+nthOf(dArr,2),"往新宿三丁目・澀谷搭"+lt.t+"班次较快 ｜ "+nthOf(dArr,3),"신주쿠3가·시부야는 후속 "+lt.t+"발 선착 ｜ "+nthOf(dArr,4));
 return new Array(lastStr+nthOf(ovArr,lang),lastSp+baseSp,"しんじゅくさんちょうめ、しぶや方面へおいそぎのかたは、あとの"+Number(lt.t.slice(0,2))+"時"+Number(lt.t.slice(3,5))+"分発、"+lNm+"が先に到着いたします。");
 }
 if(jd.type==="F_FIRST_EXP"||jd.type==="F_FIRST_LC"){
@@ -280,17 +279,17 @@ return new Array(lastStr+nthOf(firstArr,lang),lastSp+baseSp,"しんじゅくさ�
 return new Array(lastStr+nthOf(dArr,lang),lastSp+baseSp,"");
 }
 function buildEnAnnAkatsuka(tr,isApproaching){
-const destEn=tr.dArr[1]||tr.dKey,lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line";
+const destEn=nthOf(tr.dArr,1)||tr.dKey,lineEn=tr.isY?"Yurakucho Line":"Fukutoshin Line";
 const tpEnMap={"F-Liner":"F-Liner Express",Express:"Express",CommuterExpress:"Commuter Express",SemiExpress:"Semi-Express",Local:"Local"};
 const tpEn=tpEnMap[tr.tp]||"Local";
 return isApproaching?("EN:Attention please. The Tokyo Metro "+lineEn+" "+tpEn+" train, bound for "+destEn+", departing at "+tr.t+", is now arriving at Track 1."):("EN:The Tokyo Metro "+lineEn+" "+tpEn+" train, bound for "+destEn+", departing at "+tr.t+", will leave from Track 1.");
 }
 function buildAnnounceParts(tr,isApproaching,list,rowIdx){
-const hm=tr.t.split(":"),h=Number(hm[0]),m=Number(hm[1]),cleanL=tr.lArr[0].replace(/\s+/g,""),cleanD=tr.dArr[0].replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD,cars=getCarsCount(tr),info=getDisplayAndSpeech(tr,list,0),delaySp=buildDelaySpeechForTrain(tr);
+const hm=tr.t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1)),cleanL=nthOf(tr.lArr,0).replace(/\s+/g,""),cleanD=nthOf(tr.dArr,0).replace(/\s+/g,""),readD=YOMI[cleanD]||cleanD,cars=getCarsCount(tr),info=getDisplayAndSpeech(tr,list,0),delaySp=buildDelaySpeechForTrain(tr);
 const enMsg=enVoiceOn?buildEnAnnAkatsuka(tr,isApproaching):"";
 const typeSp=(tr.tp==="F-Liner")?"エフライナー":(cleanL==="急行"?"きゅうこう":cleanL);
-const part1=isApproaching?("まもなく、1番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+typeSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+tr.rtArr[0]+"、"+typeSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、1番線になります。");
-return delaySp?new Array(part1,delaySp,"この電車は、"+info[1],enMsg):new Array(part1,info[1],info[2],enMsg);
+const part1=isApproaching?("まもなく、1番線に電車がまいります。この電車は、"+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+typeSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、"+nthOf(tr.rtArr,0)+"、"+typeSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、1番線になります。");
+return delaySp?new Array(part1,delaySp,"この電車は、"+nthOf(info,1),enMsg):new Array(part1,nthOf(info,1),nthOf(info,2),enMsg);
 }
 async function load(){
 const b=document.getElementById("bd");
@@ -310,7 +309,7 @@ const dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").p
 const isToyoko=(/Tokyu|Minatomirai/.test(dRaw)||dKey==="MotomachiChukagai"||dKey==="Yokohama"||dKey==="Kikuna"||dKey==="MusashiKosugi");
 if(!isY&&tp==="Express"&&isToyoko)tp="F-Liner";
 const tpInfo=TP[tp]||TP.Local,dArr=DS[dKey]||new Array(dKey||"池　袋",dKey||"Ikebukuro",dKey||"池袋",dKey||"池袋",dKey||"이케부쿠로");
-const hm=t.split(":"),h=Number(hm[0]),m=Number(hm[1]);
+const hm=t.split(":"),h=Number(nthOf(hm,0)),m=Number(nthOf(hm,1));
 return{t:t,sm:Math.imul((h<3?h+24:h),60)+m,isY:isY,tp:tp,dRaw:dRaw,dKey:dKey,rtArr:isY?RT_NM.Y:RT_NM.F,rc:isY?"ry":"rf",lArr:tpInfo.t,c:tpInfo.c,dArr:dArr,isLast:false,lastTxt:null,lastSp:""};
 });
 if(isH)hd=hd.concat(arr);else wd=wd.concat(arr);
@@ -332,13 +331,13 @@ if(!ok)return;
 const d=document.getElementById("dia");d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_WD,lang);d.style.color=d.style.borderColor=we?"#f66":"#c1a470";
 const ha=n.getHours()<3?n.getHours()+24:n.getHours(),cm=Math.imul(ha,60)+n.getMinutes(),cs=Math.imul(ha,3600)+Math.imul(n.getMinutes(),60)+n.getSeconds(),fullList=we?hd:wd,minSm=cm+walkMinSetting,ls=fullList.filter(x=>x.sm>=minSm).slice(0,5),b=document.getElementById("bd");
 if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の池袋・新木場・渋谷方面の運転は終了しました"));}return;}
-currentTop=ls[0];
+currentTop=nthOf(ls,0);
 const rowInfos=ls.map((tr,i)=>{
 const diffSec=Math.imul(tr.sm,60)-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0),cars=getCarsCount(tr);
-if(i===0&&ap&&voiceOn){const key=tr.t+""+tr.rtArr[0]+""+tr.dArr[0],hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
+if(i===0&&ap&&voiceOn){const key=tr.t+""+nthOf(tr.rtArr,0)+""+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
 const info=getDisplayAndSpeech(tr,fullList,lang);
 const apTxt=walkMinSetting>0?nthOf(AP_MSG_WALK,lang):nthOf(AP_MSG,lang);
-return{tr:tr,ap:ap,cars:cars,txt:ap?apTxt:info[0],rem:formatRem(diffMin,lang)};
+return{tr:tr,ap:ap,cars:cars,txt:ap?apTxt:nthOf(info,0),rem:formatRem(diffMin,lang)};
 });
 const structSig=rowInfos.map(x=>x.tr.t+""+x.tr.isY+""+x.tr.tp+""+x.tr.dKey+""+x.ap+"_"+x.cars).join("|"),ordList=nthOf(ORDS,lang);
 if(structSig!==lastStructSig){
