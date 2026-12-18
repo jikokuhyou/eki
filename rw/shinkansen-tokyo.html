@@ -7,65 +7,54 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>東京駅 新幹線 発車標（東海道・山陽新幹線 最新統一仕様版）</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-header{background:linear-gradient(90deg,#0f2038,#1b3a5c);flex:0 0 auto;min-height:68px;padding:.55vh 1.2vw;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff6600;cursor:pointer;gap:8px;z-index:10}
-.st{display:flex;align-items:center;gap:.65vw;min-width:0;flex:1}
-.sh{width:52px;height:36px;border-radius:7px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05;flex-shrink:0;overflow:hidden}
-.sh span:first-child{font-size:.56rem!important;line-height:1}
-.sh span:last-child{font-size:.82rem!important;line-height:1.1;letter-spacing:-.04em}
-#hd .st > div:last-child{min-width:0;flex:1}
-#hd .st > div:last-child > div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.nm{font-size:clamp(1.1rem,2.2vw,1.8rem);font-weight:bold;white-space:nowrap}
-.db{font-size:.74rem;padding:2px 6px;border-radius:4px;background:#111;border:1px solid #ff8833;color:#ff8833;font-weight:bold}
-.wk{font-size:.74rem;padding:2px 6px;border-radius:4px;background:#006633;border:1px solid #0f6;color:#0f6;font-weight:bold}
-.ctrls{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;transition:opacity .45s ease;opacity:1}.ctrls.hide{opacity:0;pointer-events:none}
-.sp,.vc,.lg{font-size:.74rem;padding:2px 6px;border-radius:4px;font-weight:bold;cursor:pointer}
-.sp{background:#222;border:1px solid #888;color:#ccc;font-weight:normal}.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
-.vc{background:#1d3557;border:1px solid #66ccff;color:#cce6ff}
-.lg{background:#1a2639;border:1px solid #66ccff;color:#99ddff}.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
-.dr{font-size:clamp(.72rem,1.12vw,.92rem);color:#ffd700;font-weight:bold;margin-top:2px;line-height:1.2}
-.ck{text-align:right;flex-shrink:0;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid transparent;line-height:1.08}
-.dt{font-size:clamp(.7rem,.95vw,.88rem);color:#cbd5e1}
-.tm{font-size:clamp(1.25rem,2.2vw,1.9rem);font-weight:bold;font-variant-numeric:tabular-nums;color:#fff}
-main{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;padding:4px .65vw;gap:3px;min-height:0;overflow:hidden}
-.row{flex:1 1 0;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.45vw;min-height:0;max-height:100%;overflow:hidden;cursor:pointer;transition:background .15s}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0c10;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#001d42,#003b82);padding:.55vh 1.5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #ff6600;flex-shrink:0;cursor:pointer}
+.st{display:flex;align-items:center;gap:.8vw}
+.sh{width:38px;height:38px;border-radius:8px;background:#fff;color:#003b82;border:2px solid #ff6600;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;line-height:1;flex-shrink:0}
+.nm{font-size:clamp(1.15rem,2.3vw,1.85rem);font-weight:bold}
+.db{font-size:.82rem;padding:2px 8px;border-radius:5px;background:#111;border:1px solid #ff8833;color:#ff8833;margin-left:8px}
+.wk{font-size:.78rem;padding:2px 7px;border-radius:5px;background:#006633;border:1px solid #0f6;color:#0f6;margin-left:5px;font-weight:bold}
+.ctrls{display:inline-flex;align-items:center;transition:opacity .45s ease;opacity:1}.ctrls.hide{opacity:0;pointer-events:none}
+.sp{font-size:.78rem;padding:2px 8px;border-radius:5px;background:#222;border:1px solid #888;color:#ccc;margin-left:6px}
+.sp.on{background:#0055aa;border-color:#66ccff;color:#fff;font-weight:bold}
+.vc{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1d3557;border:1px solid #66ccff;color:#cce6ff;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg{font-size:.76rem;padding:2px 7px;border-radius:5px;background:#1a2639;border:1px solid #66ccff;color:#99ddff;margin-left:5px;font-weight:bold;cursor:pointer}
+.lg.lock{background:#443300;border-color:#ffd700;color:#ffd700}
+.dr{font-size:clamp(.72rem,1.15vw,.95rem);color:#ffd700;font-weight:bold}
+.ck{text-align:right;flex-shrink:0}.dt{font-size:clamp(.75rem,1vw,.95rem);color:#ccc}.tm{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:bold;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:.3vh .65vw;gap:.25vh;min-height:0}
+.row{flex:1;display:grid;grid-template-columns:16.5vw 10.5vw 1fr 11vw;align-items:center;background:#161822;border:1.5px solid #2c3142;border-radius:7px;padding:0 .55vw;gap:.5vw;min-height:0;cursor:pointer;transition:background .15s}
 .row:active{background:#2a3248}
-.row.top1{background:#1d2333;border:1.5px solid #3b4663}
-.bg{font-size:clamp(.76rem,1.2vw,1.05rem);font-weight:bold;text-align:center;padding:.2vh .15vw;border-radius:5px;white-space:nowrap;overflow:hidden}
+.row.top1{background:#1c202e;border:2px solid #ffd700}
+.bg{font-size:clamp(.82rem,1.38vw,1.2rem);font-weight:bold;text-align:center;padding:.2vh .15vw;border-radius:5px;white-space:nowrap;overflow:hidden}
 .t-nozomi{background:#d4a017;color:#000;border:1.5px solid #fff}.t-hikari{background:#d6001c;color:#fff;border:1.5px solid #ffd700}.t-kodama{background:#0066cc;color:#fff;border:1.5px solid #99ddff}
-.dp{font-size:clamp(1.2rem,2.1vw,1.85rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
+.dp{font-size:clamp(1.22rem,2.15vw,1.9rem);font-weight:bold;color:#0f6;text-align:center;font-variant-numeric:tabular-nums}
 .bl{color:#f44;animation:b 1s infinite}@keyframes b{50%{opacity:.4}}
-.dbox{display:flex;align-items:center;gap:.65vw;overflow:hidden;white-space:nowrap}
-.ds{font-size:clamp(1.08rem,1.85vw,1.68rem);font-weight:bold;flex-shrink:0;min-width:3.4em}
+.dbox{display:flex;align-items:center;gap:.6vw;overflow:hidden;white-space:nowrap}
+.ds{font-size:clamp(1.05rem,1.8vw,1.65rem);font-weight:bold;flex-shrink:0}
 .lst{background:#d60000;color:#fff;font-size:clamp(.72rem,1.1vw,.96rem);font-weight:bold;padding:1px 5px;border-radius:4px;border:1px solid #ffd700;flex-shrink:0}
 .sb-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative}
-.sb{display:inline-block;font-size:clamp(.8rem,1.25vw,1.12rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
+.sb{display:inline-block;font-size:clamp(.8rem,1.28vw,1.15rem);color:#ffcc33;font-weight:bold;white-space:nowrap}
 .sb.scr{animation:pan 12s linear infinite}@keyframes pan{0%,12%{transform:translateX(0);opacity:1}85%,93%{transform:translateX(var(--dx));opacity:1}96%{transform:translateX(var(--dx));opacity:0}97%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
-.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.15vh .2vw;border-radius:5px;line-height:1.1;height:86%}
-.tn{font-size:clamp(.74rem,1.1vw,.96rem);font-weight:bold;color:#fff;white-space:nowrap}
-.cr{font-size:clamp(.66rem,.98vw,.84rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:3px;padding:0 4px;margin:1px 0;white-space:nowrap}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#222634;padding:.1vh .15vw;border-radius:5px;line-height:1.05;height:86%}
+.tn{font-size:clamp(.72rem,1.08vw,.95rem);font-weight:bold;color:#fff;white-space:nowrap}
+.cr{font-size:clamp(.64rem,.94vw,.82rem);font-weight:bold;color:#ffcc66;background:#332b18;border:1px solid #aa8833;border-radius:3px;padding:0 4px;margin:1px 0;white-space:nowrap}
 .rem{font-size:clamp(.74rem,1.15vw,.98rem);font-weight:bold;color:#66ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bl-rem{color:#ff6666}
 .ms{text-align:center;font-size:1.3rem;color:#ccc;margin:auto;line-height:1.6}
-footer{background:#11131a;border-top:2px solid #444;flex:0 0 auto;height:38px;padding:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;transition:background .3s}
+footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hidden;white-space:nowrap;flex-shrink:0;transition:background .3s}
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
-.tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.5vw,1.28rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
-:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
-body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
-:fullscreen header,:-webkit-full-screen header,body.is-fs header{height:82px!important;min-height:82px!important;padding:10px 1.2vw!important}
-:fullscreen .dr,:-webkit-full-screen .dr,body.is-fs .dr{margin-top:6px!important}
-:fullscreen main,:-webkit-full-screen main,body.is-fs main{padding-top:6px!important;gap:3px!important}
+:fullscreen #testbar { display: none !important; }
+:-webkit-full-screen #testbar { display: none !important; }
 </style>
 </head>
 <body>
 <header id="hd">
   <div class="st">
-  <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0">
-  <div class="sh"><span style="font-size:.58rem">JR</span><span style="font-size:1.05rem">新幹線</span></div>
-  <div id="pgb" title="タップでページ切替" style="font-size:.72rem;font-weight:900;background:#001d42;color:#ff8833;border:1px solid #ff6600;padding:1px 6px;border-radius:4px;line-height:1.15;cursor:pointer">1/2頁</div>
-</div>
+    <div class="sh"><span style="font-size:.58rem">JR</span><span style="font-size:1.05rem">新幹線</span></div>
     <div>
       <div><span class="nm" id="stnm">東京駅（新幹線）</span><span class="db" id="dia">毎日運転</span><span class="wk" id="wkb"></span><span class="ctrls" id="ctrls"><span class="sp" id="spb">音声OFF</span><span class="vc" id="vcb">声:3</span><span class="vc" id="enb" style="background:#1a3a2a;border-color:#0f6;color:#9f9">日+英</span><span class="lg lock" id="lgb">固定:JP</span><span class="vc wkbtn" data-w="0">OFF</span><span class="vc wkbtn" data-w="1">1分</span><span class="vc wkbtn" data-w="5">5分</span><span class="vc wkbtn" data-w="10">10分</span><span class="vc" id="wk_m" style="background:#004422;border-color:#0f6;color:#0f6">-</span><span class="vc" id="wk_p" style="background:#004422;border-color:#0f6;color:#0f6">+</span></span></div>
       <div class="dr" id="stdr">▼ 東海道・山陽新幹線 14〜19番線（名古屋・新大阪・広島・博多方面）</div>
@@ -73,7 +62,8 @@ body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
   </div>
   <div class="ck"><div class="dt" id="dt">----/--/-- (-)</div><div class="tm" id="tm">00:00:00</div></div>
 </header>
-<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:1.5px solid #0f6;padding:2px 8px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:.72rem;flex-shrink:0">
+<div id="testbar" ontouchstart="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="position:relative;z-index:9999;background:#1a1e2b;border-bottom:2px solid #0f6;padding:5px 10px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;flex-shrink:0">
   <span style="color:#0f6;font-weight:bold">【本番ロジック検証バー】</span>
   <button type="button" onclick="window.setTest(6,0,false)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">平日06:00(始発)</button>
   <button type="button" onclick="window.setTest(12,0,true)" style="background:#334;color:#fff;border:1px solid #668;padding:4px 8px;border-radius:4px;cursor:pointer">休日12:00(昼)</button>
@@ -92,12 +82,16 @@ body.is-fs #ctrls,body.is-fs #wkb{display:none!important}
 let walkMinSetting=Number(localStorage.getItem("shinkansen_tokyo_walk_min")!==null?localStorage.getItem("shinkansen_tokyo_walk_min"):0);
 const WORKER_URL = "https://odpt-proxy." + "kei-masakiyo" + ".workers.dev/";
 const nthOf=(arr,idx)=>arr[idx]!==undefined?arr[idx]:arr[0];
-window.testOffsetMin=0;window.testWe=null;window.testDelayOn=false;
-function getTestNow(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+window.testOffsetMin*60000):d;}
-window.setTest=function(h,m,isWe){const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);window.testOffsetMin=Math.round((t-now)/60000);window.testWe=isWe;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
-window.shiftTest=function(add){window.testOffsetMin=(window.testOffsetMin||0)+add;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
-window.toggleTestDelay=function(){window.testDelayOn=!window.testDelayOn;const b=document.getElementById("tdelay");if(b){b.textContent="疑似遅延："+(window.testDelayOn?"ON":"OFF");b.style.background=window.testDelayOn?"#c00":"#422";}if(window.testDelayOn){if(typeof activeDelays!=="undefined")activeDelays={"JR-Central.TokaidoShinkansen":"車両点検","JR-West.SanyoShinkansen":"車両点検"};if(typeof setTicker==="function")setTicker("⚠ テスト遅延中 ⚠　東海道・山陽新幹線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);}else{if(typeof activeDelays!=="undefined")activeDelays={};if(typeof checkTrainInfo==="function")checkTrainInfo();}if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
-window.resetTest=function(){window.testOffsetMin=0;window.testWe=null;if(window.testDelayOn)window.toggleTestDelay();if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.testOffsetMin=0;window.testWe=null;window.testDelayOn=false;window.isTesting=false;
+window.activeDelays={};
+const effDelays=()=>(window.isTesting&&!window.testDelayOn)?{}:window.activeDelays;
+const DELAY_HIT_RE=/遅延|遅れ|見合わせ|運休|乱れ|中止|折返し|徐行|不通/;
+const DELAY_IGNORE_RE=/平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧|予報|可能性|見込み|予定|計画|おそれ/;
+function getTestNow(){const d=new Date();return window.testOffsetMin?new Date(d.getTime()+Math.imul(window.testOffsetMin,60000)):d;}
+window.setTest=function(h,m,isWe){window.isTesting=true;const now=new Date(),t=new Date(now);t.setHours(h,m,0,0);window.testOffsetMin=Math.round((t-now)/60000);window.testWe=isWe;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.shiftTest=function(add){window.isTesting=true;window.testOffsetMin=(window.testOffsetMin||0)+add;if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.toggleTestDelay=function(){window.testDelayOn=!window.testDelayOn;const b=document.getElementById("tdelay");if(b){b.textContent="疑似遅延："+(window.testDelayOn?"ON":"OFF");b.style.background=window.testDelayOn?"#c00":"#422";}if(window.testDelayOn){window.activeDelays={"JR-Central.TokaidoShinkansen":"車両点検","JR-West.SanyoShinkansen":"車両点検"};if(typeof setTicker==="function")setTicker("⚠ テスト遅延中 ⚠　東海道・山陽新幹線でダイヤが乱れています（行をタップして遅延音声をテストできます）",true);}else{window.activeDelays={};if(typeof checkTrainInfo==="function")checkTrainInfo();}if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
+window.resetTest=function(){window.isTesting=false;window.testOffsetMin=0;window.testWe=null;if(window.testDelayOn)window.toggleTestDelay();if(typeof lastStructSig!=="undefined")lastStructSig="";if(typeof draw==="function")draw();};
 const LANG_SEQ=new Array(0,0,1,2,3,4),LANG_TAG=new Array("JP","EN","繁體","简体","한국어");
 const HDR_NM=new Array("東京駅（新幹線）","Tokyo (Shinkansen)","東京站（新幹線）","东京站（新干线）","도쿄역 (신칸센)");
 const HDR_DR=new Array("▼ 東海道・山陽新幹線 14〜19番線（名古屋・新大阪・広島・博多方面）","▼ Tokaido & Sanyo Shinkansen Tracks 14-19 (For Nagoya, Shin-Osaka, Hiroshima & Hakata)","▼ 東海道・山陽新幹線 14〜19號月台（往 名古屋・新大阪・廣島・博多方向）","▼ 东海道・山阳新干线 14〜19号站台（往 名古屋・新大阪・广岛・博多方向）","▼ 도카이도·산요 신칸센 14~19번선 (나고야·신오사카·히로시마·하카타 방면)");
@@ -105,7 +99,7 @@ const DIA_ALL=new Array("毎日運転","Daily","每日行駛","每日开行","�
 const LAST_BADGE=new Array("最終","Last Train","末班車","末班车","막차"),AP_MSG=new Array("★ まもなく発車いたします","★ Departing Soon","★ 列車即將發車","★ 列车即将发车","★ 열차가 곧 출발합니다");
 const AP_MSG_WALK=new Array("★ いま出発で間に合う","★ Leave Now to Catch!","★ 現在出發剛好趕上","★ 现在出发刚好赶上","★ 지금 출발하면 탑승 가능");
 const TERM_TAG=new Array("終点 ","Terminus: ","終點 ","终点 ","종점 ");
-const SP_ORD_PREFIX=new Array("次の列車は、","その次の列車は、","3本目の列車は、","4本目の列車は、","5本目の列車は、","6本目の列車は、","7本目の列車は、","8本目の列車は、","9本目の列車は、","10本目の列車は、","11本目の列車は、","12本目の列車は、","13本目の列車は、","14本目の列車は、","15本目の列車は、","16本目の列車は、");
+const SP_ORD_PREFIX=new Array("次の列車は、","その次の列車は、","3本目の列車は、","4本目の列車は、","5本目の列車は、","6本目の列車は、","7本目の列車は、","8本目の列車は、");
 const TP={
   NOZOMI:{c:"t-nozomi",t:new Array("のぞみ","NOZOMI","希望號","希望号","노조미"),yomi:"のぞみ",car:new Array("自由席 1〜3号車","Non-Reserved: Cars 1-3","自由席 1〜3號車","自由席 1〜3号车","자유석 1~3호차"),carSp:"自由席は、1ごうしゃから3ごうしゃです。"},
   HIKARI:{c:"t-hikari",t:new Array("ひかり","HIKARI","光號","光号","히카리"),yomi:"ひかり",car:new Array("自由席 1〜5号車","Non-Reserved: Cars 1-5","自由席 1〜5號車","自由席 1〜5号车","자유석 1~5호차"),carSp:"自由席は、1ごうしゃから5ごうしゃです。"},
@@ -230,8 +224,8 @@ new Array("21:48","HIKARI",561,"Nagoya","16","名古屋行き最終ひかり（�
 new Array("22:18","KODAMA",763,"Hamamatsu","15","浜松行き最終こだま"),new Array("22:30","KODAMA",765,"Shizuoka","14","静岡行き最終こだま"),
 new Array("22:48","KODAMA",767,"Mishima","15","三島行き最終こだま（東海道新幹線 最終電車）")
 );
-let timetable=new Array(),voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="",voiceMode=1,pgIdx=0,pgTimer=0;
-let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null,activeDelays={};
+let timetable=new Array(),voiceOn=false,spokenKey="",currentTop=null,audioCtx=null,lastTickerTxt="",lastStructSig="",voiceMode=1;
+let jaVoicesList=new Array(),selectedVoiceIdx=2,lockedLang=0,hideTimer=null;
 const p=n=>n<10?"0"+n:""+n,el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
 const fmtTime=(base,add)=>{const tot=(base+add)%1440;return p(Math.floor(tot/60))+":"+p(tot%60);};
 const fmtTimeSp=(base,add)=>{const tot=(base+add)%1440;return Math.floor(tot/60)+"時"+(tot%60)+"分";};
@@ -280,15 +274,21 @@ function checkTrainInfo(){
       seenRw[rwKey]=true;
       const label=(rwKey.indexOf("Sanyo")!==-1)?"山陽新幹線":"東海道新幹線",stObj=info["odpt:trainInformationStatus"],stTxt=stObj?(stObj.ja||stObj.en||String(stObj)):"",txObj=info["odpt:trainInformationText"],txTxt=txObj?(txObj.ja||txObj.en||String(txObj)):"";
       if(txTxt&&txTxt.indexOf("平常")===-1&&txTxt.indexOf("お知らせはありません")===-1){
-        alerts.push("【"+label+(stTxt?"："+stTxt:"")+"】"+txTxt);
-        nextDelays[rwKey]=extractDelayCause(info,txTxt);
+        const fullInfoTxt=stTxt+" "+txTxt;
+        const isRealDelay=DELAY_HIT_RE.test(fullInfoTxt)&&!DELAY_IGNORE_RE.test(fullInfoTxt);
+        alerts.push({text:"【"+label+(stTxt?"："+stTxt:"")+"】"+txTxt,severe:isRealDelay});
+        if(isRealDelay){
+          nextDelays[rwKey]=extractDelayCause(info,txTxt);
+        }
       }
     });
-     activeDelays=nextDelays;
-    setTicker(alerts.length>0?("⚠ 新幹線 運行情報 ⚠　"+alerts.join("　／　")):("【運行情報：東海道新幹線・山陽新幹線は平常通り運転しています】　"+DEFAULT_TICKER),alerts.length>0);
+    window.activeDelays=nextDelays;
+    const hasSevere=alerts.some(a=>a.severe);
+    const alertTexts=alerts.map(a=>a.text);
+    setTicker(alertTexts.length>0?((hasSevere?"⚠ 新幹線 運行情報 ⚠　":"【お知らせ】")+alertTexts.join("　／　")):("【運行情報：東海道新幹線・山陽新幹線は平常通り運転しています】　"+DEFAULT_TICKER),hasSevere);
   }).catch(()=>{});
 }
-function buildDelaySpeechForTrain(tr){const keys=Object.keys(activeDelays);if(!keys.length)return "";let msgs=new Array(),seenCauses={};keys.forEach(k=>{const isSanyo=(k.indexOf("Sanyo")!==-1);if(isSanyo&&tr.dKey!=="Hakata"&&tr.dKey!=="Hiroshima"&&tr.dKey!=="Okayama"&&tr.dKey!=="Himeji")return;const rwYomi=isSanyo?"さんようしんかんせん":"とうかいどうしんかんせん",cause=activeDelays[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));});return msgs.join("");}
+function buildDelaySpeechForTrain(tr){const curD=effDelays(),keys=Object.keys(curD);if(!keys.length)return "";let msgs=new Array(),seenCauses={};keys.forEach(k=>{const isSanyo=(k.indexOf("Sanyo")!==-1);if(isSanyo&&tr.dKey!=="Hakata"&&tr.dKey!=="Hiroshima"&&tr.dKey!=="Okayama"&&tr.dKey!=="Himeji")return;const rwYomi=isSanyo?"さんようしんかんせん":"とうかいどうしんかんせん",cause=curD[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));});return msgs.join("");}
 function playChime(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();new Array(523.25,659.25,783.99).forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.26);gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.28,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.8);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.85);});}catch(e){}}
 function speakParts(parts){
   playChime();
@@ -345,32 +345,23 @@ function draw(){
   const lgb=document.getElementById("lgb");lgb.textContent=(lockedLang>=0?"固定:":"AUTO:")+nthOf(LANG_TAG,lang);lgb.className=lockedLang>=0?"lg lock":"lg";
   const d=document.getElementById("dia");d.textContent=we?nthOf(DIA_WE,lang):nthOf(DIA_ALL,lang);d.style.color=d.style.borderColor=we?"#f66":"#ff8833";
   const cm=n.getHours()*60+n.getMinutes(),cs=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
-　const minSm=cm+walkMinSetting,all16=timetable.filter(x=>x.sm>=minSm).slice(0,16),b=document.getElementById("bd");
-  const maxPg=Math.max(1,Math.ceil(all16.length/8));
-  if(pgIdx>=maxPg)pgIdx=0;
-  const pgbEl=document.getElementById("pgb");
-  if(pgbEl)pgbEl.textContent=(pgIdx+1)+"/"+maxPg+"頁";
-  const ls=all16.slice(pgIdx*8,pgIdx*8+8);
+　const minSm=cm+walkMinSetting,ls=timetable.filter(x=>x.sm>=minSm).slice(0,8),b=document.getElementById("bd");
   if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null;b.innerHTML="";b.appendChild(el("ms","本日の東海道新幹線（東京駅発・下り）の運転は終了しました"));}return;}
-  currentTop=nthOf(all16,0);
-  if(currentTop&&voiceOn){
-    const topDiffSec=currentTop.sm*60-cs,topDiffMin=Math.ceil(topDiffSec/60);
-    const topAp=walkMinSetting>0?(topDiffMin>=walkMinSetting&&topDiffMin<=walkMinSetting+1):(topDiffSec<=120&&topDiffSec>=0);
-    if(topAp){const key=currentTop.t+"*"+currentTop.tp+"*"+currentTop.no,hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(currentTop,true,0));}}
-  }
+  currentTop=nthOf(ls,0);
   const rowInfos=ls.map((tr,i)=>{
-    const absIdx=pgIdx*8+i,diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=120&&diffSec>=0);
+    const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=120&&diffSec>=0);
+    if(i===0&&ap&&voiceOn){const key=tr.t+"*"+tr.tp+"*"+tr.no,hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,0));}}
     const delaySp=buildDelaySpeechForTrain(tr);let txt="";
     if(ap)txt=walkMinSetting>0?nthOf(AP_MSG_WALK,lang):nthOf(AP_MSG,lang);
     else if(delaySp){const lastStr=tr.lastTxt?("【"+nthOf(tr.lastTxt,lang)+"】 "):"",simpBase=nthOf(new Array("名古屋・新大阪・博多方面","For Nagoya, Shin-Osaka & Hakata","往 名古屋・新大阪・博多方向","往 名古屋・新大阪・博多方向","나고야·신오사카·하카타 방면"),lang),delayDisp=nthOf(new Array("⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"),lang);txt=lastStr+simpBase+" ｜ "+delayDisp;}
     else{let segs=new Array();if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");if(lang===0&&tr.ex)segs.push(tr.ex);segs.push(nthOf(tr.stopArr,lang));txt=segs.join(" ｜ ");}
-    return{tr:tr,absIdx:absIdx,ap:ap,txt:txt,rem:formatRem(diffMin,lang)};
+    return{tr:tr,ap:ap,txt:txt,rem:formatRem(diffMin,lang)};
   });
-  const structSig=pgIdx+"*"+rowInfos.map(x=>x.tr.t+"*"+x.tr.no+"*"+x.ap).join("|"),cLabel=carsLabel(16,lang);
+  const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.no+"*"+x.ap).join("|"),cLabel=carsLabel(16,lang);
   if(structSig!==lastStructSig){
     lastStructSig=structSig;b.innerHTML="";
     rowInfos.forEach((info,i)=>{
-      const tr=info.tr,ap=info.ap,r=el(info.absIdx===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showControls();if(voiceOn)speakParts(buildAnnounceParts(tr,false,info.absIdx));};
+      const tr=info.tr,ap=info.ap,r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showControls();if(voiceOn)speakParts(buildAnnounceParts(tr,false,i));};
       r.appendChild(el("bg "+tr.c,nthOf(tr.lArr,lang)+" "+tr.no+(lang===0?"号":"")));r.appendChild(el(ap?"dp bl":"dp",tr.t));
       const dw=el("dbox","");dw.appendChild(el("ds",nthOf(tr.dArr,lang)));if(tr.isLast)dw.appendChild(el("lst",nthOf(LAST_BADGE,lang)));
       const sw=el("sb-wrap",""),sb=el("sb",info.txt);sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
@@ -398,7 +389,6 @@ function setWalkMin(val,speakFlag){
     const active=(Number(btn.getAttribute("data-w"))===walkMinSetting);
     btn.style.background=active?"#007744":"#222";btn.style.borderColor=active?"#0f6":"#666";btn.style.color=active?"#fff":"#aaa";
   });
-  pgIdx=0;pgTimer=0;lastStructSig="";draw();
   lastStructSig="";draw();
   if(speakFlag)speakParts(new Array(walkMinSetting>0?("徒歩"+walkMinSetting+"分先の列車表示に切り替えました。"):("現在時刻からの駅構内表示に切り替えました。")));
 }
@@ -427,7 +417,7 @@ if(enbEl)enbEl.addEventListener("click",ev=>{
   else if(voiceMode===3)speakParts(new Array("日韓音声に固定しました。","KO:한국어 안내 방송으로 전환되었습니다."));
   else speakParts(new Array("4言語すべての音声に固定しました。","EN:Multilingual announcement is enabled.","ZH:已切换为多语言广播。","KO:다국어 안내 방송으로 전환되었습니다."));
 });
-document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}});
+document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}});
 document.getElementById("spb").addEventListener("click",ev=>{
   ev.stopPropagation();showControls();
   const spb=document.getElementById("spb");
@@ -443,22 +433,7 @@ document.getElementById("spb").addEventListener("click",ev=>{
 if(new URLSearchParams(location.search).get("fs")==="1"){
   const tb=document.getElementById("testbar");if(tb)tb.style.display="none";
 }
-const pgbBtn=document.getElementById("pgb");
-if(pgbBtn)pgbBtn.addEventListener("click",ev=>{
-  ev.stopPropagation();
-  showControls();
-  pgIdx=(pgIdx+1)%2;
-  pgTimer=0;
-  lastStructSig="";
-  draw();
-});
-init();draw();checkTrainInfo();
-setInterval(()=>{
-  pgTimer++;
-  if(pgTimer>=10){pgTimer=0;pgIdx=(pgIdx+1)%2;}
-  draw();
-},1000);
-setInterval(checkTrainInfo,60000);
+init();draw();checkTrainInfo();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
 </script>
 </body>
 </html>
