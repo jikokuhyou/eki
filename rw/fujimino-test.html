@@ -164,8 +164,7 @@ function setTicker(txt,isAlert){if(txt===lastTickerTxt)return;lastTickerTxt=txt;
 setTicker(DEFAULT_TICKER,false);
 function extractDelayCause(info,txTxt){const cObj=info["odpt:trainInformationCause"];if(cObj){const cStr=cObj.ja||cObj.en||String(cObj);if(cStr&&cStr!=="undefined")return cStr.replace(/の影響|のため|の為/g,"");}const m=txTxt.match(/([^\s、。・「」【】（）()]+?)(?:の影響|のため|の為)/);if(m&&m[1]){const clean=m[1].replace(/^.*(?:での|における|による|が発生した|が起きた)/,"");if(clean.length>=2&&clean.length<=18)return clean;}return "";}
 const DELAY_HIT_RE = /遅延|遅れ|見合わせ|運休|乱れ|中止|折返し|徐行|不通/;
-const DELAY_IGNORE_RE = /平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧/;
-
+const DELAY_IGNORE_RE = /平常|お知らせはありません|運転を再開|遅れは解消|通常通り|復旧|予報|可能性|見込み|予定|計画|影響により.*おそれ/;
 function checkTrainInfo(){
   if(testDelayOn)return;
   fetch(WORKER_URL+"?path="+encodeURIComponent("/api/v4/odpt:TrainInformation")).then(r=>r.ok?r.json():[]).catch(()=>[]).then(res=>{
