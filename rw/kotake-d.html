@@ -105,7 +105,6 @@ function setTest(h,m,w){window.isTesting=true;const n=new Date(),t=new Date(n);t
 function shiftTest(a){window.isTesting=true;testOff+=a;lSig="";draw();}
 function toggleTestDelay(){testDel=!testDel;const b=document.getElementById("tdelay");b.textContent="疑似遅延："+(testDel?"ON":"OFF");b.style.background=testDel?"#c00":"#422";if(testDel){window.delays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故"};setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています",true);}else{window.delays={};checkInfo();}lSig="";draw();}
 function resetTest(){window.isTesting=false;testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
-else{delays={};checkInfo();}lSig="";draw();}
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
