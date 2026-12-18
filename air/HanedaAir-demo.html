@@ -67,9 +67,8 @@ footer{background:#11131a;border-top:2px solid #444;padding:.45vh 0;overflow:hid
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 footer.alert .tc{color:#fff}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(.95rem,1.5vw,1.28rem);font-weight:bold;color:#fd5}
-@keyframes tickerRun{0%{transform:translateX(0)}100%{transform:translateX(-100%)}
-:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}}
-</style>
+@keyframes tickerRun{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
 </style>
 </head>
 <body>
@@ -1732,7 +1731,7 @@ async function checkHanedaWeather(){
   if(testWxOn)return;
   let warnsJa=[],warnsEn=[],spJa=[],spEn=[];
   try{
-    const jmaRes=await fetch("https://jma.go.jp").then(r=>r.ok?r.json():null).catch(()=>null);
+  const jmaRes=await fetch("https://jma.go.jp").then(r=>r.ok?r.json():null).catch(()=>null);
     if(jmaRes&&Array.isArray(jmaRes.areaTypes)){
       jmaRes.areaTypes.forEach(atp=>{
         (atp.areas||[]).forEach(ar=>{
@@ -1961,7 +1960,7 @@ function draw(){
   const maxPg = Math.max(1, Math.ceil(all16.length / 8));
   if(pgIdx >= maxPg) pgIdx = 0;
   const ls = all16.slice(pgIdx * 8, pgIdx * 8 + 8);
-　const pgbEl = document.getElementById("pgb");
+  const pgbEl = document.getElementById("pgb");
   if(pgbEl) pgbEl.textContent = (pgIdx + 1) + "/" + maxPg + "頁";
   const b=document.getElementById("bd");
   if(!ls.length){
@@ -2068,11 +2067,10 @@ function setWalkMin(val,sp){
     const act=(Number(btn.getAttribute("data-w"))===walkMinSetting);
     btn.style.background=act?"#007744":"#222";btn.style.borderColor=act?"#0f6":"#666";btn.style.color=act?"#fff":"#aaa";
   });
-  pgIdx=0;pgTimer=0;lSig="";draw();
+ pgIdx=0;pgTimer=0;lSig="";draw();
   if(sp&&vOn)speak(A(walkMinSetting>0?("移動時間"+walkMinSetting+"分を加味した表示に切り替えました。"):("空港内基準の表示に切り替えました。")));
-
+}
 setWalkMin(walkMinSetting,false);
-
 document.querySelectorAll(".dirbtn").forEach(b=>b.addEventListener("click",()=>{
   fDir=b.getAttribute("data-dir");
   document.querySelectorAll(".dirbtn").forEach(x=>{x.className="md dirbtn";});
