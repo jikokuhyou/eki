@@ -195,7 +195,7 @@ function checkTrainInfo(){
 function buildDelaySpeechForTrain(tr,egk){
   let keys=["Tobu.Tojo"];if(tr.isFuku||egk)keys.push("TokyoMetro.Fukutoshin","Tokyu.Toyoko","Minatomirai.Minatomirai","Sotetsu.Main");else if(tr.isMetro)keys.push("TokyoMetro.Yurakucho");if(egk)keys.push("TokyoMetro.Marunouchi");
   let msgs=[],seenCauses={};
-  keys.forEach(k=>{if(activeDelays[k]!==undefined){const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=activeDelays[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));}});
+  keys.forEach(k=>{if(((window.isTesting&&!testDelayOn)?{}:activeDelays)[k]!==undefined){const rwYomi=RW_YOMI[k]||RW_NAMES[k],cause=((window.isTesting&&!testDelayOn)?{}:activeDelays)[k],sig=cause||k;if(seenCauses[sig])return;seenCauses[sig]=true;msgs.push(cause?("タダイマ、"+rwYomi+"ないで起きた、"+cause+"の為、ダイヤが乱れております。"):("タダイマ、"+rwYomi+"ないでダイヤが乱れております。"));}});
   return msgs.join("");
 }
 function playChime(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume();[659.25,523.25].forEach((freq,idx)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;const st=audioCtx.currentTime+(idx*0.42);gain.gain.setValueAtTime(0.001,st);gain.gain.exponentialRampToValueAtTime(0.3,st+0.03);gain.gain.exponentialRampToValueAtTime(0.0001,st+0.85);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(st);osc.stop(st+0.9);});}catch(e){}}
@@ -294,7 +294,7 @@ function buildAnnounceParts(tr,isApproaching,isWe,rowIdx){
     else{egkSp="直通で、しんじゅくさんちょうめ経由、丸ノ内線、ひがしこうえんじ駅には、"+eh+"時"+em+"分に到着いたします。";}
   }
   const part1=isApproaching?("まもなく、"+tr.p+"番線に電車がまいります。この電車は、"+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。"):(nthOf(SP_ORD_PREFIX,rowIdx||0)+h+"時"+m+"分発、東武東上線、"+typeSp+thruSp+"、"+readD+"行きです。この電車は、"+cars+"両編成です。到着のホームは、"+tr.p+"番線になります。");
-  if(activeDelays["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
+  if(((window.isTesting&&!testDelayOn)?{}:activeDelays)["Tobu.Tojo"]!==undefined)return[part1,tr.lastSp,delaySp,tr.sp,enMsg];
   if(tr.tp==="TJ-Liner"){
     const ihm=ikbTm.split(":"),ih=Number(ihm[0]),im=Number(ihm[1]);
     const tjSp="全席指定です。ご乗車には、乗車券のほかに、座席指定券が必要です。次は、終点、いけぶくろです。途中、停車駅はございませんのでご注意ください。いけぶくろには、"+ih+"時"+im+"分に到着いたします。";
@@ -381,7 +381,7 @@ function draw(){
     const diffSec=tr.sm*60-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0);
     const cached=getCachedStopInfo(tr,we),wkMin=(cached&&cached.wkMin)?cached.wkMin:0,cars=getCarsCount(tr,cached);
     if(i===0&&ap&&voiceOn){const key=tr.t+"_"+tr.lArr[0]+"_"+tr.dArr[0],hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,we,0));}}
-    const isTobuDelay=(activeDelays["Tobu.Tojo"]!==undefined),egk=isTobuDelay?null:calcHigashiKoenji(tr,we,wkMin),stopDisp=isTobuDelay?"":getStopTimeDisplay(tr,cached,lang);
+    const isTobuDelay=(((window.isTesting&&!testDelayOn)?{}:activeDelays)["Tobu.Tojo"]!==undefined),egk=isTobuDelay?null:calcHigashiKoenji(tr,we,wkMin),stopDisp=isTobuDelay?"":getStopTimeDisplay(tr,cached,lang);
     let segs=[];if(tr.lastTxt)segs.push("【"+nthOf(tr.lastTxt,lang)+"】");
     if(isTobuDelay){segs.push(nthOf(tr.nArr,lang));segs.push(nthOf(["⚠ ただいまダイヤが乱れております","⚠ Service Delays Reported","⚠ 目前列車班次誤點","⚠ 目前列车班次晚点","⚠ 현재 열차 운행이 지연되고 있습니다"],lang));return{tr:tr,ap:ap,egk:null,cars:cars,txt:ap?nthOf(AP_MSG,lang):segs.join(" ｜ "),rem:formatRem(diffMin,lang)};}
     if(egk){
@@ -441,41 +441,7 @@ document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation(
 const enbEl=document.getElementById("enb");if(enbEl)enbEl.addEventListener("click",ev=>{ev.stopPropagation();showControls();enVoiceOn=!enVoiceOn;enbEl.textContent=enVoiceOn?"日+英":"日のみ";enbEl.style.background=enVoiceOn?"#1a3a2a":"#333";enbEl.style.borderColor=enVoiceOn?"#0f6":"#888";enbEl.style.color=enVoiceOn?"#9f9":"#ccc";speakParts(enVoiceOn?["英語音声を追加しました。","EN:English announcement is now enabled."]:["日本語のみの音声に切り替えました。"]);});
 document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}});
 load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
-(function(){
-  window.isTesting = false;
-  let _realActiveDelays = (typeof activeDelays !== "undefined") ? activeDelays : {};
-  try {
-    Object.defineProperty(window, "activeDelays", {
-      get: function(){
-        const d = (typeof activeDelays !== "undefined" && activeDelays !== window.activeDelays) ? activeDelays : _realActiveDelays;
-        return (window.isTesting && !(typeof testDelayOn !== "undefined" && testDelayOn) && !window.testDelayOn) ? {} : d;
-      },
-      set: function(v){ _realActiveDelays = v; }
-    });
-  } catch(e){}
-
-  const _origSetTest = window.setTest || (typeof setTest === "function" ? setTest : null);
-  if(_origSetTest){
-    window.setTest = setTest = function(){
-      window.isTesting = true;
-      return _origSetTest.apply(this, arguments);
-    };
-  }
-  const _origShiftTest = window.shiftTest || (typeof shiftTest === "function" ? shiftTest : null);
-  if(_origShiftTest){
-    window.shiftTest = shiftTest = function(){
-      window.isTesting = true;
-      return _origShiftTest.apply(this, arguments);
-    };
-  }
-  const _origResetTest = window.resetTest || (typeof resetTest === "function" ? resetTest : null);
-  if(_origResetTest){
-    window.resetTest = resetTest = function(){
-      window.isTesting = false;
-      return _origResetTest.apply(this, arguments);
-    };
-  }
-})();  
+window.isTesting = false;
 </script>
 </body>
 </html>
