@@ -106,7 +106,6 @@ function shiftTest(a){window.isTesting=true;testOff+=a;lSig="";draw();}
 function toggleTestDelay(){testDel=!testDel;const b=document.getElementById("tdelay");b.textContent="疑似遅延："+(testDel?"ON":"OFF");b.style.background=testDel?"#c00":"#422";if(testDel){window.delays={"TokyoMetro.Yurakucho":"信号装置点検","TokyoMetro.Fukutoshin":"信号装置点検","Tobu.Tojo":"車両点検","Seibu.Ikebukuro":"車両点検","Tokyu.Toyoko":"人身事故"};setTicker("⚠ テスト遅延中 ⚠　各線でダイヤが乱れています",true);}else{window.delays={};checkInfo();}lSig="";draw();}
 function resetTest(){window.isTesting=false;testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
 else{delays={};checkInfo();}lSig="";draw();}
-function resetTest(){testOff=0;testWe=null;if(testDel)toggleTestDelay();lSig="";draw();}
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d;};
 function showC(){const c=document.getElementById("ctrls");if(c)c.className="ctrls";clearTimeout(hideT);hideT=setTimeout(()=>{const e=document.getElementById("ctrls");if(e)e.className="ctrls hide";},6000);}
 showC();document.addEventListener("touchstart",showC,{passive:true});document.addEventListener("mousedown",showC);
@@ -204,8 +203,9 @@ async function load(){
       let bd={};list.forEach(x=>{x.mKey=pre+x.t;if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});
       list.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});
     });
-    ok=1;draw();checkInfo();
+ok=1;draw();checkInfo();
   }catch(e){document.getElementById("bd").textContent="エラー:"+e.message;}
+}
 async function checkInfo(){
   if(testDel)return;
   try{
@@ -250,7 +250,7 @@ function draw(){
   if(sig!==lSig){
     lSig=sig;b.innerHTML="";
     ls.forEach((tr,i)=>{
-      const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();speak(ann(tr,false,i,we));};
+const r=el(i===0?"row top1":"row","");r.onclick=ev=>{ev.stopPropagation();showC();if(voiceOn)speak(ann(tr,false,i,we));};
       r.appendChild(el("ord",at(at(ORDS,l),i)));r.appendChild(el("rt "+tr.rc,at(tr.rtArr,l)));r.appendChild(el("bg "+tr.c,at(tr.lArr,l)));r.appendChild(el("dp",tr.t));
       const dw=el("dbox","");dw.appendChild(el("ds",at(tr.dArr,l)));if(tr.isLast)dw.appendChild(el("lst","最終"));
       const sw=el("sb-wrap",""),sb=el("sb",at(getInfo(tr,l,we),0));sw.appendChild(sb);dw.appendChild(sw);r.appendChild(dw);
