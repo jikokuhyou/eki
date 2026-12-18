@@ -55,6 +55,7 @@ footer{background:#11131a;border-top:2px solid #444;padding:.65vh 0;overflow:hid
 footer.alert{background:#7a0000;border-top:2px solid #ff4444}
 .tc{display:inline-block;padding-left:100%;font-size:clamp(1.1rem,1.8vw,1.5rem);font-weight:bold;color:#fd5;animation:s 52s linear infinite}@keyframes s{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 footer.alert .tc{color:#fff}
+:fullscreen #testbar,:-webkit-full-screen #testbar,body.is-fs #testbar{display:none!important}
 </style>
 </head>
 <body>
@@ -334,12 +335,12 @@ if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null
 currentTop=nthOf(ls,0);
 const rowInfos=ls.map((tr,i)=>{
 const diffSec=Math.imul(tr.sm,60)-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0),cars=getCarsCount(tr);
-if(i===0&&ap&&voiceOn){const key=tr.t+""+nthOf(tr.rtArr,0)+""+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
+f(i===0&&ap&&voiceOn){const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
 const info=getDisplayAndSpeech(tr,fullList,lang);
 const apTxt=walkMinSetting>0?nthOf(AP_MSG_WALK,lang):nthOf(AP_MSG,lang);
 return{tr:tr,ap:ap,cars:cars,txt:ap?apTxt:nthOf(info,0),rem:formatRem(diffMin,lang)};
 });
-const structSig=rowInfos.map(x=>x.tr.t+""+x.tr.isY+""+x.tr.tp+""+x.tr.dKey+""+x.ap+"_"+x.cars).join("|"),ordList=nthOf(ORDS,lang);
+const structSig=rowInfos.map(x=>x.tr.t+"*"+x.tr.isY+"*"+x.tr.tp+"*"+x.tr.dKey+"*"+x.ap+"_"+x.cars).join("|"),ordList=nthOf(ORDS,lang);
 if(structSig!==lastStructSig){
 lastStructSig=structSig;b.innerHTML="";
 rowInfos.forEach((info,i)=>{
