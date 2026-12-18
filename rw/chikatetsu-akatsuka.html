@@ -335,7 +335,7 @@ if(!ls.length){if(lastStructSig!=="EMPTY"){lastStructSig="EMPTY";currentTop=null
 currentTop=nthOf(ls,0);
 const rowInfos=ls.map((tr,i)=>{
 const diffSec=Math.imul(tr.sm,60)-cs,diffMin=Math.ceil(diffSec/60),ap=walkMinSetting>0?(diffMin>=walkMinSetting&&diffMin<=walkMinSetting+1):(diffSec<=90&&diffSec>=0),cars=getCarsCount(tr);
-f(i===0&&ap&&voiceOn){const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
+if(i===0&&ap&&voiceOn){const key=tr.t+"*"+nthOf(tr.rtArr,0)+"*"+nthOf(tr.dArr,0),hr=n.getHours();if(spokenKey!==key&&hr>=6&&hr<23){spokenKey=key;speakParts(buildAnnounceParts(tr,true,fullList,0));}}
 const info=getDisplayAndSpeech(tr,fullList,lang);
 const apTxt=walkMinSetting>0?nthOf(AP_MSG_WALK,lang):nthOf(AP_MSG,lang);
 return{tr:tr,ap:ap,cars:cars,txt:ap?apTxt:nthOf(info,0),rem:formatRem(diffMin,lang)};
