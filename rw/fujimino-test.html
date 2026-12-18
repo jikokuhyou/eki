@@ -84,6 +84,7 @@ footer.alert .tc{color:#fff}
 <script>
 window.isTesting=false;function getEffDelays(){return(window.isTesting&&!window.testDelayOn)?{}:(typeof activeDelays!=="undefined"?activeDelays:{});}
 let walkMinSetting=Number(localStorage.getItem("fj_walk_min")!==null?localStorage.getItem("fj_walk_min"):10);
+const WORKER_URL="https://odpt-proxy."+"kei-masakiyo"+".workers.dev/";
 const TKS=["9wv60b0kxy5u1h2kmnklimtprhdw2rjo55jk7cwcfzxapel4ka8f9gne90sr66hl","zj5ptorgewqwodz6v86uubbqhvt4rvjfurtuy8z7qean061r7agehdt8t7ojlch6"];
 const HOSTS=["api-challenge.odpt.org","api.odpt.org"];
 const LANG_SEQ=[0,0,1,2,3,4],LANG_TAG=["JP","EN","繁體","简体","한국어"];
