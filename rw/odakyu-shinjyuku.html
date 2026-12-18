@@ -219,6 +219,14 @@ else{const fx=t.replace(/は急行/g,"は、きゅうこう").replace(/([^通勤
 }catch(e){}
 }
 function getInfo(tr){
+const curD=effDelays();
+if(curD["Odakyu.Odawara"]!==undefined){
+  const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"";
+  const eno=isEno(tr.dKey,tr.dRaw);
+  const baseDir=eno?"江ノ島線（大和・藤沢・片瀬江ノ島方面）":"小田原線（町田・本厚木・小田原方面）";
+  const baseSp=eno?"やまと、ふじさわ、かたせえのしま方面です。":"まちだ、ほんあつぎ、おだわら方面です。";
+  return A(lS+baseDir+" ｜ ⚠ ただいまダイヤが乱れております（"+curD["Odakyu.Odawara"]+"）",lP+baseSp);
+}
 const lS=tr.isLast?"【最終】 ":"",lP=tr.isLast?"最終電車です。":"",eno=isEno(tr.dKey,tr.dRaw),eD=eno?" ｜ 小田原方面にはまいりませんのでご注意ください":"",eS=eno?"おだわら方面にはまいりませんので、ご注意ください。":"";
 const destJp=at(tr.dArr,0).replace(/\s+/g,""),destYomi=ymOf(destJp);
 if(tr.tp==="LimitedExpress"){
