@@ -239,11 +239,11 @@ if(MAJOR_ST.indexOf(stKey)!==-1){majors.push({st:stKey,tm:arrTm});const thm=arrT
 if(fjDep){
 if(!spLocalList.length&&endKey&&endTm){const ehm=endTm.split(":"),eClean=stNameLang(endKey,0),eYomi=YOMI[eClean]||eClean;spLocalList.push(eYomi+"には"+Number(nthOf(ehm,0))+"時"+Number(nthOf(ehm,1))+"分");}
 const info={sp:spList.length?(spList.join("、")+"に到着いたします。"):"",spLocal:spLocalList.length?(spLocalList.join("、")+"に到着いたします。"):"",wkMin:wkArrMin,wkTm:wkTm,endKey:endKey,endTm:endTm,majors:majors,cars:cars};
-const target=isH?ttMapHd:ttMapWd;target[fjDep]=info;if(tNum)target[fjDep+""+tNum]=info;
+const target=isH?ttMapHd:ttMapWd;target[fjDep]=info;if(tNum)target[fjDep+"_"+tNum]=info;
 }
 });
 }
-function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+""+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
+function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+"_"+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
 function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=nthOf(list,i);if(c.sm>=arrMin+2&&c.sm<=arrMin+20)return c;}return null;}
 const isFkFast=tp=>(tp==="Express"||tp==="CommuterExpress"||tp==="F-Liner"||tp==="RapidExpress");
 function findFukutoshinOverExp(localSm,fkList){for(let i=0;i<fkList.length;i++){const nx=nthOf(fkList,i);if(isFkFast(nx.tp)&&nx.sm-localSm>=2&&nx.sm-localSm<=8)return nx;}return null;}
@@ -264,7 +264,7 @@ if(isFkFast(connF.tp))sjArrMin=connF.sm+18;
 else{const ov2=findFukutoshinOverExp(connF.sm,fkList);if(ov2){usedExp=ov2;sjArrMin=ov2.sm+18;}else sjArrMin=connF.sm+25;}
 }else if(!tr.isMetro){
 const ikbArr=wkArr+(tr.tp==="Local"?18:12);
-const ikbMaruDep=ikbArr+6;
+const ikbMaruDep=ikbArr+4;
 if(ikbMaruDep<=1435){
 const egkArrFromIkb=ikbMaruDep+27;
 return{egkTm:fromSm(egkArrFromIkb),sjTm:fromSm(ikbArr),maruTm:fromSm(ikbMaruDep),usedExp:null,usedFk:null,viaIkb:true};
@@ -371,11 +371,14 @@ sjMaruWd=A();sjMaruHd=A();
 sjMaruRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Ikebukuro")!==-1)return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";return{t:t,sm:toSm(t)};});if(isH)sjMaruHd=sjMaruHd.concat(arr);else sjMaruWd=sjMaruWd.concat(arr);});
 sjMaruWd.sort((a,b)=>a.sm-b.sm);sjMaruHd.sort((a,b)=>a.sm-b.sm);
 wd=A();hd=A();
-fjRaw.forEach(tb=>{
-const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(DOWN_RE.test(dir))return;
+jRaw.forEach(tb=>{
+const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+if(DOWN_RE.test(dir))return;
+if(dir&&dir.indexOf("Ikebukuro")===-1&&dir.indexOf("Upbound")===-1)return;
 const isH=/Holiday|Sunday|Saturday/.test(cal);
-const arr=(tb["odpt:stationTimetable
-Object"]||A()).map(it=>{
+const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
+const platRaw=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):"";
+if(platRaw==="3"||platRaw==="4")return null;
 const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",sm=toSm(t);let tp=(it["odpt:trainType"]||"Local").split(".").pop();
 const tNum=String(it["odpt:trainNumber"]||""),rawDest=String(firstOf(it["odpt:destinationStation"])),rawKey=rawDest.split(".").pop();
 if(!rawKey||rawKey==="Fujimino"||DOWN_RE.test(rawKey))return null;
@@ -462,3 +465,29 @@ lastStructSig="";if(ok)draw();
 if(speakFlag&&voiceOn)speakParts(A(walkMinSetting>0?("徒歩"+walkMinSetting+"分先の電車表示に切り替えました。"):("現在時刻からの駅構内表示に切り替えました。")));
 }
 setWalkMin(walkMinSetting,false);
+document.querySelectorAll(".wkbtn").forEach(btn=>{btn.addEventListener("click",ev=>{ev.stopPropagation();showControls();setWalkMin(Number(btn.getAttribute("data-w")),true);});});
+const wkM=document.getElementById("wk_m"),wkP=document.getElementById("wk_p");
+if(wkM)wkM.addEventListener("click",ev=>{ev.stopPropagation();showControls();setWalkMin(walkMinSetting-1,false);});
+if(wkP)wkP.addEventListener("click",ev=>{ev.stopPropagation();showControls();setWalkMin(walkMinSetting+1,false);});
+document.getElementById("lgb").addEventListener("click",ev=>{ev.stopPropagation();showControls();lockedLang=(lockedLang>=4)?-1:(lockedLang+1);draw();});
+document.getElementById("vcb").addEventListener("click",ev=>{ev.stopPropagation();showControls();refreshJaVoices();if(jaVoicesList.length>0){selectedVoiceIdx=(selectedVoiceIdx+1)%jaVoicesList.length;document.getElementById("vcb").textContent="声:"+(selectedVoiceIdx+1)+"/"+jaVoicesList.length;}else{document.getElementById("vcb").textContent="声:標準";}if(voiceOn)speakParts(A("ふじみ野駅、音声を切り替えました。"));});
+const enbEl=document.getElementById("enb");if(enbEl)enbEl.addEventListener("click",ev=>{ev.stopPropagation();showControls();enVoiceOn=!enVoiceOn;enbEl.textContent=enVoiceOn?"日+英":"日のみ";enbEl.style.background=enVoiceOn?"#1a3a2a":"#333";enbEl.style.borderColor=enVoiceOn?"#0f6":"#888";enbEl.style.color=enVoiceOn?"#9f9":"#ccc";if(voiceOn)speakParts(enVoiceOn?A("英語音声を追加しました。","EN:English announcement is now enabled."):A("日本語のみの音声に切り替えました。"));});
+document.getElementById("hd").addEventListener("click",()=>{showControls();const root=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(root.requestFullscreen)root.requestFullscreen().catch(()=>{});else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}});
+document.getElementById("spb").addEventListener("click",ev=>{
+  ev.stopPropagation();showControls();
+  const spb=document.getElementById("spb");
+  if(!voiceOn){
+    voiceOn=true;spb.textContent="音声ON";spb.className="sp on";
+    try{if("speechSynthesis" in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("");u.volume=0;window.speechSynthesis.speak(u);}}catch(e){}
+    const curW=getTestNow().getDay(),curWe=(testWe!==null)?testWe:(curW===0||curW===6);
+    if(currentTop)speakParts(buildAnnounceParts(currentTop,false,curWe,0));
+  }else{
+    voiceOn=false;spb.textContent="音声OFF";spb.className="sp";
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
+});
+if(new URLSearchParams(location.search).get("fs")==="1"){document.body.classList.add("is-fs");}
+load();setInterval(draw,1000);setInterval(checkTrainInfo,60000);
+</script>
+</body>
+</html>
