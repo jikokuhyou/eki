@@ -220,7 +220,7 @@ const cars=(line==="F"&&tp==="MetroLocal"&&isToyoko)?8:10;
 (isH?hd:wd).push({t,sm:Math.imul((at(hm,0)<3?at(hm,0)+24:at(hm,0)),60)+at(hm,1),line,tp,dRaw:dR,dKey:dK,rtArr:RT_NM[line],rc:isT?"rtb":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:plat,cars,isLast:false});
 });
 });
- A A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
+A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
     if(!wd.length&&!hd.length){b.innerHTML='<div class="ms">時刻表データが取得できませんでした（通信環境またはAPI制限をご確認ください）</div>';return;}
     ok=1;lSig="";draw();checkInfo();
 }catch(e){b.textContent="エラー:"+e.message;}
