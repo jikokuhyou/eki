@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20 08:17:24",
+  "updated_at": "2026-12-20 08:50:53",
   "races": [
     {
       "sport": "JRA",
@@ -15,98 +15,98 @@
           "num": 1,
           "name": "カクシンゴールド",
           "sub": "▲和田陽",
-          "val": "---"
+          "val": "470kg"
         },
         {
           "waku": 2,
           "num": 2,
           "name": "サクシードシチー",
           "sub": "▲佐藤",
-          "val": "---"
+          "val": "498kg"
         },
         {
           "waku": 3,
           "num": 3,
           "name": "レアアース",
           "sub": "太宰",
-          "val": "---"
+          "val": "488kg"
         },
         {
           "waku": 3,
           "num": 4,
           "name": "ヴァンダローム",
           "sub": "加藤",
-          "val": "---"
+          "val": "512kg"
         },
         {
           "waku": 4,
           "num": 5,
           "name": "マルジョレーヌ",
           "sub": "柴田大",
-          "val": "---"
+          "val": "464kg"
         },
         {
           "waku": 4,
           "num": 6,
           "name": "アポカリプト",
           "sub": "田口",
-          "val": "---"
+          "val": "492kg"
         },
         {
           "waku": 5,
           "num": 7,
           "name": "ブレイヴモナーク",
           "sub": "鮫島駿",
-          "val": "---"
+          "val": "476kg"
         },
         {
           "waku": 5,
           "num": 8,
           "name": "アイデア",
           "sub": "小沢",
-          "val": "---"
+          "val": "486kg"
         },
         {
           "waku": 6,
           "num": 9,
           "name": "ミンコフスキー",
           "sub": "高杉",
-          "val": "---"
+          "val": "486kg"
         },
         {
           "waku": 6,
           "num": 10,
           "name": "カリスマン",
           "sub": "△石神道",
-          "val": "---"
+          "val": "434kg"
         },
         {
           "waku": 7,
           "num": 11,
           "name": "ストロングボイス",
           "sub": "秋山稔",
-          "val": "---"
+          "val": "432kg"
         },
         {
           "waku": 7,
           "num": 12,
           "name": "ノヴァアクレイム",
           "sub": "△柴田裕",
-          "val": "---"
+          "val": "510kg"
         },
         {
           "waku": 8,
           "num": 13,
           "name": "サウザンボム",
           "sub": "▲遠藤",
-          "val": "---"
+          "val": "420kg"
         },
         {
           "waku": 8,
           "num": 14,
           "name": "ナニワダマシイ",
           "sub": "△石田",
-          "val": "---"
+          "val": "474kg"
         }
       ]
     },
@@ -238,7 +238,7 @@
       "venue": "阪神",
       "rno": "1R",
       "title": "2歳未勝利",
-      "time": "10:00",
+      "time": "10:01",
       "result": "",
       "payouts": [],
       "entries": [
@@ -4046,7 +4046,7 @@
       "venue": "阪神",
       "rno": "10R",
       "title": "ベテルギウスS",
-      "time": "15:00",
+      "time": "15:01",
       "result": "",
       "payouts": [],
       "entries": [
@@ -4169,7 +4169,7 @@
       "venue": "中京",
       "rno": "11R",
       "title": "コールドムーンS",
-      "time": "15:10",
+      "time": "15:11",
       "result": "",
       "payouts": [],
       "entries": [
@@ -4950,7 +4950,7 @@
       "venue": "中京",
       "rno": "12R",
       "title": "尾張特別",
-      "time": "16:00",
+      "time": "16:01",
       "result": "",
       "payouts": [],
       "entries": [
