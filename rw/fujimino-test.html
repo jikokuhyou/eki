@@ -371,7 +371,7 @@ sjMaruWd=A();sjMaruHd=A();
 sjMaruRaw.forEach(tb=>{const dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Ikebukuro")!==-1)return;const isH=/Holiday|Sunday|Saturday/.test(cal);const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00";return{t:t,sm:toSm(t)};});if(isH)sjMaruHd=sjMaruHd.concat(arr);else sjMaruWd=sjMaruWd.concat(arr);});
 sjMaruWd.sort((a,b)=>a.sm-b.sm);sjMaruHd.sort((a,b)=>a.sm-b.sm);
 wd=A();hd=A();
-jRaw.forEach(tb=>{
+fjRaw.forEach(tb=>{
 const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
 if(DOWN_RE.test(dir))return;
 if(dir&&dir.indexOf("Ikebukuro")===-1&&dir.indexOf("Upbound")===-1)return;
