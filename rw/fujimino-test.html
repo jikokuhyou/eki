@@ -244,7 +244,7 @@ const target=isH?ttMapHd:ttMapWd;target[fjDep]=info;if(tNum)target[fjDep+"_"+tNu
 });
 }
 function getCachedStopInfo(tr,isWe){const target=isWe?ttMapHd:ttMapWd;return(tr.tNum&&target[tr.t+"_"+tr.tNum])?target[tr.t+"_"+tr.tNum]:(target[tr.t]||null);}
-function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=nthOf(list,i);if(c.sm>=arrMin+2&&c.sm<=arrMin+20)return c;}return null;}
+function findConn(arrMin,list){for(let i=0;i<list.length;i++){const c=nthOf(list,i);if(c.sm>=arrMin+2&&c.sm<=arrMin+30)return c;}return null;}
 const isFkFast=tp=>(tp==="Express"||tp==="CommuterExpress"||tp==="F-Liner"||tp==="RapidExpress");
 function findFukutoshinOverExp(localSm,fkList){for(let i=0;i<fkList.length;i++){const nx=nthOf(fkList,i);if(isFkFast(nx.tp)&&nx.sm-localSm>=2&&nx.sm-localSm<=8)return nx;}return null;}
 function calcHigashiKoenji(tr,isWe,exactWkMin){
@@ -357,9 +357,10 @@ fetchApiWorker("/api/v4/odpt:TrainTimetable?odpt:railway=odpt.Railway:Tobu.Tojo"
 buildTrainTimetableMap(ttRaw);
 wkFukuWd=A();wkFukuHd=A();wkMetroWd=A();wkMetroHd=A();
 wkMetroRaw.forEach(tb=>{
-const rw=tb["odpt:railway"]||"",dir=tb["odpt:railDirection"]||"",cal=tb["odpt:calendar"]||"";if(dir.indexOf("Wakoshi")!==-1)return;
+const rw=String(tb["odpt:railway"]||""),dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
+if(/Wakoshi/i.test(dir))return;
 const isF=rw.indexOf("Fukutoshin")!==-1,isH=/Holiday|Sunday|Saturday/.test(cal);
-const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();return{t:t,sm:toSm(t),tp:(it["odpt:trainType"]||"Local").split(".").pop(),dKey:dKey,dRaw:dRaw};});
+const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{const t=it["odpt:departureTime"]||it["odpt:arrivalTime"]||"00:00",dRaw=String(firstOf(it["odpt:destinationStation"])),dKey=dRaw.split(".").pop();if(!dKey||dKey==="Wakoshi")return null;return{t:t,sm:toSm(t),tp:(it["odpt:trainType"]||"Local").split(".").pop(),dKey:dKey,dRaw:dRaw};}).filter(Boolean);
 if(isF){if(isH)wkFukuHd=wkFukuHd.concat(arr);else wkFukuWd=wkFukuWd.concat(arr);}
 if(isH)wkMetroHd=wkMetroHd.concat(arr);else wkMetroWd=wkMetroWd.concat(arr);
 });
