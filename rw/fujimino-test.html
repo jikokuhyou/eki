@@ -374,7 +374,6 @@ wd=A();hd=A();
 fjRaw.forEach(tb=>{
 const dir=String(tb["odpt:railDirection"]||""),cal=String(tb["odpt:calendar"]||"");
 if(DOWN_RE.test(dir))return;
-if(dir&&dir.indexOf("Ikebukuro")===-1&&dir.indexOf("Upbound")===-1)return;
 const isH=/Holiday|Sunday|Saturday/.test(cal);
 const arr=(tb["odpt:stationTimetableObject"]||A()).map(it=>{
 const platRaw=it["odpt:platformNumber"]?String(it["odpt:platformNumber"]):"";
