@@ -191,9 +191,9 @@ return ds?A(p1,ds,"この電車は、"+at(inf,1),enMsg):A(p1,at(inf,1),at(inf,2)
 }
 async function fq(q){try{const r=await fetch(WORKER_URL+"?path="+encodeURIComponent(q));if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)return j;}}catch(e){}return A();}
 async function load(){
-const b=document.getElementById("bd");
-b.innerHTML='和光市駅（東武東上線・有楽町線・副都心線）を取得中...';
-try{
+  const b=document.getElementById("bd");
+  b.innerHTML='<div class="ms">和光市駅（東武東上線・有楽町線・副都心線）を取得中...</div>';
+  try{
 const res=await Promise.all(A(
 fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:Tobu.Tojo.Wakoshi"),
 fq("/api/v4/odpt:StationTimetable?odpt:station=odpt.Station:TokyoMetro.Yurakucho.Wakoshi"),
@@ -220,9 +220,9 @@ const cars=(line==="F"&&tp==="MetroLocal"&&isToyoko)?8:10;
 (isH?hd:wd).push({t,sm:Math.imul((at(hm,0)<3?at(hm,0)+24:at(hm,0)),60)+at(hm,1),line,tp,dRaw:dR,dKey:dK,rtArr:RT_NM[line],rc:isT?"rtb":(isY?"ry":"rf"),lArr:ti.t,c:ti.c,dArr:DS[dK]||A(dK,dK,dK,dK,dK),p:plat,cars,isLast:false});
 });
 });
-A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
-if(!wd.length&&!hd.length){b.innerHTML='時刻表データが取得できませんでした（通信環境またはAPI制限をご確認ください）';return;}
-ok=1;lSig="";draw();checkInfo();
+ A(wd,hd).forEach(l=>{l.sort((a,b)=>a.sm-b.sm);let bd={};l.forEach(x=>{if(x.sm>(bd[x.dKey]||0))bd[x.dKey]=x.sm;});l.forEach(x=>{if(x.sm===bd[x.dKey])x.isLast=true;});});
+    if(!wd.length&&!hd.length){b.innerHTML='<div class="ms">時刻表データが取得できませんでした（通信環境またはAPI制限をご確認ください）</div>';return;}
+    ok=1;lSig="";draw();checkInfo();
 }catch(e){b.textContent="エラー:"+e.message;}
 }
 async function checkInfo(){
