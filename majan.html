@@ -296,7 +296,7 @@ function rndWaits(wids,bhi,ms){
 
 function getWaits(hi,ms){
   const c=new Array(34).fill(0);hi.forEach(function(i){c.splice(i,1,c.at(i)+1);});ms.forEach(function(m){m.ts.forEach(function(i){c.splice(i,1,c.at(i)+1);});});
-  const ws=new Array();for(let i=0;i<34;i++)if(c.at(i)<4&&canWin(hi.concat(new Array(i)).sort(function(a,b){return a-b;}),ms.length))ws.push(i);
+  const ws=new Array();for(let i=0;i<34;i++)if(c.at(i)<4&&canWin(hi.concat(Array.of(i)).sort(function(a,b){return a-b;}),ms.length))ws.push(i);
   return ws;
 }
 
