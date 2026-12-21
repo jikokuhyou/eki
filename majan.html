@@ -106,73 +106,95 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 <script>
 (function(){
 document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
-const H=["東","南","西","北","白","發","中"],S=["萬","筒","索","字"],O=[0,8,9,17,18,26,27,28,29,30,31,32,33];
-let st={dm:"full",mz:true,dl:false,rc:false,ip:false,dr:0,rw:27,sw:27,tg:"h",h:[],mp:[],le:null,lt:false};
-const $=id=>document.getElementById(id);
+const H="東南西北白發中".split("");
+const S="萬筒索字".split("");
+const O=new Array(0,8,9,17,18,26,27,28,29,30,31,32,33);
+let st={dm:"full",mz:true,dl:false,rc:false,ip:false,dr:0,rw:27,sw:27,tg:"h",h:new Array(),mp:new Array(),le:null,lt:false};
+function $(id){return document.getElementById(id);}
 
 function init(){
-  [{e:"km",o:0,c:"m",l:"萬"},{e:"kp",o:9,c:"p",l:"筒"},{e:"ks",o:18,c:"s",l:"索"}].forEach(s=>{
+  const suits=new Array({e:"km",o:0,c:"m",l:"萬"},{e:"kp",o:9,c:"p",l:"筒"},{e:"ks",o:18,c:"s",l:"索"});
+  suits.forEach(function(s){
     const r=$(s.e);
     for(let i=0;i<9;i++){
       const id=s.o+i,b=document.createElement("div");
-      b.className="kbt "+s.c;b.innerHTML='<span>'+(i+1)+'</span><span style="font-size:.55rem">'+s.l+'</span>';
-      b.onclick=()=>add(id,false);r.appendChild(b);
+      b.className="kbt "+s.c;
+      b.innerHTML='<span>'+(i+1)+'</span><span style="font-size:.55rem">'+s.l+'</span>';
+      b.onclick=function(){add(id,false);};
+      r.appendChild(b);
     }
   });
   const zr=$("kz");
   for(let i=0;i<7;i++){
     const id=27+i,b=document.createElement("div");
-    b.className="kbt "+(id===33?"zr":id===32?"zg":"z");b.innerHTML='<span>'+H[i]+'</span>';
-    b.onclick=()=>add(id,false);zr.appendChild(b);
+    b.className="kbt "+(id===33?"zr":id===32?"zg":"z");
+    b.innerHTML='<span>'+H.at(i)+'</span>';
+    b.onclick=function(){add(id,false);};
+    zr.appendChild(b);
   }
-  const rb=document.createElement("div");rb.className="kbt red";
+  const rb=document.createElement("div");
+  rb.className="kbt red";
   rb.innerHTML='<span style="color:#dc2626;font-size:.75rem">赤5</span><span style="font-size:.55rem;color:#7f1d1d">切替</span>';
-  rb.onclick=tglRed;zr.appendChild(rb);
-  const cb=document.createElement("div");cb.className="kbt act clr";cb.innerHTML="全消去";
-  cb.onclick=clrAll;zr.appendChild(cb);
+  rb.onclick=tglRed;
+  zr.appendChild(rb);
 
-  document.querySelectorAll("[data-a]").forEach(el=>el.onclick=()=>{
-    const a=el.dataset.a;
-    if(a==="ms")setDm("simple");else if(a==="mf")setDm("full");
-    else if(a==="mz"){st.mz=!st.mz;if(!st.mz){st.rc=false;st.ip=false;}upd();evl();}
-    else if(a==="dl"){st.dl=!st.dl;upd();evl();}
-    else if(a==="rc"){if(!st.mz)return gd("wn","鳴き状態ではリーチできません。");st.rc=!st.rc;if(!st.rc)st.ip=false;upd();evl();}
-    else if(a==="dr"){st.dr=(st.dr+1)%9;upd();evl();}
-    else if(a==="rw"){st.rw=st.rw===27?28:27;upd();evl();}
-    else if(a==="sw"){st.sw=st.sw>=30?27:st.sw+1;upd();evl();}
-    else if(a==="ip"){if(!st.rc)return gd("wn","一発はリーチ中のみ有効です。");st.ip=!st.ip;upd();evl();}
-    else if(a==="ev")evl();
+  const cb=document.createElement("div");
+  cb.className="kbt act clr";
+  cb.innerHTML="全消去";
+  cb.onclick=clrAll;
+  zr.appendChild(cb);
+
+  document.querySelectorAll("[data-a]").forEach(function(el){
+    el.onclick=function(){
+      const a=el.dataset.a;
+      if(a==="ms")setDm("simple");
+      else if(a==="mf")setDm("full");
+      else if(a==="mz"){st.mz=!st.mz;if(!st.mz){st.rc=false;st.ip=false;}upd();evl();}
+      else if(a==="dl"){st.dl=!st.dl;upd();evl();}
+      else if(a==="rc"){if(!st.mz)return gd("wn","鳴き状態ではリーチできません。");st.rc=!st.rc;if(!st.rc)st.ip=false;upd();evl();}
+      else if(a==="dr"){st.dr=(st.dr+1)%9;upd();evl();}
+      else if(a==="rw"){st.rw=st.rw===27?28:27;upd();evl();}
+      else if(a==="sw"){st.sw=st.sw>=30?27:st.sw+1;upd();evl();}
+      else if(a==="ip"){if(!st.rc)return gd("wn","一発はリーチ中のみ有効です。");st.ip=!st.ip;upd();evl();}
+      else if(a==="ev")evl();
+    };
   });
-  $("hBox").onclick=()=>setTg("h");$("mBox").onclick=()=>setTg("m");
+  $("hBox").onclick=function(){setTg("h");};
+  $("mBox").onclick=function(){setTg("m");};
 }
 
 function mkTile(o,fn){
   const id=o.id,el=document.createElement("div");
   el.className="tile "+(id<9?"m":id<18?"p":id<27?"s":id===33?"zr":id===32?"zg":"z")+(o.red?" rd":"");
-  el.innerHTML=id<27?'<span>'+(id%9+1)+'</span><span class="sub">'+S[Math.floor(id/9)]+'</span>':'<span>'+H[id-27]+'</span>';
-  if(fn)el.onclick=e=>{e.stopPropagation();fn();};
+  el.innerHTML=id<27?'<span>'+(id%9+1)+'</span><span class="sub">'+S.at(Math.floor(id/9))+'</span>':'<span>'+H.at(id-27)+'</span>';
+  if(fn)el.onclick=function(e){e.stopPropagation();fn();};
   return el;
 }
 
-const cnt=id=>st.h.filter(t=>t.id===id).length+st.mp.filter(t=>t.id===id).length;
+function cnt(id){return st.h.filter(function(t){return t.id===id;}).length+st.mp.filter(function(t){return t.id===id;}).length;}
 function add(id,r){
   if(cnt(id)>=4)return gd("err","同じ牌は最大4枚までしか選択できません。");
-  const arr=st.tg==="h"?st.h:st.mp;arr.push({id:id,red:r});arr.sort((a,b)=>a.id-b.id||(a.red?-1:1));
+  const arr=st.tg==="h"?st.h:st.mp;
+  arr.push({id:id,red:r});
+  arr.sort(function(a,b){return a.id-b.id||(a.red?-1:1);});
   rnd();evl();
 }
 function tglRed(){
   const arr=st.tg==="h"?st.h:st.mp;
-  for(let i=arr.length-1;i>=0;i--)if([4,13,22].includes(arr[i].id)){arr[i].red=!arr[i].red;rnd();evl();return;}
+  for(let i=arr.length-1;i>=0;i--){
+    const t=arr.at(i);
+    if(t.id===4||t.id===13||t.id===22){t.red=!t.red;rnd();evl();return;}
+  }
   gd("wn","手牌または鳴き枠に「5（萬・筒・索）」があると赤ドラに切り替えられます。");
 }
-function clrAll(){st.h=[];st.mp=[];st.tg="h";st.le=null;$("rArea").innerHTML="";rnd();evl();}
+function clrAll(){st.h=new Array();st.mp=new Array();st.tg="h";st.le=null;$("rArea").innerHTML="";rnd();evl();}
 function setDm(m){st.dm=m;$("bSim").classList.toggle("on",m==="simple");$("bFul").classList.toggle("on",m==="full");if(st.le)rndRes(st.le,st.lt);}
 function setTg(t){
   st.tg=t;$("hBox").classList.toggle("act",t==="h");$("mBox").classList.toggle("act",t==="m");
   $("hBdg").textContent=t==="h"?"入力中":"タップで入力";$("hBdg").classList.toggle("act",t==="h");
   $("mBdg").textContent=t==="m"?"入力中":"タップで入力";$("mBdg").classList.toggle("act",t==="m");
 }
-window._toNk=()=>{st.mz=false;st.rc=false;st.ip=false;setTg("m");upd();evl();};
+window._toNk=function(){st.mz=false;st.rc=false;st.ip=false;setTg("m");upd();evl();};
 
 function upd(){
   const m=$("tMz");m.className="tbtn "+(st.mz?"on":"wn");
@@ -182,55 +204,59 @@ function upd(){
   const r=$("tRc");r.className="tbtn "+(st.rc?"on":"");r.innerHTML=st.rc?"リーチあり<small>1翻加算</small>":"リーチなし<small>タップで立直</small>";
   const p=$("tIp");p.className="tbtn "+(st.ip?"on":"");p.innerHTML=st.ip?"一発あり<small>1翻加算</small>":"一発なし<small>リーチ時有効</small>";
   $("tDr").innerHTML="ドラ "+st.dr+"枚<small>赤ドラ自動加算</small>";
-  $("tRw").innerHTML="場風："+H[st.rw-27]+"<small>タップで切替</small>";
-  $("tSw").innerHTML="自風："+H[st.sw-27]+"<small>タップで切替</small>";
+  $("tRw").innerHTML="場風："+H.at(st.rw-27)+"<small>タップで切替</small>";
+  $("tSw").innerHTML="自風："+H.at(st.sw-27)+"<small>タップで切替</small>";
 }
-
 function prsMeld(pool){
-  if(!pool.length)return{ok:true,ms:[],er:""};
-  const s=pool.slice().sort((a,b)=>a.id-b.id),u=Array(s.length).fill(false),ms=[];
+  if(!pool.length)return{ok:true,ms:new Array(),er:""};
+  const s=pool.slice().sort(function(a,b){return a.id-b.id;}),u=new Array(s.length).fill(false),ms=new Array();
   for(let i=0;i<s.length;i++){
-    if(u[i])continue;const sm=[];for(let j=i;j<s.length;j++)if(!u[j]&&s[j].id===s[i].id)sm.push(j);
-    if(sm.length===4){sm.forEach(x=>u[x]=true);ms.push({tp:st.mz?"ankan":"minkan",ts:[s[i].id,s[i].id,s[i].id,s[i].id]});}
+    if(u.at(i))continue;const sm=new Array();
+    for(let j=i;j<s.length;j++)if(!u.at(j)&&s.at(j).id===s.at(i).id)sm.push(j);
+    if(sm.length===4){sm.forEach(function(x){u.splice(x,1,true);});ms.push({tp:st.mz?"ankan":"minkan",ts:new Array(4).fill(s.at(i).id)});}
   }
   for(let i=0;i<s.length;i++){
-    if(u[i])continue;const sm=[];for(let j=i;j<s.length;j++)if(!u[j]&&s[j].id===s[i].id)sm.push(j);
+    if(u.at(i))continue;const sm=new Array();
+    for(let j=i;j<s.length;j++)if(!u.at(j)&&s.at(j).id===s.at(i).id)sm.push(j);
     if(sm.length===3){
-      if(st.mz)return{ok:false,ms:[],er:"門前モード中はポンできません。「鳴き」に切り替えてください。"};
-      sm.forEach(x=>u[x]=true);ms.push({tp:"pon",ts:[s[i].id,s[i].id,s[i].id]});
+      if(st.mz)return{ok:false,ms:new Array(),er:"門前モード中はポンできません。「鳴き」に切り替えてください。"};
+      sm.forEach(function(x){u.splice(x,1,true);});ms.push({tp:"pon",ts:new Array(3).fill(s.at(i).id)});
     }
   }
   for(let i=0;i<s.length;i++){
-    if(u[i])continue;const id1=s[i].id;
-    if(id1>=27||id1%9>6)return{ok:false,ms:[],er:"鳴き・カン枠に不完全な面子（枚数不足や非連番）があります。"};
-    const i2=s.findIndex((t,x)=>!u[x]&&t.id===id1+1),i3=s.findIndex((t,x)=>!u[x]&&t.id===id1+2);
+    if(u.at(i))continue;const id1=s.at(i).id;
+    if(id1>=27||id1%9>6)return{ok:false,ms:new Array(),er:"鳴き・カン枠に不完全な面子（枚数不足や非連番）があります。"};
+    const i2=s.findIndex(function(t,x){return !u.at(x)&&t.id===id1+1;});
+    const i3=s.findIndex(function(t,x){return !u.at(x)&&t.id===id1+2;});
     if(i2!==-1&&i3!==-1){
-      if(st.mz)return{ok:false,ms:[],er:"門前モード中はチーできません。「鳴き」に切り替えてください。"};
-      u[i]=u[i2]=u[i3]=true;ms.push({tp:"chi",ts:[id1,id1+1,id1+2]});
-    }else return{ok:false,ms:[],er:"鳴き・カン枠の牌が3枚組（または4枚カン）になっていません。"};
+      if(st.mz)return{ok:false,ms:new Array(),er:"門前モード中はチーできません。「鳴き」に切り替えてください。"};
+      u.splice(i,1,true);u.splice(i2,1,true);u.splice(i3,1,true);
+      ms.push({tp:"chi",ts:new Array(id1,id1+1,id1+2)});
+    }else return{ok:false,ms:new Array(),er:"鳴き・カン枠の牌が3枚組（または4枚カン）になっていません。"};
   }
   return{ok:true,ms:ms,er:""};
 }
 
 function rnd(){
-  const he=$("hTls");he.innerHTML="";st.h.forEach((t,i)=>he.appendChild(mkTile(t,()=>{st.h.splice(i,1);rnd();evl();})));
+  const he=$("hTls");he.innerHTML="";
+  st.h.forEach(function(t,i){he.appendChild(mkTile(t,function(){st.h.splice(i,1);rnd();evl();}));});
   const me=$("mTls");me.innerHTML="";const p=prsMeld(st.mp);
   if(p.ok&&p.ms.length){
     let cur=st.mp.slice();
-    p.ms.forEach(m=>{
+    p.ms.forEach(function(m){
       const g=document.createElement("div");g.className="mgrp";
-      m.ts.forEach(tid=>{
-        const fi=cur.findIndex(x=>x.id===tid),ob=cur[fi];cur.splice(fi,1);const oi=st.mp.indexOf(ob);
-        g.appendChild(mkTile(ob,()=>{st.mp.splice(oi,1);rnd();evl();}));
+      m.ts.forEach(function(tid){
+        const fi=cur.findIndex(function(x){return x.id===tid;}),ob=cur.at(fi);cur.splice(fi,1);const oi=st.mp.indexOf(ob);
+        g.appendChild(mkTile(ob,function(){st.mp.splice(oi,1);rnd();evl();}));
       });
       const tg=document.createElement("span");tg.className="mtag";
       tg.textContent={chi:"チー",pon:"ポン",minkan:"明槓",ankan:"暗槓"}[m.tp];
       g.appendChild(tg);me.appendChild(g);
     });
-  }else st.mp.forEach((t,i)=>me.appendChild(mkTile(t,()=>{st.mp.splice(i,1);rnd();evl();})));
+  }else st.mp.forEach(function(t,i){me.appendChild(mkTile(t,function(){st.mp.splice(i,1);rnd();evl();}));});
 }
 
-const gd=(t,h)=>$("gArea").innerHTML='<div class="gpnl '+t+'">'+h+'</div>';
+function gd(t,h){$("gArea").innerHTML='<div class="gpnl '+t+'">'+h+'</div>';}
 
 function evl(){
   st.le=null;$("rArea").innerHTML="";
@@ -244,12 +270,12 @@ function evl(){
     return gd("wn",msg);
   }
   if(ln===rq+1){
-    const lst=st.h[ln-1],bs=st.h.slice(0,-1).map(t=>t.id),ws=getWaits(bs,p.ms);
+    const lst=st.h.at(ln-1),bs=st.h.slice(0,-1).map(function(t){return t.id;}),ws=getWaits(bs,p.ms);
     if(!ws.includes(lst.id))return gd("err","⚠️ 14枚入力されていますが、アガリ形になっていません。");
     gd("ok","14枚完成！最後に入力された牌をアガリ牌として判定します。ロン／ツモを選んで確定してください。");
-    return rndWaits([lst.id],bs,p.ms);
+    return rndWaits(new Array(lst.id),bs,p.ms);
   }
-  const hi=st.h.map(t=>t.id),ws=getWaits(hi,p.ms);
+  const hi=st.h.map(function(t){return t.id;}),ws=getWaits(hi,p.ms);
   if(!ws.length)return gd("wn","現在13枚ですが、まだテンパイ（待ち牌なし）になっていません。牌の押し間違いがないか確認してください。");
   gd("ok","✨ テンパイを検知しました！アガリ牌はどれですか？（光っている候補から1タップで確定）");
   rndWaits(ws,hi,p.ms);
@@ -257,42 +283,42 @@ function evl(){
 
 function rndWaits(wids,bhi,ms){
   const w=document.createElement("div");w.className="wcands";
-  wids.forEach(wid=>{
+  wids.forEach(function(wid){
     const c=document.createElement("div");c.className="wcard";c.appendChild(mkTile({id:wid,red:false},null));
     const a=document.createElement("div");a.className="wacts";
-    const rb=document.createElement("button");rb.className="wbtn ron";rb.textContent="ロン";rb.onclick=()=>fin(wid,false,bhi,ms);
-    const tb=document.createElement("button");tb.className="wbtn tsumo";tb.textContent="ツモ";tb.onclick=()=>fin(wid,true,bhi,ms);
+    const rb=document.createElement("button");rb.className="wbtn ron";rb.textContent="ロン";rb.onclick=function(){fin(wid,false,bhi,ms);};
+    const tb=document.createElement("button");tb.className="wbtn tsumo";tb.textContent="ツモ";tb.onclick=function(){fin(wid,true,bhi,ms);};
     a.append(rb,tb);c.appendChild(a);w.appendChild(c);
   });
   $("gArea").querySelector(".gpnl").appendChild(w);
 }
 
 function getWaits(hi,ms){
-  const c=Array(34).fill(0);hi.forEach(i=>c[i]++);ms.forEach(m=>m.ts.forEach(i=>c[i]++));
-  const ws=[];for(let i=0;i<34;i++)if(c[i]<4&&canWin(hi.concat([i]).sort((a,b)=>a-b),ms.length))ws.push(i);
+  const c=new Array(34).fill(0);hi.forEach(function(i){c.splice(i,1,c.at(i)+1);});ms.forEach(function(m){m.ts.forEach(function(i){c.splice(i,1,c.at(i)+1);});});
+  const ws=new Array();for(let i=0;i<34;i++)if(c.at(i)<4&&canWin(hi.concat(new Array(i)).sort(function(a,b){return a-b;}),ms.length))ws.push(i);
   return ws;
 }
 
 function canWin(s14,mc){
-  const c=Array(34).fill(0);s14.forEach(i=>c[i]++);
+  const c=new Array(34).fill(0);s14.forEach(function(i){c.splice(i,1,c.at(i)+1);});
   if(!mc){
-    if(O.every(o=>c[o]>=1)&&s14.every(i=>O.includes(i)))return true;
-    let pr=0;for(let i=0;i<34;i++)if(c[i]===2)pr++;if(pr===7)return true;
+    if(O.every(function(o){return c.at(o)>=1;})&&s14.every(function(i){return O.includes(i);}))return true;
+    let pr=0;for(let i=0;i<34;i++)if(c.at(i)===2)pr++;if(pr===7)return true;
   }
   return getDec(c,4-mc).length>0;
 }
 
 function getDec(cnt,nd){
-  const rs=[];
-  for(let p=0;p<34;p++)if(cnt[p]>=2){const nx=cnt.slice();nx[p]-=2;ext(nx,0,nd,[],m=>rs.push({pr:p,cm:m}));}
+  const rs=new Array();
+  for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}
   return rs;
 }
 
 function ext(c,ix,nd,cur,cb){
-  if(!nd){if(c.every(v=>!v))cb(cur.slice());return;}
-  let i=ix;while(i<34&&!c[i])i++;if(i>=34)return;
-  if(c[i]>=3){c[i]-=3;cur.push({tp:"ankou",ts:[i,i,i]});ext(c,i,nd-1,cur,cb);cur.pop();c[i]+=3;}
-  if(i<27&&i%9<=6&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;cur.push({tp:"shuntsu",ts:[i,i+1,i+2]});ext(c,i,nd-1,cur,cb);cur.pop();c[i]++;c[i+1]++;c[i+2]++;}
+  if(!nd){if(c.every(function(v){return !v;}))cb(cur.slice());return;}
+  let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
+  if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
+  if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
 }
 const isY=id=>id>=27||id%9===0||id%9===8;
 
