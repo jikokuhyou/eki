@@ -464,7 +464,19 @@ $("bCamOpen").onclick=async function(){
   $("camModal").classList.add("open");
   $("camVideo").style.display="block";
   $("camCanvas").style.display="none";
-  $("bCamSnap").onclick=function(){
+  $("bCamSnap").textContent="シャッター（自動切り出し）";
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}},audio:false});
+    $("camVideo").srcObject=camStream;
+  }catch(e){
+    alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");
+    $("camModal").classList.remove("open");
+  }
+};
+$("bCamClose").onclick=function(){
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+  $("camModal").classList.remove("open");
+};
   const v=$("camVideo"),g=$("camGuide");
   const vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh)return;
