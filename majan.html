@@ -112,6 +112,7 @@ header h1{font-size:1rem;margin:0;font-weight:700}
     <div class="bhdr"><span id="mTtl">暗槓枠（同じ牌4枚で自動認識）</span><span id="mBdg" class="bdg">タップでこちらに入力</span></div>
     <div id="mTls" class="trow"></div>
   </div>
+  <div id="camResArea"></div>
   <div id="gArea"></div>
   <div id="rArea"></div>
   <footer class="cft">&copy; 2026 <strong>Keizou Masakiyo / Studio</strong>. All Rights Reserved.<br>無断転載・複製・コードの流用および再配布を禁じます。</footer>
@@ -360,179 +361,164 @@ function updateCamOrientationMsg(){
 }
 window.addEventListener("resize",updateCamOrientationMsg);
 $("bCamOpen").onclick=async function(){
-  $("camModal").classList.add("open");$("camVideo").style.display="block";$("camCanvas").style.display="none";updateCamOrientationMsg();
+  $("camModal").classList.add("open");$("camVideo").style.display="block";$("camCanvas").style.display="none";
+  $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
+  updateCamOrientationMsg();
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
   catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");$("camModal").classList.remove("open");}
 };
 $("bCamClose").onclick=function(){if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}$("camModal").classList.remove("open");};
 
-// 牌1枚から24x32の正規化指紋ベクトルと色特徴を抽出
 function extractTileSignature(tc){
-  const W=24,H=32;
-  const sc=document.createElement("canvas");sc.width=W;sc.height=H;
-  const sctx=sc.getContext("2d");
-  // 外周の余白12%をカットして模様領域だけを24x32に正規化
-  const sx=Math.floor(tc.width*0.12),sy=Math.floor(tc.height*0.10);
-  const sw=Math.max(1,Math.floor(tc.width*0.76)),sh=Math.max(1,Math.floor(tc.height*0.80));
+  const W=24,H=32,sc=document.createElement("canvas");sc.width=W;sc.height=H;const sctx=sc.getContext("2d");
+  const sx=Math.floor(tc.width*0.12),sy=Math.floor(tc.height*0.10),sw=Math.max(1,Math.floor(tc.width*0.76)),sh=Math.max(1,Math.floor(tc.height*0.80));
   sctx.drawImage(tc,sx,sy,sw,sh,0,0,W,H);
-  const d=sctx.getImageData(0,0,W,H).data;
-
-  const lums=new Array();
-  for(let i=0;i<W*H;i++){
-    const idx=i*4;
-    lums.push({lum:(d.at(idx)+d.at(idx+1)+d.at(idx+2))/3,r:d.at(idx),g:d.at(idx+1),b:d.at(idx+2)});
-  }
-  const sorted=lums.slice().sort(function(a,b){return b.lum-a.lum;});
-  const topN=Math.max(1,Math.floor(sorted.length*0.25));
-  let wR=0,wG=0,wB=0;
-  for(let k=0;k<topN;k++){wR+=sorted.at(k).r;wG+=sorted.at(k).g;wB+=sorted.at(k).b;}
+  const d=sctx.getImageData(0,0,W,H).data,lums=new Array();
+  for(let i=0;i<W*H;i++){const idx=i*4;lums.push({lum:(d.at(idx)+d.at(idx+1)+d.at(idx+2))/3,r:d.at(idx),g:d.at(idx+1),b:d.at(idx+2)});}
+  const sorted=lums.slice().sort(function(a,b){return b.lum-a.lum;}),topN=Math.max(1,Math.floor(sorted.length*0.25));
+  let wR=0,wG=0,wB=0;for(let k=0;k<topN;k++){wR+=sorted.at(k).r;wG+=sorted.at(k).g;wB+=sorted.at(k).b;}
   wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
-
-  const vec=new Array();
-  let sum=0,redPx=0,greenPx=0,inkPx=0;
+  const vec=new Array();let sum=0,redPx=0,greenPx=0,inkPx=0;
   for(let i=0;i<lums.length;i++){
-    const pt=lums.at(i);
-    const rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB;
-    const val=Math.min(1,(rr+gg+bb)/3);
+    const pt=lums.at(i),rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,val=Math.min(1,(rr+gg+bb)/3);
     vec.push(val);sum+=val;
-    if(val<0.83){
-      inkPx++;
-      if(rr-gg>0.10&&rr-bb>0.10)redPx++;
-      else if(gg-rr>0.06&&gg-bb>0.05)greenPx++;
-    }
+    if(val<0.83){inkPx++;if(rr-gg>0.10&&rr-bb>0.10)redPx++;else if(gg-rr>0.06&&gg-bb>0.05)greenPx++;}
   }
-  const mean=sum/vec.length;
-  let sqSum=0;
-  for(let i=0;i<vec.length;i++){const diff=vec.at(i)-mean;sqSum+=diff*diff;}
+  const mean=sum/vec.length;let sqSum=0;for(let i=0;i<vec.length;i++){const diff=vec.at(i)-mean;sqSum+=diff*diff;}
   const std=Math.max(0.01,Math.sqrt(sqSum/vec.length));
   const normVec=vec.map(function(v){return Math.round(((v-mean)/std)*100)/100;});
-
   let suit="dark";
   if(inkPx/vec.length<0.042)suit="white";
   else if(redPx>=greenPx*1.15&&redPx>=vec.length*0.025)suit="red";
   else if(greenPx>redPx*1.15&&greenPx>=vec.length*0.025)suit="green";
-
   return{suit:suit,vec:normVec};
 }
 
-// 学習済みテンプレートとの類似度照合＋未学習時のフォールバック判定
-// 1〜2ピクセルの切り出しズレを自動吸収して照合する高精度マッチング
 function classifyWithLearning(sig){
   if(sig.suit==="white")return{id:31,conf:100,learned:true};
-  let bestId=-1,bestScore=-999;
-  const W=24,H=32;
-  // 中心・左1pxズレ・右1pxズレ・上1pxズレ・下1pxズレの5通りで最も高い一致率を採用
-  const shifts=[0,-1,1,-W,W];
+  let bestId=-1,bestScore=-999;const W=24,shifts=[0,-1,1,-W,W];
   for(let i=0;i<learnedTemplates.length;i++){
-    const tpl=learnedTemplates.at(i);
-    if(tpl.suit!==sig.suit)continue;
+    const tpl=learnedTemplates.at(i);if(tpl.suit!==sig.suit)continue;
     for(let s=0;s<shifts.length;s++){
-      const sh=shifts.at(s);
-      let dot=0,cnt=0;
-      for(let k=0;k<sig.vec.length;k++){
-        const tk=k+sh;
-        if(tk>=0&&tk<tpl.vec.length){dot+=sig.vec.at(k)*tpl.vec.at(tk);cnt++;}
-      }
-      const score=dot/Math.max(1,cnt);
-      if(score>bestScore){bestScore=score;bestId=tpl.id;}
+      const sh=shifts.at(s);let dot=0,cnt=0;
+      for(let k=0;k<sig.vec.length;k++){const tk=k+sh;if(tk>=0&&tk<tpl.vec.length){dot+=sig.vec.at(k)*tpl.vec.at(tk);cnt++;}}
+      const score=dot/Math.max(1,cnt);if(score>bestScore){bestScore=score;bestId=tpl.id;}
     }
   }
-  if(bestId!==-1&&bestScore>0.45){
-    return{id:bestId,conf:Math.min(99,Math.round(bestScore*100)),learned:true};
-  }
+  if(bestId!==-1&&bestScore>0.45)return{id:bestId,conf:Math.min(99,Math.round(bestScore*100)),learned:true};
   if(sig.suit==="red")return{id:0,conf:0,learned:false};
   if(sig.suit==="green")return{id:18,conf:0,learned:false};
   return{id:9,conf:0,learned:false};
 }
+
 function tileIdToLabel(id){
-  if(id<9)return (id+1)+"萬";
-  if(id<18)return (id-8)+"筒";
-  if(id<27)return (id-17)+"索";
-  return H.at(id-27);
+  if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);
 }
-let activeTrainIndex=-1;
-let currentCropResults=new Array();
-let lastSnapCanvas=null;
+let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
 
 const origAdd=add;
 add=function(id,r){
   if(activeTrainIndex>=0&&activeTrainIndex<currentCropResults.length){
     const target=currentCropResults.at(activeTrainIndex);
-    target.id=id;
-    target.learned=true;
-    target.conf=100;
+    target.id=id;target.learned=true;target.conf=100;
     const sameList=learnedTemplates.filter(function(t){return t.id===id;});
-    if(sameList.length>=5){
-      const delIdx=learnedTemplates.indexOf(sameList.at(0));
-      if(delIdx>=0)learnedTemplates.splice(delIdx,1);
-    }
+    if(sameList.length>=5){const delIdx=learnedTemplates.indexOf(sameList.at(0));if(delIdx>=0)learnedTemplates.splice(delIdx,1);}
     learnedTemplates.push({id:id,suit:target.sig.suit,vec:target.sig.vec});
-    saveTemplates();
-    activeTrainIndex=-1;
+    saveTemplates();activeTrainIndex=-1;
     if(window._refreshCropUI)window._refreshCropUI();
     return;
   }
   origAdd(id,r);
 };
 
-// 個別の牌の切り出し位置をずらして再抽出・再判定する関数
 function reCropTile(itemData){
   if(!lastSnapCanvas)return;
   const sw=lastSnapCanvas.width,sh=lastSnapCanvas.height;
-  const rx=Math.max(0,Math.min(sw-4,Math.round(itemData.rx)));
-  const ry=Math.max(0,Math.min(sh-4,Math.round(itemData.ry)));
-  const rw=Math.max(4,Math.min(sw-rx,Math.round(itemData.rw)));
-  const rh=Math.max(4,Math.min(sh-ry,Math.round(itemData.rh)));
+  const rx=Math.max(0,Math.min(sw-4,Math.round(itemData.rx))),ry=Math.max(0,Math.min(sh-4,Math.round(itemData.ry)));
+  const rw=Math.max(4,Math.min(sw-rx,Math.round(itemData.rw))),rh=Math.max(4,Math.min(sh-ry,Math.round(itemData.rh)));
   const tc=document.createElement("canvas");tc.width=rw;tc.height=rh;
   tc.getContext("2d").drawImage(lastSnapCanvas,rx,ry,rw,rh,0,0,rw,rh);
   itemData.imgUrl=tc.toDataURL("image/jpeg",0.85);
   itemData.sig=extractTileSignature(tc);
   const res=classifyWithLearning(itemData.sig);
-  itemData.id=res.id;
-  itemData.conf=res.conf;
-  itemData.learned=res.learned;
+  itemData.id=res.id;itemData.conf=res.conf;itemData.learned=res.learned;
 }
+
+(function(){
+  const bar=document.querySelector(".cam-bar");
+  const retryBtn=document.createElement("button");
+  retryBtn.id="bCamRetry";retryBtn.className="cam-act cls";retryBtn.style.display="none";
+  retryBtn.textContent="🔄 撮り直し";
+  retryBtn.onclick=function(){
+    $("camVideo").style.display="block";$("camCanvas").style.display="none";
+    $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
+    retryBtn.style.display="none";updateCamOrientationMsg();
+  };
+  bar.insertBefore(retryBtn,$("bCamSnap"));
+})();
+
 $("bCamSnap").onclick=function(){
-  if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");return;}
-  const v=$("camVideo"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
-  const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect(),scale=Math.max(vr.width/vw,vr.height/vh);
+  if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてから押してください！");return;}
+  const v=$("camVideo"),c=$("camCanvas"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
+
+  if($("bCamSnap").dataset.frozen!=="1"){
+    c.width=vw;c.height=vh;c.getContext("2d").drawImage(v,0,0,vw,vh);
+    v.style.display="none";c.style.display="block";
+    $("bCamSnap").textContent="✂️ この静止画を切り出す";
+    $("bCamRetry").style.display="inline-block";
+    document.querySelector(".cam-msg").innerHTML='⏸ <span style="color:#6ee7b7">画面ストップ中</span>：ブレていなければ「切り出す」を押してください';
+    return;
+  }
+
+  $("bCamRetry").style.display="none";
+  const vr=c.getBoundingClientRect(),gr=g.getBoundingClientRect(),scale=Math.max(vr.width/vw,vr.height/vh);
   const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
   const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale)),sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
   const sw=Math.min(vw-sx,Math.round(gr.width/scale)),sh=Math.min(vh-sy,Math.round(gr.height/scale));
-  const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;const tctx=tmp.getContext("2d");tctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+  const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;tmp.getContext("2d").drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
   lastSnapCanvas=tmp;
-  const d=tctx.getImageData(0,0,sw,sh).data;
+  const d=tmp.getContext("2d").getImageData(0,0,sw,sh).data;
+
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
   const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.48;
-  let leftEdge=0;
-  for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.45){leftEdge=x;break;}}
-  const sampleW=Math.min(sw-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
+  let leftEdge=0,rightEdge=sw-1;
+  for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.42){leftEdge=x;break;}}
+  for(let x=sw-5;x>leftEdge+15;x--){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.42){rightEdge=x;break;}}
+  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
   for(let y=2;y<sh-2;y++){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){topEdge=y;break;}}
   for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){bottomEdge=y;break;}}
-  const tileH=Math.max(24,bottomEdge-topEdge),p=prsMeld(st.mp),tileCount=Math.max(1,13-p.ms.length*3);
-  $("bCamClose").onclick();
+  const tileH=Math.max(24,bottomEdge-topEdge);
 
+  $("bCamClose").onclick();
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
     currentCropResults=new Array();
-    for(let idx=0;idx<tileCount;idx++){
+    for(let idx=0;idx<14;idx++){
       const tx=leftEdge+idx*tileW;
-      if(tx>=sw)break;
+      if(tx+tileW*0.45>rightEdge||tx>=sw)break;
       const itemObj={rx:tx,ry:topEdge,rw:tileW,rh:tileH,imgUrl:"",sig:null,id:0,conf:0,learned:false};
-      reCropTile(itemObj);
-      currentCropResults.push(itemObj);
+      reCropTile(itemObj);currentCropResults.push(itemObj);
     }
 
     function drawCropPanel(){
-      gd("ok","📷 認識結果（学習 "+learnedTemplates.length+"件）<br><small style='color:#cbd5e1'>※牌をタップで選択 → 位置微調整＆下のキーボードで学習登録</small>");
-      const pnl=$("gArea").querySelector(".gpnl");
+      const area=$("camResArea");
+      area.innerHTML='<div class="gpnl ok" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center"><span>📷 切り出し保持中：'+currentCropResults.length+'枚（学習 '+learnedTemplates.length+'件）</span><button id="bCloseCrop" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:.75rem;cursor:pointer">× 閉じる</button></div><small style="color:#cbd5e1">※手牌に送ってもこの枠は消えません。牌タップで個別微調整・学習登録</small></div>';
+      const pnl=area.querySelector(".gpnl");
+      pnl.querySelector("#bCloseCrop").onclick=function(){area.innerHTML="";activeTrainIndex=-1;};
 
       const ctrl=document.createElement("div");
-      ctrl.style.cssText="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:.75rem;color:#cbd5e1";
-      ctrl.innerHTML='<span>全体幅:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1"><span>'+aspectRatio.toFixed(2)+'</span><button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:.68rem;cursor:pointer">学習初期化</button>';
+      ctrl.style.cssText="margin-top:8px;display:flex;align-items:center;gap:5px;font-size:.74rem;color:#cbd5e1;flex-wrap:wrap";
+      ctrl.innerHTML='<span>全体幅:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1;min-width:80px"><span>'+aspectRatio.toFixed(2)+'</span>'
+        +'<button id="bAddOneTile" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:.7rem;cursor:pointer">＋1枚追加</button>'
+        +'<button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:.68rem;cursor:pointer">学習初期化</button>';
       ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};
+      ctrl.querySelector("#bAddOneTile").onclick=function(){
+        const last=currentCropResults.at(-1);
+        const nx=last?last.rx+last.rw:leftEdge,nw=last?last.rw:tileW,ny=last?last.ry:topEdge,nh=last?last.rh:tileH;
+        if(nx<sw){const addObj={rx:nx,ry:ny,rw:nw,rh:nh,imgUrl:"",sig:null,id:0,conf:0,learned:false};reCropTile(addObj);currentCropResults.push(addObj);drawCropPanel();}
+      };
       ctrl.querySelector("#bResetLearn").onclick=function(){if(confirm("記憶した牌データをすべて初期化しますか？")){learnedTemplates=new Array();saveTemplates();drawCropPanel();}};
       pnl.appendChild(ctrl);
 
@@ -541,8 +527,7 @@ $("bCamSnap").onclick=function(){
         const item=document.createElement("div");item.className="crop-item";
         const isSelected=(activeTrainIndex===idx);
         item.style.cssText="cursor:pointer;padding:2px;border-radius:6px;"+(isSelected?"background:#f59e0b;transform:scale(1.08);":"");
-        const im=document.createElement("img");im.src=itemData.imgUrl;
-        if(isSelected)im.style.borderColor="#fff";
+        const im=document.createElement("img");im.src=itemData.imgUrl;if(isSelected)im.style.borderColor="#fff";
         const lb=document.createElement("span");
         lb.style.cssText="font-weight:800;margin-top:2px;color:"+(isSelected?"#020617":itemData.learned?"#6ee7b7":"#fde047");
         lb.textContent=tileIdToLabel(itemData.id)+(itemData.learned&&itemData.conf<100?"("+itemData.conf+"%)":"");
@@ -552,32 +537,29 @@ $("bCamSnap").onclick=function(){
       });
       pnl.appendChild(list);
 
-      // 選択中の牌がある時だけ「個別枠の移動・幅調整ボタン」を表示
       if(activeTrainIndex>=0){
         const box=document.createElement("div");
         box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
-        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠位置を調整 / 下の牌タップで学習</div>'
-          +'<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="L">◀ 左へ</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="R">右へ ▶</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="U">▲ 上へ</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="D">▼ 下へ</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px;background:#38bdf8" data-mv="W-">幅－</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 10px;background:#38bdf8" data-mv="W+">幅＋</button>'
+        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信</div>'
+          +'<div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap">'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="L">◀左</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="R">右▶</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="U">▲上</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="D">▼下</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W-">幅－</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W+">幅＋</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#10b981" data-mv="SEND">📤この1枚を手牌へ送る</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">削除</button>'
           +'</div>';
         box.querySelectorAll("[data-mv]").forEach(function(btn){
           btn.onclick=function(){
-            const it=currentCropResults.at(activeTrainIndex);
-            const step=Math.max(2,Math.round(it.rw*0.08));
             const m=btn.dataset.mv;
-            if(m==="L")it.rx-=step;
-            else if(m==="R")it.rx+=step;
-            else if(m==="U")it.ry-=step;
-            else if(m==="D")it.ry+=step;
-            else if(m==="W-")it.rw=Math.max(10,it.rw-step);
-            else if(m==="W+")it.rw+=step;
-            reCropTile(it);
-            drawCropPanel();
+            if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
+            if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
+            const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
+            if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
+            else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
+            reCropTile(it);drawCropPanel();
           };
         });
         pnl.appendChild(box);
@@ -586,17 +568,13 @@ $("bCamSnap").onclick=function(){
       const applyBtn=document.createElement("button");
       applyBtn.className="ibtn";
       applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
-      applyBtn.textContent="📥 この牌を手牌エリアに確定セット";
+      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
       applyBtn.onclick=function(){
-        activeTrainIndex=-1;
-        st.h=new Array();
-        const usedCnt=new Array(34).fill(0);
-        st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
-        currentCropResults.forEach(function(it){
-          if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}
-        });
+        activeTrainIndex=-1;st.h=new Array();
+        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
         st.h.sort(function(a,b){return a.id-b.id;});
-        rnd();evl();
+        rnd();evl();drawCropPanel();
       };
       pnl.appendChild(applyBtn);
     }
