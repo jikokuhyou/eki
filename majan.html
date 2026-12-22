@@ -350,8 +350,8 @@ function rndRes(ev,tsm){
 let camStream=null;
 function updateCamOrientationMsg(){
   const msg=document.querySelector(".cam-msg");if(!msg)return;
-  if(window.innerHeight>window.innerWidth)msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ちで13枚ドアップ撮影）';
-  else msg.innerHTML='✅ 横向きOK！緑の枠内に手牌13枚を収めてシャッター';
+  if(window.innerHeight>window.innerWidth)msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ち・倒牌時に撮影）';
+  else msg.innerHTML='✅ 横向きOK！緑の枠内に倒した手牌を収めてシャッター';
 }
 window.addEventListener("resize",updateCamOrientationMsg);
 $("bCamOpen").onclick=async function(){
@@ -381,12 +381,15 @@ $("bCamSnap").onclick=function(){
   $("bCamClose").onclick();
 
   function renderRatioCrops(aspectRatio){
-    const tileW=tileH/aspectRatio;gd("ok","📷 横持ち高精細切り出し完了（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
+    const tileW=tileH/aspectRatio;gd("ok","📷 切り出し完了（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
     const pnl=$("gArea").querySelector(".gpnl"),ctrl=document.createElement("div");
     ctrl.style.cssText="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.78rem;color:#cbd5e1";
     ctrl.innerHTML='<span>幅微調整:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1"><span>'+aspectRatio.toFixed(2)+'</span>';
     ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};pnl.appendChild(ctrl);
+
     const list=document.createElement("div");list.className="crop-list";
+    const detectedIds=new Array();
+
     for(let idx=0;idx<tileCount;idx++){
       const tx=Math.round(leftEdge+idx*tileW),tw=Math.max(4,Math.round(tileW));if(tx>=sw)break;
       const tc=document.createElement("canvas");tc.width=tw;tc.height=tileH;const cctx=tc.getContext("2d");cctx.drawImage(tmp,tx,topEdge,Math.min(tw,sw-tx),tileH,0,0,tw,tileH);
@@ -401,14 +404,40 @@ $("bCamSnap").onclick=function(){
         const pt=lums.at(k),rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,relLum=(rr+gg+bb)/3;if(relLum>0.84)continue;
         if(rr-gg>0.13&&rr-bb>0.13)redPx++;else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;else darkPx++;
       }
-      const inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/totalPx;let guess="筒/字";
-      if(inkRatio<0.045)guess="白(確定)";else if(redPx>=greenPx*1.2&&redPx>=inkPx*0.28)guess="萬子/中";else if(greenPx>redPx*1.2&&greenPx>=inkPx*0.25)guess="索子/發";
+      const inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/totalPx;
+      let guess="筒/字",mappedId=13; // デフォルト仮牌: 5筒(13)
+      if(inkRatio<0.045){guess="白(確定)";mappedId=31;} // 白(31)
+      else if(redPx>=greenPx*1.2&&redPx>=inkPx*0.28){guess="萬子/中";mappedId=4;} // 5萬(4)
+      else if(greenPx>redPx*1.2&&greenPx>=inkPx*0.25){guess="索子/發";mappedId=22;} // 5索(22)
+      detectedIds.push(mappedId);
+
       const item=document.createElement("div");item.className="crop-item";
       const im=document.createElement("img");im.src=tc.toDataURL("image/jpeg",0.85);
       const lb=document.createElement("span");lb.style.color="#6ee7b7";lb.style.fontWeight="700";lb.textContent=(idx+1)+":"+guess;
       item.append(im,lb);list.appendChild(item);
     }
     pnl.appendChild(list);
+
+    // 手牌エリアへ一括反映するボタンを追加
+    const applyBtn=document.createElement("button");
+    applyBtn.className="ibtn";
+    applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
+    applyBtn.textContent="📥 この結果を手牌へ反映（仮牌セット→数字を微修正）";
+    applyBtn.onclick=function(){
+      st.h=new Array();
+      const usedCnt=new Array(34).fill(0);
+      st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+      detectedIds.forEach(function(id){
+        let putId=id;
+        // 同じ仮牌が4枚を超えた場合は隣の数字にずらして全枚数確実に入れる
+        while(usedCnt.at(putId)>=4&&putId<26)putId++;
+        usedCnt.splice(putId,1,usedCnt.at(putId)+1);
+        st.h.push({id:putId,red:false});
+      });
+      st.h.sort(function(a,b){return a.id-b.id;});
+      rnd();evl();
+    };
+    pnl.appendChild(applyBtn);
   }
   renderRatioCrops(1.36);
 };
