@@ -5,18 +5,20 @@
 <title>定点カメラ 8画面モニター (4×2)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
     background-color: #000;
     color: #fff;
     font-family: sans-serif;
     overflow: hidden;
-    height: 100vh;
     display: flex;
     flex-direction: column;
   }
-  /* 上部ステータスバー（完全に消したい場合は display: none; に変更） */
+  /* 上部バー */
   #header {
     height: 28px;
+    flex-shrink: 0;
     background: #111;
     display: flex;
     justify-content: space-between;
@@ -38,40 +40,44 @@
   }
   .controls button:hover { background: #444; }
 
-  /* 8画面グリッド（4列×2行） */
+  /* 4列 × 2行 グリッド */
   #grid {
     flex: 1;
+    width: 100%;
+    height: calc(100vh - 28px);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(2, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 3px;
     padding: 3px;
     background: #000;
   }
   .cam-box {
     position: relative;
+    width: 100%;
+    height: 100%;
     background: #141414;
     border: 1px solid #222;
     overflow: hidden;
   }
-  /* 画質を1段階落とすため、iframe自体を小さく描画してCSSで拡大表示する */
+  /* 画質を1段階落とす省負荷設定（66.6%サイズで描画し1.5倍拡大） */
   .iframe-wrapper {
-    width: 50%;
-    height: 50%;
-    transform: scale(2);
+    width: 66.67%;
+    height: 66.67%;
+    transform: scale(1.5);
     transform-origin: 0 0;
   }
   .iframe-wrapper iframe {
     width: 100%;
     height: 100%;
     border: none;
-    pointer-events: auto;
+    display: block;
   }
   .cam-label {
     position: absolute;
     top: 5px;
     left: 5px;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(0, 0, 0, 0.75);
     color: #f0f0f0;
     padding: 2px 7px;
     font-size: 11px;
@@ -86,7 +92,7 @@
 
 <div id="header">
   <div>
-    <span>8CH LIVE MONITOR (省負荷モード)</span> ｜ 
+    <span>8CH LIVE MONITOR (4×2 省負荷モード)</span> ｜ 
     <span id="clock">--:--:--</span>
   </div>
   <div class="controls">
@@ -99,21 +105,18 @@
 <div id="grid"></div>
 
 <script>
-  // ==========================================
-  // 8画面のカメラ設定（タイトルはお好みで書き換え可能）
-  // ==========================================
   const cameras = [
     { title: "1. 東京駅・鉄道", youtubeId: "cyMiFfmOaMg" },
     { title: "2. 羽田空港", youtubeId: "2PIdi3Xa7TY" },
-    { title: "3. 羽田管制塔", youtubeId: "qZSIqs5I1ic" },
-    { title: "4. 新宿東口", youtubeId: "Zhmmh7l6KEw" },
+    { title: "3. 羽田空港管制塔 3", youtubeId: "qZSIqs5I1ic" },
+    { title: "4. 新宿駅東口", youtubeId: "Zhmmh7l6KEw" },
     { title: "5. 渋谷スクランブル", youtubeId: "5B4LmH4JbnY" },
-    { title: "6. Tokyo Bay", youtubeId: "_k-5U7IeK8g" },
+    { title: "6. tokyo-buy", youtubeId: "_k-5U7IeK8g" },
     { title: "7. 成田空港", youtubeId: "OuCbntsMsWY" },
-    { title: "8.  富士山", youtubeId: "0KMeH_vh0Bk" }
+    { title: "8. 富士山", youtubeId: "0KMeH_vh0Bk" }
   ];
 
-  // メモリ蓄積防止の自動リロード時間（時間単位・0で無効）
+  // メモリ蓄積防止の自動リロード（4時間ごと・0で無効）
   const AUTO_RELOAD_HOURS = 4;
 
   function initGrid() {
@@ -133,10 +136,8 @@
       wrapper.className = "iframe-wrapper";
 
       const iframe = document.createElement("iframe");
-      // 自動再生・ミュート・関連動画オフ・コントロール最小化
-      iframe.src = `https://youtube.com{cam.youtubeId}?autoplay=1&mute=1&controls=1&rel=0&playsinline=1`;
+      iframe.src = "https://youtube.com" + cam.youtubeId + "?autoplay=1&mute=1&controls=1&rel=0&playsinline=1";
       iframe.allow = "autoplay; encrypted-media";
-      iframe.loading = "lazy";
 
       wrapper.appendChild(iframe);
       box.appendChild(wrapper);
@@ -157,10 +158,9 @@
     }
   }
 
-  // 自動リロード設定
   if (AUTO_RELOAD_HOURS > 0) {
     const reloadMs = AUTO_RELOAD_HOURS * 60 * 60 * 1000;
-    document.getElementById("reload-timer").textContent = `自動リフレッシュ: ${AUTO_RELOAD_HOURS}時間毎`;
+    document.getElementById("reload-timer").textContent = "自動リフレッシュ: " + AUTO_RELOAD_HOURS + "時間毎";
     setTimeout(() => {
       location.reload();
     }, reloadMs);
