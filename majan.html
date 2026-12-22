@@ -9,7 +9,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="author" content="Keizou Masakiyo / Studio">
-<meta name="copyright" content="Copyright (c) 2026 Your Name / Studio. All Rights Reserved.">
+<meta name="copyright" content="Copyright (c) 2026 Keizou Masakiyo / Studio. All Rights Reserved.">
 <title>麻雀 役・点数チェッカー</title>
 <style>
 :root{--bg:#0f172a;--panel:#1e293b;--pl:#334155;--tx:#f8fafc;--mu:#94a3b8;--ac:#10b981;--gl:rgba(16,185,129,.45);--wn:#f59e0b;--dg:#ef4444;--tb:#fffdf7;--tbr:#cbd5e1;--tsh:#94a3b8}
@@ -583,24 +583,6 @@ $("bCamSnap").onclick=function(){
         pnl.appendChild(box);
       }
 
-      const applyBtn=document.createElement("button");
-      applyBtn.className="ibtn";
-      applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
-      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
-      applyBtn.onclick=function(){
-        activeTrainIndex=-1;st.h=new Array();
-        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
-        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
-        st.h.sort(function(a,b){return a.id-b.id;});
-        rnd();evl();drawCropPanel();
-      };
-      pnl.appendChild(applyBtn);
-    }
-    window._refreshCropUI=drawCropPanel;
-    drawCropPanel();
-  }
-  renderRatioCrops(1.36);
-};
       const applyBtn=document.createElement("button");
       applyBtn.className="ibtn";
       applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
