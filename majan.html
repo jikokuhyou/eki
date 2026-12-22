@@ -528,13 +528,14 @@ $("bCamSnap").onclick=function(){
       ctrl.innerHTML='<span>全体幅:</span>'
         +'<button id="bRatioMinus" style="background:#475569;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-weight:800;cursor:pointer">－</button>'
         +'<input type="range" min="1.15" max="1.60" step="0.01" value="'+aspectRatio+'" style="flex:1;min-width:65px">'
+        +'<input type="range" min="0.90" max="2.00" step="0.01" value="'+aspectRatio+'" style="flex:1;min-width:65px">'
         +'<button id="bRatioPlus" style="background:#475569;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-weight:800;cursor:pointer">＋</button>'
         +'<span style="min-width:32px;text-align:center;font-weight:700">'+aspectRatio.toFixed(2)+'</span>'
         +'<button id="bAddOneTile" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:.7rem;cursor:pointer">＋1枚追加</button>'
         +'<button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:.68rem;cursor:pointer">学習初期化</button>';
       ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};
-      ctrl.querySelector("#bRatioMinus").onclick=function(){renderRatioCrops(Math.max(1.15,Math.round((aspectRatio-0.01)*100)/100));};
-      ctrl.querySelector("#bRatioPlus").onclick=function(){renderRatioCrops(Math.min(1.60,Math.round((aspectRatio+0.01)*100)/100));};
+      ctrl.querySelector("#bRatioMinus").onclick=function(){renderRatioCrops(Math.max(0.90,Math.round((aspectRatio-0.01)*100)/100));};
+      ctrl.querySelector("#bRatioPlus").onclick=function(){renderRatioCrops(Math.min(2.00,Math.round((aspectRatio+0.01)*100)/100));};
       ctrl.querySelector("#bAddOneTile").onclick=function(){
         const last=currentCropResults.at(-1);
         const nx=last?last.rx+last.rw:leftEdge,nw=last?last.rw:tileW,ny=last?last.ry:topEdge,nh=last?last.rh:tileH;
