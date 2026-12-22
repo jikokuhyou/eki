@@ -482,10 +482,10 @@ $("bCamSnap").onclick=function(){
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
   const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.48;
-  let leftEdge=0,rightEdge=sw-1;
-  for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.42){leftEdge=x;break;}}
-  for(let x=sw-5;x>leftEdge+15;x--){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.42){rightEdge=x;break;}}
-  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
+ let leftEdge=0,rightEdge=sw-1;
+  for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){leftEdge=x;break;}}
+  for(let x=sw-5;x>leftEdge+20;x--){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){rightEdge=x;break;}}
+  if(rightEdge-leftEdge<40){leftEdge=Math.round(sw*0.04);rightEdge=Math.round(sw*0.96);}  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
   for(let y=2;y<sh-2;y++){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){topEdge=y;break;}}
   for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){bottomEdge=y;break;}}
   const tileH=Math.max(24,bottomEdge-topEdge);
