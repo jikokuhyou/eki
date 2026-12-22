@@ -362,7 +362,10 @@ function rndRes(ev,tsm){
   const p=pts(ev),wl=tsm?"ツモ和了":"ロン和了",rl=st.dl?"親":"子";
   const tx=st.dl?(tsm?p.dt.toLocaleString()+"点 オール":p.dr.toLocaleString()+"点"):(tsm?p.ctc.toLocaleString()+" / "+p.ctd.toLocaleString()+"点":p.cr.toLocaleString()+"点");
   const yh=ev.yk.map(function(y){return '<li><span>'+y.n+'</span><span>'+y.h+'翻</span></li>';}).join("");
-  ar.innerHTML=st.dm==="simple"?'<div class="rcard"><div class="rttl">成立役（シンプル判定 / '+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><span>合計翻数</span><span class="smain">'+(ev.ym?"役満":ev.hn+"翻")+'</span></div></div>':'<div class="rcard"><div class="rttl">成立役・点数計算（'+rl+'・'+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><div><div style="font-weight:800;font-size:1.05rem">'+p.rk+'</div><div class="fdet">'+ev.fb.join(" / ")+'</div></div><div class="smain">'+tx+'</div></div></div>';
+  const rankTitle=ev.ym?"役満（13翻）":(p.rk.includes("翻")?p.rk:p.rk+"（"+ev.hn+"翻 "+ev.fu+"符）");
+  ar.innerHTML=st.dm==="simple"
+    ?'<div class="rcard"><div class="rttl">成立役（シンプル判定 / '+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><span>合計翻数</span><span class="smain">'+(ev.ym?"役満":ev.hn+"翻")+'</span></div></div>'
+    :'<div class="rcard"><div class="rttl">成立役・点数計算（'+rl+'・'+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><div><div style="font-weight:800;font-size:1.05rem">'+rankTitle+'</div><div class="fdet">'+ev.fb.join(" / ")+'</div></div><div class="smain">'+tx+'</div></div></div>';
 }
 
 let camStream=null;
