@@ -313,10 +313,26 @@ function evPat(dec,om,fi,wid,tsm,td,chi7){
   let rc=false;const am=new Array();
   dec.cm.forEach(function(m){if(!tsm&&!rc&&m.tp==="ankou"&&m.ts.at(0)===wid){am.push({tp:"pon",ts:m.ts,cl:false});rc=true;}else am.push({tp:m.tp,sb:m.tp,ts:m.ts,cl:true});});
   om.forEach(function(m){am.push({tp:m.tp,sb:m.tp==="chi"?"shuntsu":"koutsu",ts:m.ts,cl:m.tp==="ankan"});});
-  const kl=am.filter(function(m){return m.sb==="koutsu"||new Array("ankou","pon","minkan","ankan").includes(m.tp);}),sl=am.filter(function(m){return m.sb==="shuntsu"||m.tp==="chi";});
+    const kl=am.filter(function(m){return m.sb==="koutsu"||new Array("ankou","pon","minkan","ankan").includes(m.tp);}),sl=am.filter(function(m){return m.sb==="shuntsu"||m.tp==="chi";});
+  const kTiles=kl.map(function(k){return k.ts.at(0);});
+  // 大三元（白・發・中のすべてが刻子/槓子）
+  if(kTiles.includes(31)&&kTiles.includes(32)&&kTiles.includes(33))return{ym:true,yk:new Array({n:"大三元",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  // 大四喜・小四喜（東南西北）
+  const wCnt=[27,28,29,30].filter(function(w){return kTiles.includes(w);}).length;
+  if(wCnt===4)return{ym:true,yk:new Array({n:"大四喜",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  if(wCnt===3&&[27,28,29,30].includes(dec.pr))return{ym:true,yk:new Array({n:"小四喜",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  // 清老頭（1・9牌のみ）・緑一色（2,3,4,6,8索と發のみ）
+  if(all.every(function(i){return i<27&&(i%9===0||i%9===8);}))return{ym:true,yk:new Array({n:"清老頭",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  if(all.every(function(i){return [19,20,21,23,25,32].includes(i);}))return{ym:true,yk:new Array({n:"緑一色",h:13}),hn:13,fu:0,fb:new Array("役満")};
+
   kl.forEach(function(k){const t=k.ts.at(0);if(t===31)yk.push({n:"役牌：白",h:1});if(t===32)yk.push({n:"役牌：發",h:1});if(t===33)yk.push({n:"役牌：中",h:1});if(t===st.rw)yk.push({n:"場風："+H.at(t-27),h:1});if(t===st.sw)yk.push({n:"自風："+H.at(t-27),h:1});});
+  // 小三元（三元牌のうち2つが刻子＋1つが雀頭）
+  const dCnt=[31,32,33].filter(function(d){return kTiles.includes(d);}).length;
+  if(dCnt===2&&[31,32,33].includes(dec.pr))yk.push({n:"小三元",h:2});
+
   if(kl.length===4)yk.push({n:"対々和",h:2});const ck=kl.filter(function(k){return k.cl;});
   if(ck.length===4)return{ym:true,yk:new Array({n:"四暗刻",h:13}),hn:13,fu:0,fb:new Array("役満")};if(ck.length===3)yk.push({n:"三暗刻",h:2});
+
   if(mz&&sl.length>=2){const ks=sl.map(function(s){return s.ts.at(0);}).sort(function(a,b){return a-b;});let sp=0;for(let i=0;i<ks.length-1;i++)if(ks.at(i)===ks.at(i+1)){sp++;i++;}if(sp===2)yk.push({n:"二盃口",h:3});else if(sp===1)yk.push({n:"一盃口",h:1});}
   for(let s=0;s<3;s++){const b=s*9,t=sl.map(function(x){return x.ts.at(0);});if(t.includes(b)&&t.includes(b+3)&&t.includes(b+6))yk.push({n:"一気通貫",h:mz?2:1});}
   for(let n=0;n<=6;n++){const t=sl.map(function(x){return x.ts.at(0);});if(t.includes(n)&&t.includes(n+9)&&t.includes(n+18))yk.push({n:"三色同順",h:mz?2:1});}
