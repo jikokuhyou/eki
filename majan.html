@@ -127,9 +127,9 @@ header h1{font-size:.95rem;margin:0;font-weight:700}
     <div class="cam-msg">緑の枠内に倒した手牌を横一列に収めてください</div>
        <div id="camGuide" class="cam-guide"></div>
   </div>
-  <div class="cam-bar">
+   <div class="cam-bar">
     <button class="cam-act cls" id="bCamClose">閉じる</button>
-    <button class="cam-act cap" id="bCamSnap">⏸ ストップ（静止画確認）</button>
+    <button class="cam-act cap" id="bCamSnap">📷 シャッター（即切り出し）</button>
   </div>
 </div>
 <script>
@@ -436,7 +436,6 @@ window.addEventListener("resize",updateCamOrientationMsg);
 function closeCamModalSafely(){
   const m=$("camModal");
   if(m){m.classList.remove("open");m.style.display="none";}
-  const rBtn=$("bCamRetry");if(rBtn)rBtn.style.display="none";
   setTimeout(function(){
     try{if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}catch(e){}
   },100);
@@ -444,59 +443,36 @@ function closeCamModalSafely(){
 
 $("bCamOpen").onclick=async function(){
   const m=$("camModal");m.style.display="flex";m.classList.add("open");
-  $("camVideo").style.display="block";$("camCanvas").style.display="none";
-  $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
-  const rBtn=$("bCamRetry");if(rBtn)rBtn.style.display="none";
+  $("camVideo").style.display="block";
   updateCamOrientationMsg();
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
   catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");closeCamModalSafely();}
 };
 $("bCamClose").onclick=closeCamModalSafely;
 
-(function(){
-  const bar=document.querySelector(".cam-bar");
-  const retryBtn=document.createElement("button");
-  retryBtn.id="bCamRetry";retryBtn.className="cam-act cls";retryBtn.style.display="none";
-  retryBtn.textContent="🔄 撮り直し";
-  retryBtn.onclick=function(){
-    $("camVideo").style.display="block";$("camCanvas").style.display="none";
-    $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
-    retryBtn.style.display="none";updateCamOrientationMsg();
-  };
-  bar.insertBefore(retryBtn,$("bCamSnap"));
-})();
-
 $("bCamSnap").onclick=function(){
-  if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてから押してください！");return;}
-  const v=$("camVideo"),c=$("camCanvas"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;
+  if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");return;}
+  const v=$("camVideo"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh){alert("カメラ映像の準備中です。もう一度押してください。");return;}
 
-  if($("bCamSnap").dataset.frozen!=="1"){
-    c.width=vw;c.height=vh;c.getContext("2d").drawImage(v,0,0,vw,vh);
-    const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
-    const scale=Math.max(vr.width/vw,vr.height/vh);
-    const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
-    c.dataset.sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
-    c.dataset.sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
-    c.dataset.sw=Math.min(vw-Number(c.dataset.sx),Math.round(gr.width/scale));
-    c.dataset.sh=Math.min(vh-Number(c.dataset.sy),Math.round(gr.height/scale));
-    v.style.display="none";c.style.display="block";
-    $("bCamSnap").textContent="✂️ この静止画を切り出す";
-    $("bCamRetry").style.display="inline-block";
-    document.querySelector(".cam-msg").innerHTML='⏸ <span style="color:#6ee7b7">画面ストップ中</span>：ブレていなければ「切り出す」を押してください';
-    return;
-  }
-
-  const sx=Number(c.dataset.sx)||Math.round(vw*0.04);
-  const sy=Number(c.dataset.sy)||Math.round(vh*0.37);
-  const sw=Math.max(40,Number(c.dataset.sw)||Math.round(vw*0.92));
-  const sh=Math.max(30,Number(c.dataset.sh)||Math.round(vh*0.26));
+  // 表示中のvideoから直接ガイド枠内の座標を計算して1発切り抜き
+  const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
+  const scale=Math.max(vr.width/vw,vr.height/vh);
+  const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
+  const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
+  const sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
+  const sw=Math.max(40,Math.min(vw-sx,Math.round(gr.width/scale)));
+  const sh=Math.max(30,Math.min(vh-sy,Math.round(gr.height/scale)));
 
   const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;
-  tmp.getContext("2d").drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
+  tmp.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
   lastSnapCanvas=tmp;
   const d=tmp.getContext("2d").getImageData(0,0,sw,sh).data;
 
+  // カメラを即座に閉じる
+  closeCamModalSafely();
+
+  // 背景マットと白い牌の境界を自動検出
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
   const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.45;
@@ -510,7 +486,6 @@ $("bCamSnap").onclick=function(){
   for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){bottomEdge=y;break;}}
   const tileH=Math.max(24,bottomEdge-topEdge);
 
-  closeCamModalSafely();
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
