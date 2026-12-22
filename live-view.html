@@ -2,61 +2,36 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>定点カメラ 8画面モニター (4×2)</title>
+<title>8CH 定点カメラ サイネージ</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     background-color: #000;
     color: #fff;
-    font-family: sans-serif;
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    user-select: none;
   }
-  #header {
-    height: 28px;
-    flex-shrink: 0;
-    background: #111;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 12px;
-    font-size: 12px;
-    color: #ccc;
-    border-bottom: 1px solid #2a2a2a;
-  }
-  .controls button {
-    background: #2a2a2a;
-    color: #fff;
-    border: 1px solid #444;
-    padding: 2px 8px;
-    cursor: pointer;
-    margin-left: 6px;
-    border-radius: 3px;
-    font-size: 11px;
-  }
-  .controls button:hover { background: #444; }
+  /* サイネージ用：操作バーを廃止し画面全体を100%使用 */
   #grid {
-    flex: 1;
-    width: 100%;
-    height: calc(100vh - 28px);
+    width: 100vw;
+    height: 100vh;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 3px;
-    padding: 3px;
+    gap: 2px;
     background: #000;
   }
   .cam-box {
     position: relative;
     width: 100%;
     height: 100%;
-    background: #141414;
-    border: 1px solid #222;
+    background: #0a0a0a;
     overflow: hidden;
   }
+  /* 省負荷・画質1段階ダウン設定（66.67%で描画し1.5倍拡大） */
   .iframe-wrapper {
     width: 66.67%;
     height: 66.67%;
@@ -68,39 +43,51 @@
     height: 100%;
     border: none;
     display: block;
+    pointer-events: none; /* 誤タッチ・ホバー時のYouTube UI出現を防止 */
   }
+  /* カメラ名ラベル（視認性重視の放送局テロップ風） */
   .cam-label {
     position: absolute;
-    top: 5px;
-    left: 5px;
-    background: rgba(0, 0, 0, 0.75);
-    color: #f0f0f0;
-    padding: 2px 7px;
-    font-size: 11px;
-    border-radius: 3px;
+    top: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    border-radius: 2px;
+    border-left: 4px solid #00aaff;
     pointer-events: none;
     z-index: 10;
-    border-left: 3px solid #00aaff;
+  }
+  /* 右上にさりげなく表示するデジタル時計（不要なら display: none;） */
+  #signage-clock {
+    position: fixed;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #eee;
+    padding: 4px 12px;
+    font-size: 16px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    border-radius: 3px;
+    border: 1px solid #333;
+    z-index: 20;
+    pointer-events: none;
   }
 </style>
 </head>
 <body>
 
-<div id="header">
-  <div>
-    <span>8CH LIVE MONITOR (4×2 省負荷モード)</span> ｜ 
-    <span id="clock">--:--:--</span>
-  </div>
-  <div class="controls">
-    <span id="reload-timer" style="margin-right:8px; color:#888;"></span>
-    <button onclick="location.reload()">↻ 全画面再読み込み</button>
-    <button onclick="toggleFullScreen()">⛶ 全画面切替 (F11)</button>
-  </div>
-</div>
-
 <div id="grid"></div>
+<div id="signage-clock">--:--:--</div>
 
 <script>
+  // ==========================================
+  // 8画面カメラ設定（タイトルはお好みで変更可）
+  // ==========================================
   const cameras = [
     { title: "1. 東京駅・鉄道", youtubeId: "cyMiFfmOaMg" },
     { title: "2. 羽田空港", youtubeId: "2PIdi3Xa7TY" },
@@ -112,11 +99,16 @@
     { title: "8. カメラ 8", youtubeId: "0KMeH_vh0Bk" }
   ];
 
+  // 長時間稼働のメモリ解放用：自動リロード間隔（時間単位・0で無効）
   const AUTO_RELOAD_HOURS = 4;
 
-  function initGrid() {
+  function initSignage() {
     const grid = document.getElementById("grid");
     grid.innerHTML = "";
+
+    // URLの組み立て（embedパスを確実に付与）
+    const baseUrl = "https://youtube.com";
+    const params = "?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1";
 
     cameras.forEach(cam => {
       const box = document.createElement("div");
@@ -131,8 +123,8 @@
       wrapper.className = "iframe-wrapper";
 
       const iframe = document.createElement("iframe");
-      iframe.src = "https://youtube.com" + cam.youtubeId + "?autoplay=1&mute=1&controls=1&rel=0&playsinline=1";
-      iframe.allow = "autoplay; encrypted-media; fullscreen";
+      iframe.src = baseUrl + cam.youtubeId + params;
+      iframe.allow = "autoplay; encrypted-media";
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
       wrapper.appendChild(iframe);
@@ -141,28 +133,39 @@
     });
   }
 
+  // 時計の更新
   function updateClock() {
     const now = new Date();
-    document.getElementById("clock").textContent = now.toLocaleTimeString("ja-JP");
+    document.getElementById("signage-clock").textContent = now.toLocaleTimeString("ja-JP");
   }
 
-  function toggleFullScreen() {
+  // サイネージ用：マウスを3秒動かさないとカーソルを自動消去
+  let cursorTimer;
+  document.addEventListener("mousemove", () => {
+    document.body.style.cursor = "default";
+    clearTimeout(cursorTimer);
+    cursorTimer = setTimeout(() => {
+      document.body.style.cursor = "none";
+    }, 3000);
+  });
+
+  // 画面ダブルクリックで全画面（F11相当）切り替え
+  document.addEventListener("dblclick", () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     } else {
       if (document.exitFullscreen) document.exitFullscreen();
     }
-  }
+  });
 
+  // 自動リロード設定
   if (AUTO_RELOAD_HOURS > 0) {
-    const reloadMs = AUTO_RELOAD_HOURS * 60 * 60 * 1000;
-    document.getElementById("reload-timer").textContent = "自動リフレッシュ: " + AUTO_RELOAD_HOURS + "時間毎";
     setTimeout(() => {
       location.reload();
-    }, reloadMs);
+    }, AUTO_RELOAD_HOURS * 60 * 60 * 1000);
   }
 
-  initGrid();
+  initSignage();
   setInterval(updateClock, 1000);
   updateClock();
 </script>
