@@ -363,7 +363,7 @@ $("bCamClose").onclick=function(){if(camStream){camStream.getTracks().forEach(fu
 
 // 牌1枚の画像データから34種(0-33)の実際の牌IDを直接推定するエンジン
 function classifyTileImage(td,tw,tileH,bgLum){
-  const x0=Math.floor(tw*0.16),x1=Math.ceil(tw*0.84),y0=Math.floor(tileH*0.12),y1=Math.ceil(tileH*0.88);
+  const x0=Math.floor(tw*0.15),x1=Math.ceil(tw*0.85),y0=Math.floor(tileH*0.12),y1=Math.ceil(tileH*0.88);
   const cw=Math.max(1,x1-x0),ch=Math.max(1,y1-y0);
   let lums=new Array();
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
@@ -377,8 +377,8 @@ function classifyTileImage(td,tw,tileH,bgLum){
   for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}
   wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
 
-  // 3x3グリッド密度 & 上下半分インク量 & 色カウント
   const grid=new Array(9).fill(0),gTot=new Array(9).fill(0);
+  const rowInk=new Float32Array(20),colInk=new Float32Array(12);
   let redPx=0,greenPx=0,darkPx=0,topInk=0,botInk=0,midColInk=0,sideColInk=0;
   for(let k=0;k<lums.length;k++){
     const pt=lums.at(k),gx=Math.min(2,Math.floor(pt.nx*3)),gy=Math.min(2,Math.floor(pt.ny*3)),gi=gy*3+gx;
@@ -386,75 +386,90 @@ function classifyTileImage(td,tw,tileH,bgLum){
     const rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,relLum=(rr+gg+bb)/3;
     if(relLum>0.83)continue;
     grid.splice(gi,1,grid.at(gi)+1);
-    if(pt.ny<0.48)topInk++;else botInk++;
+    const ry=Math.min(19,Math.floor(pt.ny*20)),cx=Math.min(11,Math.floor(pt.nx*12));
+    rowInk[ry]+=1;colInk[cx]+=1;
+    if(pt.ny<0.46)topInk++;else botInk++;
     if(gx===1)midColInk++;else sideColInk++;
-    if(rr-gg>0.13&&rr-bb>0.13)redPx++;
-    else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;
+    if(rr-gg>0.10&&rr-bb>0.10)redPx++;
+    else if(gg-rr>0.06&&gg-bb>0.05)greenPx++;
     else darkPx++;
   }
-  const inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/Math.max(1,lums.length);
+  const totalPx=Math.max(1,lums.length),inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/totalPx;
   const dGrid=grid.map(function(v,idx){return v/Math.max(1,gTot.at(idx));});
 
   // 1. 白(31)
   if(inkRatio<0.042)return 31;
 
-  // 2. 赤系統 -> 萬子(0-8) または 中(33)
-  if(redPx>=greenPx*1.2&&redPx>=inkPx*0.26){
-    // 「中」は中央列(gx=1)に縦棒が集中し、上下の差が極端でない
-    if(midColInk>sideColInk*1.35&&inkRatio<0.22&&dGrid.at(1)>0.15&&dGrid.at(7)>0.15&&dGrid.at(0)<0.08&&dGrid.at(2)<0.08)return 33;
-    // 萬子(1m-9m): 上半分の漢数字インク比率から1〜9を推定
-    const topRatio=topInk/Math.max(1,lums.length*0.48);
-    if(topRatio<0.09)return 0; // 1m (一)
-    if(topRatio<0.13)return 1; // 2m (二)
-    if(topRatio<0.165)return 2; // 3m (三)
-    if(topRatio<0.195)return 6; // 7m (七)
-    if(topRatio<0.225)return 7; // 8m (八)
-    if(topRatio<0.255)return 4; // 5m (五)
-    if(topRatio<0.285)return 5; // 6m (六)
-    if(topRatio<0.32)return 3; // 4m (四)
-    return 8; // 9m (九)
+  // 2. 赤系統（少しでも赤があれば萬子または中へ確実に振り分け、七萬→東を防ぐ）
+  if(redPx>=greenPx*1.15&&redPx>=totalPx*0.025){
+    // 中(33): 中央縦ラインに集中し、左右の端がほぼ白紙
+    if(midColInk>sideColInk*1.45&&dGrid.at(0)<0.07&&dGrid.at(2)<0.07&&dGrid.at(6)<0.07&&dGrid.at(8)<0.07)return 33;
+
+    // 萬子(1m-9m): 上半分(ry: 0〜8)の「横線のピーク数」と「上半分インク率」で漢数字を直接識別
+    const topRatio=topInk/Math.max(1,totalPx*0.46);
+    const rowW=cw/12;
+    let hBars=0,inBar=false;
+    for(let r=0;r<=8;r++){
+      const density=rowInk[r]/Math.max(1,cw*(ch/20));
+      if(density>0.26){if(!inBar){hBars++;inBar=true;}}
+      else{inBar=false;}
+    }
+    // 横線1本＋インク極少 ＝ 一萬(0)
+    if(hBars===1&&topRatio<0.14)return 0;
+    // 横線2本 ＝ 二萬(1)
+    if(hBars===2&&topRatio<0.19)return 1;
+    // 横線3本 ＝ 三萬(2)
+    if(hBars>=3&&topRatio<0.23)return 2;
+    // 七萬(6): 上部に斜め横線1本＋下に突き抜け（topRatioが中程度で縦長）
+    if(hBars<=2&&topRatio>=0.14&&topRatio<0.22&&dGrid.at(1)>0.16&&dGrid.at(0)<0.15)return 6;
+    // 八萬(7): 上部が空き(dGrid[1]小)、左右にハの字に開く
+    if(dGrid.at(1)<0.14&&(dGrid.at(0)+dGrid.at(2))>0.20)return 7;
+    // 五萬(4): 横線3本＋中央密度高
+    if(topRatio>=0.22&&topRatio<0.27)return 4;
+    // 六萬(5): 上に点＋横線＋下にハの字
+    if(topRatio>=0.27&&topRatio<0.31)return 5;
+    // 四萬(3) vs 九萬(8)
+    if(dGrid.at(0)>0.24&&dGrid.at(2)>0.24)return 3; // 四萬
+    return 8; // 九萬
   }
 
   // 3. 緑系統 -> 索子(18-26) または 發(32)
-  if(greenPx>redPx*1.2&&greenPx>=inkPx*0.24){
-    // 發(32)は上部にハネがあり上部密度が高く一体型、索子は縦に竹が並ぶ
+  if(greenPx>redPx*1.15&&greenPx>=totalPx*0.025){
     if(inkRatio>0.34&&dGrid.at(1)>0.42&&dGrid.at(4)>0.38)return 32;
-    // 一索(18)は中央に鳥の丸みがあり赤が少しでも混ざるか中央集中
-    if(redPx>inkPx*0.06|| (dGrid.at(4)>0.35&&dGrid.at(0)<0.12&&dGrid.at(2)<0.12))return 18;
-    // 2s〜9s: 緑インク総量と左右列の埋まり具合で判定
-    if(inkRatio<0.14)return 19; // 2s
-    if(inkRatio<0.18)return 20; // 3s
-    if(inkRatio<0.22)return 21; // 4s
-    if(inkRatio<0.26)return 22; // 5s
-    if(inkRatio<0.30)return 23; // 6s
-    if(inkRatio<0.34)return 24; // 7s
-    if(inkRatio<0.38)return 25; // 8s
-    return 26; // 9s
+    if(redPx>inkPx*0.05||(dGrid.at(4)>0.35&&dGrid.at(0)<0.12&&dGrid.at(2)<0.12))return 18;
+    if(inkRatio<0.14)return 19;if(inkRatio<0.18)return 20;if(inkRatio<0.22)return 21;
+    if(inkRatio<0.26)return 22;if(inkRatio<0.30)return 23;if(inkRatio<0.34)return 24;
+    if(inkRatio<0.38)return 25;return 26;
   }
 
-  // 4. 青・黒系統 -> 一索(赤混じり鳥)・筒子(9-17)・東南西北(27-30)
-  if(redPx>inkPx*0.12&&greenPx>inkPx*0.08)return 18; // 一索(1s)
+  // 4. 青・黒系統 -> 一索(鳥)・筒子(9-17)・東南西北(27-30)
+  if(redPx>inkPx*0.10&&greenPx>inkPx*0.07)return 18;
 
-  // 中央(dGrid[4])が完全に空いていれば 2p, 4p, 6p, 8p の偶数筒子
+  // 偶数筒子(2p,4p,6p,8p): 中央(dGrid[4])が白く空いている
   if(dGrid.at(4)<0.08&&inkRatio>0.10){
-    if(inkRatio<0.16)return 10; // 2p
-    if(inkRatio<0.24)return 12; // 4p
-    if(inkRatio<0.31)return 14; // 6p
-    return 16; // 8p
+    if(inkRatio<0.16)return 10;if(inkRatio<0.24)return 12;if(inkRatio<0.31)return 14;return 16;
   }
-  // 1p(9): 中央に大きな丸1つ（上下左右の四隅が空いている）
+  // 1p(9)
   if(dGrid.at(4)>0.32&&dGrid.at(0)<0.06&&dGrid.at(2)<0.06&&dGrid.at(6)<0.06&&dGrid.at(8)<0.06)return 9;
-  // 3p(11): 斜め対角線（左上・中央・右下）
+  // 3p(11)
   if(dGrid.at(0)>0.15&&dGrid.at(4)>0.15&&dGrid.at(8)>0.15&&dGrid.at(2)<0.08&&dGrid.at(6)<0.08)return 11;
-  // 5p(13): 四隅＋中央の5点対称
+  // 5p(13)
   if(dGrid.at(0)>0.14&&dGrid.at(2)>0.14&&dGrid.at(4)>0.14&&dGrid.at(6)>0.14&&dGrid.at(8)>0.14&&inkRatio<0.30)return 13;
-  // 7p(15) / 9p(17) vs 字牌(東南西北 27-30)
-  if(inkRatio>=0.33)return 17; // 9p
-  if(inkRatio>=0.28)return 15; // 7p
-  if(dGrid.at(3)>0.25&&dGrid.at(5)>0.25&&dGrid.at(1)<0.15)return 30; // 北(30)
-  if(dGrid.at(1)>0.28&&dGrid.at(4)>0.28&&dGrid.at(7)>0.22)return 27; // 東(27)
-  if(dGrid.at(6)>0.22&&dGrid.at(8)>0.22)return 28; // 南(28)
-  return 29; // 西(29)
+  // 7p(15) / 9p(17)
+  if(inkRatio>=0.34)return 17;
+  if(inkRatio>=0.29)return 15;
+
+  // 字牌（東南西北 27-30）の構造分離
+  const centerGap=(colInk[5]+colInk[6])/Math.max(1,ch*2);
+  const sideSum=(colInk[2]+colInk[3]+colInk[8]+colInk[9])/Math.max(1,ch*4);
+  // 北(30): 真ん中(col 5,6)に白い縦の割れ目があり、左右にインクが分かれている
+  if(centerGap<0.18&&sideSum>0.22)return 30;
+  // 西(29): 上部に横一文字＋四角い箱（上部密度が高く中央が詰まっている）
+  if(dGrid.at(1)>0.22&&dGrid.at(3)>0.20&&dGrid.at(5)>0.20&&dGrid.at(0)<0.18)return 29;
+  // 東(27): 中央縦棒が上下貫通＋中段に「日」の膨らみ
+  if(dGrid.at(4)>0.30&&dGrid.at(1)>0.22&&dGrid.at(7)>0.20)return 27;
+  // 南(28)
+  return 28;
 }
 
 function tileIdToLabel(id){
