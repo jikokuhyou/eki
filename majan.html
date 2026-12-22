@@ -104,18 +104,18 @@ header h1{font-size:.95rem;margin:0;font-weight:700}
     <button id="tIp" class="tbtn" data-a="ip">一発なし<small>リーチ時有効</small></button>
     <button class="tbtn" style="background:#0f766e;border-color:#14b8a6" data-a="ev">判定更新<small>再チェック</small></button>
   </div>
-  <div id="hBox" class="box act">
+ <div id="hBox" class="box act">
     <div class="bhdr"><span>手牌（タップで1枚削除）</span><span id="hBdg" class="bdg act">入力中</span></div>
     <div id="hTls" class="trow"></div>
   </div>
+  <div id="gArea"></div>
+  <div id="rArea"></div>
   <div id="mBox" class="box">
     <div class="bhdr"><span id="mTtl">暗槓枠（同じ牌4枚で自動認識）</span><span id="mBdg" class="bdg">タップでこちらに入力</span></div>
     <div id="mTls" class="trow"></div>
   </div>
   <div id="camResArea"></div>
-  <div id="gArea"></div>
-  <div id="rArea"></div>
-  <footer class="cft">&copy; 2026 <strong>Keizou Masakiyo / Studio</strong>. All Rights Reserved.<br>無断転載・複製・コードの流用および再配布を禁じます。</footer>
+   <footer class="cft">&copy; 2026 <strong>Keizou Masakiyo / Studio</strong>. All Rights Reserved.<br>無断転載・複製・コードの流用および再配布を禁じます。</footer>
 </div>
 <div class="kb"><div class="kbi">
   <div class="kbr" id="km"></div><div class="kbr" id="kp"></div><div class="kbr" id="ks"></div><div class="kbr" id="kz"></div>
@@ -579,6 +579,19 @@ $("bCamSnap").onclick=function(){
   }
   setTimeout(function(){renderRatioCrops(1.36);},60);
 };
+// 画面余白（操作要素以外の空白スペース）タップで全画面のオン・オフ切り替え
+document.addEventListener("click",function(e){
+  if($("camModal")&&$("camModal").classList.contains("open"))return;
+  if(e.target.closest("button, .tile, .kbt, .box, .wcard, .rcard, .gpnl, .crop-item, input, a"))return;
+  const docEl=document.documentElement;
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+    if(docEl.requestFullscreen)docEl.requestFullscreen().catch(function(){});
+    else if(docEl.webkitRequestFullscreen)docEl.webkitRequestFullscreen();
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+});
 
 init();upd();rnd();evl();
 })();
