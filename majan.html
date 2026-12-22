@@ -73,14 +73,14 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 .cam-modal.open{display:flex}
 .cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cam-view video,.cam-view canvas{width:100%;height:100%;object-fit:cover}
-.cam-guide{position:absolute;width:92%;height:76px;border:3px solid #10b981;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);display:grid;grid-template-columns:repeat(13,1fr);pointer-events:none}
-.cam-guide span{border-right:1px dashed rgba(16,185,129,.65);height:100%}
-.cam-guide span:last-child{border-right:none}
-.cam-msg{position:absolute;top:18%;width:100%;text-align:center;color:#fff;font-size:.85rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+.cam-guide{position:absolute;width:96%;height:160px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);pointer-events:none}
+.cam-msg{position:absolute;top:14%;width:100%;text-align:center;color:#fff;font-size:.88rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 .cam-bar{background:#020617;padding:16px;display:flex;justify-content:space-around;align-items:center}
 .cam-act{border:none;border-radius:99px;padding:12px 24px;font-size:.95rem;font-weight:800;cursor:pointer}
-.cam-act.cap{background:#10b981;color:#020617}
-.cam-act.cls{background:#334155;color:#fff}
+.cam-act.cap{background:#10b981;color:#020617}.cam-act.cls{background:#334155;color:#fff}
+.crop-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;background:#020617;padding:8px;border-radius:8px}
+.crop-item{display:flex;flex-direction:column;align-items:center;font-size:.65rem;color:#94a3b8}
+.crop-item img{width:42px;height:60px;object-fit:fill;border:1px solid #10b981;border-radius:4px;background:#fff}
 </style>
 </head>
 <body oncontextmenu="return false;">
@@ -452,12 +452,12 @@ $("bCamOpen").onclick=async function(){
   $("camModal").classList.add("open");
   $("camVideo").style.display="block";
   $("camCanvas").style.display="none";
-  $("bCamSnap").textContent="シャッター（枠内切り出し）";
+  $("bCamSnap").textContent="シャッター（自動切り出し）";
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}},audio:false});
     $("camVideo").srcObject=camStream;
   }catch(e){
-    alert("カメラを起動できませんでした。HTTPS環境（GitHub Pages等）で開いているか確認してください。");
+    alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");
     $("camModal").classList.remove("open");
   }
 };
@@ -466,34 +466,100 @@ $("bCamClose").onclick=function(){
   $("camModal").classList.remove("open");
 };
 $("bCamSnap").onclick=function(){
-  const v=$("camVideo"),c=$("camCanvas");
-  if(v.style.display==="none"){
-    v.style.display="block";c.style.display="none";
-    $("bCamSnap").textContent="シャッター（枠内切り出し）";return;
+  const v=$("camVideo"),g=$("camGuide");
+  const vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw||!vh)return;
+
+  // 画面上のガイド枠位置を実際のカメラ解像度座標へ変換
+  const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
+  const scale=Math.max(vr.width/vw,vr.height/vh);
+  const dispW=vw*scale,dispH=vh*scale;
+  const offX=(vr.width-dispW)/2,offY=(vr.height-dispH)/2;
+
+  const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
+  const sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
+  const sw=Math.min(vw-sx,Math.round(gr.width/scale));
+  const sh=Math.min(vh-sy,Math.round(gr.height/scale));
+
+  // ガイド枠内を一時Canvasに描画
+  const tmp=document.createElement("canvas");
+  tmp.width=sw;tmp.height=sh;
+  const tctx=tmp.getContext("2d");
+  tctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+
+  // 縦列ごとの明るさ（輝度）を計算して牌と牌の隙間（影）を検出
+  const imgData=tctx.getImageData(0,0,sw,sh).data;
+  const colBright=new Float32Array(sw);
+  let sumAll=0;
+  for(let x=0;x<sw;x++){
+    let colSum=0;
+    for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){
+      const idx=(y*sw+x)*4;
+      colSum+=(imgData[idx]+imgData[idx+1]+imgData[idx+2])/3;
+    }
+    colBright[x]=colSum/(sh*0.7);
+    sumAll+=colBright[x];
   }
-  c.width=v.videoWidth;c.height=v.videoHeight;
-  const ctx=c.getContext("2d");
-  ctx.drawImage(v,0,0,c.width,c.height);
-  v.style.display="none";c.style.display="block";
-  $("bCamSnap").textContent="撮り直す";
-  gd("ok","📷 撮影テスト完了！次のステップでこの枠内の13マスをAI判定にかけます。");
+  const avgBright=sumAll/sw;
+  const thresh=avgBright*0.82; // 平均より暗い縦ラインを「牌の境界（隙間）」とみなす
+
+  // 白い牌の連続区間を抽出
+  const tilesRect=new Array();
+  let inTile=false,startX=0;
+  const minTileW=sw/22; // ノイズ除去用の最小幅
+  for(let x=0;x<sw;x++){
+    if(colBright[x]>thresh){
+      if(!inTile){inTile=true;startX=x;}
+    }else{
+      if(inTile){
+        if(x-startX>=minTileW)tilesRect.push({x:startX,w:x-startX});
+        inTile=false;
+      }
+    }
+  }
+  if(inTile&&sw-startX>=minTileW)tilesRect.push({x:startX,w:sw-startX});
+
+  // 検出数が少なすぎる場合は13等分でフォールバック
+  let modeLabel="隙間自動検出";
+  if(tilesRect.length<5||tilesRect.length>15){
+    tilesRect.length=0;
+    const step=sw/13;
+    for(let i=0;i<13;i++)tilesRect.push({x:Math.round(i*step),w:Math.round(step)});
+    modeLabel="13等分フォールバック";
+  }
+
+  // カメラを閉じて切り出し画像を画面に並べる
+  $("bCamClose").onclick();
+  gd("ok","📷 切り出し完了（"+modeLabel+"："+tilesRect.length+"枚検出）");
+  const list=document.createElement("div");
+  list.className="crop-list";
+
+  tilesRect.forEach(function(r,idx){
+    const tc=document.createElement("canvas");
+    tc.width=r.w;tc.height=sh;
+    tc.getContext("2d").drawImage(tmp,r.x,0,r.w,sh,0,0,r.w,sh);
+    const item=document.createElement("div");
+    item.className="crop-item";
+    const im=document.createElement("img");
+    im.src=tc.toDataURL("image/jpeg",0.85);
+    const lb=document.createElement("span");
+    lb.textContent=(idx+1)+"枚目";
+    item.append(im,lb);
+    list.appendChild(item);
+  });
+  $("gArea").querySelector(".gpnl").appendChild(list);
 };
-init();upd();rnd();evl();
-})();
 </script>
 <div id="camModal" class="cam-modal">
   <div class="cam-view">
     <video id="camVideo" autoplay playsinline></video>
     <canvas id="camCanvas" style="display:none"></canvas>
-    <div class="cam-msg">緑の枠内に手牌13枚を横一列に収めてください</div>
-    <div class="cam-guide">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
+    <div class="cam-msg">大きな緑の枠いっぱいに手牌を横一列に収めてください</div>
+    <div id="camGuide" class="cam-guide"></div>
   </div>
   <div class="cam-bar">
     <button class="cam-act cls" id="bCamClose">閉じる</button>
-    <button class="cam-act cap" id="bCamSnap">シャッター（枠内切り出し）</button>
+    <button class="cam-act cap" id="bCamSnap">シャッター（自動切り出し）</button>
   </div>
 </div>
 </body>
