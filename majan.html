@@ -360,6 +360,110 @@ $("bCamOpen").onclick=async function(){
   catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");$("camModal").classList.remove("open");}
 };
 $("bCamClose").onclick=function(){if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}$("camModal").classList.remove("open");};
+
+// 牌1枚の画像データから34種(0-33)の実際の牌IDを直接推定するエンジン
+function classifyTileImage(td,tw,tileH,bgLum){
+  const x0=Math.floor(tw*0.16),x1=Math.ceil(tw*0.84),y0=Math.floor(tileH*0.12),y1=Math.ceil(tileH*0.88);
+  const cw=Math.max(1,x1-x0),ch=Math.max(1,y1-y0);
+  let lums=new Array();
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const i=(y*tw+x)*4,lum=(td.at(i)+td.at(i+1)+td.at(i+2))/3;
+    if(lum<bgLum*1.12)continue;
+    lums.push({lum:lum,r:td.at(i),g:td.at(i+1),b:td.at(i+2),nx:(x-x0)/cw,ny:(y-y0)/ch});
+  }
+  if(!lums.length)return 31;
+  lums.sort(function(a,b){return b.lum-a.lum;});
+  const topN=Math.max(1,Math.floor(lums.length*0.25));let wR=0,wG=0,wB=0;
+  for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}
+  wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
+
+  // 3x3グリッド密度 & 上下半分インク量 & 色カウント
+  const grid=new Array(9).fill(0),gTot=new Array(9).fill(0);
+  let redPx=0,greenPx=0,darkPx=0,topInk=0,botInk=0,midColInk=0,sideColInk=0;
+  for(let k=0;k<lums.length;k++){
+    const pt=lums.at(k),gx=Math.min(2,Math.floor(pt.nx*3)),gy=Math.min(2,Math.floor(pt.ny*3)),gi=gy*3+gx;
+    gTot.splice(gi,1,gTot.at(gi)+1);
+    const rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,relLum=(rr+gg+bb)/3;
+    if(relLum>0.83)continue;
+    grid.splice(gi,1,grid.at(gi)+1);
+    if(pt.ny<0.48)topInk++;else botInk++;
+    if(gx===1)midColInk++;else sideColInk++;
+    if(rr-gg>0.13&&rr-bb>0.13)redPx++;
+    else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;
+    else darkPx++;
+  }
+  const inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/Math.max(1,lums.length);
+  const dGrid=grid.map(function(v,idx){return v/Math.max(1,gTot.at(idx));});
+
+  // 1. 白(31)
+  if(inkRatio<0.042)return 31;
+
+  // 2. 赤系統 -> 萬子(0-8) または 中(33)
+  if(redPx>=greenPx*1.2&&redPx>=inkPx*0.26){
+    // 「中」は中央列(gx=1)に縦棒が集中し、上下の差が極端でない
+    if(midColInk>sideColInk*1.35&&inkRatio<0.22&&dGrid.at(1)>0.15&&dGrid.at(7)>0.15&&dGrid.at(0)<0.08&&dGrid.at(2)<0.08)return 33;
+    // 萬子(1m-9m): 上半分の漢数字インク比率から1〜9を推定
+    const topRatio=topInk/Math.max(1,lums.length*0.48);
+    if(topRatio<0.09)return 0; // 1m (一)
+    if(topRatio<0.13)return 1; // 2m (二)
+    if(topRatio<0.165)return 2; // 3m (三)
+    if(topRatio<0.195)return 6; // 7m (七)
+    if(topRatio<0.225)return 7; // 8m (八)
+    if(topRatio<0.255)return 4; // 5m (五)
+    if(topRatio<0.285)return 5; // 6m (六)
+    if(topRatio<0.32)return 3; // 4m (四)
+    return 8; // 9m (九)
+  }
+
+  // 3. 緑系統 -> 索子(18-26) または 發(32)
+  if(greenPx>redPx*1.2&&greenPx>=inkPx*0.24){
+    // 發(32)は上部にハネがあり上部密度が高く一体型、索子は縦に竹が並ぶ
+    if(inkRatio>0.34&&dGrid.at(1)>0.42&&dGrid.at(4)>0.38)return 32;
+    // 一索(18)は中央に鳥の丸みがあり赤が少しでも混ざるか中央集中
+    if(redPx>inkPx*0.06|| (dGrid.at(4)>0.35&&dGrid.at(0)<0.12&&dGrid.at(2)<0.12))return 18;
+    // 2s〜9s: 緑インク総量と左右列の埋まり具合で判定
+    if(inkRatio<0.14)return 19; // 2s
+    if(inkRatio<0.18)return 20; // 3s
+    if(inkRatio<0.22)return 21; // 4s
+    if(inkRatio<0.26)return 22; // 5s
+    if(inkRatio<0.30)return 23; // 6s
+    if(inkRatio<0.34)return 24; // 7s
+    if(inkRatio<0.38)return 25; // 8s
+    return 26; // 9s
+  }
+
+  // 4. 青・黒系統 -> 一索(赤混じり鳥)・筒子(9-17)・東南西北(27-30)
+  if(redPx>inkPx*0.12&&greenPx>inkPx*0.08)return 18; // 一索(1s)
+
+  // 中央(dGrid[4])が完全に空いていれば 2p, 4p, 6p, 8p の偶数筒子
+  if(dGrid.at(4)<0.08&&inkRatio>0.10){
+    if(inkRatio<0.16)return 10; // 2p
+    if(inkRatio<0.24)return 12; // 4p
+    if(inkRatio<0.31)return 14; // 6p
+    return 16; // 8p
+  }
+  // 1p(9): 中央に大きな丸1つ（上下左右の四隅が空いている）
+  if(dGrid.at(4)>0.32&&dGrid.at(0)<0.06&&dGrid.at(2)<0.06&&dGrid.at(6)<0.06&&dGrid.at(8)<0.06)return 9;
+  // 3p(11): 斜め対角線（左上・中央・右下）
+  if(dGrid.at(0)>0.15&&dGrid.at(4)>0.15&&dGrid.at(8)>0.15&&dGrid.at(2)<0.08&&dGrid.at(6)<0.08)return 11;
+  // 5p(13): 四隅＋中央の5点対称
+  if(dGrid.at(0)>0.14&&dGrid.at(2)>0.14&&dGrid.at(4)>0.14&&dGrid.at(6)>0.14&&dGrid.at(8)>0.14&&inkRatio<0.30)return 13;
+  // 7p(15) / 9p(17) vs 字牌(東南西北 27-30)
+  if(inkRatio>=0.33)return 17; // 9p
+  if(inkRatio>=0.28)return 15; // 7p
+  if(dGrid.at(3)>0.25&&dGrid.at(5)>0.25&&dGrid.at(1)<0.15)return 30; // 北(30)
+  if(dGrid.at(1)>0.28&&dGrid.at(4)>0.28&&dGrid.at(7)>0.22)return 27; // 東(27)
+  if(dGrid.at(6)>0.22&&dGrid.at(8)>0.22)return 28; // 南(28)
+  return 29; // 西(29)
+}
+
+function tileIdToLabel(id){
+  if(id<9)return (id+1)+"萬";
+  if(id<18)return (id-8)+"筒";
+  if(id<27)return (id-17)+"索";
+  return H.at(id-27);
+}
+
 $("bCamSnap").onclick=function(){
   if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");return;}
   const v=$("camVideo"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
@@ -381,7 +485,7 @@ $("bCamSnap").onclick=function(){
   $("bCamClose").onclick();
 
   function renderRatioCrops(aspectRatio){
-    const tileW=tileH/aspectRatio;gd("ok","📷 切り出し完了（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
+    const tileW=tileH/aspectRatio;gd("ok","📷 34種直接判定完了（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
     const pnl=$("gArea").querySelector(".gpnl"),ctrl=document.createElement("div");
     ctrl.style.cssText="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.78rem;color:#cbd5e1";
     ctrl.innerHTML='<span>幅微調整:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1"><span>'+aspectRatio.toFixed(2)+'</span>';
@@ -393,46 +497,30 @@ $("bCamSnap").onclick=function(){
     for(let idx=0;idx<tileCount;idx++){
       const tx=Math.round(leftEdge+idx*tileW),tw=Math.max(4,Math.round(tileW));if(tx>=sw)break;
       const tc=document.createElement("canvas");tc.width=tw;tc.height=tileH;const cctx=tc.getContext("2d");cctx.drawImage(tmp,tx,topEdge,Math.min(tw,sw-tx),tileH,0,0,tw,tileH);
-      const td=cctx.getImageData(0,0,tw,tileH).data,x0=Math.floor(tw*0.18),x1=Math.ceil(tw*0.82),y0=Math.floor(tileH*0.15),y1=Math.ceil(tileH*0.85);
-      let lums=new Array();
-      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*tw+x)*4,lum=(td.at(i)+td.at(i+1)+td.at(i+2))/3;if(lum<bgLum*1.15)continue;lums.push({lum:lum,r:td.at(i),g:td.at(i+1),b:td.at(i+2)});}
-      lums.sort(function(a,b){return b.lum-a.lum;});
-      const topN=Math.max(1,Math.floor(lums.length*0.25));let wR=0,wG=0,wB=0;
-      for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
-      let redPx=0,greenPx=0,darkPx=0,totalPx=Math.max(1,lums.length);
-      for(let k=0;k<lums.length;k++){
-        const pt=lums.at(k),rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,relLum=(rr+gg+bb)/3;if(relLum>0.84)continue;
-        if(rr-gg>0.13&&rr-bb>0.13)redPx++;else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;else darkPx++;
-      }
-      const inkPx=redPx+greenPx+darkPx,inkRatio=inkPx/totalPx;
-      let guess="筒/字",mappedId=13; // デフォルト仮牌: 5筒(13)
-      if(inkRatio<0.045){guess="白(確定)";mappedId=31;} // 白(31)
-      else if(redPx>=greenPx*1.2&&redPx>=inkPx*0.28){guess="萬子/中";mappedId=4;} // 5萬(4)
-      else if(greenPx>redPx*1.2&&greenPx>=inkPx*0.25){guess="索子/發";mappedId=22;} // 5索(22)
-      detectedIds.push(mappedId);
+      const td=cctx.getImageData(0,0,tw,tileH).data;
+      const realId=classifyTileImage(td,tw,tileH,bgLum);
+      detectedIds.push(realId);
 
       const item=document.createElement("div");item.className="crop-item";
       const im=document.createElement("img");im.src=tc.toDataURL("image/jpeg",0.85);
-      const lb=document.createElement("span");lb.style.color="#6ee7b7";lb.style.fontWeight="700";lb.textContent=(idx+1)+":"+guess;
+      const lb=document.createElement("span");lb.style.color="#fde047";lb.style.fontWeight="800";lb.textContent=tileIdToLabel(realId);
       item.append(im,lb);list.appendChild(item);
     }
     pnl.appendChild(list);
 
-    // 手牌エリアへ一括反映するボタンを追加
     const applyBtn=document.createElement("button");
     applyBtn.className="ibtn";
     applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
-    applyBtn.textContent="📥 この結果を手牌へ反映（仮牌セット→数字を微修正）";
+    applyBtn.textContent="📥 判定された実際の牌を手牌にセットする";
     applyBtn.onclick=function(){
       st.h=new Array();
       const usedCnt=new Array(34).fill(0);
       st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
       detectedIds.forEach(function(id){
-        let putId=id;
-        // 同じ仮牌が4枚を超えた場合は隣の数字にずらして全枚数確実に入れる
-        while(usedCnt.at(putId)>=4&&putId<26)putId++;
-        usedCnt.splice(putId,1,usedCnt.at(putId)+1);
-        st.h.push({id:putId,red:false});
+        if(usedCnt.at(id)<4){
+          usedCnt.splice(id,1,usedCnt.at(id)+1);
+          st.h.push({id:id,red:false});
+        }
       });
       st.h.sort(function(a,b){return a.id-b.id;});
       rnd();evl();
