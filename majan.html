@@ -477,6 +477,7 @@ $("bCamClose").onclick=function(){
   if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
   $("camModal").classList.remove("open");
 };
+$("bCamSnap").onclick=function(){
   const v=$("camVideo"),g=$("camGuide");
   const vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh)return;
