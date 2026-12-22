@@ -73,7 +73,7 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 .cam-modal.open{display:flex}
 .cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cam-view video,.cam-view canvas{width:100%;height:100%;object-fit:cover}
-cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
+.cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
 @media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:14%}}
 .cam-msg{position:absolute;top:14%;width:100%;text-align:center;color:#fff;font-size:.88rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 .cam-bar{background:#020617;padding:16px;display:flex;justify-content:space-around;align-items:center}
@@ -131,9 +131,7 @@ cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85p
     <button class="cam-act cap" id="bCamSnap">シャッター（自動切り出し）</button>
   </div>
 </div>
-<script>
-<script>
-(function(){
+<script>(function(){
 document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
 const H="東南西北白發中".split("");
 const S="萬筒索字".split("");
@@ -338,7 +336,8 @@ function canWin(s14,mc){
 }
 
 function getDec(cnt,nd){
-　　for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}
+  const rs=new Array();
+for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}
 return rs;
 }
 function ext(c,ix,nd,cur,cb){
@@ -346,120 +345,104 @@ if(!nd){if(c.every(function(v){return !v;}))cb(cur.slice());return;}
 let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
 if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
 if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
-}const rs=new Array();
-### 【JS後半】役・点数計算 ＋ カメラ認識処理 〜 `</html>` の終了まで
-```html
-const isY=id=>id>=27||id%9===0||id%9===8;
-
+}
+function isY(id){return id>=27||id%9===0||id%9===8;}
 function fin(wid,tsm,bi,om){
-  const fi=bi.concat([wid]).sort((a,b)=>a-b);
-  const td=st.dr+st.h.filter(t=>t.red).length+st.mp.filter(t=>t.red).length;
-  const c=Array(34).fill(0);fi.forEach(i=>c[i]++);
-  let bst=null;
-  if(!om.length&&O.every(o=>c[o]>=1)&&fi.every(i=>O.includes(i)))bst={ym:true,yk:[{n:"国士無双",h:13}],hn:13,fu:0,fb:["役満固定"]};
-  if(!bst&&!om.length){let pr=0;for(let i=0;i<34;i++)if(c[i]===2)pr++;if(pr===7)bst=evPat(null,[],fi,wid,tsm,td,true);}
-  getDec(c,4-om.length).forEach(d=>{const e=evPat(d,om,fi,wid,tsm,td,false);if(e&&e.yk.length&&(!bst||cmp(e,bst)>0))bst=e;});
-  st.le=bst;st.lt=tsm;rndRes(bst,tsm);
+const fi=bi.concat(Array.of(wid)).sort(function(a,b){return a-b;});
+const td=st.dr+st.h.filter(function(t){return t.red;}).length+st.mp.filter(function(t){return t.red;}).length;
+const c=new Array(34).fill(0);fi.forEach(function(i){c.splice(i,1,c.at(i)+1);});
+let bst=null;
+if(!om.length&&O.every(function(o){return c.at(o)>=1;})&&fi.every(function(i){return O.includes(i);}))bst={ym:true,yk:new Array({n:"国士無双",h:13}),hn:13,fu:0,fb:new Array("役満固定")};
+if(!bst&&!om.length){let pr=0;for(let i=0;i<34;i++)if(c.at(i)===2)pr++;if(pr===7)bst=evPat(null,new Array(),fi,wid,tsm,td,true);}
+getDec(c,4-om.length).forEach(function(d){const e=evPat(d,om,fi,wid,tsm,td,false);if(e&&e.yk.length&&(!bst||cmp(e,bst)>0))bst=e;});
+st.le=bst;st.lt=tsm;rndRes(bst,tsm);
 }
-
 function evPat(dec,om,fi,wid,tsm,td,chi7){
-  const yk=[],mz=st.mz;
-  if(st.rc&&mz)yk.push({n:"立直（リーチ）",h:1});
-  if(st.ip&&st.rc&&mz)yk.push({n:"一発",h:1});
-  if(tsm&&mz)yk.push({n:"門前清自摸和",h:1});
-  const all=fi.slice();om.forEach(m=>m.ts.forEach(t=>all.push(t)));
-  if(all.every(i=>!isY(i)))yk.push({n:"断么九（タンヤオ）",h:1});
-  const ss=new Set();let hh=false;
-  all.forEach(i=>{if(i<9)ss.add(0);else if(i<18)ss.add(1);else if(i<27)ss.add(2);else hh=true;});
-  if(ss.size===1&&!hh)yk.push({n:"清一色",h:mz?6:5});else if(ss.size===1&&hh)yk.push({n:"混一色",h:mz?3:2});
-  if(!ss.size&&hh)return{ym:true,yk:[{n:"字一色",h:13}],hn:13,fu:0,fb:["役満"]};
-
-  if(chi7){
-    yk.push({n:"七対子",h:2});if(all.every(isY))yk.push({n:"混老頭",h:2});
-    if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});
-    return{ym:false,yk:yk,hn:yk.reduce((s,y)=>s+y.h,0),fu:25,fb:["七対子固定 25符"]};
-  }
-
-  let rc=false;const am=[];
-  dec.cm.forEach(m=>{
-    if(!tsm&&!rc&&m.tp==="ankou"&&m.ts[0]===wid){am.push({tp:"pon",ts:m.ts,cl:false});rc=true;}
-    else am.push({tp:m.tp,sb:m.tp,ts:m.ts,cl:true});
-  });
-  om.forEach(m=>am.push({tp:m.tp,sb:m.tp==="chi"?"shuntsu":"koutsu",ts:m.ts,cl:m.tp==="ankan"}));
-
-  const kl=am.filter(m=>m.sb==="koutsu"||["ankou","pon","minkan","ankan"].includes(m.tp));
-  const sl=am.filter(m=>m.sb==="shuntsu"||m.tp==="chi");
-
-  kl.forEach(k=>{
-    const t=k.ts[0];
-    if(t===31)yk.push({n:"役牌：白",h:1});if(t===32)yk.push({n:"役牌：發",h:1});if(t===33)yk.push({n:"役牌：中",h:1});
-    if(t===st.rw)yk.push({n:"場風："+H[t-27],h:1});if(t===st.sw)yk.push({n:"自風："+H[t-27],h:1});
-  });
-  if(kl.length===4)yk.push({n:"対々和",h:2});
-  const ck=kl.filter(k=>k.cl);
-  if(ck.length===4)return{ym:true,yk:[{n:"四暗刻",h:13}],hn:13,fu:0,fb:["役満"]};
-  if(ck.length===3)yk.push({n:"三暗刻",h:2});
-
-  if(mz&&sl.length>=2){
-    const ks=sl.map(s=>s.ts[0]).sort((a,b)=>a-b);let sp=0;
-    for(let i=0;i<ks.length-1;i++)if(ks[i]===ks[i+1]){sp++;i++;}
-    if(sp===2)yk.push({n:"二盃口",h:3});else if(sp===1)yk.push({n:"一盃口",h:1});
-  }
-  for(let s=0;s<3;s++){const b=s*9,t=sl.map(x=>x.ts[0]);if(t.includes(b)&&t.includes(b+3)&&t.includes(b+6))yk.push({n:"一気通貫",h:mz?2:1});}
-  for(let n=0;n<=6;n++){const t=sl.map(x=>x.ts[0]);if(t.includes(n)&&t.includes(n+9)&&t.includes(n+18))yk.push({n:"三色同順",h:mz?2:1});}
-
-  if(all.every(isY))yk.push({n:"混老頭",h:2});
-  else if(isY(dec.pr)&&am.every(m=>m.ts.some(isY))&&sl.length)yk.push({n:hh?"混全帯么九（チャンタ）":"純全帯么九（ジュンチャン）",h:hh?(mz?2:1):(mz?3:2)});
-
-  let fu=20,fb=["副底 20符"],pf=0;
-  if(dec.pr>=31)pf+=2;if(dec.pr===st.rw)pf+=2;if(dec.pr===st.sw)pf+=2;
-  if(pf){fu+=pf;fb.push("雀頭 +"+pf+"符");}
-
-  let mf=0;
-  am.forEach(m=>{
-    const y=isY(m.ts[0]);
-    if(m.tp==="ankan")mf+=y?32:16;else if(m.tp==="minkan")mf+=y?16:8;else if(m.tp==="pon")mf+=y?4:2;else if(m.sb==="ankou")mf+=y?8:4;
-  });
-  if(mf){fu+=mf;fb.push("面子 +"+mf+"符");}
-
-  let wf=2;
-  if(dec.pr!==wid){
-    const ry=dec.cm.some(m=>{if(m.tp!=="shuntsu")return false;const a=m.ts[0],c=m.ts[2],na=a%9+1;return(wid===a&&na!==7)||(wid===c&&na!==1);});
-    if(ry)wf=0;
-  }
-  if(wf){fu+=wf;fb.push("待ち +"+wf+"符");}
-
-  if(mz&&sl.length===4&&!pf&&!wf){
-    yk.push({n:"平和（ピンフ）",h:1});fu=tsm?20:30;fb=[tsm?"ピンフツモ固定 20符":"ピンフロン 30符"];
-  }else{
-    if(tsm){fu+=2;fb.push("ツモ符 +2符");}else if(mz){fu+=10;fb.push("門前ロン +10符");}
-    if(!mz&&fu===20){fu=30;fb.push("鳴き平和形補正 30符");}
-    const rf=Math.ceil(fu/10)*10;if(rf!==fu)fb.push("切り上げ → "+rf+"符");fu=rf;
-  }
-  if(!yk.length)return null;
-  if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});
-  return{ym:false,yk:yk,hn:yk.reduce((s,y)=>s+y.h,0),fu:fu,fb:fb};
+const yk=new Array(),mz=st.mz;
+if(st.rc&&mz)yk.push({n:"立直（リーチ）",h:1});
+if(st.ip&&st.rc&&mz)yk.push({n:"一発",h:1});
+if(tsm&&mz)yk.push({n:"門前清自摸和",h:1});
+const all=fi.slice();om.forEach(function(m){m.ts.forEach(function(t){all.push(t);});});
+if(all.every(function(i){return !isY(i);}))yk.push({n:"断么九（タンヤオ）",h:1});
+const ss=new Set();let hh=false;
+all.forEach(function(i){if(i<9)ss.add(0);else if(i<18)ss.add(1);else if(i<27)ss.add(2);else hh=true;});
+if(ss.size===1&&!hh)yk.push({n:"清一色",h:mz?6:5});else if(ss.size===1&&hh)yk.push({n:"混一色",h:mz?3:2});
+if(!ss.size&&hh)return{ym:true,yk:new Array({n:"字一色",h:13}),hn:13,fu:0,fb:new Array("役満")};
+if(chi7){
+yk.push({n:"七対子",h:2});if(all.every(isY))yk.push({n:"混老頭",h:2});
+if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});
+return{ym:false,yk:yk,hn:yk.reduce(function(s,y){return s+y.h;},0),fu:25,fb:new Array("七対子固定 25符")};
 }
-
+let rc=false;const am=new Array();
+dec.cm.forEach(function(m){
+if(!tsm&&!rc&&m.tp==="ankou"&&m.ts.at(0)===wid){am.push({tp:"pon",ts:m.ts,cl:false});rc=true;}
+else am.push({tp:m.tp,sb:m.tp,ts:m.ts,cl:true});
+});
+om.forEach(function(m){am.push({tp:m.tp,sb:m.tp==="chi"?"shuntsu":"koutsu",ts:m.ts,cl:m.tp==="ankan"});});
+const kl=am.filter(function(m){return m.sb==="koutsu"||new Array("ankou","pon","minkan","ankan").includes(m.tp);});
+const sl=am.filter(function(m){return m.sb==="shuntsu"||m.tp==="chi";});
+kl.forEach(function(k){
+const t=k.ts.at(0);
+if(t===31)yk.push({n:"役牌：白",h:1});if(t===32)yk.push({n:"役牌：發",h:1});if(t===33)yk.push({n:"役牌：中",h:1});
+if(t===st.rw)yk.push({n:"場風："+H.at(t-27),h:1});if(t===st.sw)yk.push({n:"自風："+H.at(t-27),h:1});
+});
+if(kl.length===4)yk.push({n:"対々和",h:2});
+const ck=kl.filter(function(k){return k.cl;});
+if(ck.length===4)return{ym:true,yk:new Array({n:"四暗刻",h:13}),hn:13,fu:0,fb:new Array("役満")};
+if(ck.length===3)yk.push({n:"三暗刻",h:2});
+if(mz&&sl.length>=2){
+const ks=sl.map(function(s){return s.ts.at(0);}).sort(function(a,b){return a-b;});let sp=0;
+for(let i=0;i<ks.length-1;i++)if(ks.at(i)===ks.at(i+1)){sp++;i++;}
+if(sp===2)yk.push({n:"二盃口",h:3});else if(sp===1)yk.push({n:"一盃口",h:1});
+}
+for(let s=0;s<3;s++){const b=s*9,t=sl.map(function(x){return x.ts.at(0);});if(t.includes(b)&&t.includes(b+3)&&t.includes(b+6))yk.push({n:"一気通貫",h:mz?2:1});}
+for(let n=0;n<=6;n++){const t=sl.map(function(x){return x.ts.at(0);});if(t.includes(n)&&t.includes(n+9)&&t.includes(n+18))yk.push({n:"三色同順",h:mz?2:1});}
+if(all.every(isY))yk.push({n:"混老頭",h:2});
+else if(isY(dec.pr)&&am.every(function(m){return m.ts.some(isY);})&&sl.length)yk.push({n:hh?"混全帯么九（チャンタ）":"純全帯么九（ジュンチャン）",h:hh?(mz?2:1):(mz?3:2)});
+let fu=20,fb=new Array("副底 20符"),pf=0;
+if(dec.pr>=31)pf+=2;if(dec.pr===st.rw)pf+=2;if(dec.pr===st.sw)pf+=2;
+if(pf){fu+=pf;fb.push("雀頭 +"+pf+"符");}
+let mf=0;
+am.forEach(function(m){
+const y=isY(m.ts.at(0));
+if(m.tp==="ankan")mf+=y?32:16;else if(m.tp==="minkan")mf+=y?16:8;else if(m.tp==="pon")mf+=y?4:2;else if(m.sb==="ankou")mf+=y?8:4;
+});
+if(mf){fu+=mf;fb.push("面子 +"+mf+"符");}
+let wf=2;
+if(dec.pr!==wid){
+const ry=dec.cm.some(function(m){if(m.tp!=="shuntsu")return false;const a=m.ts.at(0),c=m.ts.at(2),na=a%9+1;return(wid===a&&na!==7)||(wid===c&&na!==1);});
+if(ry)wf=0;
+}
+if(wf){fu+=wf;fb.push("待ち +"+wf+"符");}
+if(mz&&sl.length===4&&!pf&&!wf){
+yk.push({n:"平和（ピンフ）",h:1});fu=tsm?20:30;fb=new Array(tsm?"ピンフツモ固定 20符":"ピンフロン 30符");
+}else{
+if(tsm){fu+=2;fb.push("ツモ符 +2符");}else if(mz){fu+=10;fb.push("門前ロン +10符");}
+if(!mz&&fu===20){fu=30;fb.push("鳴き平和形補正 30符");}
+const rf=Math.ceil(fu/10)*10;if(rf!==fu)fb.push("切り上げ → "+rf+"符");fu=rf;
+}
+if(!yk.length)return null;
+if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});
+return{ym:false,yk:yk,hn:yk.reduce(function(s,y){return s+y.h;},0),fu:fu,fb:fb};
+}
 function pts(e){
-  let bp=0,rk="";
-  if(e.ym||e.hn>=13){bp=8000;rk="役満";}else if(e.hn>=11){bp=6000;rk="三倍満";}else if(e.hn>=8){bp=4000;rk="倍満";}
-  else if(e.hn>=6){bp=3000;rk="跳満";}else if(e.hn===5||(e.hn===4&&e.fu>=40)||(e.hn===3&&e.fu>=70)){bp=2000;rk="満貫";}
-  else{bp=e.fu*Math.pow(2,e.hn+2);if(bp>2000){bp=2000;rk="満貫";}else rk=e.hn+"翻 "+e.fu+"符";}
-  const c=n=>Math.ceil(n/100)*100;
-  return{rk:rk,dr:c(bp*6),dt:c(bp*2),cr:c(bp*4),ctc:c(bp),ctd:c(bp*2)};
+let bp=0,rk="";
+if(e.ym||e.hn>=13){bp=8000;rk="役満";}else if(e.hn>=11){bp=6000;rk="三倍満";}else if(e.hn>=8){bp=4000;rk="倍満";}
+else if(e.hn>=6){bp=3000;rk="跳満";}else if(e.hn===5||(e.hn===4&&e.fu>=40)||(e.hn===3&&e.fu>=70)){bp=2000;rk="満貫";}
+else{bp=e.fuMath.pow(2,e.hn+2);if(bp>2000){bp=2000;rk="満貫";}else rk=e.hn+"翻 "+e.fu+"符";}
+const c=function(n){return Math.ceil(n/100)100;};
+return{rk:rk,dr:c(bp6),dt:c(bp2),cr:c(bp4),ctc:c(bp),ctd:c(bp2)};
 }
-const cmp=(a,b)=>{const pa=pts(a).cr,pb=pts(b).cr;return pa!==pb?pa-pb:a.hn-b.hn;};
-
+function cmp(a,b){const pa=pts(a).cr,pb=pts(b).cr;return pa!==pb?pa-pb:a.hn-b.hn;}
 function rndRes(ev,tsm){
-  const ar=$("rArea");
-  if(!ev){ar.innerHTML='<div class="gpnl err">⚠️ <strong>役なし（チョンボ）</strong>：ドラ以外の役が成立していません。</div>';return;}
-  const p=pts(ev),wl=tsm?"ツモ和了":"ロン和了",rl=st.dl?"親":"子";
-  const tx=st.dl?(tsm?p.dt.toLocaleString()+"点 オール":p.dr.toLocaleString()+"点"):(tsm?p.ctc.toLocaleString()+" / "+p.ctd.toLocaleString()+"点":p.cr.toLocaleString()+"点");
-  const yh=ev.yk.map(y=>'<li><span>'+y.n+'</span><span>'+y.h+'翻</span></li>').join("");
-  ar.innerHTML=st.dm==="simple"
-    ?'<div class="rcard"><div class="rttl">成立役（シンプル判定 / '+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><span>合計翻数</span><span class="smain">'+(ev.ym?"役満":ev.hn+"翻")+'</span></div></div>'
-    :'<div class="rcard"><div class="rttl">成立役・点数計算（'+rl+'・'+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><div><div style="font-weight:800;font-size:1.05rem">'+p.rk+'</div><div class="fdet">'+ev.fb.join(" / ")+'</div></div><div class="smain">'+tx+'</div></div></div>';
+const ar=$("rArea");
+if(!ev){ar.innerHTML='⚠️ 役なし（チョンボ）：ドラ以外の役が成立していません。';return;}
+const p=pts(ev),wl=tsm?"ツモ和了":"ロン和了",rl=st.dl?"親":"子";
+const tx=st.dl?(tsm?p.dt.toLocaleString()+"点 オール":p.dr.toLocaleString()+"点"):(tsm?p.ctc.toLocaleString()+" / "+p.ctd.toLocaleString()+"点":p.cr.toLocaleString()+"点");
+const yh=ev.yk.map(function(y){return ''+y.n+''+y.h+'翻';}).join("");
+ar.innerHTML=st.dm==="simple"
+?'成立役（シンプル判定 / '+wl+'）'+yh+'合計翻数'+(ev.ym?"役満":ev.hn+"翻")+''
+:'成立役・点数計算（'+rl+'・'+wl+'）'+yh+''+p.rk+''+ev.fb.join(" / ")+''+tx+'';
 }
 
 let camStream=null;
