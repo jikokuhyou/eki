@@ -15,7 +15,6 @@
     display: flex;
     flex-direction: column;
   }
-  /* 上部バー */
   #header {
     height: 28px;
     flex-shrink: 0;
@@ -39,8 +38,6 @@
     font-size: 11px;
   }
   .controls button:hover { background: #444; }
-
-  /* 4列 × 2行 グリッド */
   #grid {
     flex: 1;
     width: 100%;
@@ -60,7 +57,6 @@
     border: 1px solid #222;
     overflow: hidden;
   }
-  /* 画質を1段階落とす省負荷設定（66.6%サイズで描画し1.5倍拡大） */
   .iframe-wrapper {
     width: 66.67%;
     height: 66.67%;
@@ -108,15 +104,14 @@
   const cameras = [
     { title: "1. 東京駅・鉄道", youtubeId: "cyMiFfmOaMg" },
     { title: "2. 羽田空港", youtubeId: "2PIdi3Xa7TY" },
-    { title: "3. 羽田空港管制塔 3", youtubeId: "qZSIqs5I1ic" },
-    { title: "4. 新宿駅東口", youtubeId: "Zhmmh7l6KEw" },
+    { title: "3. カメラ 3", youtubeId: "qZSIqs5I1ic" },
+    { title: "4. カメラ 4", youtubeId: "Zhmmh7l6KEw" },
     { title: "5. 渋谷スクランブル", youtubeId: "5B4LmH4JbnY" },
-    { title: "6. tokyo-buy", youtubeId: "_k-5U7IeK8g" },
-    { title: "7. 成田空港", youtubeId: "OuCbntsMsWY" },
-    { title: "8. 富士山", youtubeId: "0KMeH_vh0Bk" }
+    { title: "6. カメラ 6", youtubeId: "_k-5U7IeK8g" },
+    { title: "7. カメラ 7", youtubeId: "OuCbntsMsWY" },
+    { title: "8. カメラ 8", youtubeId: "0KMeH_vh0Bk" }
   ];
 
-  // メモリ蓄積防止の自動リロード（4時間ごと・0で無効）
   const AUTO_RELOAD_HOURS = 4;
 
   function initGrid() {
@@ -137,7 +132,8 @@
 
       const iframe = document.createElement("iframe");
       iframe.src = "https://youtube.com" + cam.youtubeId + "?autoplay=1&mute=1&controls=1&rel=0&playsinline=1";
-      iframe.allow = "autoplay; encrypted-media";
+      iframe.allow = "autoplay; encrypted-media; fullscreen";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
       wrapper.appendChild(iframe);
       box.appendChild(wrapper);
