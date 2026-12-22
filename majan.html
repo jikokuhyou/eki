@@ -73,8 +73,8 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 .cam-modal.open{display:flex}
 .cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cam-view video,.cam-view canvas{width:100%;height:100%;object-fit:cover}
-.cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
-@media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:14%}}
+.cam-guide{position:absolute;width:94%;height:52%;max-height:210px;min-height:120px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
+@media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:18%}}
 .cam-msg{position:absolute;top:14%;width:100%;text-align:center;color:#fff;font-size:.88rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 .cam-bar{background:#020617;padding:16px;display:flex;justify-content:space-around;align-items:center}
 .cam-act{border:none;border-radius:99px;padding:12px 24px;font-size:.95rem;font-weight:800;cursor:pointer}
@@ -416,27 +416,34 @@ function extractTileSignature(tc){
 }
 
 // 学習済みテンプレートとの類似度照合＋未学習時のフォールバック判定
+// 1〜2ピクセルの切り出しズレを自動吸収して照合する高精度マッチング
 function classifyWithLearning(sig){
   if(sig.suit==="white")return{id:31,conf:100,learned:true};
   let bestId=-1,bestScore=-999;
+  const W=24,H=32;
+  // 中心・左1pxズレ・右1pxズレ・上1pxズレ・下1pxズレの5通りで最も高い一致率を採用
+  const shifts=[0,-1,1,-W,W];
   for(let i=0;i<learnedTemplates.length;i++){
     const tpl=learnedTemplates.at(i);
-    // 色系統（赤・緑・青黒）が一致するテンプレートと優先比較
     if(tpl.suit!==sig.suit)continue;
-    let dot=0;
-    for(let k=0;k<sig.vec.length;k++)dot+=sig.vec.at(k)*tpl.vec.at(k);
-    const score=dot/sig.vec.length;
-    if(score>bestScore){bestScore=score;bestId=tpl.id;}
+    for(let s=0;s<shifts.length;s++){
+      const sh=shifts.at(s);
+      let dot=0,cnt=0;
+      for(let k=0;k<sig.vec.length;k++){
+        const tk=k+sh;
+        if(tk>=0&&tk<tpl.vec.length){dot+=sig.vec.at(k)*tpl.vec.at(tk);cnt++;}
+      }
+      const score=dot/Math.max(1,cnt);
+      if(score>bestScore){bestScore=score;bestId=tpl.id;}
+    }
   }
-  if(bestId!==-1&&bestScore>0.48){
+  if(bestId!==-1&&bestScore>0.45){
     return{id:bestId,conf:Math.min(99,Math.round(bestScore*100)),learned:true};
   }
-  // 未学習時の初期推定
   if(sig.suit==="red")return{id:0,conf:0,learned:false};
   if(sig.suit==="green")return{id:18,conf:0,learned:false};
   return{id:9,conf:0,learned:false};
 }
-
 function tileIdToLabel(id){
   if(id<9)return (id+1)+"萬";
   if(id<18)return (id-8)+"筒";
@@ -456,7 +463,7 @@ add=function(id,r){
     target.conf=100;
     // 同じ牌の古いテンプレートが3件以上あれば古いものを入れ替え
     const sameList=learnedTemplates.filter(function(t){return t.id===id;});
-    if(sameList.length>=3){
+    if(sameList.length>=5){
       const delIdx=learnedTemplates.indexOf(sameList.at(0));
       if(delIdx>=0)learnedTemplates.splice(delIdx,1);
     }
