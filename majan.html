@@ -108,7 +108,7 @@ header h1{font-size:1rem;margin:0;font-weight:700}
     <div class="bhdr"><span>手牌（タップで1枚削除）</span><span id="hBdg" class="bdg act">入力中</span></div>
     <div id="hTls" class="trow"></div>
   </div>
-  <div id="mBox" class="box">
+    <div id="mBox" class="box">
     <div class="bhdr"><span id="mTtl">暗槓枠（同じ牌4枚で自動認識）</span><span id="mBdg" class="bdg">タップでこちらに入力</span></div>
     <div id="mTls" class="trow"></div>
   </div>
@@ -503,7 +503,8 @@ $("bCamSnap").onclick=function(){
     }
 
     function drawCropPanel(){
-      const area=$("camResArea");
+let area=$("camResArea");
+      if(!area){area=document.createElement("div");area.id="camResArea";$("gArea").parentNode.insertBefore(area,$("gArea"));}
       area.innerHTML='<div class="gpnl ok" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center"><span>📷 切り出し保持中：'+currentCropResults.length+'枚（学習 '+learnedTemplates.length+'件）</span><button id="bCloseCrop" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:.75rem;cursor:pointer">× 閉じる</button></div><small style="color:#cbd5e1">※手牌に送ってもこの枠は消えません。牌タップで個別微調整・学習登録</small></div>';
       const pnl=area.querySelector(".gpnl");
       pnl.querySelector("#bCloseCrop").onclick=function(){area.innerHTML="";activeTrainIndex=-1;};
