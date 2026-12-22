@@ -459,10 +459,21 @@ function reCropTile(itemData){
 
 $("bCamSnap").onclick=function(){
   if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてから押してください！");return;}
-  const v=$("camVideo"),c=$("camCanvas"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
+  const v=$("camVideo"),c=$("camCanvas"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw||!vh){alert("カメラ映像の準備中です。もう一度押してください。");return;}
 
+  // 1段階目：映像をストップ（静止画フリーズ）して確認
   if($("bCamSnap").dataset.frozen!=="1"){
     c.width=vw;c.height=vh;c.getContext("2d").drawImage(v,0,0,vw,vh);
+    // 画面上のガイド枠の相対位置（0.0〜1.0）をこの瞬間に記録
+    const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
+    const scale=Math.max(vr.width/vw,vr.height/vh);
+    const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
+    c.dataset.sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
+    c.dataset.sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
+    c.dataset.sw=Math.min(vw-Number(c.dataset.sx),Math.round(gr.width/scale));
+    c.dataset.sh=Math.min(vh-Number(c.dataset.sy),Math.round(gr.height/scale));
+
     v.style.display="none";c.style.display="block";
     $("bCamSnap").textContent="✂️ この静止画を切り出す";
     $("bCamRetry").style.display="inline-block";
@@ -470,27 +481,33 @@ $("bCamSnap").onclick=function(){
     return;
   }
 
+  // 2段階目：記録しておいた座標で静止画(c)から確実に切り出し
   $("bCamRetry").style.display="none";
-  const vr=c.getBoundingClientRect(),gr=g.getBoundingClientRect(),scale=Math.max(vr.width/vw,vr.height/vh);
-  const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
-  const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale)),sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
-  const sw=Math.min(vw-sx,Math.round(gr.width/scale)),sh=Math.min(vh-sy,Math.round(gr.height/scale));
-  const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;tmp.getContext("2d").drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
+  const sx=Number(c.dataset.sx)||Math.round(vw*0.04);
+  const sy=Number(c.dataset.sy)||Math.round(vh*0.37);
+  const sw=Math.max(40,Number(c.dataset.sw)||Math.round(vw*0.92));
+  const sh=Math.max(30,Number(c.dataset.sh)||Math.round(vh*0.26));
+
+  const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;
+  tmp.getContext("2d").drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
   lastSnapCanvas=tmp;
   const d=tmp.getContext("2d").getImageData(0,0,sw,sh).data;
 
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
-  const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.48;
- let leftEdge=0,rightEdge=sw-1;
+  const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.45;
+  let leftEdge=0,rightEdge=sw-1;
   for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){leftEdge=x;break;}}
   for(let x=sw-5;x>leftEdge+20;x--){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){rightEdge=x;break;}}
-  if(rightEdge-leftEdge<40){leftEdge=Math.round(sw*0.04);rightEdge=Math.round(sw*0.96);}  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
-  for(let y=2;y<sh-2;y++){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){topEdge=y;break;}}
-  for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.52){bottomEdge=y;break;}}
+  if(rightEdge-leftEdge<40){leftEdge=Math.round(sw*0.03);rightEdge=Math.round(sw*0.97);}
+
+  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
+  for(let y=2;y<sh-2;y++){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){topEdge=y;break;}}
+  for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){bottomEdge=y;break;}}
   const tileH=Math.max(24,bottomEdge-topEdge);
 
   $("bCamClose").onclick();
+
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
@@ -503,7 +520,7 @@ $("bCamSnap").onclick=function(){
     }
 
     function drawCropPanel(){
-let area=$("camResArea");
+      let area=$("camResArea");
       if(!area){area=document.createElement("div");area.id="camResArea";$("gArea").parentNode.insertBefore(area,$("gArea"));}
       area.innerHTML='<div class="gpnl ok" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center"><span>📷 切り出し保持中：'+currentCropResults.length+'枚（学習 '+learnedTemplates.length+'件）</span><button id="bCloseCrop" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:.75rem;cursor:pointer">× 閉じる</button></div><small style="color:#cbd5e1">※手牌に送ってもこの枠は消えません。牌タップで個別微調整・学習登録</small></div>';
       const pnl=area.querySelector(".gpnl");
@@ -566,6 +583,24 @@ let area=$("camResArea");
         pnl.appendChild(box);
       }
 
+      const applyBtn=document.createElement("button");
+      applyBtn.className="ibtn";
+      applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
+      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
+      applyBtn.onclick=function(){
+        activeTrainIndex=-1;st.h=new Array();
+        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
+        st.h.sort(function(a,b){return a.id-b.id;});
+        rnd();evl();drawCropPanel();
+      };
+      pnl.appendChild(applyBtn);
+    }
+    window._refreshCropUI=drawCropPanel;
+    drawCropPanel();
+  }
+  renderRatioCrops(1.36);
+};
       const applyBtn=document.createElement("button");
       applyBtn.className="ibtn";
       applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
