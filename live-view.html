@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>定点カメラ マルチモニター</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #000;
+    color: #fff;
+    font-family: sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 上部ステータスバー（不要なら display: none; で消せます） */
+  #header {
+    height: 32px;
+    background: #111;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    font-size: 13px;
+    border-bottom: 1px solid #333;
+  }
+  .controls button {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 2px 10px;
+    cursor: pointer;
+    margin-left: 5px;
+    border-radius: 3px;
+  }
+  .controls button:hover { background: #555; }
+  /* 6画面グリッド（3列×2行） */
+  #grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: #000;
+  }
+  .cam-box {
+    position: relative;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    overflow: hidden;
+  }
+  .cam-box iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .cam-label {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 3px 8px;
+    font-size: 12px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <span id="page-info">PAGE 1 / 3</span> ｜ 
+    <span id="clock">--:--:--</span>
+  </div>
+  <div class="controls">
+    <button onclick="prevPage()">◀ 前へ</button>
+    <button onclick="toggleAuto()" id="auto-btn">自動切替: ON (60秒)</button>
+    <button onclick="nextPage()">次へ ▶</button>
+  </div>
+</div>
+
+<div id="grid"></div>
+
+<script>
+  // ==========================================
+  // ここに表示したいカメラを設定（6個で1ページ）
+  // youtubeId には YouTube URLの「v=」の後ろの英数字を入れる
+  // ==========================================
+  const cameras = [
+    // --- PAGE 1：優先エリア（鉄道・空港・主要駅） ---
+    { title: "1. 東京駅 周辺（鉄道・街並み）", youtubeId: "ここにYouTubeID" },
+    { title: "2. 羽田空港 滑走路・ターミナル", youtubeId: "ここにYouTubeID" },
+    { title: "3. 新宿大ガード・駅周辺", youtubeId: "ここにYouTubeID" },
+    { title: "4. 渋谷スクランブル交差点", youtubeId: "ここにYouTubeID" },
+    { title: "5. 高円寺 駅周辺・街並み", youtubeId: "ここにYouTubeID" },
+    { title: "6. 首都高（都心環状線・大橋JCTなど）", youtubeId: "ここにYouTubeID" },
+
+    // --- PAGE 2：サブセット（別アングル・別路線） ---
+    { title: "7. 東京駅 丸の内側 / 新幹線", youtubeId: "ここにYouTubeID" },
+    { title: "8. 羽田空港 第1/第2ターミナル", youtubeId: "ここにYouTubeID" },
+    { title: "9. 新宿駅 南口 / バスタ新宿", youtubeId: "ここにYouTubeID" },
+    { title: "10. 渋谷駅 ハチ公口 / 鉄道", youtubeId: "ここにYouTubeID" },
+    { title: "11. 中央線 沿線カメラ", youtubeId: "ここにYouTubeID" },
+    { title: "12. 首都高 湾岸線 / レインボーブリッジ", youtubeId: "ここにYouTubeID" },
+
+    // --- PAGE 3：予備・追加枠（不要ならこのブロックを削除で12画面運用） ---
+    { title: "13. 予備枠 1", youtubeId: "" },
+    { title: "14. 予備枠 2", youtubeId: "" },
+    { title: "15. 予備枠 3", youtubeId: "" },
+    { title: "16. 予備枠 4", youtubeId: "" },
+    { title: "17. 予備枠 5", youtubeId: "" },
+    { title: "18. 予備枠 6", youtubeId: "" }
+  ];
+
+  const ITEMS_PER_PAGE = 6;
+  const SWITCH_INTERVAL_SEC = 60; // 自動切り替えの秒数（お好みで変更可）
+
+  let currentPage = 0;
+  let autoSwitch = true;
+  let timer = null;
+
+  const totalPages = Math.ceil(cameras.length / ITEMS_PER_PAGE);
+
+  function renderPage() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    const start = currentPage * ITEMS_PER_PAGE;
+    const end = start + ITEMS_PER_PAGE;
+    const pageItems = cameras.slice(start, end);
+
+    pageItems.forEach(cam => {
+      const box = document.createElement("div");
+      box.className = "cam-box";
+
+      const label = document.createElement("div");
+      label.className = "cam-label";
+      label.textContent = cam.title;
+      box.appendChild(label);
+
+      if (cam.youtubeId && cam.youtubeId !== "ここにYouTubeID") {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://youtube.com{cam.youtubeId}?autoplay=1&mute=1&controls=0&rel=0`;
+        iframe.allow = "autoplay; encrypted-media";
+        box.appendChild(iframe);
+      } else {
+        const empty = document.createElement("div");
+        empty.style.cssText = "display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-size:13px;";
+        empty.textContent = "カメラID未設定";
+        box.appendChild(empty);
+      }
+      grid.appendChild(box);
+    });
+
+    document.getElementById("page-info").textContent = `PAGE ${currentPage + 1} / ${totalPages}`;
+  }
+
+  function nextPage() {
+    currentPage = (currentPage + 1) % totalPages;
+    renderPage();
+  }
+
+  function prevPage() {
+    currentPage = (currentPage - 1 + totalPages) % totalPages;
+    renderPage();
+  }
+
+  function toggleAuto() {
+    autoSwitch = !autoSwitch;
+    const btn = document.getElementById("auto-btn");
+    if (autoSwitch) {
+      btn.textContent = `自動切替: ON (${SWITCH_INTERVAL_SEC}秒)`;
+      startTimer();
+    } else {
+      btn.textContent = "自動切替: OFF";
+      clearInterval(timer);
+    }
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+      if (autoSwitch) nextPage();
+    }, SWITCH_INTERVAL_SEC * 1000);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent = now.toLocaleTimeString("ja-JP");
+  }
+
+  // 初期化
+  renderPage();
+  startTimer();
+  setInterval(updateClock, 1000);
+  updateClock();
+</script>
+</body>
+</html>
