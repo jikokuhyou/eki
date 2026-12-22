@@ -519,7 +519,9 @@ $("bCamSnap").onclick=function(){
   const tileH=Math.max(24,bottomEdge-topEdge);
 
   $("bCamClose").onclick();
-
+  setTimeout(function(){
+    renderRatioCrops(1.36);
+  },50);
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
