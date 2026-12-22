@@ -544,6 +544,19 @@ $("bCamSnap").onclick=function(){
   }
   renderRatioCrops(1.36);
 };
+// 画面余白タップで全画面（フルスクリーン）のオン・オフ切り替え
+document.addEventListener("click",function(e){
+  // ボタン・牌・入力枠・スライダー・モーダル等の操作要素をタップした時は除外
+  if(e.target.closest("button, .tile, .kbt, .box, .wcard, .rcard, .cam-modal, input, a"))return;
+  const docEl=document.documentElement;
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+    if(docEl.requestFullscreen)docEl.requestFullscreen().catch(function(){});
+    else if(docEl.webkitRequestFullscreen)docEl.webkitRequestFullscreen();
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+});
 init();upd();rnd();evl();
 })();
 </script>
