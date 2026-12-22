@@ -463,13 +463,24 @@ function rndRes(ev,tsm){
 }
 
 let camStream=null;
+function updateCamOrientationMsg(){
+  const msg=document.querySelector(".cam-msg");
+  if(!msg)return;
+  if(window.innerHeight>window.innerWidth){
+    msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ちで13枚ドアップ撮影）';
+  }else{
+    msg.innerHTML='✅ 横向きOK！緑の枠内に手牌13枚を収めてシャッター';
+  }
+}
+window.addEventListener("resize",updateCamOrientationMsg);
+
 $("bCamOpen").onclick=async function(){
   $("camModal").classList.add("open");
   $("camVideo").style.display="block";
   $("camCanvas").style.display="none";
-  $("bCamSnap").textContent="シャッター（自動切り出し）";
+  updateCamOrientationMsg();
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}},audio:false});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
     $("camVideo").srcObject=camStream;
   }catch(e){
     alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");
@@ -481,6 +492,10 @@ $("bCamClose").onclick=function(){
   $("camModal").classList.remove("open");
 };
 $("bCamSnap").onclick=function(){
+  if(window.innerHeight>window.innerWidth){
+    alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");
+    return;
+  }
   const v=$("camVideo"),g=$("camGuide");
   const vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh)return;
@@ -499,45 +514,48 @@ $("bCamSnap").onclick=function(){
   tctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
   const d=tctx.getImageData(0,0,sw,sh).data;
 
+  // 背景マット（四隅の暗い緑）と白い牌の明るさを分離
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++){
     for(let x=0;x<sw;x++){
       const i=(y*sw+x)*4;
-      const lum=(d[i]+d[i+1]+d[i+2])/3;
-      if(x<6||x>=sw-6||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}
+      const lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;
+      if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}
       else if(lum>maxLum){maxLum=lum;}
     }
   }
   const bgLum=bgSum/Math.max(1,bgCnt);
-  const thresh=bgLum+(maxLum-bgLum)*0.45;
+  const thresh=bgLum+(maxLum-bgLum)*0.48;
 
+  // 牌の左端を検出
   let leftEdge=0;
-  for(let x=4;x<sw-10;x++){
+  for(let x=4;x<sw-15;x++){
     let wCnt=0;
     for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){
       const i=(y*sw+x)*4;
-      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+      if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;
     }
     if(wCnt/(sh*0.7)>0.45){leftEdge=x;break;}
   }
 
-  const sampleW=Math.min(sw-leftEdge,Math.round(sh*2.2));
+  // 左端から牌3枚分の範囲で牌の高さ（上端〜下端）を正確に取得し、上下の緑マットを完全カット
+  const sampleW=Math.min(sw-leftEdge,Math.round(sh*2.4));
   let topEdge=0,bottomEdge=sh-1;
   for(let y=2;y<sh-2;y++){
     let wCnt=0;
     for(let x=leftEdge;x<leftEdge+sampleW;x++){
       const i=(y*sw+x)*4;
-      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+      if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;
     }
-    if(wCnt/Math.max(1,sampleW)>0.5){topEdge=y;break;}
+    if(wCnt/Math.max(1,sampleW)>0.52){topEdge=y;break;}
   }
   for(let y=sh-3;y>topEdge+15;y--){
     let wCnt=0;
     for(let x=leftEdge;x<leftEdge+sampleW;x++){
       const i=(y*sw+x)*4;
-      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+      if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;
     }
-    if(wCnt/Math.max(1,sampleW)>0.5){bottomEdge=y;break;}
+    if(wCnt/Math.max(1,sampleW)>0.52){bottomEdge=y;break;}
   }
   const tileH=Math.max(24,bottomEdge-topEdge);
 
@@ -548,7 +566,7 @@ $("bCamSnap").onclick=function(){
 
   function renderRatioCrops(aspectRatio){
     const tileW=tileH/aspectRatio;
-    gd("ok","📷 牌サイズ基準切り出し（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
+    gd("ok","📷 横持ち高精細切り出し完了（縦横比 1 : "+aspectRatio.toFixed(2)+" / "+tileCount+"枚）");
     const pnl=$("gArea").querySelector(".gpnl");
 
     const ctrl=document.createElement("div");
@@ -570,6 +588,7 @@ $("bCamSnap").onclick=function(){
       const cctx=tc.getContext("2d");
       cctx.drawImage(tmp,tx,topEdge,Math.min(tw,sw-tx),tileH,0,0,tw,tileH);
 
+      // 白い地肌基準のホワイトバランス補正＋背景マット除外マスク
       const td=cctx.getImageData(0,0,tw,tileH).data;
       const x0=Math.floor(tw*0.18),x1=Math.ceil(tw*0.82);
       const y0=Math.floor(tileH*0.15),y1=Math.ceil(tileH*0.85);
@@ -577,44 +596,52 @@ $("bCamSnap").onclick=function(){
       for(let y=y0;y<y1;y++){
         for(let x=x0;x<x1;x++){
           const i=(y*tw+x)*4;
-lums.push({lum:(td.at(i)+td.at(i+1)+td.at(i+2))/3,r:td.at(i),g:td.at(i+1),b:td.at(i+2)});
-}
-}
-lums.sort(function(a,b){return b.lum-a.lum;});
-const topN=Math.max(1,Math.floor(lums.length*0.25));
-let wR=0,wG=0,wB=0;
-for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}
-wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
-let redPx=0,greenPx=0,darkPx=0,totalPx=lums.length;
-for(let k=0;k<totalPx;k++){
-const p=lums.at(k);
-const rr=p.r/wR,gg=p.g/wG,bb=p.b/wB;
-const relLum=(rr+gg+bb)/3;
-if(relLum>0.84)continue;
-if(rr-gg>0.13&&rr-bb>0.13)redPx++;
-else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;
-else darkPx++;
-}
-const inkPx=redPx+greenPx+darkPx;
-const inkRatio=inkPx/Math.max(1,totalPx);
-let guess="筒/字";
-if(inkRatio<0.045)guess="白(確定)";
-else if(redPx>=greenPx1.2&&redPx>=inkPx0.28)guess="萬子/中";
-else if(greenPx>redPx1.2&&greenPx>=inkPx0.25)guess="索子/發";
-const item=document.createElement("div");
-item.className="crop-item";
-const im=document.createElement("img");
-im.src=tc.toDataURL("image/jpeg",0.85);
-const lb=document.createElement("span");
-lb.style.color="#6ee7b7";
-lb.style.fontWeight="700";
-lb.textContent=(idx+1)+":"+guess;
-item.append(im,lb);
-list.appendChild(item);
-}
-pnl.appendChild(list);
-}
-renderRatioCrops(1.36);
+          const lum=(td.at(i)+td.at(i+1)+td.at(i+2))/3;
+          // 暗い背景マット（thresh未満の低輝度かつ低彩度外周）は除外
+          if(lum<bgLum*1.15)continue;
+          lums.push({lum:lum,r:td.at(i),g:td.at(i+1),b:td.at(i+2)});
+        }
+      }
+      lums.sort(function(a,b){return b.lum-a.lum;});
+      const topN=Math.max(1,Math.floor(lums.length*0.25));
+      let wR=0,wG=0,wB=0;
+      for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}
+      wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
+
+      let redPx=0,greenPx=0,darkPx=0,totalPx=Math.max(1,lums.length);
+      for(let k=0;k<lums.length;k++){
+        const p=lums.at(k);
+        const rr=p.r/wR,gg=p.g/wG,bb=p.b/wB;
+        const relLum=(rr+gg+bb)/3;
+        if(relLum>0.84)continue;
+
+        if(rr-gg>0.13&&rr-bb>0.13)redPx++;
+        else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;
+        else darkPx++;
+      }
+
+      const inkPx=redPx+greenPx+darkPx;
+      const inkRatio=inkPx/totalPx;
+      let guess="筒/字";
+      if(inkRatio<0.045)guess="白(確定)";
+      else if(redPx>=greenPx*1.2&&redPx>=inkPx*0.28)guess="萬子/中";
+      else if(greenPx>redPx*1.2&&greenPx>=inkPx*0.25)guess="索子/發";
+
+      const item=document.createElement("div");
+      item.className="crop-item";
+      const im=document.createElement("img");
+      im.src=tc.toDataURL("image/jpeg",0.85);
+      const lb=document.createElement("span");
+      lb.style.color="#6ee7b7";
+      lb.style.fontWeight="700";
+      lb.textContent=(idx+1)+":"+guess;
+      item.append(im,lb);
+      list.appendChild(item);
+    }
+    pnl.appendChild(list);
+  }
+
+  renderRatioCrops(1.36);
 };
 init();upd();rnd();evl();
 })();
