@@ -73,8 +73,8 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 .cam-modal.open{display:flex}
 .cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cam-view video,.cam-view canvas{width:100%;height:100%;object-fit:cover}
-.cam-guide{position:absolute;width:94%;height:52%;max-height:210px;min-height:120px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
-@media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:18%}}
+.cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
+@media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:14%}}
 .cam-msg{position:absolute;top:14%;width:100%;text-align:center;color:#fff;font-size:.88rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 .cam-bar{background:#020617;padding:16px;display:flex;justify-content:space-around;align-items:center}
 .cam-act{border:none;border-radius:99px;padding:12px 24px;font-size:.95rem;font-weight:800;cursor:pointer}
@@ -452,8 +452,8 @@ function tileIdToLabel(id){
 }
 let activeTrainIndex=-1;
 let currentCropResults=new Array();
+let lastSnapCanvas=null;
 
-// 下の牌キーボードをタップした時、プレビューで学習対象が選択中なら「学習登録」を優先実行するフック
 const origAdd=add;
 add=function(id,r){
   if(activeTrainIndex>=0&&activeTrainIndex<currentCropResults.length){
@@ -461,7 +461,6 @@ add=function(id,r){
     target.id=id;
     target.learned=true;
     target.conf=100;
-    // 同じ牌の古いテンプレートが3件以上あれば古いものを入れ替え
     const sameList=learnedTemplates.filter(function(t){return t.id===id;});
     if(sameList.length>=5){
       const delIdx=learnedTemplates.indexOf(sameList.at(0));
@@ -476,6 +475,23 @@ add=function(id,r){
   origAdd(id,r);
 };
 
+// 個別の牌の切り出し位置をずらして再抽出・再判定する関数
+function reCropTile(itemData){
+  if(!lastSnapCanvas)return;
+  const sw=lastSnapCanvas.width,sh=lastSnapCanvas.height;
+  const rx=Math.max(0,Math.min(sw-4,Math.round(itemData.rx)));
+  const ry=Math.max(0,Math.min(sh-4,Math.round(itemData.ry)));
+  const rw=Math.max(4,Math.min(sw-rx,Math.round(itemData.rw)));
+  const rh=Math.max(4,Math.min(sh-ry,Math.round(itemData.rh)));
+  const tc=document.createElement("canvas");tc.width=rw;tc.height=rh;
+  tc.getContext("2d").drawImage(lastSnapCanvas,rx,ry,rw,rh,0,0,rw,rh);
+  itemData.imgUrl=tc.toDataURL("image/jpeg",0.85);
+  itemData.sig=extractTileSignature(tc);
+  const res=classifyWithLearning(itemData.sig);
+  itemData.id=res.id;
+  itemData.conf=res.conf;
+  itemData.learned=res.learned;
+}
 $("bCamSnap").onclick=function(){
   if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");return;}
   const v=$("camVideo"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;
@@ -484,6 +500,7 @@ $("bCamSnap").onclick=function(){
   const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale)),sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
   const sw=Math.min(vw-sx,Math.round(gr.width/scale)),sh=Math.min(vh-sy,Math.round(gr.height/scale));
   const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;const tctx=tmp.getContext("2d");tctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+  lastSnapCanvas=tmp;
   const d=tctx.getImageData(0,0,sw,sh).data;
   let bgSum=0,bgCnt=0,maxLum=0;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
@@ -501,21 +518,20 @@ $("bCamSnap").onclick=function(){
     const tileW=tileH/aspectRatio;
     currentCropResults=new Array();
     for(let idx=0;idx<tileCount;idx++){
-      const tx=Math.round(leftEdge+idx*tileW),tw=Math.max(4,Math.round(tileW));if(tx>=sw)break;
-      const tc=document.createElement("canvas");tc.width=tw;tc.height=tileH;
-      tc.getContext("2d").drawImage(tmp,tx,topEdge,Math.min(tw,sw-tx),tileH,0,0,tw,tileH);
-      const sig=extractTileSignature(tc);
-      const res=classifyWithLearning(sig);
-      currentCropResults.push({imgUrl:tc.toDataURL("image/jpeg",0.85),sig:sig,id:res.id,conf:res.conf,learned:res.learned});
+      const tx=leftEdge+idx*tileW;
+      if(tx>=sw)break;
+      const itemObj={rx:tx,ry:topEdge,rw:tileW,rh:tileH,imgUrl:"",sig:null,id:0,conf:0,learned:false};
+      reCropTile(itemObj);
+      currentCropResults.push(itemObj);
     }
 
     function drawCropPanel(){
-      gd("ok","📷 認識結果（学習データ "+learnedTemplates.length+"件記憶済）<br><small style='color:#cbd5e1'>※違う牌があれば画像をタップ → 下のキーボードから正しい牌を押すと学習＆修正されます</small>");
+      gd("ok","📷 認識結果（学習 "+learnedTemplates.length+"件）<br><small style='color:#cbd5e1'>※牌をタップで選択 → 位置微調整＆下のキーボードで学習登録</small>");
       const pnl=$("gArea").querySelector(".gpnl");
 
       const ctrl=document.createElement("div");
       ctrl.style.cssText="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:.75rem;color:#cbd5e1";
-      ctrl.innerHTML='<span>幅:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1"><span>'+aspectRatio.toFixed(2)+'</span><button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:.68rem;cursor:pointer">学習初期化</button>';
+      ctrl.innerHTML='<span>全体幅:</span><input type="range" min="1.15" max="1.60" step="0.02" value="'+aspectRatio+'" style="flex:1"><span>'+aspectRatio.toFixed(2)+'</span><button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:.68rem;cursor:pointer">学習初期化</button>';
       ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};
       ctrl.querySelector("#bResetLearn").onclick=function(){if(confirm("記憶した牌データをすべて初期化しますか？")){learnedTemplates=new Array();saveTemplates();drawCropPanel();}};
       pnl.appendChild(ctrl);
@@ -531,19 +547,40 @@ $("bCamSnap").onclick=function(){
         lb.style.cssText="font-weight:800;margin-top:2px;color:"+(isSelected?"#020617":itemData.learned?"#6ee7b7":"#fde047");
         lb.textContent=tileIdToLabel(itemData.id)+(itemData.learned&&itemData.conf<100?"("+itemData.conf+"%)":"");
         item.append(im,lb);
-        item.onclick=function(){
-          activeTrainIndex=(activeTrainIndex===idx)?-1:idx;
-          drawCropPanel();
-        };
+        item.onclick=function(){activeTrainIndex=(activeTrainIndex===idx)?-1:idx;drawCropPanel();};
         list.appendChild(item);
       });
       pnl.appendChild(list);
 
+      // 選択中の牌がある時だけ「個別枠の移動・幅調整ボタン」を表示
       if(activeTrainIndex>=0){
-        const tip=document.createElement("div");
-        tip.style.cssText="margin-top:6px;text-align:center;color:#fde047;font-weight:800;font-size:.82rem";
-        tip.textContent="👇 下の牌キーボードから「"+(activeTrainIndex+1)+"枚目」の正しい牌を1回タップしてください";
-        pnl.appendChild(tip);
+        const box=document.createElement("div");
+        box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
+        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠位置を調整 / 下の牌タップで学習</div>'
+          +'<div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="L">◀ 左へ</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="R">右へ ▶</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="U">▲ 上へ</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px" data-mv="D">▼ 下へ</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px;background:#38bdf8" data-mv="W-">幅－</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 10px;background:#38bdf8" data-mv="W+">幅＋</button>'
+          +'</div>';
+        box.querySelectorAll("[data-mv]").forEach(function(btn){
+          btn.onclick=function(){
+            const it=currentCropResults.at(activeTrainIndex);
+            const step=Math.max(2,Math.round(it.rw*0.08));
+            const m=btn.dataset.mv;
+            if(m==="L")it.rx-=step;
+            else if(m==="R")it.rx+=step;
+            else if(m==="U")it.ry-=step;
+            else if(m==="D")it.ry+=step;
+            else if(m==="W-")it.rw=Math.max(10,it.rw-step);
+            else if(m==="W+")it.rw+=step;
+            reCropTile(it);
+            drawCropPanel();
+          };
+        });
+        pnl.appendChild(box);
       }
 
       const applyBtn=document.createElement("button");
@@ -569,7 +606,6 @@ $("bCamSnap").onclick=function(){
   renderRatioCrops(1.36);
 };
 
-// 画面余白タップで全画面のオン・オフ切り替え
 document.addEventListener("click",function(e){
   if(e.target.closest("button, .tile, .kbt, .box, .wcard, .rcard, .cam-modal, .crop-item, input, a"))return;
   const docEl=document.documentElement;
