@@ -560,26 +560,45 @@ $("bCamOpen").onclick=async function(){
       const cctx=tc.getContext("2d");
       cctx.drawImage(tmp,tx,topEdge,Math.min(tw,sw-tx),tileH,0,0,tw,tileH);
 
-      // 中央70%のインク色を解析
+           // 牌の白い地肌（最も明るい上位25%のピクセル）の平均RGBを基準色として取得
       const td=cctx.getImageData(0,0,tw,tileH).data;
-      let redPx=0,greenPx=0,darkPx=0,totalPx=0;
       const x0=Math.floor(tw*0.18),x1=Math.ceil(tw*0.82);
       const y0=Math.floor(tileH*0.15),y1=Math.ceil(tileH*0.85);
+      let lums=new Array();
       for(let y=y0;y<y1;y++){
         for(let x=x0;x<x1;x++){
           const i=(y*tw+x)*4;
-          const r=td[i],gVal=td[i+1],b=td[i+2];
-          totalPx++;
-          if(r>110&&r>gVal*1.35&&r>b*1.35)redPx++;
-          else if(gVal>95&&gVal>r*1.18&&gVal>b*1.15)greenPx++;
-          else if((r+gVal+b)/3<thresh*0.72)darkPx++;
+          lums.push({lum:(td.at(i)+td.at(i+1)+td.at(i+2))/3,r:td.at(i),g:td.at(i+1),b:td.at(i+2)});
         }
       }
-      const inkRatio=(redPx+greenPx+darkPx)/Math.max(1,totalPx);
+      lums.sort(function(a,b){return b.lum-a.lum;});
+      const topN=Math.max(1,Math.floor(lums.length*0.25));
+      let wR=0,wG=0,wB=0;
+      for(let k=0;k<topN;k++){wR+=lums.at(k).r;wG+=lums.at(k).g;wB+=lums.at(k).b;}
+      wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
+
+      // 白い地肌を 1.0 とした相対比率でインク色を判定
+      let redPx=0,greenPx=0,darkPx=0,totalPx=lums.length;
+      for(let k=0;k<totalPx;k++){
+        const p=lums.at(k);
+        const rr=p.r/wR,gg=p.g/wG,bb=p.b/wB;
+        const relLum=(rr+gg+bb)/3;
+        if(relLum>0.84)continue; // 白い地肌はスキップ
+
+        // 赤判定（GとBの落ち込みが大きい＝萬子・中）
+        if(rr-gg>0.13&&rr-bb>0.13)redPx++;
+        // 緑判定（RとBの落ち込みが大きい＝索子・發）
+        else if(gg-rr>0.07&&gg-bb>0.06)greenPx++;
+        // 青・黒インク（筒子・東南西北）
+        else darkPx++;
+      }
+
+      const inkPx=redPx+greenPx+darkPx;
+      const inkRatio=inkPx/Math.max(1,totalPx);
       let guess="筒/字";
-      if(inkRatio<0.04)guess="白(確定)";
-      else if(redPx>greenPx*1.3&&redPx>darkPx*0.6)guess="萬子/中";
-      else if(greenPx>redPx*1.3&&greenPx>darkPx*0.6)guess="索子/發";
+      if(inkRatio<0.045)guess="白(確定)";
+      else if(redPx>=greenPx*1.2&&redPx>=inkPx*0.28)guess="萬子/中";
+      else if(greenPx>redPx*1.2&&greenPx>=inkPx*0.25)guess="索子/發";
 
       const item=document.createElement("div");
       item.className="crop-item";
