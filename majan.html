@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <!--
   麻雀 役・点数チェッカー（提案型アガリ判定・学習型カメラ認識システム）
   Copyright (c) 2026 Keizou Masakiyo / Studio. All Rights Reserved.
@@ -127,7 +127,10 @@ header h1{font-size:.95rem;margin:0;font-weight:700}
     <div class="cam-msg">緑の枠内に倒した手牌を横一列に収めてください</div>
     <div id="camGuide" class="cam-guide"></div>
   </div>
-  <div class="cam-bar">
+  <button class="cam-act cls" id="bCamClose">閉じる</button>
+    <button class="cam-act cap" id="bCamSnap">⏸ ストップ（静止画確認）</button>
+  </div>
+</div>
 <script>
 (function(){
 document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
@@ -283,10 +286,11 @@ function canWin(s14,mc){
 function getDec(cnt,nd){const rs=new Array();for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}return rs;}
 function ext(c,ix,nd,cur,cb){
   if(!nd){if(c.every(function(v){return !v;}))cb(cur.slice());return;}
-let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
-if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
-if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
-}function isY(id){return id>=27||id%9===0||id%9===8;}
+  let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
+  if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
+  if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
+}
+function isY(id){return id>=27||id%9===0||id%9===8;}
 function fin(wid,tsm,bi,om){
   const fi=bi.concat(Array.of(wid)).sort(function(a,b){return a-b;}),td=st.dr+st.h.filter(function(t){return t.red;}).length+st.mp.filter(function(t){return t.red;}).length;
   const c=new Array(34).fill(0);fi.forEach(function(i){c.splice(i,1,c.at(i)+1);});let bst=null;
@@ -390,7 +394,8 @@ function classifyWithLearning(sig){
   if(sig.suit==="green")return{id:18,conf:0,learned:false};
   return{id:9,conf:0,learned:false};
 }
-function tileIdToLabel(id){if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);}let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
+function tileIdToLabel(id){if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);}
+let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
 
 const origAdd=add;
 add=function(id,r){
@@ -505,7 +510,6 @@ $("bCamSnap").onclick=function(){
   const tileH=Math.max(24,bottomEdge-topEdge);
 
   closeCamModalSafely();
-
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
@@ -550,54 +554,59 @@ $("bCamSnap").onclick=function(){
         item.append(im,lb);
         item.onclick=function(){activeTrainIndex=(activeTrainIndex===idx)?-1:idx;drawCropPanel();};
         list.appendChild(item);
-      });pnl.appendChild(list);
-if(activeTrainIndex>=0){
-const box=document.createElement("div");
-box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
-box.innerHTML=''+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信'
-+''
-+'◀左'
-+'右▶'
-+'▲上'
-+'▼下'
-+'幅－'
-+'幅＋'
-+'📤この1枚を手牌へ送る'
-+'削除'
-+'';
-box.querySelectorAll("[data-mv]").forEach(function(btn){
-btn.onclick=function(){
-const m=btn.dataset.mv;
-if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
-if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
-const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
-if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
-else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
-reCropTile(it);drawCropPanel();
+      });
+      pnl.appendChild(list);
+
+      if(activeTrainIndex>=0){
+        const box=document.createElement("div");
+        box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
+        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信</div>'
+          +'<div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap">'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="L">◀左</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="R">右▶</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="U">▲上</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="D">▼下</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W-">幅－</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W+">幅＋</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#10b981" data-mv="SEND">📤この1枚を手牌へ送る</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">削除</button>'
+          +'</div>';
+        box.querySelectorAll("[data-mv]").forEach(function(btn){
+          btn.onclick=function(){
+            const m=btn.dataset.mv;
+            if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
+            if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
+            const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
+            if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
+            else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
+            reCropTile(it);drawCropPanel();
+          };
+        });
+        pnl.appendChild(box);
+      }
+
+      const applyBtn=document.createElement("button");
+      applyBtn.className="ibtn";
+      applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
+      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
+      applyBtn.onclick=function(){
+        activeTrainIndex=-1;st.h=new Array();
+        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
+        st.h.sort(function(a,b){return a.id-b.id;});
+        rnd();evl();drawCropPanel();
+      };
+      pnl.appendChild(applyBtn);
+    }
+    window._refreshCropUI=drawCropPanel;
+    drawCropPanel();
+  }
+  setTimeout(function(){renderRatioCrops(1.36);},60);
 };
-});
-pnl.appendChild(box);
-}
-const applyBtn=document.createElement("button");
-applyBtn.className="ibtn";
-applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
-applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
-applyBtn.onclick=function(){
-activeTrainIndex=-1;st.h=new Array();
-const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
-currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
-st.h.sort(function(a,b){return a.id-b.id;});
-rnd();evl();drawCropPanel();
-};
-pnl.appendChild(applyBtn);
-}
-window._refreshCropUI=drawCropPanel;
-drawCropPanel();
-}
-setTimeout(function(){renderRatioCrops(1.36);},60);
-};
+
 init();upd();rnd();evl();
 })();
 </script>
 </body>
 </html>
+
