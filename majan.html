@@ -534,18 +534,15 @@ $("bCamSnap").onclick=function(){
         +'</div>'
         +'<div style="display:flex;justify-content:flex-end;gap:6px">'
         +'<button id="bAddOneTile" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:.72rem;cursor:pointer">＋1枚追加</button>'
-        +'<button id="bResetLearn" style="background:#7f1d1d;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:.72rem;cursor:pointer">学習初期化</button>'
         +'</div>';
       ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};
       ctrl.querySelector("#bRatioMinus").onclick=function(){renderRatioCrops(Math.max(0.90,Math.round((aspectRatio-0.01)*100)/100));};
       ctrl.querySelector("#bRatioPlus").onclick=function(){renderRatioCrops(Math.min(2.00,Math.round((aspectRatio+0.01)*100)/100));};
-      pnl.appendChild(ctrl);
       ctrl.querySelector("#bAddOneTile").onclick=function(){
         const last=currentCropResults.at(-1);
         const nx=last?last.rx+last.rw:leftEdge,nw=last?last.rw:tileW,ny=last?last.ry:topEdge,nh=last?last.rh:tileH;
         if(nx<sw){const addObj={rx:nx,ry:ny,rw:nw,rh:nh,imgUrl:"",sig:null,id:0,conf:0,learned:false};reCropTile(addObj);currentCropResults.push(addObj);drawCropPanel();}
       };
-      ctrl.querySelector("#bResetLearn").onclick=function(){if(confirm("記憶した牌データをすべて初期化しますか？")){learnedTemplates=new Array();saveTemplates();drawCropPanel();}};
       pnl.appendChild(ctrl);
 
       const list=document.createElement("div");list.className="crop-list";
@@ -563,10 +560,12 @@ $("bCamSnap").onclick=function(){
       });
       pnl.appendChild(list);
 
-      if(activeTrainIndex>=0){
+            if(activeTrainIndex>=0){
+        const curItem=currentCropResults.at(activeTrainIndex);
+        const curLabel=tileIdToLabel(curItem.id);
         const box=document.createElement("div");
         box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
-        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信</div>'
+        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別操作</div>'
           +'<div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap">'
           +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="L">◀左</button>'
           +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="R">右▶</button>'
@@ -575,13 +574,25 @@ $("bCamSnap").onclick=function(){
           +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W-">幅－</button>'
           +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W+">幅＋</button>'
           +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#10b981" data-mv="SEND">📤この1枚を手牌へ送る</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">削除</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#d97706;color:#fff" data-mv="FORGET">🧹「'+curLabel+'」の記憶だけ消去</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">枠削除</button>'
           +'</div>';
         box.querySelectorAll("[data-mv]").forEach(function(btn){
           btn.onclick=function(){
             const m=btn.dataset.mv;
             if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
             if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
+            if(m==="FORGET"){
+              const targetId=currentCropResults.at(activeTrainIndex).id;
+              const targetName=tileIdToLabel(targetId);
+              if(confirm("「"+targetName+"」の学習記憶データだけを消去しますか？（他の牌の記憶は残ります）")){
+                learnedTemplates=learnedTemplates.filter(function(t){return t.id!==targetId;});
+                saveTemplates();
+                reCropTile(currentCropResults.at(activeTrainIndex));
+                drawCropPanel();
+              }
+              return;
+            }
             const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
             if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
             else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
