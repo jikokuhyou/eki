@@ -1,6 +1,6 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <!--
-  麻雀 役・点数チェッカー（提案型アガリ判定システム）
+  麻雀 役・点数チェッカー（提案型アガリ判定・学習型カメラ認識システム）
   Copyright (c) 2026 Keizou Masakiyo / Studio. All Rights Reserved.
   無断転載・複製・改変・再配布・商用利用を固く禁じます。
 -->
@@ -16,9 +16,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 body{margin:0;padding:0 0 265px;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
 header{background:#020617;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:50}
-header h1{font-size:1rem;margin:0;font-weight:700}
+header h1{font-size:.95rem;margin:0;font-weight:700}
 .msw{display:flex;background:var(--panel);border-radius:8px;padding:2px}
-.mbtn{border:none;background:transparent;color:var(--mu);padding:6px 10px;font-size:.8rem;font-weight:700;border-radius:6px;cursor:pointer}
+.mbtn{border:none;background:transparent;color:var(--mu);padding:6px 10px;font-size:.78rem;font-weight:700;border-radius:6px;cursor:pointer}
 .mbtn.on{background:var(--ac);color:#020617}
 .cnt{max-width:720px;margin:0 auto;padding:10px}
 .tgls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
@@ -68,7 +68,7 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 .kbt.act{background:#334155;color:#fff;border-color:#475569;border-bottom-color:#1e293b;font-size:.72rem}
 .kbt.clr{background:#7f1d1d;border-color:#991b1b}
 .kbt.m{color:#b91c1c}.kbt.p{color:#1d4ed8}.kbt.s{color:#15803d}.kbt.z{color:#0f172a}.kbt.zr{color:#dc2626}.kbt.zg{color:#16a34a}
-.cam-btn{background:#0284c7;border:1px solid #38bdf8;color:#fff;padding:6px 10px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;margin-right:6px}
+.cam-btn{background:#0284c7;border:1px solid #38bdf8;color:#fff;padding:6px 10px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer}
 .cam-modal{display:none;position:fixed;inset:0;background:#000;z-index:999;flex-direction:column;justify-content:space-between}
 .cam-modal.open{display:flex}
 .cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -86,10 +86,10 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 </head>
 <body oncontextmenu="return false;">
 <header>
-  <h1>🀄 麻雀 役・点数チェッカー</h1>
-　　<button class="cam-btn" id="bCamOpen">📷 牌を撮影</button>
+  <h1>🀄 麻雀チェッカー</h1>
+  <button class="cam-btn" id="bCamOpen">📷 牌を撮影</button>
   <div class="msw">
-    <button id="bSim" class="mbtn" data-a="ms">シンプル判定</button>
+    <button id="bSim" class="mbtn" data-a="ms">シンプル</button>
     <button id="bFul" class="mbtn on" data-a="mf">点数完全版</button>
   </div>
 </header>
@@ -108,7 +108,7 @@ header h1{font-size:1rem;margin:0;font-weight:700}
     <div class="bhdr"><span>手牌（タップで1枚削除）</span><span id="hBdg" class="bdg act">入力中</span></div>
     <div id="hTls" class="trow"></div>
   </div>
-    <div id="mBox" class="box">
+  <div id="mBox" class="box">
     <div class="bhdr"><span id="mTtl">暗槓枠（同じ牌4枚で自動認識）</span><span id="mBdg" class="bdg">タップでこちらに入力</span></div>
     <div id="mTls" class="trow"></div>
   </div>
@@ -124,14 +124,10 @@ header h1{font-size:1rem;margin:0;font-weight:700}
   <div class="cam-view">
     <video id="camVideo" autoplay playsinline></video>
     <canvas id="camCanvas" style="display:none"></canvas>
-    <div class="cam-msg">大きな緑の枠いっぱいに手牌を横一列に収めてください</div>
+    <div class="cam-msg">緑の枠内に倒した手牌を横一列に収めてください</div>
     <div id="camGuide" class="cam-guide"></div>
   </div>
   <div class="cam-bar">
-    <button class="cam-act cls" id="bCamClose">閉じる</button>
-    <button class="cam-act cap" id="bCamSnap">シャッター（自動切り出し）</button>
-  </div>
-</div>
 <script>
 (function(){
 document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
@@ -287,11 +283,10 @@ function canWin(s14,mc){
 function getDec(cnt,nd){const rs=new Array();for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}return rs;}
 function ext(c,ix,nd,cur,cb){
   if(!nd){if(c.every(function(v){return !v;}))cb(cur.slice());return;}
-  let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
-  if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
-  if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
-}
-function isY(id){return id>=27||id%9===0||id%9===8;}
+let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
+if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
+if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
+}function isY(id){return id>=27||id%9===0||id%9===8;}
 function fin(wid,tsm,bi,om){
   const fi=bi.concat(Array.of(wid)).sort(function(a,b){return a-b;}),td=st.dr+st.h.filter(function(t){return t.red;}).length+st.mp.filter(function(t){return t.red;}).length;
   const c=new Array(34).fill(0);fi.forEach(function(i){c.splice(i,1,c.at(i)+1);});let bst=null;
@@ -348,39 +343,13 @@ function rndRes(ev,tsm){
   const yh=ev.yk.map(function(y){return '<li><span>'+y.n+'</span><span>'+y.h+'翻</span></li>';}).join("");
   ar.innerHTML=st.dm==="simple"?'<div class="rcard"><div class="rttl">成立役（シンプル判定 / '+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><span>合計翻数</span><span class="smain">'+(ev.ym?"役満":ev.hn+"翻")+'</span></div></div>':'<div class="rcard"><div class="rttl">成立役・点数計算（'+rl+'・'+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><div><div style="font-weight:800;font-size:1.05rem">'+p.rk+'</div><div class="fdet">'+ev.fb.join(" / ")+'</div></div><div class="smain">'+tx+'</div></div></div>';
 }
+
 let camStream=null;
 const LEARN_KEY="mj_tile_templates_v1";
 let learnedTemplates=new Array();
 try{const saved=localStorage.getItem(LEARN_KEY);if(saved)learnedTemplates=JSON.parse(saved);}catch(e){}
 function saveTemplates(){try{localStorage.setItem(LEARN_KEY,JSON.stringify(learnedTemplates));}catch(e){}}
 
-function updateCamOrientationMsg(){
-  const msg=document.querySelector(".cam-msg");if(!msg)return;
-  if(window.innerHeight>window.innerWidth)msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ち・倒牌時に撮影）';
-  else msg.innerHTML='✅ 横向きOK！緑の枠内に倒した手牌を収めてシャッター';
-}
-window.addEventListener("resize",updateCamOrientationMsg);
-$("bCamOpen").onclick=async function(){
-  $("camModal").classList.add("open");$("camVideo").style.display="block";$("camCanvas").style.display="none";
-  $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
-  updateCamOrientationMsg();
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
-  catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");$("camModal").classList.remove("open");}
-};
-$("bCamClose").onclick=function(){
-  const m=$("camModal");
-  if(m){m.classList.remove("open");m.style.display="none";}
-  $("bCamOpen").onclick=async function(){
-    m.style.display="flex";m.classList.add("open");$("camVideo").style.display="block";$("camCanvas").style.display="none";
-    $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
-    updateCamOrientationMsg();
-    try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
-    catch(e){alert("カメラを起動できませんでした。");m.classList.remove("open");m.style.display="none";}
-  };
-  setTimeout(function(){
-    try{if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}catch(e){}
-  },100);
-};
 function extractTileSignature(tc){
   const W=24,H=32,sc=document.createElement("canvas");sc.width=W;sc.height=H;const sctx=sc.getContext("2d");
   const sx=Math.floor(tc.width*0.12),sy=Math.floor(tc.height*0.10),sw=Math.max(1,Math.floor(tc.width*0.76)),sh=Math.max(1,Math.floor(tc.height*0.80));
@@ -405,7 +374,6 @@ function extractTileSignature(tc){
   else if(greenPx>redPx*1.15&&greenPx>=vec.length*0.025)suit="green";
   return{suit:suit,vec:normVec};
 }
-
 function classifyWithLearning(sig){
   if(sig.suit==="white")return{id:31,conf:100,learned:true};
   let bestId=-1,bestScore=-999;const W=24,shifts=[0,-1,1,-W,W];
@@ -422,11 +390,7 @@ function classifyWithLearning(sig){
   if(sig.suit==="green")return{id:18,conf:0,learned:false};
   return{id:9,conf:0,learned:false};
 }
-
-function tileIdToLabel(id){
-  if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);
-}
-let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
+function tileIdToLabel(id){if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);}let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
 
 const origAdd=add;
 add=function(id,r){
@@ -456,6 +420,33 @@ function reCropTile(itemData){
   itemData.id=res.id;itemData.conf=res.conf;itemData.learned=res.learned;
 }
 
+function updateCamOrientationMsg(){
+  const msg=document.querySelector(".cam-msg");if(!msg)return;
+  if(window.innerHeight>window.innerWidth)msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ち・倒牌時に撮影）';
+  else msg.innerHTML='✅ 横向きOK！緑の枠内に倒した手牌を収めてストップ';
+}
+window.addEventListener("resize",updateCamOrientationMsg);
+
+function closeCamModalSafely(){
+  const m=$("camModal");
+  if(m){m.classList.remove("open");m.style.display="none";}
+  const rBtn=$("bCamRetry");if(rBtn)rBtn.style.display="none";
+  setTimeout(function(){
+    try{if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}catch(e){}
+  },100);
+}
+
+$("bCamOpen").onclick=async function(){
+  const m=$("camModal");m.style.display="flex";m.classList.add("open");
+  $("camVideo").style.display="block";$("camCanvas").style.display="none";
+  $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
+  const rBtn=$("bCamRetry");if(rBtn)rBtn.style.display="none";
+  updateCamOrientationMsg();
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
+  catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");closeCamModalSafely();}
+};
+$("bCamClose").onclick=closeCamModalSafely;
+
 (function(){
   const bar=document.querySelector(".cam-bar");
   const retryBtn=document.createElement("button");
@@ -474,10 +465,8 @@ $("bCamSnap").onclick=function(){
   const v=$("camVideo"),c=$("camCanvas"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh){alert("カメラ映像の準備中です。もう一度押してください。");return;}
 
-  // 1段階目：映像をストップ（静止画フリーズ）して確認
   if($("bCamSnap").dataset.frozen!=="1"){
     c.width=vw;c.height=vh;c.getContext("2d").drawImage(v,0,0,vw,vh);
-    // 画面上のガイド枠の相対位置（0.0〜1.0）をこの瞬間に記録
     const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
     const scale=Math.max(vr.width/vw,vr.height/vh);
     const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
@@ -485,7 +474,6 @@ $("bCamSnap").onclick=function(){
     c.dataset.sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
     c.dataset.sw=Math.min(vw-Number(c.dataset.sx),Math.round(gr.width/scale));
     c.dataset.sh=Math.min(vh-Number(c.dataset.sy),Math.round(gr.height/scale));
-
     v.style.display="none";c.style.display="block";
     $("bCamSnap").textContent="✂️ この静止画を切り出す";
     $("bCamRetry").style.display="inline-block";
@@ -493,8 +481,6 @@ $("bCamSnap").onclick=function(){
     return;
   }
 
-  // 2段階目：記録しておいた座標で静止画(c)から確実に切り出し
-  $("bCamRetry").style.display="none";
   const sx=Number(c.dataset.sx)||Math.round(vw*0.04);
   const sy=Number(c.dataset.sy)||Math.round(vh*0.37);
   const sw=Math.max(40,Number(c.dataset.sw)||Math.round(vw*0.92));
@@ -518,10 +504,8 @@ $("bCamSnap").onclick=function(){
   for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){bottomEdge=y;break;}}
   const tileH=Math.max(24,bottomEdge-topEdge);
 
-  $("bCamClose").onclick();
-  setTimeout(function(){
-    renderRatioCrops(1.36);
-  },50);
+  closeCamModalSafely();
+
   function renderRatioCrops(aspectRatio){
     activeTrainIndex=-1;
     const tileW=tileH/aspectRatio;
@@ -566,68 +550,52 @@ $("bCamSnap").onclick=function(){
         item.append(im,lb);
         item.onclick=function(){activeTrainIndex=(activeTrainIndex===idx)?-1:idx;drawCropPanel();};
         list.appendChild(item);
-      });
-      pnl.appendChild(list);
-
-      if(activeTrainIndex>=0){
-        const box=document.createElement("div");
-        box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
-        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信</div>'
-          +'<div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap">'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="L">◀左</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="R">右▶</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="U">▲上</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="D">▼下</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W-">幅－</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W+">幅＋</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#10b981" data-mv="SEND">📤この1枚を手牌へ送る</button>'
-          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">削除</button>'
-          +'</div>';
-        box.querySelectorAll("[data-mv]").forEach(function(btn){
-          btn.onclick=function(){
-            const m=btn.dataset.mv;
-            if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
-            if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
-            const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
-            if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
-            else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
-            reCropTile(it);drawCropPanel();
-          };
-        });
-        pnl.appendChild(box);
-      }
-
-      const applyBtn=document.createElement("button");
-      applyBtn.className="ibtn";
-      applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
-      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
-      applyBtn.onclick=function(){
-        activeTrainIndex=-1;st.h=new Array();
-        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
-        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
-        st.h.sort(function(a,b){return a.id-b.id;});
-        rnd();evl();drawCropPanel();
-      };
-      pnl.appendChild(applyBtn);
-    }
-    window._refreshCropUI=drawCropPanel;
-    drawCropPanel();
-  }
-  renderRatioCrops(1.36);
+      });pnl.appendChild(list);
+if(activeTrainIndex>=0){
+const box=document.createElement("div");
+box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
+box.innerHTML=''+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別送信'
++''
++'◀左'
++'右▶'
++'▲上'
++'▼下'
++'幅－'
++'幅＋'
++'📤この1枚を手牌へ送る'
++'削除'
++'';
+box.querySelectorAll("[data-mv]").forEach(function(btn){
+btn.onclick=function(){
+const m=btn.dataset.mv;
+if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
+if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
+const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
+if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
+else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
+reCropTile(it);drawCropPanel();
 };
-
-document.addEventListener("click",function(e){
-  if(e.target.closest("button, .tile, .kbt, .box, .wcard, .rcard, .cam-modal, .crop-item, input, a"))return;
-  const docEl=document.documentElement;
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
-    if(docEl.requestFullscreen)docEl.requestFullscreen().catch(function(){});
-    else if(docEl.webkitRequestFullscreen)docEl.webkitRequestFullscreen();
-  }else{
-    if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
-    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-  }
 });
-
+pnl.appendChild(box);
+}
+const applyBtn=document.createElement("button");
+applyBtn.className="ibtn";
+applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
+applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
+applyBtn.onclick=function(){
+activeTrainIndex=-1;st.h=new Array();
+const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
+st.h.sort(function(a,b){return a.id-b.id;});
+rnd();evl();drawCropPanel();
+};
+pnl.appendChild(applyBtn);
+}
+window._refreshCropUI=drawCropPanel;
+drawCropPanel();
+}
+setTimeout(function(){renderRatioCrops(1.36);},60);
+};
 init();upd();rnd();evl();
 })();
 </script>
