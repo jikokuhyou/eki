@@ -118,6 +118,18 @@ header h1{font-size:1rem;margin:0;font-weight:700}
 <div class="kb"><div class="kbi">
   <div class="kbr" id="km"></div><div class="kbr" id="kp"></div><div class="kbr" id="ks"></div><div class="kbr" id="kz"></div>
 </div></div>
+<div id="camModal" class="cam-modal">
+  <div class="cam-view">
+    <video id="camVideo" autoplay playsinline></video>
+    <canvas id="camCanvas" style="display:none"></canvas>
+    <div class="cam-msg">大きな緑の枠いっぱいに手牌を横一列に収めてください</div>
+    <div id="camGuide" class="cam-guide"></div>
+  </div>
+  <div class="cam-bar">
+    <button class="cam-act cls" id="bCamClose">閉じる</button>
+    <button class="cam-act cap" id="bCamSnap">シャッター（自動切り出し）</button>
+  </div>
+</div>
 <script>
 (function(){
 document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
@@ -534,7 +546,7 @@ $("bCamSnap").onclick=function(){
   const list=document.createElement("div");
   list.className="crop-list";
 
-  tilesRect.forEach(function(r,idx){
+ tilesRect.forEach(function(r,idx){
     const tc=document.createElement("canvas");
     tc.width=r.w;tc.height=sh;
     tc.getContext("2d").drawImage(tmp,r.x,0,r.w,sh,0,0,r.w,sh);
@@ -549,18 +561,8 @@ $("bCamSnap").onclick=function(){
   });
   $("gArea").querySelector(".gpnl").appendChild(list);
 };
+init();upd();rnd();evl();
+})();
 </script>
-<div id="camModal" class="cam-modal">
-  <div class="cam-view">
-    <video id="camVideo" autoplay playsinline></video>
-    <canvas id="camCanvas" style="display:none"></canvas>
-    <div class="cam-msg">大きな緑の枠いっぱいに手牌を横一列に収めてください</div>
-    <div id="camGuide" class="cam-guide"></div>
-  </div>
-  <div class="cam-bar">
-    <button class="cam-act cls" id="bCamClose">閉じる</button>
-    <button class="cam-act cap" id="bCamSnap">シャッター（自動切り出し）</button>
-  </div>
-</div>
 </body>
 </html>
