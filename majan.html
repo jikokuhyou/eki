@@ -482,83 +482,126 @@ $("bCamSnap").onclick=function(){
   const vw=v.videoWidth,vh=v.videoHeight;
   if(!vw||!vh)return;
 
-  // 画面上のガイド枠位置を実際のカメラ解像度座標へ変換
+  // 1. ガイド枠内の映像を切り抜き
   const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
   const scale=Math.max(vr.width/vw,vr.height/vh);
-  const dispW=vw*scale,dispH=vh*scale;
-  const offX=(vr.width-dispW)/2,offY=(vr.height-dispH)/2;
-
+  const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
   const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
   const sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
   const sw=Math.min(vw-sx,Math.round(gr.width/scale));
   const sh=Math.min(vh-sy,Math.round(gr.height/scale));
 
-  // ガイド枠内を一時Canvasに描画
   const tmp=document.createElement("canvas");
   tmp.width=sw;tmp.height=sh;
   const tctx=tmp.getContext("2d");
   tctx.drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+  const d=tctx.getImageData(0,0,sw,sh).data;
 
-  // 縦列ごとの明るさ（輝度）を計算して牌と牌の隙間（影）を検出
-  const imgData=tctx.getImageData(0,0,sw,sh).data;
-  const colBright=new Float32Array(sw);
-  let sumAll=0;
-  for(let x=0;x<sw;x++){
-    let colSum=0;
-    for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){
-      const idx=(y*sw+x)*4;
-      colSum+=(imgData[idx]+imgData[idx+1]+imgData[idx+2])/3;
-    }
-    colBright[x]=colSum/(sh*0.7);
-    sumAll+=colBright[x];
-  }
-  const avgBright=sumAll/sw;
-  const thresh=avgBright*0.82; // 平均より暗い縦ラインを「牌の境界（隙間）」とみなす
-
-  // 白い牌の連続区間を抽出
-  const tilesRect=new Array();
-  let inTile=false,startX=0;
-  const minTileW=sw/22; // ノイズ除去用の最小幅
-  for(let x=0;x<sw;x++){
-    if(colBright[x]>thresh){
-      if(!inTile){inTile=true;startX=x;}
-    }else{
-      if(inTile){
-        if(x-startX>=minTileW)tilesRect.push({x:startX,w:x-startX});
-        inTile=false;
-      }
+  // 2. 枠の外周（マット背景）と中央（白い牌）の明るさから自動しきい値を算出
+  let bgSum=0,bgCnt=0,maxLum=0;
+  for(let y=0;y<sh;y++){
+    for(let x=0;x<sw;x++){
+      const i=(y*sw+x)*4;
+      const lum=(d[i]+d[i+1]+d[i+2])/3;
+      if(x<6||x>=sw-6||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}
+      else if(lum>maxLum){maxLum=lum;}
     }
   }
-  if(inTile&&sw-startX>=minTileW)tilesRect.push({x:startX,w:sw-startX});
+  const bgLum=bgSum/Math.max(1,bgCnt);
+  const thresh=bgLum+(maxLum-bgLum)*0.42;
 
-  // 検出数が少なすぎる場合は13等分でフォールバック
-  let modeLabel="隙間自動検出";
-  if(tilesRect.length<5||tilesRect.length>15){
-    tilesRect.length=0;
-    const step=sw/13;
-    for(let i=0;i<13;i++)tilesRect.push({x:Math.round(i*step),w:Math.round(step)});
-    modeLabel="13等分フォールバック";
+  // 3. 牌の塊の「一番左端(leftEdge)」と「一番右端(rightEdge)」を特定
+  const colWhite=new Float32Array(sw);
+  for(let x=0;x<sw;x++){
+    let wCnt=0;
+    for(let y=0;y<sh;y++){
+      const i=(y*sw+x)*4;
+      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+    }
+    colWhite[x]=wCnt/sh;
+  }
+  let leftEdge=0,rightEdge=sw-1;
+  for(let x=4;x<sw-4;x++){
+    if(colWhite[x]>0.35&&colWhite[x+1]>0.35){leftEdge=x;break;}
+  }
+  for(let x=sw-5;x>leftEdge+20;x--){
+    if(colWhite[x]>0.35&&colWhite[x-1]>0.35){rightEdge=x;break;}
   }
 
-  // カメラを閉じて切り出し画像を画面に並べる
+  // 4. 上端(topEdge)と下端(bottomEdge)も特定して上下の余白をカット
+  let topEdge=0,bottomEdge=sh-1;
+  const blockW=rightEdge-leftEdge;
+  for(let y=2;y<sh-2;y++){
+    let wCnt=0;
+    for(let x=leftEdge;x<=rightEdge;x++){
+      const i=(y*sw+x)*4;
+      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+    }
+    if(wCnt/Math.max(1,blockW)>0.4){topEdge=y;break;}
+  }
+  for(let y=sh-3;y>topEdge+15;y--){
+    let wCnt=0;
+    for(let x=leftEdge;x<=rightEdge;x++){
+      const i=(y*sw+x)*4;
+      if((d[i]+d[i+1]+d[i+2])/3>thresh)wCnt++;
+    }
+    if(wCnt/Math.max(1,blockW)>0.4){bottomEdge=y;break;}
+  }
+  const blockH=Math.max(20,bottomEdge-topEdge);
+
+  // 5. 現在の手牌必要枚数（基本13枚、鳴きがあれば自動減算）で等分切り出し＋色判定
+  const p=prsMeld(st.mp);
+  const tileCount=Math.max(1,13-p.ms.length*3);
+  const tileW=blockW/tileCount;
+
   $("bCamClose").onclick();
-  gd("ok","📷 切り出し完了（"+modeLabel+"："+tilesRect.length+"枚検出）");
+  gd("ok","📷 両端検出完了！（"+tileCount+"枚等分切り出し＋色系統判定テスト）");
   const list=document.createElement("div");
   list.className="crop-list";
 
- tilesRect.forEach(function(r,idx){
+  for(let idx=0;idx<tileCount;idx++){
+    const tx=Math.round(leftEdge+idx*tileW);
+    const tw=Math.max(4,Math.round(tileW));
     const tc=document.createElement("canvas");
-    tc.width=r.w;tc.height=sh;
-    tc.getContext("2d").drawImage(tmp,r.x,0,r.w,sh,0,0,r.w,sh);
+    tc.width=tw;tc.height=blockH;
+    const cctx=tc.getContext("2d");
+    cctx.drawImage(tmp,tx,topEdge,tw,blockH,0,0,tw,blockH);
+
+    // 牌の縁の白枠（上下左右15%）を除いた中央70%のインク色を解析
+    const td=cctx.getImageData(0,0,tw,blockH).data;
+    let redPx=0,greenPx=0,darkPx=0,totalPx=0;
+    const x0=Math.floor(tw*0.18),x1=Math.ceil(tw*0.82);
+    const y0=Math.floor(blockH*0.15),y1=Math.ceil(blockH*0.85);
+    for(let y=y0;y<y1;y++){
+      for(let x=x0;x<x1;x++){
+        const i=(y*tw+x)*4;
+        const r=td[i],gVal=td[i+1],b=td[i+2];
+        totalPx++;
+        // 赤判定（萬子・中・一索の赤）
+        if(r>110&&r>gVal*1.35&&r>b*1.35)redPx++;
+        // 緑判定（索子・發）
+        else if(gVal>95&&gVal>r*1.18&&gVal>b*1.15)greenPx++;
+        // 青・黒インク判定（筒子・字牌）
+        else if((r+gVal+b)/3<thresh*0.72)darkPx++;
+      }
+    }
+    const inkRatio=(redPx+greenPx+darkPx)/Math.max(1,totalPx);
+    let guess="筒/字";
+    if(inkRatio<0.04)guess="白(確定)";
+    else if(redPx>greenPx*1.3&&redPx>darkPx*0.6)guess="萬子/中";
+    else if(greenPx>redPx*1.3&&greenPx>darkPx*0.6)guess="索子/發";
+
     const item=document.createElement("div");
     item.className="crop-item";
     const im=document.createElement("img");
     im.src=tc.toDataURL("image/jpeg",0.85);
     const lb=document.createElement("span");
-    lb.textContent=(idx+1)+"枚目";
+    lb.style.color="#6ee7b7";
+    lb.style.fontWeight="700";
+    lb.textContent=(idx+1)+":"+guess;
     item.append(im,lb);
     list.appendChild(item);
-  });
+  }
   $("gArea").querySelector(".gpnl").appendChild(list);
 };
 init();upd();rnd();evl();
