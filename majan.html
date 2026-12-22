@@ -367,8 +367,20 @@ $("bCamOpen").onclick=async function(){
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
   catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");$("camModal").classList.remove("open");}
 };
-$("bCamClose").onclick=function(){if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}$("camModal").classList.remove("open");};
-
+$("bCamClose").onclick=function(){
+  const m=$("camModal");
+  if(m){m.classList.remove("open");m.style.display="none";}
+  $("bCamOpen").onclick=async function(){
+    m.style.display="flex";m.classList.add("open");$("camVideo").style.display="block";$("camCanvas").style.display="none";
+    $("bCamSnap").textContent="⏸ ストップ（静止画確認）";$("bCamSnap").dataset.frozen="0";
+    updateCamOrientationMsg();
+    try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
+    catch(e){alert("カメラを起動できませんでした。");m.classList.remove("open");m.style.display="none";}
+  };
+  setTimeout(function(){
+    try{if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}catch(e){}
+  },100);
+};
 function extractTileSignature(tc){
   const W=24,H=32,sc=document.createElement("canvas");sc.width=W;sc.height=H;const sctx=sc.getContext("2d");
   const sx=Math.floor(tc.width*0.12),sy=Math.floor(tc.height*0.10),sw=Math.max(1,Math.floor(tc.width*0.76)),sh=Math.max(1,Math.floor(tc.height*0.80));
