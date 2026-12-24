@@ -1,0 +1,5 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#064e3b"/>
+  <rect x="126" y="76" width="260" height="360" rx="28" fill="#fffdf7" stroke="#10b981" stroke-width="14"/>
+  <text x="256" y="295" font-family="sans-serif" font-weight="900" font-size="190" fill="#dc2626" text-anchor="middle">中</text>
+</svg>
