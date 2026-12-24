@@ -5,7 +5,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - name: 1. コードの取得
         uses: actions/checkout@v4
