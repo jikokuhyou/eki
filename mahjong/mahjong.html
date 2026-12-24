@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<!--
+  麻雀 役・点数チェッカー（提案型アガリ判定・学習型カメラ認識システム）
+  Copyright (c) 2026 Keizou Masakiyo / Studio. All Rights Reserved.
+  無断転載・複製・改変・再配布・商用利用を固く禁じます。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="author" content="Keizou Masakiyo / Studio">
+<meta name="copyright" content="Copyright (c) 2026 Keizou Masakiyo / Studio. All Rights Reserved.">
+<title>麻雀 役・点数チェッカー</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--pl:#334155;--tx:#f8fafc;--mu:#94a3b8;--ac:#10b981;--gl:rgba(16,185,129,.45);--wn:#f59e0b;--dg:#ef4444;--tb:#fffdf7;--tbr:#cbd5e1;--tsh:#94a3b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;padding:0 0 265px;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+header{background:#020617;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:50}
+header h1{font-size:.95rem;margin:0;font-weight:700}
+.msw{display:flex;background:var(--panel);border-radius:8px;padding:2px}
+.mbtn{border:none;background:transparent;color:var(--mu);padding:6px 10px;font-size:.78rem;font-weight:700;border-radius:6px;cursor:pointer}
+.mbtn.on{background:var(--ac);color:#020617}
+.cnt{max-width:720px;margin:0 auto;padding:10px}
+.tgls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tbtn{background:var(--panel);border:1px solid var(--pl);color:var(--tx);padding:8px 4px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;text-align:center}
+.tbtn.on{background:#2563eb;border-color:#60a5fa;color:#fff}
+.tbtn.wn{background:#d97706;border-color:#fbbf24;color:#fff}
+.tbtn small{display:block;font-size:.65rem;color:#cbd5e1;font-weight:400}
+.box{background:var(--panel);border-radius:10px;padding:10px;margin-bottom:10px;border:2px solid transparent}
+.box.act{border-color:var(--ac);box-shadow:0 0 12px var(--gl)}
+.bhdr{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:700}
+.bdg{background:var(--pl);color:var(--tx);padding:2px 8px;border-radius:99px;font-size:.72rem}
+.bdg.act{background:var(--ac);color:#020617}
+.trow{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;align-items:center}
+.tile{width:34px;height:46px;background:var(--tb);border:1px solid var(--tbr);border-bottom:3px solid var(--tsh);border-radius:5px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:1.05rem;line-height:1;cursor:pointer;position:relative;color:#0f172a}
+.tile:active{transform:translateY(2px);border-bottom-width:1px}
+.tile .sub{font-size:.62rem;margin-top:2px;font-weight:800}
+.tile.m{color:#b91c1c}.tile.p{color:#1d4ed8}.tile.s{color:#15803d}.tile.z{color:#1e293b}.tile.zr{color:#dc2626}.tile.zg{color:#16a34a}
+.tile.rd{background:#fef2f2;border-color:#fca5a5}
+.tile.rd::after{content:"赤";position:absolute;top:1px;right:2px;font-size:.5rem;color:#dc2626;font-weight:900}
+.mgrp{display:inline-flex;align-items:center;gap:2px;background:rgba(15,23,42,.5);padding:3px 5px;border-radius:6px;margin-right:4px;border:1px solid #475569}
+.mtag{font-size:.65rem;background:#475569;color:#fff;padding:2px 4px;border-radius:4px;margin-left:3px;font-weight:700}
+.gpnl{background:#1e293b;border-left:4px solid var(--wn);padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:.88rem}
+.gpnl.err{border-left-color:var(--dg);background:rgba(127,29,29,.35)}
+.gpnl.ok{border-left-color:var(--ac);background:rgba(6,78,59,.45)}
+.ibtn{display:inline-block;margin-top:6px;background:var(--wn);color:#020617;border:none;padding:6px 12px;border-radius:6px;font-weight:800;font-size:.82rem;cursor:pointer}
+.wcands{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;justify-content:center}
+.wcard{background:#0f172a;border:2px solid var(--ac);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;box-shadow:0 0 15px var(--gl);animation:pg 1.6s infinite alternate}
+@keyframes pg{from{box-shadow:0 0 6px var(--gl)}to{box-shadow:0 0 18px rgba(16,185,129,.85)}}
+.wcard .tile{width:42px;height:56px;font-size:1.25rem;cursor:default}
+.wacts{display:flex;gap:6px;margin-top:8px}
+.wbtn{border:none;border-radius:6px;padding:6px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
+.wbtn.ron{background:#ef4444;color:#fff}.wbtn.tsumo{background:#3b82f6;color:#fff}
+.rcard{background:linear-gradient(145deg,#064e3b,#0f172a);border:2px solid var(--ac);border-radius:12px;padding:14px;margin-bottom:12px}
+.rttl{font-size:.8rem;color:#6ee7b7;font-weight:700}
+.ylist{list-style:none;padding:0;margin:8px 0}
+.ylist li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.15);font-size:.95rem;font-weight:700}
+.ssum{margin-top:10px;padding-top:10px;border-top:2px solid rgba(16,185,129,.4);display:flex;justify-content:space-between;align-items:baseline}
+.smain{font-size:1.5rem;font-weight:900;color:#fde047}
+.fdet{font-size:.75rem;color:#cbd5e1;margin-top:4px}
+.cft{text-align:center;font-size:.7rem;color:var(--mu);padding:12px 8px;border-top:1px solid #1e293b;margin-top:16px;line-height:1.5}
+.kb{position:fixed;bottom:0;left:0;right:0;background:#020617;border-top:1px solid #334155;padding:8px 6px 12px;z-index:100}
+.kbi{max-width:720px;margin:0 auto}
+.kbr{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:4px}
+.kbt{height:40px;background:var(--tb);border:1px solid #94a3b8;border-bottom:3px solid #64748b;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;font-size:.95rem;line-height:1;cursor:pointer}
+.kbt:active{transform:translateY(2px)}
+.kbt.red{background:#fee2e2;border-color:#f87171}
+.kbt.act{background:#334155;color:#fff;border-color:#475569;border-bottom-color:#1e293b;font-size:.72rem}
+.kbt.clr{background:#7f1d1d;border-color:#991b1b}
+.kbt.m{color:#b91c1c}.kbt.p{color:#1d4ed8}.kbt.s{color:#15803d}.kbt.z{color:#0f172a}.kbt.zr{color:#dc2626}.kbt.zg{color:#16a34a}
+.cam-btn{background:#0284c7;border:1px solid #38bdf8;color:#fff;padding:6px 10px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer}
+.cam-modal{display:none;position:fixed;inset:0;background:#000;z-index:999;flex-direction:column;justify-content:space-between}
+.cam-modal.open{display:flex}
+.cam-view{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cam-view video,.cam-view canvas{width:100%;height:100%;object-fit:cover}
+.cam-guide{position:absolute;width:92%;height:26%;max-height:140px;min-height:85px;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
+@media (orientation:portrait){.cam-guide{border-color:#f59e0b;height:14%}}
+.cam-msg{position:absolute;top:14%;width:100%;text-align:center;color:#fff;font-size:.88rem;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+.cam-bar{background:#020617;padding:16px;display:flex;justify-content:space-around;align-items:center}
+.cam-act{border:none;border-radius:99px;padding:12px 24px;font-size:.95rem;font-weight:800;cursor:pointer}
+.cam-act.cap{background:#10b981;color:#020617}.cam-act.cls{background:#334155;color:#fff}
+.crop-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;background:#020617;padding:8px;border-radius:8px}
+.crop-item{display:flex;flex-direction:column;align-items:center;font-size:.65rem;color:#94a3b8}
+.crop-item img{width:42px;height:60px;object-fit:fill;border:1px solid #10b981;border-radius:4px;background:#fff}
+</style>
+</head>
+<body oncontextmenu="return false;">
+<header>
+  <h1>🀄 麻雀チェッカー</h1>
+  <button class="cam-btn" id="bCamOpen">📷 牌を撮影</button>
+  <div class="msw">
+    <button id="bSim" class="mbtn" data-a="ms">シンプル</button>
+    <button id="bFul" class="mbtn on" data-a="mf">点数完全版</button>
+  </div>
+</header>
+<div class="cnt">
+  <div class="tgls">
+    <button id="tMz" class="tbtn on" data-a="mz">門前<small>オン（鳴きなし）</small></button>
+    <button id="tDl" class="tbtn" data-a="dl">子<small>タップで親へ</small></button>
+    <button id="tRc" class="tbtn" data-a="rc">リーチなし<small>タップで立直</small></button>
+    <button id="tDr" class="tbtn" data-a="dr">ドラ 0枚<small>赤ドラ自動加算</small></button>
+    <button id="tRw" class="tbtn" data-a="rw">場風：東<small>タップで南</small></button>
+    <button id="tSw" class="tbtn" data-a="sw">自風：東<small>タップで切替</small></button>
+    <button id="tIp" class="tbtn" data-a="ip">一発なし<small>リーチ時有効</small></button>
+    <button class="tbtn" style="background:#0f766e;border-color:#14b8a6" data-a="ev">判定更新<small>再チェック</small></button>
+  </div>
+ <div id="hBox" class="box act">
+    <div class="bhdr"><span>手牌（タップで1枚削除）</span><span id="hBdg" class="bdg act">入力中</span></div>
+    <div id="hTls" class="trow"></div>
+  </div>
+  <div id="gArea"></div>
+  <div id="rArea"></div>
+  <div id="mBox" class="box">
+    <div class="bhdr"><span id="mTtl">暗槓枠（同じ牌4枚で自動認識）</span><span id="mBdg" class="bdg">タップでこちらに入力</span></div>
+    <div id="mTls" class="trow"></div>
+  </div>
+  <div id="camResArea"></div>
+   <footer class="cft">&copy; 2026 <strong>Keizou Masakiyo / Studio</strong>. All Rights Reserved.<br>無断転載・複製・コードの流用および再配布を禁じます。</footer>
+</div>
+<div class="kb"><div class="kbi">
+  <div class="kbr" id="km"></div><div class="kbr" id="kp"></div><div class="kbr" id="ks"></div><div class="kbr" id="kz"></div>
+</div></div>
+<div id="camModal" class="cam-modal">
+  <div class="cam-view">
+    <video id="camVideo" autoplay playsinline></video>
+    <canvas id="camCanvas" style="display:none"></canvas>
+    <div class="cam-msg">緑の枠内に倒した手牌を横一列に収めてください</div>
+       <div id="camGuide" class="cam-guide"></div>
+  </div>
+   <div class="cam-bar">
+    <button class="cam-act cls" id="bCamClose">閉じる</button>
+    <button class="cam-act cap" id="bCamSnap">📷 シャッター（即切り出し）</button>
+  </div>
+</div>
+<script>
+(function(){
+document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&"IJC".includes(e.key))||(e.ctrlKey&&e.key==="U"))e.preventDefault();});
+const H="東南西北白發中".split(""),S="萬筒索字".split(""),O=new Array(0,8,9,17,18,26,27,28,29,30,31,32,33);
+let st={dm:"full",mz:true,dl:false,rc:false,ip:false,dr:0,rw:27,sw:27,tg:"h",h:new Array(),mp:new Array(),le:null,lt:false};
+function $(id){return document.getElementById(id);}
+
+function init(){
+  const suits=new Array({e:"km",o:0,c:"m",l:"萬"},{e:"kp",o:9,c:"p",l:"筒"},{e:"ks",o:18,c:"s",l:"索"});
+  suits.forEach(function(s){
+    const r=$(s.e);
+    for(let i=0;i<9;i++){
+      const id=s.o+i,b=document.createElement("div");b.className="kbt "+s.c;
+      b.innerHTML='<span>'+(i+1)+'</span><span style="font-size:.55rem">'+s.l+'</span>';
+      b.onclick=function(){add(id,false);};r.appendChild(b);
+    }
+  });
+  const zr=$("kz");
+  for(let i=0;i<7;i++){
+    const id=27+i,b=document.createElement("div");b.className="kbt "+(id===33?"zr":id===32?"zg":"z");
+    b.innerHTML='<span>'+H.at(i)+'</span>';b.onclick=function(){add(id,false);};zr.appendChild(b);
+  }
+  const rb=document.createElement("div");rb.className="kbt red";
+  rb.innerHTML='<span style="color:#dc2626;font-size:.75rem">赤5</span><span style="font-size:.55rem;color:#7f1d1d">切替</span>';
+  rb.onclick=tglRed;zr.appendChild(rb);
+  const cb=document.createElement("div");cb.className="kbt act clr";cb.innerHTML="全消去";cb.onclick=clrAll;zr.appendChild(cb);
+
+  document.querySelectorAll("[data-a]").forEach(function(el){
+    el.onclick=function(){
+      const a=el.dataset.a;
+      if(a==="ms")setDm("simple");else if(a==="mf")setDm("full");
+      else if(a==="mz"){st.mz=!st.mz;if(!st.mz){st.rc=false;st.ip=false;}upd();evl();}
+      else if(a==="dl"){st.dl=!st.dl;upd();evl();}
+      else if(a==="rc"){if(!st.mz)return gd("wn","鳴き状態ではリーチできません。");st.rc=!st.rc;if(!st.rc)st.ip=false;upd();evl();}
+      else if(a==="dr"){st.dr=(st.dr+1)%9;upd();evl();}
+      else if(a==="rw"){st.rw=st.rw===27?28:27;upd();evl();}
+      else if(a==="sw"){st.sw=st.sw>=30?27:st.sw+1;upd();evl();}
+      else if(a==="ip"){if(!st.rc)return gd("wn","一発はリーチ中のみ有効です。");st.ip=!st.ip;upd();evl();}
+      else if(a==="ev")evl();
+    };
+  });
+  $("hBox").onclick=function(){setTg("h");};$("mBox").onclick=function(){setTg("m");};
+}
+
+function mkTile(o,fn){
+  const id=o.id,el=document.createElement("div");
+  el.className="tile "+(id<9?"m":id<18?"p":id<27?"s":id===33?"zr":id===32?"zg":"z")+(o.red?" rd":"");
+  el.innerHTML=id<27?'<span>'+(id%9+1)+'</span><span class="sub">'+S.at(Math.floor(id/9))+'</span>':'<span>'+H.at(id-27)+'</span>';
+  if(fn)el.onclick=function(e){e.stopPropagation();fn();};return el;
+}
+function cnt(id){return st.h.filter(function(t){return t.id===id;}).length+st.mp.filter(function(t){return t.id===id;}).length;}
+function add(id,r){
+  if(cnt(id)>=4)return gd("err","同じ牌は最大4枚までしか選択できません。");
+  const arr=st.tg==="h"?st.h:st.mp;arr.push({id:id,red:r});arr.sort(function(a,b){return a.id-b.id||(a.red?-1:1);});rnd();evl();
+}
+function tglRed(){
+  const arr=st.tg==="h"?st.h:st.mp;
+  for(let i=arr.length-1;i>=0;i--){const t=arr.at(i);if(t.id===4||t.id===13||t.id===22){t.red=!t.red;rnd();evl();return;}}
+  gd("wn","手牌または鳴き枠に「5（萬・筒・索）」があると赤ドラに切り替えられます。");
+}
+function clrAll(){st.h=new Array();st.mp=new Array();st.tg="h";st.le=null;$("rArea").innerHTML="";rnd();evl();}
+function setDm(m){st.dm=m;$("bSim").classList.toggle("on",m==="simple");$("bFul").classList.toggle("on",m==="full");if(st.le)rndRes(st.le,st.lt);}
+function setTg(t){
+  st.tg=t;$("hBox").classList.toggle("act",t==="h");$("mBox").classList.toggle("act",t==="m");
+  $("hBdg").textContent=t==="h"?"入力中":"タップで入力";$("hBdg").classList.toggle("act",t==="h");
+  $("mBdg").textContent=t==="m"?"入力中":"タップで入力";$("mBdg").classList.toggle("act",t==="m");
+}
+window._toNk=function(){st.mz=false;st.rc=false;st.ip=false;setTg("m");upd();evl();};
+function upd(){
+  const m=$("tMz");m.className="tbtn "+(st.mz?"on":"wn");
+  m.innerHTML=st.mz?"門前<small>オン（鳴きなし）</small>":"鳴き（門前オフ）<small>食い下がり適用</small>";
+  $("mTtl").textContent=st.mz?"暗槓枠（同じ牌4枚で暗槓自動認識）":"鳴き・カン枠（チー・ポン・カンを自動判別）";
+  const d=$("tDl");d.className="tbtn "+(st.dl?"wn":"");d.innerHTML=st.dl?"親（東家）<small>1.5倍点数</small>":"子<small>タップで親へ</small>";
+  const r=$("tRc");r.className="tbtn "+(st.rc?"on":"");r.innerHTML=st.rc?"リーチあり<small>1翻加算</small>":"リーチなし<small>タップで立直</small>";
+  const p=$("tIp");p.className="tbtn "+(st.ip?"on":"");p.innerHTML=st.ip?"一発あり<small>1翻加算</small>":"一発なし<small>リーチ時有効</small>";
+  $("tDr").innerHTML="ドラ "+st.dr+"枚<small>赤ドラ自動加算</small>";
+  $("tRw").innerHTML="場風："+H.at(st.rw-27)+"<small>タップで切替</small>";
+  $("tSw").innerHTML="自風："+H.at(st.sw-27)+"<small>タップで切替</small>";
+}
+function prsMeld(pool){
+  if(!pool.length)return{ok:true,ms:new Array(),er:""};
+  const s=pool.slice().sort(function(a,b){return a.id-b.id;}),u=new Array(s.length).fill(false),ms=new Array();
+  for(let i=0;i<s.length;i++){
+    if(u.at(i))continue;const sm=new Array();for(let j=i;j<s.length;j++)if(!u.at(j)&&s.at(j).id===s.at(i).id)sm.push(j);
+    if(sm.length===4){sm.forEach(function(x){u.splice(x,1,true);});ms.push({tp:st.mz?"ankan":"minkan",ts:new Array(4).fill(s.at(i).id)});}
+  }
+  for(let i=0;i<s.length;i++){
+    if(u.at(i))continue;const sm=new Array();for(let j=i;j<s.length;j++)if(!u.at(j)&&s.at(j).id===s.at(i).id)sm.push(j);
+    if(sm.length===3){
+      if(st.mz)return{ok:false,ms:new Array(),er:"門前モード中はポンできません。「鳴き」に切り替えてください。"};
+      sm.forEach(function(x){u.splice(x,1,true);});ms.push({tp:"pon",ts:new Array(3).fill(s.at(i).id)});
+    }
+  }
+  for(let i=0;i<s.length;i++){
+    if(u.at(i))continue;const id1=s.at(i).id;
+    if(id1>=27||id1%9>6)return{ok:false,ms:new Array(),er:"鳴き・カン枠に不完全な面子（枚数不足や非連番）があります。"};
+    const i2=s.findIndex(function(t,x){return !u.at(x)&&t.id===id1+1;}),i3=s.findIndex(function(t,x){return !u.at(x)&&t.id===id1+2;});
+    if(i2!==-1&&i3!==-1){
+      if(st.mz)return{ok:false,ms:new Array(),er:"門前モード中はチーできません。「鳴き」に切り替えてください。"};
+      u.splice(i,1,true);u.splice(i2,1,true);u.splice(i3,1,true);ms.push({tp:"chi",ts:new Array(id1,id1+1,id1+2)});
+    }else return{ok:false,ms:new Array(),er:"鳴き・カン枠の牌が3枚組（または4枚カン）になっていません。"};
+  }
+  return{ok:true,ms:ms,er:""};
+}
+function rnd(){
+  const he=$("hTls");he.innerHTML="";st.h.forEach(function(t,i){he.appendChild(mkTile(t,function(){st.h.splice(i,1);rnd();evl();}));});
+  const me=$("mTls");me.innerHTML="";const p=prsMeld(st.mp);
+  if(p.ok&&p.ms.length){
+    let cur=st.mp.slice();
+    p.ms.forEach(function(m){
+      const g=document.createElement("div");g.className="mgrp";
+      m.ts.forEach(function(tid){const fi=cur.findIndex(function(x){return x.id===tid;}),ob=cur.at(fi);cur.splice(fi,1);const oi=st.mp.indexOf(ob);g.appendChild(mkTile(ob,function(){st.mp.splice(oi,1);rnd();evl();}));});
+      const tg=document.createElement("span");tg.className="mtag";tg.textContent={chi:"チー",pon:"ポン",minkan:"明槓",ankan:"暗槓"}[m.tp];g.appendChild(tg);me.appendChild(g);
+    });
+  }else st.mp.forEach(function(t,i){me.appendChild(mkTile(t,function(){st.mp.splice(i,1);rnd();evl();}));});
+}
+function gd(t,h){$("gArea").innerHTML='<div class="gpnl '+t+'">'+h+'</div>';}
+function evl(){
+  st.le=null;$("rArea").innerHTML="";const p=prsMeld(st.mp);if(!p.ok)return gd("err","⚠️ "+p.er);
+  const rq=13-p.ms.length*3,ln=st.h.length;
+  if(!ln&&!p.ms.length)return gd("wn","下の牌キーボードをタップして手牌（13枚テンパイ）を入力してください。");
+  if(ln>rq+1)return gd("err","⚠️ 読み込みエラー：牌が多すぎます（現在 "+ln+"枚 / 上限 "+(rq+1)+"枚）。不要な牌をタップして外してください。");
+  if(ln<rq){let msg="牌が足りません（あと "+(rq-ln)+"枚 でテンパイ形）。手牌を追加してください。";if(st.mz)msg+='<br><button class="ibtn" onclick="_toNk()">鳴いている場合は「鳴きボタン」をタップ</button>';return gd("wn",msg);}
+  if(ln===rq+1){
+    const lst=st.h.at(ln-1),bs=st.h.slice(0,-1).map(function(t){return t.id;}),ws=getWaits(bs,p.ms);
+    if(!ws.includes(lst.id))return gd("err","⚠️ 14枚入力されていますが、アガリ形になっていません。");
+    gd("ok","14枚完成！最後に入力された牌をアガリ牌として判定します。ロン／ツモを選んで確定してください。");return rndWaits(new Array(lst.id),bs,p.ms);
+  }
+  const hi=st.h.map(function(t){return t.id;}),ws=getWaits(hi,p.ms);
+  if(!ws.length)return gd("wn","現在13枚ですが、まだテンパイ（待ち牌なし）になっていません。牌の押し間違いがないか確認してください。");
+  gd("ok","✨ テンパイを検知しました！アガリ牌はどれですか？（光っている候補から1タップで確定）");rndWaits(ws,hi,p.ms);
+}
+function rndWaits(wids,bhi,ms){
+  const w=document.createElement("div");w.className="wcands";
+  wids.forEach(function(wid){
+    const c=document.createElement("div");c.className="wcard";c.appendChild(mkTile({id:wid,red:false},null));
+    const a=document.createElement("div");a.className="wacts";
+    const rb=document.createElement("button");rb.className="wbtn ron";rb.textContent="ロン";rb.onclick=function(){fin(wid,false,bhi,ms);};
+    const tb=document.createElement("button");tb.className="wbtn tsumo";tb.textContent="ツモ";tb.onclick=function(){fin(wid,true,bhi,ms);};
+    a.append(rb,tb);c.appendChild(a);w.appendChild(c);
+  });
+  $("gArea").querySelector(".gpnl").appendChild(w);
+}
+function getWaits(hi,ms){
+  const c=new Array(34).fill(0);hi.forEach(function(i){c.splice(i,1,c.at(i)+1);});ms.forEach(function(m){m.ts.forEach(function(i){c.splice(i,1,c.at(i)+1);});});
+  const ws=new Array();for(let i=0;i<34;i++)if(c.at(i)<4&&canWin(hi.concat(Array.of(i)).sort(function(a,b){return a-b;}),ms.length))ws.push(i);return ws;
+}
+function canWin(s14,mc){
+  const c=new Array(34).fill(0);s14.forEach(function(i){c.splice(i,1,c.at(i)+1);});
+  if(!mc){if(O.every(function(o){return c.at(o)>=1;})&&s14.every(function(i){return O.includes(i);}))return true;let pr=0;for(let i=0;i<34;i++)if(c.at(i)===2)pr++;if(pr===7)return true;}
+  return getDec(c,4-mc).length>0;
+}
+function getDec(cnt,nd){const rs=new Array();for(let p=0;p<34;p++)if(cnt.at(p)>=2){const nx=cnt.slice();nx.splice(p,1,nx.at(p)-2);ext(nx,0,nd,new Array(),function(m){rs.push({pr:p,cm:m});});}return rs;}
+function ext(c,ix,nd,cur,cb){
+  if(!nd){if(c.every(function(v){return !v;}))cb(cur.slice());return;}
+  let i=ix;while(i<34&&!c.at(i))i++;if(i>=34)return;
+  if(c.at(i)>=3){c.splice(i,1,c.at(i)-3);cur.push({tp:"ankou",ts:new Array(3).fill(i)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+3);}
+  if(i<27&&i%9<=6&&c.at(i+1)&&c.at(i+2)){c.splice(i,1,c.at(i)-1);c.splice(i+1,1,c.at(i+1)-1);c.splice(i+2,1,c.at(i+2)-1);cur.push({tp:"shuntsu",ts:new Array(i,i+1,i+2)});ext(c,i,nd-1,cur,cb);cur.pop();c.splice(i,1,c.at(i)+1);c.splice(i+1,1,c.at(i+1)+1);c.splice(i+2,1,c.at(i+2)+1);}
+}
+function isY(id){return id>=27||id%9===0||id%9===8;}
+function fin(wid,tsm,bi,om){
+  const fi=bi.concat(Array.of(wid)).sort(function(a,b){return a-b;}),td=st.dr+st.h.filter(function(t){return t.red;}).length+st.mp.filter(function(t){return t.red;}).length;
+  const c=new Array(34).fill(0);fi.forEach(function(i){c.splice(i,1,c.at(i)+1);});let bst=null;
+  if(!om.length&&O.every(function(o){return c.at(o)>=1;})&&fi.every(function(i){return O.includes(i);}))bst={ym:true,yk:new Array({n:"国士無双",h:13}),hn:13,fu:0,fb:new Array("役満固定")};
+  if(!bst&&!om.length){let pr=0;for(let i=0;i<34;i++)if(c.at(i)===2)pr++;if(pr===7)bst=evPat(null,new Array(),fi,wid,tsm,td,true);}
+  getDec(c,4-om.length).forEach(function(d){const e=evPat(d,om,fi,wid,tsm,td,false);if(e&&e.yk.length&&(!bst||cmp(e,bst)>0))bst=e;});
+  st.le=bst;st.lt=tsm;rndRes(bst,tsm);
+}
+function evPat(dec,om,fi,wid,tsm,td,chi7){
+  const yk=new Array(),mz=st.mz;
+  if(st.rc&&mz)yk.push({n:"立直（リーチ）",h:1});if(st.ip&&st.rc&&mz)yk.push({n:"一発",h:1});if(tsm&&mz)yk.push({n:"門前清自摸和",h:1});
+  const all=fi.slice();om.forEach(function(m){m.ts.forEach(function(t){all.push(t);});});
+  if(all.every(function(i){return !isY(i);}))yk.push({n:"断么九（タンヤオ）",h:1});
+  const ss=new Set();let hh=false;all.forEach(function(i){if(i<9)ss.add(0);else if(i<18)ss.add(1);else if(i<27)ss.add(2);else hh=true;});
+  if(ss.size===1&&!hh)yk.push({n:"清一色",h:mz?6:5});else if(ss.size===1&&hh)yk.push({n:"混一色",h:mz?3:2});
+  if(!ss.size&&hh)return{ym:true,yk:new Array({n:"字一色",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  if(chi7){yk.push({n:"七対子",h:2});if(all.every(isY))yk.push({n:"混老頭",h:2});if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});return{ym:false,yk:yk,hn:yk.reduce(function(s,y){return s+y.h;},0),fu:25,fb:new Array("七対子固定 25符")};}
+
+  let rc=false;const am=new Array();
+  dec.cm.forEach(function(m){if(!tsm&&!rc&&m.tp==="ankou"&&m.ts.at(0)===wid){am.push({tp:"pon",ts:m.ts,cl:false});rc=true;}else am.push({tp:m.tp,sb:m.tp,ts:m.ts,cl:true});});
+  om.forEach(function(m){am.push({tp:m.tp,sb:m.tp==="chi"?"shuntsu":"koutsu",ts:m.ts,cl:m.tp==="ankan"});});
+    const kl=am.filter(function(m){return m.sb==="koutsu"||new Array("ankou","pon","minkan","ankan").includes(m.tp);}),sl=am.filter(function(m){return m.sb==="shuntsu"||m.tp==="chi";});
+  const kTiles=kl.map(function(k){return k.ts.at(0);});
+  // 大三元（白・發・中のすべてが刻子/槓子）
+  if(kTiles.includes(31)&&kTiles.includes(32)&&kTiles.includes(33))return{ym:true,yk:new Array({n:"大三元",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  // 大四喜・小四喜（東南西北）
+  const wCnt=[27,28,29,30].filter(function(w){return kTiles.includes(w);}).length;
+  if(wCnt===4)return{ym:true,yk:new Array({n:"大四喜",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  if(wCnt===3&&[27,28,29,30].includes(dec.pr))return{ym:true,yk:new Array({n:"小四喜",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  // 清老頭（1・9牌のみ）・緑一色（2,3,4,6,8索と發のみ）
+  if(all.every(function(i){return i<27&&(i%9===0||i%9===8);}))return{ym:true,yk:new Array({n:"清老頭",h:13}),hn:13,fu:0,fb:new Array("役満")};
+  if(all.every(function(i){return [19,20,21,23,25,32].includes(i);}))return{ym:true,yk:new Array({n:"緑一色",h:13}),hn:13,fu:0,fb:new Array("役満")};
+
+  kl.forEach(function(k){const t=k.ts.at(0);if(t===31)yk.push({n:"役牌：白",h:1});if(t===32)yk.push({n:"役牌：發",h:1});if(t===33)yk.push({n:"役牌：中",h:1});if(t===st.rw)yk.push({n:"場風："+H.at(t-27),h:1});if(t===st.sw)yk.push({n:"自風："+H.at(t-27),h:1});});
+  // 小三元（三元牌のうち2つが刻子＋1つが雀頭）
+  const dCnt=[31,32,33].filter(function(d){return kTiles.includes(d);}).length;
+  if(dCnt===2&&[31,32,33].includes(dec.pr))yk.push({n:"小三元",h:2});
+
+  if(kl.length===4)yk.push({n:"対々和",h:2});const ck=kl.filter(function(k){return k.cl;});
+  if(ck.length===4)return{ym:true,yk:new Array({n:"四暗刻",h:13}),hn:13,fu:0,fb:new Array("役満")};if(ck.length===3)yk.push({n:"三暗刻",h:2});
+
+  if(mz&&sl.length>=2){const ks=sl.map(function(s){return s.ts.at(0);}).sort(function(a,b){return a-b;});let sp=0;for(let i=0;i<ks.length-1;i++)if(ks.at(i)===ks.at(i+1)){sp++;i++;}if(sp===2)yk.push({n:"二盃口",h:3});else if(sp===1)yk.push({n:"一盃口",h:1});}
+  for(let s=0;s<3;s++){const b=s*9,t=sl.map(function(x){return x.ts.at(0);});if(t.includes(b)&&t.includes(b+3)&&t.includes(b+6))yk.push({n:"一気通貫",h:mz?2:1});}
+  for(let n=0;n<=6;n++){const t=sl.map(function(x){return x.ts.at(0);});if(t.includes(n)&&t.includes(n+9)&&t.includes(n+18))yk.push({n:"三色同順",h:mz?2:1});}
+  if(all.every(isY))yk.push({n:"混老頭",h:2});else if(isY(dec.pr)&&am.every(function(m){return m.ts.some(isY);})&&sl.length)yk.push({n:hh?"混全帯么九（チャンタ）":"純全帯么九（ジュンチャン）",h:hh?(mz?2:1):(mz?3:2)});
+
+  let fu=20,fb=new Array("副底 20符"),pf=0;
+  if(dec.pr>=31)pf+=2;if(dec.pr===st.rw)pf+=2;if(dec.pr===st.sw)pf+=2;if(pf){fu+=pf;fb.push("雀頭 +"+pf+"符");}
+  let mf=0;am.forEach(function(m){const y=isY(m.ts.at(0));if(m.tp==="ankan")mf+=y?32:16;else if(m.tp==="minkan")mf+=y?16:8;else if(m.tp==="pon")mf+=y?4:2;else if(m.sb==="ankou")mf+=y?8:4;});
+  if(mf){fu+=mf;fb.push("面子 +"+mf+"符");}
+  let wf=2;if(dec.pr!==wid){const ry=dec.cm.some(function(m){if(m.tp!=="shuntsu")return false;const a=m.ts.at(0),c=m.ts.at(2),na=a%9+1;return(wid===a&&na!==7)||(wid===c&&na!==1);});if(ry)wf=0;}
+  if(wf){fu+=wf;fb.push("待ち +"+wf+"符");}
+  if(mz&&sl.length===4&&!pf&&!wf){yk.push({n:"平和（ピンフ）",h:1});fu=tsm?20:30;fb=new Array(tsm?"ピンフツモ固定 20符":"ピンフロン 30符");}
+  else{if(tsm){fu+=2;fb.push("ツモ符 +2符");}else if(mz){fu+=10;fb.push("門前ロン +10符");}if(!mz&&fu===20){fu=30;fb.push("鳴き平和形補正 30符");}const rf=Math.ceil(fu/10)*10;if(rf!==fu)fb.push("切り上げ → "+rf+"符");fu=rf;}
+  if(!yk.length)return null;if(td>0)yk.push({n:"ドラ・赤ドラ",h:td});
+  return{ym:false,yk:yk,hn:yk.reduce(function(s,y){return s+y.h;},0),fu:fu,fb:fb};
+}
+function pts(e){
+  let bp=0,rk="";
+  if(e.ym||e.hn>=13){bp=8000;rk="役満";}else if(e.hn>=11){bp=6000;rk="三倍満";}else if(e.hn>=8){bp=4000;rk="倍満";}
+  else if(e.hn>=6){bp=3000;rk="跳満";}else if(e.hn===5||(e.hn===4&&e.fu>=40)||(e.hn===3&&e.fu>=70)){bp=2000;rk="満貫";}
+  else{bp=e.fu*Math.pow(2,e.hn+2);if(bp>2000){bp=2000;rk="満貫";}else rk=e.hn+"翻 "+e.fu+"符";}
+  const c=function(n){return Math.ceil(n/100)*100;};return{rk:rk,dr:c(bp*6),dt:c(bp*2),cr:c(bp*4),ctc:c(bp),ctd:c(bp*2)};
+}
+function cmp(a,b){const pa=pts(a).cr,pb=pts(b).cr;return pa!==pb?pa-pb:a.hn-b.hn;}
+function rndRes(ev,tsm){
+  const ar=$("rArea");if(!ev){ar.innerHTML='<div class="gpnl err">⚠️ <strong>役なし（チョンボ）</strong>：ドラ以外の役が成立していません。</div>';return;}
+  const p=pts(ev),wl=tsm?"ツモ和了":"ロン和了",rl=st.dl?"親":"子";
+  const tx=st.dl?(tsm?p.dt.toLocaleString()+"点 オール":p.dr.toLocaleString()+"点"):(tsm?p.ctc.toLocaleString()+" / "+p.ctd.toLocaleString()+"点":p.cr.toLocaleString()+"点");
+  const yh=ev.yk.map(function(y){return '<li><span>'+y.n+'</span><span>'+y.h+'翻</span></li>';}).join("");
+  const rankTitle=ev.ym?"役満（13翻）":(p.rk.includes("翻")?p.rk:p.rk+"（"+ev.hn+"翻 "+ev.fu+"符）");
+  ar.innerHTML=st.dm==="simple"
+    ?'<div class="rcard"><div class="rttl">成立役（シンプル判定 / '+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><span>合計翻数</span><span class="smain">'+(ev.ym?"役満":ev.hn+"翻")+'</span></div></div>'
+    :'<div class="rcard"><div class="rttl">成立役・点数計算（'+rl+'・'+wl+'）</div><ul class="ylist">'+yh+'</ul><div class="ssum"><div><div style="font-weight:800;font-size:1.05rem">'+rankTitle+'</div><div class="fdet">'+ev.fb.join(" / ")+'</div></div><div class="smain">'+tx+'</div></div></div>';
+}
+
+let camStream=null;
+const LEARN_KEY="mj_tile_templates_v1";
+let learnedTemplates=new Array();
+try{const saved=localStorage.getItem(LEARN_KEY);if(saved)learnedTemplates=JSON.parse(saved);}catch(e){}
+function saveTemplates(){try{localStorage.setItem(LEARN_KEY,JSON.stringify(learnedTemplates));}catch(e){}}
+
+function extractTileSignature(tc){
+  const W=24,H=32,sc=document.createElement("canvas");sc.width=W;sc.height=H;const sctx=sc.getContext("2d");
+  const sx=Math.floor(tc.width*0.12),sy=Math.floor(tc.height*0.10),sw=Math.max(1,Math.floor(tc.width*0.76)),sh=Math.max(1,Math.floor(tc.height*0.80));
+  sctx.drawImage(tc,sx,sy,sw,sh,0,0,W,H);
+  const d=sctx.getImageData(0,0,W,H).data,lums=new Array();
+  for(let i=0;i<W*H;i++){const idx=i*4;lums.push({lum:(d.at(idx)+d.at(idx+1)+d.at(idx+2))/3,r:d.at(idx),g:d.at(idx+1),b:d.at(idx+2)});}
+  const sorted=lums.slice().sort(function(a,b){return b.lum-a.lum;}),topN=Math.max(1,Math.floor(sorted.length*0.25));
+  let wR=0,wG=0,wB=0;for(let k=0;k<topN;k++){wR+=sorted.at(k).r;wG+=sorted.at(k).g;wB+=sorted.at(k).b;}
+  wR=Math.max(1,wR/topN);wG=Math.max(1,wG/topN);wB=Math.max(1,wB/topN);
+  const vec=new Array();let sum=0,redPx=0,greenPx=0,inkPx=0;
+  for(let i=0;i<lums.length;i++){
+    const pt=lums.at(i),rr=pt.r/wR,gg=pt.g/wG,bb=pt.b/wB,val=Math.min(1,(rr+gg+bb)/3);
+    vec.push(val);sum+=val;
+    if(val<0.83){inkPx++;if(rr-gg>0.10&&rr-bb>0.10)redPx++;else if(gg-rr>0.06&&gg-bb>0.05)greenPx++;}
+  }
+  const mean=sum/vec.length;let sqSum=0;for(let i=0;i<vec.length;i++){const diff=vec.at(i)-mean;sqSum+=diff*diff;}
+  const std=Math.max(0.01,Math.sqrt(sqSum/vec.length));
+  const normVec=vec.map(function(v){return Math.round(((v-mean)/std)*100)/100;});
+  let suit="dark";
+  if(inkPx/vec.length<0.042)suit="white";
+  else if(redPx>=greenPx*1.15&&redPx>=vec.length*0.025)suit="red";
+  else if(greenPx>redPx*1.15&&greenPx>=vec.length*0.025)suit="green";
+  return{suit:suit,vec:normVec};
+}
+function classifyWithLearning(sig){
+  if(sig.suit==="white")return{id:31,conf:100,learned:true};
+  let bestId=-1,bestScore=-999;const W=24,shifts=new Array(0,-1,1,-W,W);
+  for(let i=0;i<learnedTemplates.length;i++){
+    const tpl=learnedTemplates.at(i);if(tpl.suit!==sig.suit)continue;
+    const revVec=tpl.vec.slice().reverse();
+    const candidates=new Array(tpl.vec,revVec);
+    for(let c=0;c<candidates.length;c++){
+      const targetVec=candidates.at(c);
+      for(let s=0;s<shifts.length;s++){
+        const sh=shifts.at(s);let dot=0,cnt=0;
+        for(let k=0;k<sig.vec.length;k++){const tk=k+sh;if(tk>=0&&tk<targetVec.length){dot+=sig.vec.at(k)*targetVec.at(tk);cnt++;}}
+        const score=dot/Math.max(1,cnt);if(score>bestScore){bestScore=score;bestId=tpl.id;}
+      }
+    }
+  }
+  if(bestId!==-1&&bestScore>0.45)return{id:bestId,conf:Math.min(99,Math.round(bestScore*100)),learned:true};
+  if(sig.suit==="red")return{id:0,conf:0,learned:false};
+  if(sig.suit==="green")return{id:18,conf:0,learned:false};
+  return{id:9,conf:0,learned:false};
+}
+function tileIdToLabel(id){if(id<9)return (id+1)+"萬";if(id<18)return (id-8)+"筒";if(id<27)return (id-17)+"索";return H.at(id-27);}
+let activeTrainIndex=-1,currentCropResults=new Array(),lastSnapCanvas=null;
+
+const origAdd=add;
+add=function(id,r){
+  if(activeTrainIndex>=0&&activeTrainIndex<currentCropResults.length){
+    const target=currentCropResults.at(activeTrainIndex);
+    target.id=id;target.learned=true;target.conf=100;
+    const sameList=learnedTemplates.filter(function(t){return t.id===id;});
+    if(sameList.length>=5){const delIdx=learnedTemplates.indexOf(sameList.at(0));if(delIdx>=0)learnedTemplates.splice(delIdx,1);}
+    learnedTemplates.push({id:id,suit:target.sig.suit,vec:target.sig.vec});
+    saveTemplates();activeTrainIndex=-1;
+    if(window._refreshCropUI)window._refreshCropUI();
+    return;
+  }
+  origAdd(id,r);
+};
+
+function reCropTile(itemData){
+  if(!lastSnapCanvas)return;
+  const sw=lastSnapCanvas.width,sh=lastSnapCanvas.height;
+  const rx=Math.max(0,Math.min(sw-4,Math.round(itemData.rx))),ry=Math.max(0,Math.min(sh-4,Math.round(itemData.ry)));
+  const rw=Math.max(4,Math.min(sw-rx,Math.round(itemData.rw))),rh=Math.max(4,Math.min(sh-ry,Math.round(itemData.rh)));
+  const tc=document.createElement("canvas");tc.width=rw;tc.height=rh;
+  tc.getContext("2d").drawImage(lastSnapCanvas,rx,ry,rw,rh,0,0,rw,rh);
+  itemData.imgUrl=tc.toDataURL("image/jpeg",0.85);
+  itemData.sig=extractTileSignature(tc);
+  const res=classifyWithLearning(itemData.sig);
+  itemData.id=res.id;itemData.conf=res.conf;itemData.learned=res.learned;
+}
+
+function updateCamOrientationMsg(){
+  const msg=document.querySelector(".cam-msg");if(!msg)return;
+  if(window.innerHeight>window.innerWidth)msg.innerHTML='📱 <span style="color:#fbbf24">スマホを横向きにしてください</span>（横持ち・倒牌時に撮影）';
+  else msg.innerHTML='✅ 横向きOK！緑の枠内に倒した手牌を収めてストップ';
+}
+window.addEventListener("resize",updateCamOrientationMsg);
+
+function closeCamModalSafely(){
+  const m=$("camModal");
+  if(m){m.classList.remove("open");m.style.display="none";}
+  setTimeout(function(){
+    try{if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}}catch(e){}
+  },100);
+}
+
+$("bCamOpen").onclick=async function(){
+  const m=$("camModal");m.style.display="flex";m.classList.add("open");
+  $("camVideo").style.display="block";
+  updateCamOrientationMsg();
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});$("camVideo").srcObject=camStream;}
+  catch(e){alert("カメラを起動できませんでした。HTTPS環境で開いているか確認してください。");closeCamModalSafely();}
+};
+$("bCamClose").onclick=closeCamModalSafely;
+
+$("bCamSnap").onclick=function(){
+  if(window.innerHeight>window.innerWidth){alert("スマホを横向き（ランドスケープ）にしてからシャッターを押してください！");return;}
+  const v=$("camVideo"),g=$("camGuide"),vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw||!vh){alert("カメラ映像の準備中です。もう一度押してください。");return;}
+
+  // 表示中のvideoから直接ガイド枠内の座標を計算して1発切り抜き
+  const vr=v.getBoundingClientRect(),gr=g.getBoundingClientRect();
+  const scale=Math.max(vr.width/vw,vr.height/vh);
+  const offX=(vr.width-vw*scale)/2,offY=(vr.height-vh*scale)/2;
+  const sx=Math.max(0,Math.round((gr.left-vr.left-offX)/scale));
+  const sy=Math.max(0,Math.round((gr.top-vr.top-offY)/scale));
+  const sw=Math.max(40,Math.min(vw-sx,Math.round(gr.width/scale)));
+  const sh=Math.max(30,Math.min(vh-sy,Math.round(gr.height/scale)));
+
+  const tmp=document.createElement("canvas");tmp.width=sw;tmp.height=sh;
+  tmp.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,sw,sh);
+  lastSnapCanvas=tmp;
+  const d=tmp.getContext("2d").getImageData(0,0,sw,sh).data;
+
+  // カメラを即座に閉じる
+  closeCamModalSafely();
+
+  // 背景マットと白い牌の境界を自動検出
+  let bgSum=0,bgCnt=0,maxLum=0;
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4,lum=(d.at(i)+d.at(i+1)+d.at(i+2))/3;if(x<8||x>=sw-8||y<6||y>=sh-6){bgSum+=lum;bgCnt++;}else if(lum>maxLum)maxLum=lum;}
+  const bgLum=bgSum/Math.max(1,bgCnt),thresh=bgLum+(maxLum-bgLum)*0.45;
+  let leftEdge=0,rightEdge=sw-1;
+  for(let x=4;x<sw-15;x++){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){leftEdge=x;break;}}
+  for(let x=sw-5;x>leftEdge+20;x--){let wCnt=0;for(let y=Math.floor(sh*0.15);y<Math.floor(sh*0.85);y++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/(sh*0.7)>0.32){rightEdge=x;break;}}
+  if(rightEdge-leftEdge<40){leftEdge=Math.round(sw*0.03);rightEdge=Math.round(sw*0.97);}
+
+  const sampleW=Math.min(rightEdge-leftEdge,Math.round(sh*2.4));let topEdge=0,bottomEdge=sh-1;
+  for(let y=2;y<sh-2;y++){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){topEdge=y;break;}}
+  for(let y=sh-3;y>topEdge+15;y--){let wCnt=0;for(let x=leftEdge;x<leftEdge+sampleW;x++){const i=(y*sw+x)*4;if((d.at(i)+d.at(i+1)+d.at(i+2))/3>thresh)wCnt++;}if(wCnt/Math.max(1,sampleW)>0.45){bottomEdge=y;break;}}
+  const tileH=Math.max(24,bottomEdge-topEdge);
+
+  function renderRatioCrops(aspectRatio){
+    activeTrainIndex=-1;
+    const tileW=tileH/aspectRatio;
+    currentCropResults=new Array();
+    for(let idx=0;idx<14;idx++){
+      const tx=leftEdge+idx*tileW;
+      if(tx+tileW*0.45>rightEdge||tx>=sw)break;
+      const itemObj={rx:tx,ry:topEdge,rw:tileW,rh:tileH,imgUrl:"",sig:null,id:0,conf:0,learned:false};
+      reCropTile(itemObj);currentCropResults.push(itemObj);
+    }
+
+    function drawCropPanel(){
+      let area=$("camResArea");
+      if(!area){area=document.createElement("div");area.id="camResArea";$("gArea").parentNode.insertBefore(area,$("gArea"));}
+      area.innerHTML='<div class="gpnl ok" style="border-color:#38bdf8"><div style="display:flex;justify-content:space-between;align-items:center"><span>📷 切り出し保持中：'+currentCropResults.length+'枚（学習 '+learnedTemplates.length+'件）</span><button id="bCloseCrop" style="background:#334155;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:.75rem;cursor:pointer">× 閉じる</button></div><small style="color:#cbd5e1">※手牌に送ってもこの枠は消えません。牌タップで個別微調整・学習登録</small></div>';
+      const pnl=area.querySelector(".gpnl");
+      pnl.querySelector("#bCloseCrop").onclick=function(){area.innerHTML="";activeTrainIndex=-1;};
+
+       const ctrl=document.createElement("div");
+      ctrl.style.cssText="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:.75rem;color:#cbd5e1";
+      ctrl.innerHTML='<div style="display:flex;align-items:center;gap:6px;width:100%">'
+        +'<span style="white-space:nowrap">全体幅:</span>'
+        +'<button id="bRatioMinus" style="background:#475569;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-weight:800;cursor:pointer">－</button>'
+        +'<input type="range" min="0.90" max="2.00" step="0.01" value="'+aspectRatio+'" style="flex:1;min-width:0">'
+        +'<button id="bRatioPlus" style="background:#475569;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-weight:800;cursor:pointer">＋</button>'
+        +'<span style="min-width:34px;text-align:right;font-weight:700">'+aspectRatio.toFixed(2)+'</span>'
+        +'</div>'
+        +'<div style="display:flex;justify-content:flex-end;gap:6px">'
+        +'<button id="bAddOneTile" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:.72rem;cursor:pointer">＋1枚追加</button>'
+        +'</div>';
+      ctrl.querySelector("input").onchange=function(e){renderRatioCrops(parseFloat(e.target.value));};
+      ctrl.querySelector("#bRatioMinus").onclick=function(){renderRatioCrops(Math.max(0.90,Math.round((aspectRatio-0.01)*100)/100));};
+      ctrl.querySelector("#bRatioPlus").onclick=function(){renderRatioCrops(Math.min(2.00,Math.round((aspectRatio+0.01)*100)/100));};
+      ctrl.querySelector("#bAddOneTile").onclick=function(){
+        const last=currentCropResults.at(-1);
+        const nx=last?last.rx+last.rw:leftEdge,nw=last?last.rw:tileW,ny=last?last.ry:topEdge,nh=last?last.rh:tileH;
+        if(nx<sw){const addObj={rx:nx,ry:ny,rw:nw,rh:nh,imgUrl:"",sig:null,id:0,conf:0,learned:false};reCropTile(addObj);currentCropResults.push(addObj);drawCropPanel();}
+      };
+      pnl.appendChild(ctrl);
+
+      const list=document.createElement("div");list.className="crop-list";
+      currentCropResults.forEach(function(itemData,idx){
+        const item=document.createElement("div");item.className="crop-item";
+        const isSelected=(activeTrainIndex===idx);
+        item.style.cssText="cursor:pointer;padding:2px;border-radius:6px;"+(isSelected?"background:#f59e0b;transform:scale(1.08);":"");
+        const im=document.createElement("img");im.src=itemData.imgUrl;if(isSelected)im.style.borderColor="#fff";
+        const lb=document.createElement("span");
+        lb.style.cssText="font-weight:800;margin-top:2px;color:"+(isSelected?"#020617":itemData.learned?"#6ee7b7":"#fde047");
+        lb.textContent=tileIdToLabel(itemData.id)+(itemData.learned&&itemData.conf<100?"("+itemData.conf+"%)":"");
+        item.append(im,lb);
+        item.onclick=function(){activeTrainIndex=(activeTrainIndex===idx)?-1:idx;drawCropPanel();};
+        list.appendChild(item);
+      });
+      pnl.appendChild(list);
+
+            if(activeTrainIndex>=0){
+        const curItem=currentCropResults.at(activeTrainIndex);
+        const curLabel=tileIdToLabel(curItem.id);
+        const box=document.createElement("div");
+        box.style.cssText="margin-top:8px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #f59e0b;text-align:center";
+        box.innerHTML='<div style="color:#fde047;font-weight:800;font-size:.8rem;margin-bottom:6px">'+(activeTrainIndex+1)+'枚目の枠調整 / 下キーボードで学習 / 個別操作</div>'
+          +'<div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap">'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="L">◀左</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="R">右▶</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="U">▲上</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px" data-mv="D">▼下</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W-">幅－</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#38bdf8" data-mv="W+">幅＋</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#10b981" data-mv="SEND">📤この1枚を手牌へ送る</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#d97706;color:#fff" data-mv="FORGET">🧹「'+curLabel+'」の記憶だけ消去</button>'
+          +'<button class="ibtn" style="margin:0;padding:5px 9px;background:#ef4444;color:#fff" data-mv="DEL">枠削除</button>'
+          +'</div>';
+        box.querySelectorAll("[data-mv]").forEach(function(btn){
+          btn.onclick=function(){
+            const m=btn.dataset.mv;
+            if(m==="DEL"){currentCropResults.splice(activeTrainIndex,1);activeTrainIndex=-1;drawCropPanel();return;}
+            if(m==="SEND"){origAdd(currentCropResults.at(activeTrainIndex).id,false);return;}
+            if(m==="FORGET"){
+              const targetId=currentCropResults.at(activeTrainIndex).id;
+              const targetName=tileIdToLabel(targetId);
+              if(confirm("「"+targetName+"」の学習記憶データだけを消去しますか？（他の牌の記憶は残ります）")){
+                learnedTemplates=learnedTemplates.filter(function(t){return t.id!==targetId;});
+                saveTemplates();
+                reCropTile(currentCropResults.at(activeTrainIndex));
+                drawCropPanel();
+              }
+              return;
+            }
+            const it=currentCropResults.at(activeTrainIndex),step=Math.max(2,Math.round(it.rw*0.08));
+            if(m==="L")it.rx-=step;else if(m==="R")it.rx+=step;else if(m==="U")it.ry-=step;else if(m==="D")it.ry+=step;
+            else if(m==="W-")it.rw=Math.max(10,it.rw-step);else if(m==="W+")it.rw+=step;
+            reCropTile(it);drawCropPanel();
+          };
+        });
+        pnl.appendChild(box);
+      }
+
+      const applyBtn=document.createElement("button");
+      applyBtn.className="ibtn";
+      applyBtn.style.cssText="width:100%;margin-top:10px;padding:10px;background:#10b981;color:#020617;font-size:.9rem";
+      applyBtn.textContent="📥 この"+currentCropResults.length+"枚をまとめて手牌へ送る（枠は保持）";
+      applyBtn.onclick=function(){
+        activeTrainIndex=-1;st.h=new Array();
+        const usedCnt=new Array(34).fill(0);st.mp.forEach(function(t){usedCnt.splice(t.id,1,usedCnt.at(t.id)+1);});
+        currentCropResults.forEach(function(it){if(usedCnt.at(it.id)<4){usedCnt.splice(it.id,1,usedCnt.at(it.id)+1);st.h.push({id:it.id,red:false});}});
+        st.h.sort(function(a,b){return a.id-b.id;});
+        rnd();evl();drawCropPanel();
+      };
+      pnl.appendChild(applyBtn);
+    }
+    window._refreshCropUI=drawCropPanel;
+    drawCropPanel();
+  }
+  setTimeout(function(){renderRatioCrops(1.36);},60);
+};
+// 画面余白（操作要素以外の空白スペース）タップで全画面のオン・オフ切り替え
+document.addEventListener("click",function(e){
+  if($("camModal")&&$("camModal").classList.contains("open"))return;
+  if(e.target.closest("button, .tile, .kbt, .box, .wcard, .rcard, .gpnl, .crop-item, input, a"))return;
+  const docEl=document.documentElement;
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+    if(docEl.requestFullscreen)docEl.requestFullscreen().catch(function(){});
+    else if(docEl.webkitRequestFullscreen)docEl.webkitRequestFullscreen();
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+});
+
+init();upd();rnd();evl();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
+
