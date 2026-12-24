@@ -1,0 +1,16 @@
+{
+  "name": "麻雀 役・点数チェッカー",
+  "short_name": "麻雀チェッカー",
+  "start_url": "./mahjong.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
