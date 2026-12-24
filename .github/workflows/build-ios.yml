@@ -1,0 +1,48 @@
+name: Build iOS App (Unsigned IPA)
+
+on:
+  workflow_dispatch: # GitHubの画面から好きなタイミングで手動実行できるボタン
+
+jobs:
+  build-ios:
+    runs-on: macos-latest # GitHubのクラウドMacを使用
+    steps:
+      - name: 1. コードの取得
+        uses: actions/checkout@v4
+
+      - name: 2. Node.js の準備
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 依存パッケージと Capacitor の同期
+        run: |
+          npm install
+          npx cap sync ios
+
+      - name: 4. iOS カメラ権限 (Info.plist) の自動追加
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 麻雀牌の撮影に使用します" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription 麻雀牌の撮影に使用します" ios/App/App/Info.plist
+
+      - name: 5. 署名なしで iOS アプリ (.app) をビルド
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: 6. インストール用 .ipa ファイルにパッケージ化
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r mahjong-ios.ipa Payload
+
+      - name: 7. 完成した .ipa をダウンロード可能にする
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahjong-ios-ipa
+          path: mahjong-ios.ipa
