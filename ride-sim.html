@@ -198,10 +198,23 @@ const DICT_I18N = {
   "方南町": new Array("方南町", "Honancho", "方南町", "方南町", "호난초"),
   "中野富士見町": new Array("中野富士見町", "Nakano-fujimicho", "中野富士見町", "中野富士见町", "나카노후지미초"),
   "新高円寺": new Array("新高円寺", "Shin-koenji", "新高圓寺", "新高圆寺", "신코엔지"),
-  "川越市": new Array("川越市", "Kawagoeshi", "川越市", "川越市", "가와고에시"),
+    "川越市": new Array("川越市", "Kawagoeshi", "川越市", "川越市", "가와고에시"),
   "森林公園": new Array("森林公園", "Shinrinkoen", "森林公園", "森林公园", "신린코엔"),
   "小川町": new Array("小川町", "Ogawamachi", "小川町", "小川町", "오가와마치"),
-  "坂戸": new Array("坂　戸", "Sakado", "坂戶", "坂户", "사카도")
+  "坂戸": new Array("坂　戸", "Sakado", "坂戶", "坂户", "사카도"),
+  "小手指": new Array("小手指", "Kotesashi", "小手指", "小手指", "고테사시"),
+  "飯能": new Array("飯　能", "Hanno", "飯能", "饭能", "한노"),
+  "所沢": new Array("所　沢", "Tokorozawa", "所澤", "所泽", "도코로자와"),
+  "清瀬": new Array("清　瀬", "Kiyose", "清瀨", "清濑", "기요세"),
+  "保谷": new Array("保　谷", "Hoya", "保谷", "保谷", "호야"),
+  "石神井公園": new Array("石神井公園", "Shakujii-koen", "石神井公園", "石神井公园", "샤쿠지이코엔"),
+  "練馬": new Array("練　馬", "Nerima", "練馬", "练马", "네리마"),
+  "茗荷谷": new Array("茗荷谷", "Myogadani", "茗荷谷", "茗荷谷", "묘가다니"),
+  "後楽園": new Array("後楽園", "Korakuen", "後樂園", "后乐园", "고라쿠엔"),
+  "大手町": new Array("大手町", "Otemachi", "大手町", "大手町", "오테마치"),
+  "銀座": new Array("銀　座", "Ginza", "銀座", "银座", "긴자"),
+  "新宿": new Array("新　宿", "Shinjuku", "新宿", "新宿", "신주쿠"),
+  "中野坂上": new Array("中野坂上", "Nakano-sakaue", "中野坂上", "中野坂上", "나카노사카우에")
 };
 
 const DEST_KEY_MAP = {
@@ -210,8 +223,11 @@ const DEST_KEY_MAP = {
   Yokohama:"横浜", MotomachiChukagai:"元町・中華街", Kikuna:"菊名", MusashiKosugi:"武蔵小杉",
   Motosumiyoshi:"元住吉", Hiyoshi:"日吉", Ebina:"海老名", Shonandai:"湘南台", Nishiya:"西谷", Futamatagawa:"二俣川",
   Ogikubo:"荻窪", Honancho:"方南町", NakanoFujimicho:"中野富士見町", ShinKoenji:"新高円寺", NakanoSakaue:"中野坂上",
-  Kawagoeshi:"川越市", Shinrinkoen:"森林公園", Ogawamachi:"小川町", Sakado:"坂戸"
+  Myogadani:"茗荷谷", Myougadani:"茗荷谷", Korakuen:"後楽園", Otemachi:"大手町", Ginza:"銀座", Shinjuku:"新宿",
+  Kawagoeshi:"川越市", Shinrinkoen:"森林公園", Ogawamachi:"小川町", Sakado:"坂戸", Tsurugashima:"鶴ヶ島", Takasaka:"高坂",
+  Kotesashi:"小手指", Hanno:"飯能", Tokorozawa:"所沢", Kiyose:"清瀬", Hoya:"保谷", ShakujiiKoen:"石神井公園", Nerima:"練馬", SeibuKyujoMae:"西武球場前"
 };
+
 
 const TP_STYLE = {
   "TJ-Liner": { label:"TJライナー", bg:"#e60012", border:"1.5px solid #ffd700" },
@@ -232,7 +248,10 @@ const YOMI = {
   "新宿三丁目":"しんじゅくさんちょうめ", "渋谷":"しぶや", "横浜":"よこはま", "元町・中華街":"もとまち・ちゅうかがい",
   "菊名":"きくな", "武蔵小杉":"むさしこすぎ", "日吉":"ひよし", "海老名":"えびな", "湘南台":"しょうなんだい",
   "荻窪":"おぎくぼ", "方南町":"ほうなんちょう", "中野富士見町":"なかのふじみちょう", "東高円寺":"ひがしこうえんじ",
-  "川越市":"かわごえし", "森林公園":"しんりんこうえん", "小川町":"おがわまち", "坂戸":"さかど",
+    "川越市":"かわごえし", "森林公園":"しんりんこうえん", "小川町":"おがわまち", "坂戸":"さかど",
+  "小手指":"こてさし", "飯能":"はんのう", "所沢":"ところざわ", "清瀬":"きよせ", "保谷":"ほうや",
+  "石神井公園":"しゃくじいこうえん", "練馬":"ねりま", "茗荷谷":"みょうがだに", "後楽園":"こうらくえん",
+  "大手町":"おおてまち", "銀座":"ぎんざ", "新宿":"しんじゅく", "中野坂上":"なかのさかうえ",
     "Fライナー":"エフライナー", "急行":"きゅうこう", "通勤急行":"つうきんきゅうこう", "準急":"じゅんきゅう",
   "各駅停車":"かくえきていしゃ", "普通":"ふつう", "東武東上線":"とうぶとうじょうせん",
   "副都心線":"ふくとしんせん", "有楽町線":"ゆうらくちょうせん", "丸ノ内線":"まるのうちせん",
@@ -406,7 +425,7 @@ async function loadAllStations(forceReload){
   const inp = document.getElementById("odpt-key"), sk = localStorage.getItem("odpt_direct_key");
   if(inp && sk && !inp.value) inp.value = sk;
   buildFallbackData();
-    const todayKey = "ridesim_5st_v11_" + new Date().toISOString().slice(0,10);
+  const todayKey = "ridesim_5st_v12_" + new Date().toISOString().slice(0,10);
   const cached = !forceReload ? localStorage.getItem(todayKey) : null;
   if(cached){
     try{
@@ -593,7 +612,8 @@ async function loadAllStations(forceReload){
         (isH ? nextRev.egk.hd : nextRev.egk.wd).push({ sm:toSm(t), tp:"MetroLocal", dest:DEST_KEY_MAP[dKey]||dKey||"池袋", dKey, pl:"2", cars:6, line:"M", tNum:String(it["odpt:trainNumber"]||"") });
       });
     });
-       const parseFukuUp = (rawArr, targetObj, plNum) => {
+           const SEIBU_RE = /Seibu|Kotesashi|Hanno|Tokorozawa|Kiyose|Hoya|Shakujii|Nerima/i;
+    const parseFukuUp = (rawArr, targetObj, plNum) => {
       rawArr.forEach(tb => {
         if(/Shibuya|Yokohama|Motomachi|ShinKiba|Toyosu/i.test(String(tb["odpt:railDirection"]||""))) return;
         const isH = /Holiday|Sunday|Saturday/i.test(String(tb["odpt:calendar"]||""));
@@ -602,9 +622,10 @@ async function loadAllStations(forceReload){
           let tp = String(firstOf(it["odpt:trainType"])||"Local").split(".").pop();
           const dRaw = String(firstOf(it["odpt:destinationStation"])), dKey = dRaw.split(".").pop();
           if(tp === "Local") tp = "MetroLocal";
-          const isTobu = /Tobu/.test(dRaw) || DOWN_RE.test(dKey);
-          if(tp === "Express" && isTobu) tp = "F-Liner";
-          (isH ? targetObj.hd : targetObj.wd).push({ sm:toSm(t), tp, dest:DEST_KEY_MAP[dKey]||dKey||"和光市", dKey, pl:plNum, cars:10, line:"F", isTobu, tNum:String(it["odpt:trainNumber"]||"") });
+          const isSeibu = SEIBU_RE.test(dRaw) || SEIBU_RE.test(dKey);
+          const isTobu = !isSeibu && (/Tobu/.test(dRaw) || DOWN_RE.test(dKey));
+          if(tp === "Express" && (isTobu || isSeibu)) tp = "F-Liner";
+          (isH ? targetObj.hd : targetObj.wd).push({ sm:toSm(t), tp, dest:DEST_KEY_MAP[dKey]||dKey||"和光市", dKey, pl:plNum, cars:10, line:"F", isTobu, isSeibu, tNum:String(it["odpt:trainNumber"]||"") });
         });
       });
     };
@@ -821,19 +842,30 @@ function computeReverseSimulation(isWe, targetSm, cm){
   const sjkAvail = sjkL.filter(x => x.sm >= baseSjkSm);
   const sjkTr = at(sjkAvail, 0) || at(sjkL, 0), sjkNx = at(sjkAvail, 1), sjkNx2 = at(sjkAvail, 2);
 
-    const isFast = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
+      const isFast = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
   const estKotArrSm = sjkTr.sm + (isFast(sjkTr.tp) ? 10 : 16);
-  // 1. まずSTEP 2(新宿三丁目)で乗った列車と「同じ列車番号(tNum)」の小竹向原発車データを最優先で探す
-  let kotTr = sjkTr.tNum
-    ? kotL.find(k => k.tNum === sjkTr.tNum && k.sm >= sjkTr.sm + 8 && k.sm <= sjkTr.sm + 20)
-    : null;
-  // 2. 列車番号で見つからない場合のみ、種別・行先が一致する直近便を探す
-  if(!kotTr){
-    kotTr = kotL.find(k => k.sm >= estKotArrSm - 1 && k.sm <= estKotArrSm + 3 && k.tp === sjkTr.tp && k.dest === sjkTr.dest)
-         || { sm:estKotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", tNum:sjkTr.tNum };
+  let kotTr = null, kotTag = "", kotNote = "", kotCanMiss = false;
+
+  if(sjkTr.isSeibu){
+    // 西武線直通（小手指・飯能・所沢・保谷・清瀬・石神井公園行）は小竹向原から練馬方面へ分岐するため必ず乗り換え
+    const wakoBoundList = kotL.filter(k => !k.isSeibu && k.sm >= (retrackSm.kot ? retrackSm.kot : estKotArrSm + 1));
+    kotTr = at(wakoBoundList, 0) || { sm:estKotArrSm + 3, tp:"MetroLocal", dest:"和光市", dKey:"Wakoshi", pl:"3", cars:8, line:"F", isTobu:false, isSeibu:false, tNum:"" };
+    kotTag = retrackSm.kot ? "後続へ乗換済" : "⚠️小竹向原で必ず乗換";
+    kotNote = "⚠️乗車列車は西武線直通（" + sjkTr.dest + "行き・練馬方面へ分岐）のため小竹向原 " + fmtClock(estKotArrSm) + "着で必ずお降りください ➔ " + fmtClock(kotTr.sm) + "発 " + kotTr.dest + "行きにお乗り換えください";
+    kotCanMiss = Boolean(at(wakoBoundList, 1) && lockedRideSm !== null);
+  }else{
+    kotTr = sjkTr.tNum
+      ? kotL.find(k => k.tNum === sjkTr.tNum && k.sm >= sjkTr.sm + 8 && k.sm <= sjkTr.sm + 20)
+      : null;
+    if(!kotTr){
+      kotTr = kotL.find(k => k.sm >= estKotArrSm - 1 && k.sm <= estKotArrSm + 3 && k.tp === sjkTr.tp && k.dest === sjkTr.dest)
+           || { sm:estKotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", isTobu:sjkTr.isTobu, isSeibu:false, tNum:sjkTr.tNum };
+    }
+    kotTag = "そのまま乗車（直通）";
+    kotNote = "小竹向原 " + fmtClock(kotTr.sm) + "発 ➔ お乗り換えは不要です・そのまま和光市方面へ直通いたします";
   }
   const kotArrSm = kotTr.sm;
-  const kotAfter = kotL.filter(k => k.sm > kotTr.sm);
+  const kotAfter = kotL.filter(k => !k.isSeibu && k.sm > kotTr.sm);
   const kotNx = at(kotAfter, 0), kotNx2 = at(kotAfter, 1);
 
    const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 10 : 11);
@@ -861,7 +893,7 @@ function computeReverseSimulation(isWe, targetSm, cm){
   return new Array(
     { st:at(STATIONS_REV,0), tr:egkTr, nxTr:egkNx, nx2Tr:egkNx2, tag:(isFirstMode?"始発":"乗車列車") + (egkTr.tNum?" ["+egkTr.tNum+"]":""), isChg:false, note:"丸ノ内線 2番線 " + fmtClock(egkTr.sm) + "発 ➔ 新宿三丁目 " + fmtClock(sjkArrSm) + "着（副都心線へ乗換）", isFirstMode, overrideDepSm:null, segStart:0, segEnd:sjkArrSm, canMiss:false, nextTargetSm:null },
     { st:at(STATIONS_REV,1), tr:sjkTr, nxTr:sjkNx, nx2Tr:sjkNx2, tag:(retrackSm.sjk?"後続へ変更済":"副都心線 乗換") + (sjkTr.tNum?" ["+sjkTr.tNum+"]":""), isChg:true, note:"丸ノ内線 " + fmtClock(sjkArrSm) + "着 ➔ 副都心線 2番線 " + fmtClock(sjkTr.sm) + "発 " + sjkTr.dest + "行きへ乗換", isFirstMode, overrideDepSm:null, segStart:sjkArrSm, segEnd:kotArrSm, canMiss:Boolean(sjkNx && lockedRideSm!==null), nextTargetSm:sjkNx?sjkNx.sm:null },
-    { st:at(STATIONS_REV,2), tr:kotTr, nxTr:kotNx, nx2Tr:kotNx2, tag:"そのまま乗車（直通）" + (kotTr.tNum?" ["+kotTr.tNum+"]":""), isChg:false, note:"小竹向原 " + fmtClock(kotArrSm) + "発 ➔ 乗り換え不要・そのまま和光市方面へ直通", isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:wakArrSm, canMiss:false, nextTargetSm:null },
+    { st:at(STATIONS_REV,2), tr:kotTr, nxTr:kotNx, nx2Tr:kotNx2, tag:kotTag + (kotTr.tNum?" ["+kotTr.tNum+"]":""), isChg:kotTag.includes("乗換"), note:kotNote, isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:wakArrSm, canMiss:kotCanMiss, nextTargetSm:kotNx?kotNx.sm:null },
     { st:at(STATIONS_REV,3), tr:wakTr, nxTr:wakNx, nx2Tr:wakNx2, tag:wakTag + (wakTr.tNum?" ["+wakTr.tNum+"]":""), isChg:wakTag.includes("乗換"), note:wakNote, isFirstMode, overrideDepSm:null, segStart:wakArrSm, segEnd:fjmArrSm, canMiss:Boolean(wakNx && lockedRideSm!==null), nextTargetSm:wakNx?wakNx.sm:null },
     { st:at(STATIONS_REV,4), tr:fjmTr, nxTr:fjmNx, nx2Tr:fjmNx2, tag:"到着目安 " + fmtClock(fjmArrSm) + "（所要" + totalMin + "分）", isChg:false, note:"和光市 " + fmtClock(wakTr.sm) + "発 東武東上線乗車 ➔ ふじみ野 " + fmtClock(fjmArrSm) + "到着（下段は川越・森林公園方面 続行便）", isFirstMode, overrideDepSm:fjmArrSm, segStart:fjmArrSm, segEnd:9999, canMiss:false, nextTargetSm:null }
   );
