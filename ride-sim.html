@@ -821,9 +821,18 @@ function computeReverseSimulation(isWe, targetSm, cm){
   const sjkAvail = sjkL.filter(x => x.sm >= baseSjkSm);
   const sjkTr = at(sjkAvail, 0) || at(sjkL, 0), sjkNx = at(sjkAvail, 1), sjkNx2 = at(sjkAvail, 2);
 
-  const isFast = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
-  const kotArrSm = sjkTr.sm + (isFast(sjkTr.tp) ? 10 : 16);
-  const kotTr = kotL.find(k => k.sm >= kotArrSm && k.sm <= kotArrSm + 3) || { sm:kotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", tNum:sjkTr.tNum };
+    const isFast = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
+  const estKotArrSm = sjkTr.sm + (isFast(sjkTr.tp) ? 10 : 16);
+  // 1. まずSTEP 2(新宿三丁目)で乗った列車と「同じ列車番号(tNum)」の小竹向原発車データを最優先で探す
+  let kotTr = sjkTr.tNum
+    ? kotL.find(k => k.tNum === sjkTr.tNum && k.sm >= sjkTr.sm + 8 && k.sm <= sjkTr.sm + 20)
+    : null;
+  // 2. 列車番号で見つからない場合のみ、種別・行先が一致する直近便を探す
+  if(!kotTr){
+    kotTr = kotL.find(k => k.sm >= estKotArrSm - 1 && k.sm <= estKotArrSm + 3 && k.tp === sjkTr.tp && k.dest === sjkTr.dest)
+         || { sm:estKotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", tNum:sjkTr.tNum };
+  }
+  const kotArrSm = kotTr.sm;
   const kotAfter = kotL.filter(k => k.sm > kotTr.sm);
   const kotNx = at(kotAfter, 0), kotNx2 = at(kotAfter, 1);
 
