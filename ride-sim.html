@@ -85,7 +85,7 @@ footer.alert .tc{color:#fff}
 <body>
 <header id="hd">
   <div class="hd-l">
-    <button type="button" class="logo" id="dir-btn" onclick="event.stopPropagation();toggleRouteDir()" title="タップで往路・復路を切替">RIDE SIM 往路 ⇄</button>
+    <button type="button" class="logo" id="dir-btn" style="touch-action:manipulation;position:relative;z-index:20" title="タップで往路・復路を切替">RIDE SIM 往路 ⇄</button>
     <div style="min-width:0">
       <div style="display:flex;align-items:center;flex-wrap:wrap">
         <span class="title" id="main-title">5駅 乗車追体験ボード（ふじみ野 ➔ 東高円寺）</span>
@@ -284,18 +284,20 @@ function speak(parts){
     (Array.isArray(parts) ? parts : new Array(parts)).forEach((raw, idx) => {
       const s = String(raw || "");
       if(!s) return;
-            const u = new SpeechSynthesisUtterance();
-      let fx = s
+                 const u = new SpeechSynthesisUtterance();
+      let fx = s;
+      Object.keys(YOMI).sort((a,b) => b.length - a.length).forEach(k => { if(fx.includes(k)) fx = fx.split(k).join(YOMI[k]); });
+      fx = fx
         .replace(/(\d{1,2}):(\d{2})発/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)) + "はつ")
         .replace(/(\d{1,2}):(\d{2})着/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)) + "ちゃく")
         .replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)))
-        .replace(/([一-龠ぁ-んァ-ヶー・]+)行き?/g, "$1ゆき")
+        .replace(/([ぁ-んァ-ヶー・]+)行き?/g, "$1ゆき")
         .replace(/分発/g, "ふんはつ")
         .replace(/分着/g, "ふんちゃく")
+        .replace(/乗換可能/g, "おのりかえができます")
         .replace(/乗換/g, "のりかえ")
         .replace(/※/g, "。なお、")
         .replace(/（|）/g, "、");
-      Object.keys(YOMI).sort((a,b) => b.length - a.length).forEach(k => { if(fx.includes(k)) fx = fx.split(k).join(YOMI[k]); });
       u.lang = "ja-JP"; u.text = (idx === 0 ? "、、" : "") + fx;
       if(jaVoices.length) u.voice = at(jaVoices, voiceIdx);
       u.rate = 1.08; u.pitch = 1.08;
@@ -685,18 +687,25 @@ function computeRideSimulation(isWe, targetSm, cm){
     wakCanMiss = Boolean(wakNx && lockedRideSm !== null);
   }
 
-  let wakFastTargetSm = null, wakFastTargetLabel = "";
+    let wakFastTargetSm = null, wakFastTargetLabel = "";
   if(wakTr && !isFastExp(wakTr.tp)){
     const fasterWak = wakList.find(w => w.line === "F" && isFastExp(w.tp) && w.sm > wakTr.sm && w.sm <= wakTr.sm + 10);
-    if(fasterWak && (fasterWak.sm + 6 + 10) < (wakTr.sm + 7 + 16)){
+    if(fasterWak && (fasterWak.sm + 10 + 10) < (wakTr.sm + 11 + 16)){
       wakFastTargetSm = fasterWak.sm;
       wakFastTargetLabel = TP_STYLE[fasterWak.tp]?.label || "急行";
       wakFastBadge = "⚡後続 " + fmtClock(fasterWak.sm) + "発 " + wakFastTargetLabel + "が先着（タップで乗換）";
     }
   }
 
-  const rideWakToKot = isFastExp(wakTr.tp) ? 6 : 7;
-  const kotArrSm = wakTr.sm + rideWakToKot;
+  // 和光市〜小竹向原の実際の所要時間（急行・通勤急行・Fライナー：10分 / 各駅停車：11分）
+  let exactKotArr = 0;
+  if(wakTr.tNum){
+    const sameTrainAtKot = kotList.find(k => k.tNum === wakTr.tNum && k.sm >= wakTr.sm + 8 && k.sm <= wakTr.sm + 15);
+    if(sameTrainAtKot) exactKotArr = sameTrainAtKot.sm;
+  }
+  const rideWakToKot = isFastExp(wakTr.tp) ? 10 : 11;
+  const kotArrSm = exactKotArr > wakTr.sm ? exactKotArr : (wakTr.sm + rideWakToKot);
+
   let kotTr = null, kotNx = null, kotTag = "", kotNote = "", kotCanMiss = false;
 
   if(wakTr.line === "Y"){
@@ -720,11 +729,11 @@ function computeRideSimulation(isWe, targetSm, cm){
     kotTag = "後続優等へ乗換済";
     kotNote = "小竹向原で後続の " + fmtClock(kotTr.sm) + "発 " + (TP_STYLE[kotTr.tp]?.label || kotTr.tp) + "へ乗り換え（新宿三丁目へ先着）";
   }else{
-    let directKot = wakTr.tNum ? kotList.find(k => k.line === "F" && k.tNum === wakTr.tNum && k.sm >= wakTr.sm + 4 && k.sm <= wakTr.sm + 12) : null;
+       let directKot = wakTr.tNum ? kotList.find(k => k.line === "F" && k.tNum === wakTr.tNum && k.sm >= wakTr.sm + 8 && k.sm <= wakTr.sm + 15) : null;
     if(!directKot){
       let bestDf = 99;
       kotList.forEach(k => {
-        if(k.line !== "F" || k.sm < wakTr.sm + 4 || k.sm > wakTr.sm + 11) return;
+        if(k.line !== "F" || k.sm < wakTr.sm + 8 || k.sm > wakTr.sm + 15) return;
         const df = Math.abs(k.sm - kotArrSm) + ((k.tp === wakTr.tp && k.dest === wakTr.dest) ? 0 : 3);
         if(df < bestDf){ bestDf = df; directKot = k; }
       });
@@ -816,7 +825,7 @@ function computeReverseSimulation(isWe, targetSm, cm){
   const kotAfter = kotL.filter(k => k.sm > kotTr.sm);
   const kotNx = at(kotAfter, 0), kotNx2 = at(kotAfter, 1);
 
-  const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 6 : 7);
+   const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 10 : 11);
   let wakTr = null, wakNx = null, wakNx2 = null, wakTag = "", wakNote = "";
   if(sjkTr.isTobu && !retrackSm.wak){
     wakTr = { sm:wakArrSm + 1, tp:sjkTr.tp, dest:sjkTr.dest, pl:"1", cars:sjkTr.cars, line:"T", tNum:sjkTr.tNum };
@@ -1217,10 +1226,15 @@ function cycleDayType(){ testDayMode = testDayMode >= 1 ? -1 : testDayMode + 1; 
 function toggleDelay(){ testDelay = !testDelay; const b = document.getElementById("tdel"); b.textContent = "疑似遅延:" + (testDelay ? "ON" : "OFF"); b.style.background = testDelay ? "#dc2626" : "#1e293b"; delays = testDelay ? { "Tobu.Tojo":"信号点検の影響でダイヤが乱れています", "TokyoMetro.Fukutoshin":"車両点検の影響で一部列車に遅れ" } : {}; if(!testDelay) checkStatus(); lastBoardSig = ""; render(); }
 function resetTest(){ testOffMin = 0; testDayMode = -1; lockedRideSm = null; retrackSm = {}; const b = document.getElementById("dday"); if(b){ b.textContent = "ダイヤ:自動"; b.style.background = "#332b18"; } if(testDelay) toggleDelay(); lastBoardSig = ""; render(); }
 
-function toggleRouteDir(){
+let lastDirToggle = 0;
+function toggleRouteDir(ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  const nowMs = Date.now();
+  if(nowMs - lastDirToggle < 250) return;
+  lastDirToggle = nowMs;
+
   routeDir = (routeDir === 0) ? 1 : 0;
   lockedRideSm = null; retrackSm = {}; selectedRideIdx = 0;
-  document.querySelectorAll(".ridebtn").forEach(x => x.classList.toggle("on", Number(x.dataset.idx) === 0));
   const tEl = document.getElementById("main-title");
   if(tEl) tEl.textContent = (routeDir === 0) ? "5駅 乗車追体験ボード（ふじみ野 ➔ 東高円寺）" : "5駅 乗車追体験ボード（東高円寺 ➔ ふじみ野）";
   const bEl = document.getElementById("dir-btn");
@@ -1232,6 +1246,12 @@ function toggleRouteDir(){
   lastBoardSig = ""; render();
   if(voiceOn) speak(routeDir === 0 ? "往路、ふじみ野から東高円寺方面へ切り替えました。" : "復路、東高円寺からふじみ野方面へ切り替えました。");
 }
+const dirBtnEl = document.getElementById("dir-btn");
+if(dirBtnEl){
+  dirBtnEl.addEventListener("pointerup", toggleRouteDir);
+  dirBtnEl.addEventListener("click", toggleRouteDir);
+}
+
 
 loadAllStations(); checkStatus(); setInterval(render, 1000); setInterval(checkStatus, 60000);
 </script>
