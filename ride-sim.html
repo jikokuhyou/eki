@@ -406,14 +406,14 @@ async function loadAllStations(forceReload){
   const inp = document.getElementById("odpt-key"), sk = localStorage.getItem("odpt_direct_key");
   if(inp && sk && !inp.value) inp.value = sk;
   buildFallbackData();
-  const todayKey = "ridesim_5st_v9_" + new Date().toISOString().slice(0,10);
+    const todayKey = "ridesim_5st_v11_" + new Date().toISOString().slice(0,10);
   const cached = !forceReload ? localStorage.getItem(todayKey) : null;
   if(cached){
     try{
       const pData = JSON.parse(cached);
-      if(pData && pData.db && pData.db.fjm.wd.length > 10){
-        db = pData.db; if(pData.dbRev) dbRev = pData.dbRev;
-        updateApiStat("公式キャッシュ読込済(ふじみ野:" + db.fjm.wd.length + "本 / 和光市:" + db.wak.wd.length + "本)", true);
+      if(pData && pData.db && pData.db.fjm.wd.length > 10 && pData.dbRev && pData.dbRev.egk.wd.length > 10){
+        db = pData.db; dbRev = pData.dbRev;
+        updateApiStat("公式キャッシュ読込済(往路:" + db.fjm.wd.length + "本 / 復路:" + dbRev.egk.wd.length + "本)", true);
         render(); return;
       }
     }catch(e){}
@@ -803,18 +803,18 @@ function computeRideSimulation(isWe, targetSm, cm){
   );
 }
 function computeReverseSimulation(isWe, targetSm, cm){
-  const egkL = isWe ? dbRev.egk.hd : dbRev.egk.wd;
-  const sjkL = isWe ? dbRev.sjk.hd : dbRev.sjk.wd;
-  const kotL = isWe ? dbRev.kot.hd : dbRev.kot.wd;
-  const wakL = isWe ? dbRev.wak.hd : dbRev.wak.wd;
-  const fjmL = isWe ? dbRev.fjm.hd : dbRev.fjm.wd;
+  const egkL = (isWe ? dbRev.egk.hd : dbRev.egk.wd) || new Array();
+  const sjkL = (isWe ? dbRev.sjk.hd : dbRev.sjk.wd) || new Array();
+  const kotL = (isWe ? dbRev.kot.hd : dbRev.kot.wd) || new Array();
+  const wakL = (isWe ? dbRev.wak.hd : dbRev.wak.wd) || new Array();
+  const fjmL = (isWe ? dbRev.fjm.hd : dbRev.fjm.wd) || new Array();
 
   let isFirstMode = false;
   let egkAvail = egkL.filter(x => x.sm >= targetSm);
   if(!egkAvail.length && egkL.length > 0){ isFirstMode = true; egkAvail = egkL; }
-   const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, egkAvail.length - 1));
-  const egkTr = at(egkAvail, safeIdx), egkNx = at(egkAvail, safeIdx + 1), egkNx2 = at(egkAvail, safeIdx + 2);
-  if(!egkTr) return null;
+  const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, egkAvail.length - 1));
+  const egkTr = at(egkAvail, safeIdx) || { sm:targetSm + 2, tp:"MetroLocal", dest:"池袋", dKey:"Ikebukuro", pl:"2", cars:6, line:"M", tNum:"" };
+  const egkNx = at(egkAvail, safeIdx + 1), egkNx2 = at(egkAvail, safeIdx + 2);
 
   const sjkArrSm = egkTr.sm + 8;
   const baseSjkSm = retrackSm.sjk ? retrackSm.sjk : (sjkArrSm + 4);
