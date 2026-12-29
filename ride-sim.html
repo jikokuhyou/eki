@@ -683,8 +683,12 @@ function computeRideSimulation(isWe, targetSm, cm){
     const wCand = wakList.filter(x => x.sm >= wakArrSm);
     wakTr = at(wCand, 0) || at(wakList, 0); wakNx = at(wCand, 1); wakTag = "乗車列車は通過";
     wakNote = "※ふじみ野発の" + (TP_STYLE[fjmTr.tp]?.label || fjmTr.tp) + "は和光市を通過いたします（池袋で丸ノ内線にお乗り換えください）";
-  }else if(fjmTr.isMetro && !retrackSm.wak){
-    const directWak = wakList.find(w => w.line !== "T" && w.sm >= wakArrSm && w.sm <= wakArrSm + 3 && w.dKey === fjmTr.dKey) || wakList.find(w => w.line !== "T" && w.sm >= wakArrSm && w.sm <= wakArrSm + 2);
+    }else if(fjmTr.isMetro && !retrackSm.wak){
+    const wantLine = fjmTr.isYura ? "Y" : "F";
+    const directWak =
+      (fjmTr.tNum ? wakList.find(w => w.line === wantLine && w.tNum === fjmTr.tNum && w.sm >= wakArrSm - 1 && w.sm <= wakArrSm + 6) : null)
+      || wakList.find(w => w.line === wantLine && w.sm >= wakArrSm && w.sm <= wakArrSm + 5 && w.dKey === fjmTr.dKey)
+      || wakList.find(w => w.line === wantLine && w.sm >= wakArrSm && w.sm <= wakArrSm + 4);
     if(directWak){
       wakTr = directWak; wakNx = at(wakList, wakList.indexOf(directWak) + 1); wakTag = "乗車中（直通）";
       const metroTpName = TP_STYLE[wakTr.tp]?.label || "各駅停車";
