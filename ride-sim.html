@@ -85,7 +85,7 @@ footer.alert .tc{color:#fff}
 <body>
 <header id="hd">
   <div class="hd-l">
-    <button type="button" class="logo" id="dir-btn" style="touch-action:manipulation;position:relative;z-index:20" title="タップで往路・復路を切替">RIDE SIM 往路 ⇄</button>
+        <button type="button" class="logo" id="dir-btn" style="touch-action:manipulation;position:relative;z-index:20" title="タップで往路・復路を切替">RIDE SIM 往路 ⇄</button>
     <div style="min-width:0">
       <div style="display:flex;align-items:center;flex-wrap:wrap">
         <span class="title" id="main-title">5駅 乗車追体験ボード（ふじみ野 ➔ 東高円寺）</span>
@@ -1263,8 +1263,7 @@ function toggleRouteDir(ev){
 }
 const dirBtnEl = document.getElementById("dir-btn");
 if(dirBtnEl){
-  dirBtnEl.addEventListener("pointerup", toggleRouteDir);
-  dirBtnEl.addEventListener("click", toggleRouteDir);
+  dirBtnEl.onclick = toggleRouteDir;
 }
 
 
