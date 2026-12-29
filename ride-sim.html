@@ -734,9 +734,9 @@ function computeRideSimulation(isWe, targetSm, cm){
 
   let kotTr = null, kotNx = null, kotTag = "", kotNote = "", kotCanMiss = false;
 
-    if(wakTr.line === "Y"){
-    // 小竹向原駅は1番線(有楽町線)と2番線(副都心線)が同一ホーム対面のため、着時刻(kotArrSm)と同じ分の同時接続便も対象に含める
-    const baseKotList = kotList.filter(k => k.line === "F" && k.sm >= kotArrSm);
+      if(wakTr.line === "Y"){
+    // 小竹向原駅は1番線(有楽町線)と2番線(副都心線)が同一ホーム対面のため、着時刻(発車時刻基準)の1分前(kotArrSm - 1)から同時接続便を捕捉
+    const baseKotList = kotList.filter(k => k.line === "F" && k.sm >= kotArrSm - 1);
     const origKotTr = at(baseKotList, 0);
     if(retrackSm.kot){
       const rList = kotList.filter(k => k.line === "F" && k.sm >= retrackSm.kot);
@@ -745,7 +745,7 @@ function computeRideSimulation(isWe, targetSm, cm){
     }else{
       kotTr = origKotTr || at(kotList.filter(k => k.sm >= kotArrSm), 0) || at(kotList, 0);
       kotNx = at(baseKotList, 1);
-      const isSameMinConn = (kotTr && kotTr.sm === kotArrSm);
+      const isSameMinConn = (kotTr && kotTr.sm <= kotArrSm);
       kotTag = (lockedRideSm !== null && cm >= kotTr.sm)
         ? "対面乗換済（進行中）"
         : (isSameMinConn ? "対面同時接続（1➔2番線）" : "対面乗換（1➔2番線）");
