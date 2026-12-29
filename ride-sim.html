@@ -895,21 +895,27 @@ function computeReverseSimulation(isWe, targetSm, cm){
       kotTr = kotL.find(k => k.sm >= estKotArrSm - 1 && k.sm <= estKotArrSm + 3 && k.tp === sjkTr.tp && k.dest === sjkTr.dest)
            || { sm:estKotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", isTobu:sjkTr.isTobu, isSeibu:false, tNum:sjkTr.tNum };
     }
-    kotTag = "そのまま乗車（直通）";
-    kotNote = "小竹向原 " + fmtClock(kotTr.sm) + "発 ➔ お乗り換えは不要です・そのまま和光市方面へ直通いたします";
+        kotTag = "そのまま乗車（直通）";
+    const isKotFlinerPass = (kotTr.tp === "F-Liner" || kotTr.tp === "RapidExpress");
+    kotNote = isKotFlinerPass
+      ? ("小竹向原 " + fmtClock(kotTr.sm) + "発 ➔ そのまま和光市方面へ直通いたします（※和光市から東武線内はFライナーとなりふじみ野を通過するため、途中の志木駅でお乗り換えください）")
+      : ("小竹向原 " + fmtClock(kotTr.sm) + "発 ➔ お乗り換えは不要です・そのまま和光市方面へ直通いたします");
   }
   const kotArrSm = kotTr.sm;
   const kotAfter = kotL.filter(k => !k.isSeibu && k.sm > kotTr.sm);
   const kotNx = at(kotAfter, 0), kotNx2 = at(kotAfter, 1);
 
-     const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 10 : 11);
+  const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 10 : 11);
   const isKotTobuDirect = Boolean(kotTr.isTobu || DOWN_RE.test(kotTr.dKey || ""));
   let wakTr = null, wakNx = null, wakNx2 = null, wakTag = "", wakNote = "";
   if(isKotTobuDirect && !retrackSm.wak){
     const sameTrainAtWak = kotTr.tNum
       ? wakL.find(w => w.tNum === kotTr.tNum && w.sm >= wakArrSm - 1 && w.sm <= wakArrSm + 5)
       : null;
-    wakTr = sameTrainAtWak || { sm:wakArrSm + 1, tp:kotTr.tp, dest:kotTr.dest, dKey:kotTr.dKey, pl:"1", cars:kotTr.cars, line:"T", tNum:kotTr.tNum };
+    wakTr = sameTrainAtWak
+      ? Object.assign({}, sameTrainAtWak)
+      : { sm:wakArrSm + 1, tp:(kotTr.tp === "MetroLocal" ? "Local" : kotTr.tp), dest:kotTr.dest, dKey:kotTr.dKey, pl:"1", cars:kotTr.cars, line:"T", tNum:kotTr.tNum };
+    if(kotTr.tp === "MetroLocal") wakTr.tp = "Local";
     const wAfter = wakL.filter(w => w.sm > wakTr.sm);
     wakNx = at(wAfter, 0); wakNx2 = at(wAfter, 1);
     wakTag = "そのまま乗車（直通）";
