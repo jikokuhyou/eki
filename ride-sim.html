@@ -115,7 +115,9 @@ footer.alert .tc{color:#fff}
   <button type="button" class="btn" onclick="setTest(10,30)">日中 10:30(Fライナー)</button>
   <button type="button" class="btn" onclick="setTest(18,15)">夕方 18:15</button>
   <button type="button" class="btn" onclick="setTest(23,20)">終電前 23:20</button>
-  <button type="button" class="btn" onclick="shiftTest(-5)">-5分</button>
+   <button type="button" class="btn" onclick="shiftTest(-5)">-5分</button>
+  <button type="button" class="btn" onclick="shiftTest(1)">+1分</button>
+  <button type="button" class="btn" onclick="shiftTest(3)">+3分</button>
   <button type="button" class="btn" onclick="shiftTest(5)">+5分</button>
   <button type="button" class="btn" id="dday" onclick="cycleDayType()" style="background:#332b18;border-color:#aa8833;color:#fde047">ダイヤ:自動</button>
   <button type="button" class="btn" id="tdel" onclick="toggleDelay()">疑似遅延:OFF</button>
@@ -1220,8 +1222,17 @@ document.getElementById("hd").onclick = toggleMobileFullscreen;
 const toggleTestBar = e => { if(e) e.stopPropagation(); document.getElementById("testbar").classList.toggle("show"); };
 document.getElementById("ckbox").onclick = toggleTestBar;
 document.getElementById("tb-btn").onclick = toggleTestBar;
-function setTest(h, m){ const n = new Date(), t = new Date(n); t.setHours(h, m, 0, 0); testOffMin = Math.round((t - n) / 60000); lastBoardSig = ""; render(); }
-function shiftTest(a){ testOffMin += a; lastBoardSig = ""; render(); }
+function setTest(h, m){
+  lockedRideSm = null; retrackSm = {}; selectedRideIdx = 0;
+  const n = new Date(), t = new Date(n);
+  t.setHours(h, m, 0, 0);
+  testOffMin = Math.round((t - n) / 60000);
+  lastBoardSig = ""; render();
+}
+function shiftTest(a){
+  testOffMin += a;
+  lastBoardSig = ""; render();
+}
 function cycleDayType(){ testDayMode = testDayMode >= 1 ? -1 : testDayMode + 1; const b = document.getElementById("dday"); if(b){ b.textContent = testDayMode === -1 ? "ダイヤ:自動" : (testDayMode === 0 ? "ダイヤ:平日" : "ダイヤ:土休日"); b.style.background = testDayMode === -1 ? "#332b18" : (testDayMode === 0 ? "#0369a1" : "#b91c1c"); } lastBoardSig = ""; render(); }
 function toggleDelay(){ testDelay = !testDelay; const b = document.getElementById("tdel"); b.textContent = "疑似遅延:" + (testDelay ? "ON" : "OFF"); b.style.background = testDelay ? "#dc2626" : "#1e293b"; delays = testDelay ? { "Tobu.Tojo":"信号点検の影響でダイヤが乱れています", "TokyoMetro.Fukutoshin":"車両点検の影響で一部列車に遅れ" } : {}; if(!testDelay) checkStatus(); lastBoardSig = ""; render(); }
 function resetTest(){ testOffMin = 0; testDayMode = -1; lockedRideSm = null; retrackSm = {}; const b = document.getElementById("dday"); if(b){ b.textContent = "ダイヤ:自動"; b.style.background = "#332b18"; } if(testDelay) toggleDelay(); lastBoardSig = ""; render(); }
@@ -1230,8 +1241,12 @@ let lastDirToggle = 0;
 function toggleRouteDir(ev){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   const nowMs = Date.now();
-  if(nowMs - lastDirToggle < 250) return;
+  if(nowMs - lastDirToggle < 300) return;
   lastDirToggle = nowMs;
+
+  if(lockedRideSm !== null){
+    if(!confirm("現在「乗車追尾中」です。\n追尾を解除して往路・復路を切り替えますか？")) return;
+  }
 
   routeDir = (routeDir === 0) ? 1 : 0;
   lockedRideSm = null; retrackSm = {}; selectedRideIdx = 0;
