@@ -673,24 +673,32 @@ function computeRideSimulation(isWe, targetSm, cm){
   const fjmTr = at(fjmAvail, safeIdx), fjmNx = at(fjmAvail, safeIdx + 1), fjmNx2 = at(fjmAvail, safeIdx + 2);
   if(!fjmTr) return null;
 
-   const isPassWak = (fjmTr.tp === "TJ-Liner" || fjmTr.tp === "KawagoeLimitedExpress");
+    const isPassWak = (fjmTr.tp === "TJ-Liner" || fjmTr.tp === "KawagoeLimitedExpress");
   const wakArrSm = (fjmTr.wkArr && fjmTr.wkArr > fjmTr.sm) ? fjmTr.wkArr : (fjmTr.sm + (fjmTr.tp === "Local" ? 15 : 13));
   let wakTr = null, wakNx = null, wakTag = "", wakNote = "", wakFastBadge = "";
   const isFastExp = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
-  const wakAvailList = wakList.filter(x => x.line !== "T" && x.sm >= wakArrSm + 1);
+
+  // 直通列車の場合は対象路線(FまたはY)に絞り込み、東武線完結列車(池袋行)の場合は地下鉄全線(F/Y)から乗り換え候補を抽出
+  const wantLine = fjmTr.isYura ? "Y" : (fjmTr.isFuku ? "F" : null);
+  const wakAvailList = wakList.filter(x => x.line !== "T" && (!wantLine || x.line === wantLine) && x.sm >= wakArrSm);
+
+  // 東武(例:E1052K)とメトロ(例:B1052K)で先頭英字が異なるため、末尾の運用記号(例:52K/10S)で同一列車を照合するヘルパー
+  const getRunCode = num => { const m = String(num || "").match(/(\d{2,4}[SKTM])$/i); return m ? m[1].toUpperCase() : ""; };
+  const fjmRunCode = getRunCode(fjmTr.tNum);
 
   if(isPassWak){
     const wCand = wakList.filter(x => x.sm >= wakArrSm);
     wakTr = at(wCand, 0) || at(wakList, 0); wakNx = at(wCand, 1); wakTag = "乗車列車は通過";
     wakNote = "※ふじみ野発の" + (TP_STYLE[fjmTr.tp]?.label || fjmTr.tp) + "は和光市を通過いたします（池袋で丸ノ内線にお乗り換えください）";
-    }else if(fjmTr.isMetro && !retrackSm.wak){
-    const wantLine = fjmTr.isYura ? "Y" : "F";
+  }else if(fjmTr.isMetro && !retrackSm.wak){
     const directWak =
-      (fjmTr.tNum ? wakList.find(w => w.line === wantLine && w.tNum === fjmTr.tNum && w.sm >= wakArrSm - 1 && w.sm <= wakArrSm + 6) : null)
-      || wakList.find(w => w.line === wantLine && w.sm >= wakArrSm && w.sm <= wakArrSm + 5 && w.dKey === fjmTr.dKey)
-      || wakList.find(w => w.line === wantLine && w.sm >= wakArrSm && w.sm <= wakArrSm + 4);
+      (fjmRunCode ? wakAvailList.find(w => getRunCode(w.tNum) === fjmRunCode && w.sm >= wakArrSm - 1 && w.sm <= wakArrSm + 8) : null)
+      || wakAvailList.find(w => w.sm >= wakArrSm && w.sm <= wakArrSm + 7 && w.dKey === fjmTr.dKey)
+      || wakAvailList.find(w => w.sm >= wakArrSm && w.sm <= wakArrSm + 6);
     if(directWak){
-      wakTr = directWak; wakNx = at(wakList, wakList.indexOf(directWak) + 1); wakTag = "乗車中（直通）";
+      wakTr = directWak;
+      wakNx = at(wakAvailList, wakAvailList.indexOf(directWak) + 1);
+      wakTag = "乗車中（直通）";
       const metroTpName = TP_STYLE[wakTr.tp]?.label || "各駅停車";
       if(wakTr.line === "Y"){
         wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ そのままご乗車ください（有楽町線内は" + metroTpName + "です）";
@@ -699,6 +707,23 @@ function computeRideSimulation(isWe, targetSm, cm){
       }
     }
   }
+
+  let wakCanMiss = false;
+  if(!wakTr){
+    const origWakTr = at(wakAvailList, 0) || at(wakList.filter(x => x.line !== "T" && x.sm >= wakArrSm), 0);
+    if(retrackSm.wak){
+      const rList = wakList.filter(x => x.line !== "T" && x.sm >= retrackSm.wak);
+      wakTr = at(rList, 0) || origWakTr; wakNx = at(rList, 1); wakTag = "後続へ乗換済";
+      wakNote = "和光市 " + fmtClock(wakTr.sm) + "発へ変更して進行中です";
+    }else{
+      wakTr = origWakTr || at(wakList, 0);
+      wakNx = at(wakAvailList, 1);
+      wakTag = (lockedRideSm !== null && cm >= wakTr.sm) ? "乗換済（進行中）" : "和光市 " + fmtClock(wakArrSm) + "着接続";
+      wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ 最短 " + fmtClock(wakTr.sm) + "発 地下鉄直通列車にお乗り換えください";
+    }
+    wakCanMiss = Boolean(wakNx && lockedRideSm !== null);
+  }
+
   let fjmNote = "";
   const subMetroTp = wakTr ? (TP_STYLE[wakTr.tp]?.label || "各駅停車") : "各駅停車";
   if(fjmTr.tp === "TJ-Liner") fjmNote = "全席指定（座席指定券が必要です・和光市は通過いたします ➔ 終点・池袋 " + fmtClock(fjmTr.sm + 24) + "着）※東高円寺方面へは池袋で丸ノ内線にお乗り換えください";
@@ -707,23 +732,7 @@ function computeRideSimulation(isWe, targetSm, cm){
   else if(fjmTr.isYura) fjmNote = "有楽町線直通列車です（和光市から有楽町線内は" + subMetroTp + "です）※小竹向原で副都心線へ対面でお乗り換えができます";
   else fjmNote = "東武東上線 池袋行きです（和光市で副都心線へお乗り換えができます）";
 
-  let wakCanMiss = false;
-  if(!wakTr){
-    const origWakTr = at(wakAvailList, 0);
-    if(retrackSm.wak){
-      const rList = wakList.filter(x => x.line !== "T" && x.sm >= retrackSm.wak);
-      wakTr = at(rList, 0) || origWakTr; wakNx = at(rList, 1); wakTag = "後続へ乗換済";
-      wakNote = "和光市 " + fmtClock(wakTr.sm) + "発へ変更して進行中";
-    }else{
-      wakTr = origWakTr || at(wakList.filter(x => x.sm >= wakArrSm), 0) || at(wakList, 0);
-      wakNx = at(wakAvailList, 1);
-      wakTag = (lockedRideSm !== null && cm >= wakTr.sm) ? "乗換済（進行中）" : "和光市 " + fmtClock(wakArrSm) + "着接続";
-      wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ 最短 " + fmtClock(wakTr.sm) + "発 地下鉄直通列車へ乗換";
-    }
-    wakCanMiss = Boolean(wakNx && lockedRideSm !== null);
-  }
-
-    let wakFastTargetSm = null, wakFastTargetLabel = "";
+  let wakFastTargetSm = null, wakFastTargetLabel = "";
   if(wakTr && !isFastExp(wakTr.tp)){
     const fasterWak = wakList.find(w => w.line === "F" && isFastExp(w.tp) && w.sm > wakTr.sm && w.sm <= wakTr.sm + 10);
     if(fasterWak && (fasterWak.sm + 10 + 10) < (wakTr.sm + 11 + 16)){
