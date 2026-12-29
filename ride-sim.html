@@ -734,21 +734,28 @@ function computeRideSimulation(isWe, targetSm, cm){
 
   let kotTr = null, kotNx = null, kotTag = "", kotNote = "", kotCanMiss = false;
 
-  if(wakTr.line === "Y"){
-    const baseKotList = kotList.filter(k => k.line === "F" && k.sm >= kotArrSm + 1);
+    if(wakTr.line === "Y"){
+    // 小竹向原駅は1番線(有楽町線)と2番線(副都心線)が同一ホーム対面のため、着時刻(kotArrSm)と同じ分の同時接続便も対象に含める
+    const baseKotList = kotList.filter(k => k.line === "F" && k.sm >= kotArrSm);
     const origKotTr = at(baseKotList, 0);
     if(retrackSm.kot){
       const rList = kotList.filter(k => k.line === "F" && k.sm >= retrackSm.kot);
       kotTr = at(rList, 0) || origKotTr; kotNx = at(rList, 1); kotTag = "後続へ乗換済";
-      kotNote = "小竹向原 " + fmtClock(kotTr.sm) + "発 副都心線へ変更して進行中";
+      kotNote = "小竹向原 " + fmtClock(kotTr.sm) + "発 副都心線へ変更して進行中です";
     }else{
       kotTr = origKotTr || at(kotList.filter(k => k.sm >= kotArrSm), 0) || at(kotList, 0);
       kotNx = at(baseKotList, 1);
-      kotTag = (lockedRideSm !== null && cm >= kotTr.sm) ? "対面乗換済（進行中）" : "対面乗換（1➔2番線）";
-      kotNote = "有楽町線で小竹向原 " + fmtClock(kotArrSm) + "着 ➔ 向かいの2番線 副都心線（渋谷・横浜方面）へお乗り換え";
+      const isSameMinConn = (kotTr && kotTr.sm === kotArrSm);
+      kotTag = (lockedRideSm !== null && cm >= kotTr.sm)
+        ? "対面乗換済（進行中）"
+        : (isSameMinConn ? "対面同時接続（1➔2番線）" : "対面乗換（1➔2番線）");
+      kotNote = isSameMinConn
+        ? ("有楽町線で小竹向原 " + fmtClock(kotArrSm) + "着 ➔ 向かいの2番線で待ち合わせの " + fmtClock(kotTr.sm) + "発 副都心線（渋谷・横浜方面）へすぐにお乗り換えができます")
+        : ("有楽町線で小竹向原 " + fmtClock(kotArrSm) + "着 ➔ 向かいの2番線 " + fmtClock(kotTr.sm) + "発 副都心線（渋谷・横浜方面）へお乗り換えください");
     }
     kotCanMiss = Boolean(kotNx && lockedRideSm !== null);
-  }else if(retrackSm.kot){
+  }
+else if(retrackSm.kot){
     const rList = kotList.filter(k => k.line === "F" && k.sm >= retrackSm.kot);
     kotTr = at(rList, 0) || at(kotList.filter(k => k.line === "F" && k.sm >= kotArrSm), 0);
     kotNx = at(rList, 1);
