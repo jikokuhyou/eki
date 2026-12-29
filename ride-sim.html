@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+*<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -231,8 +231,11 @@ const YOMI = {
   "菊名":"きくな", "武蔵小杉":"むさしこすぎ", "日吉":"ひよし", "海老名":"えびな", "湘南台":"しょうなんだい",
   "荻窪":"おぎくぼ", "方南町":"ほうなんちょう", "中野富士見町":"なかのふじみちょう", "東高円寺":"ひがしこうえんじ",
   "川越市":"かわごえし", "森林公園":"しんりんこうえん", "小川町":"おがわまち", "坂戸":"さかど",
-  "Fライナー":"エフライナー", "急行":"きゅうこう", "東武東上線":"とうぶとうじょうせん",
-  "副都心線":"ふくとしんせん", "有楽町線":"ゆうらくちょうせん", "丸ノ内線":"まるのうちせん"
+    "Fライナー":"エフライナー", "急行":"きゅうこう", "通勤急行":"つうきんきゅうこう", "準急":"じゅんきゅう",
+  "各駅停車":"かくえきていしゃ", "普通":"ふつう", "東武東上線":"とうぶとうじょうせん",
+  "副都心線":"ふくとしんせん", "有楽町線":"ゆうらくちょうせん", "丸ノ内線":"まるのうちせん",
+  "対面乗換":"たいめんのりかえ", "連絡通路":"れんらくつうろ", "通過待ち":"つうかまち",
+  "続行便":"ぞっこうびん", "到着目安":"とうちゃくめやす", "乗車列車":"じょうしゃれっしゃ"
 };
 
 const trWord = (key, l) => { const clean = String(key || "").replace(/\s+/g, ""); return DICT_I18N[clean] ? (at(DICT_I18N[clean], l) || clean) : key; };
@@ -281,8 +284,17 @@ function speak(parts){
     (Array.isArray(parts) ? parts : new Array(parts)).forEach((raw, idx) => {
       const s = String(raw || "");
       if(!s) return;
-      const u = new SpeechSynthesisUtterance();
-      let fx = s.replace(/Fライナー/g, "エフライナー").replace(/急行/g, "きゅうこう").replace(/分発/g, "ふんはつ").replace(/分着/g, "ふんちゃく");
+            const u = new SpeechSynthesisUtterance();
+      let fx = s
+        .replace(/(\d{1,2}):(\d{2})発/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)) + "はつ")
+        .replace(/(\d{1,2}):(\d{2})着/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)) + "ちゃく")
+        .replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => Number(h) + "時" + fmtMinJa(Number(m)))
+        .replace(/([一-龠ぁ-んァ-ヶー・]+)行き?/g, "$1ゆき")
+        .replace(/分発/g, "ふんはつ")
+        .replace(/分着/g, "ふんちゃく")
+        .replace(/乗換/g, "のりかえ")
+        .replace(/※/g, "。なお、")
+        .replace(/（|）/g, "、");
       Object.keys(YOMI).sort((a,b) => b.length - a.length).forEach(k => { if(fx.includes(k)) fx = fx.split(k).join(YOMI[k]); });
       u.lang = "ja-JP"; u.text = (idx === 0 ? "、、" : "") + fx;
       if(jaVoices.length) u.voice = at(jaVoices, voiceIdx);
@@ -353,9 +365,11 @@ async function fetchOdpt(path){
   const savedKey = (document.getElementById("odpt-key")?.value || localStorage.getItem("odpt_direct_key") || "").trim();
   const sep = path.includes("?") ? "&" : "?";
   const targets = new Array();
-  if(savedKey){
-    targets.push("https://odpt.org" + path + sep + "acl:consumerKey=" + encodeURIComponent(savedKey));
-    targets.push("https://odpt.org" + path + sep + "acl:consumerKey=" + encodeURIComponent(savedKey));
+    if(savedKey){
+    const h1 = "https://" + "api." + "odpt.org";
+    const h2 = "https://" + "api-challenge." + "odpt.org";
+    targets.push(h1 + path + sep + "acl:consumerKey=" + encodeURIComponent(savedKey));
+    targets.push(h2 + path + sep + "acl:consumerKey=" + encodeURIComponent(savedKey));
   }
   targets.push(WORKER_URL + "?path=" + encodeURIComponent(path));
 
@@ -627,8 +641,8 @@ function computeRideSimulation(isWe, targetSm, cm){
   let isFirstMode = false;
   let fjmAvail = fjmList.filter(x => x.sm >= targetSm);
   if(!fjmAvail.length && fjmList.length > 0){ isFirstMode = true; fjmAvail = fjmList; }
-  const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, fjmAvail.length - 1));
-  const fjmTr = at(fjmAvail, safeIdx), fjmNx = at(fjmAvail, safeIdx + 1);
+    const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, fjmAvail.length - 1));
+  const fjmTr = at(fjmAvail, safeIdx), fjmNx = at(fjmAvail, safeIdx + 1), fjmNx2 = at(fjmAvail, safeIdx + 2);
   if(!fjmTr) return null;
 
   let fjmNote = "";
@@ -744,15 +758,22 @@ function computeRideSimulation(isWe, targetSm, cm){
   if(isPassWak) baseMaruDep = (fjmTr.sm + 24) + 4 + 19;
   const searchMaruSm = retrackSm.sjk ? retrackSm.sjk : baseMaruDep;
 
+   const wakAfterList = wakList.filter(w => w.line !== "T" && w.sm > wakTr.sm);
+  const wakNx2 = at(wakAfterList, 1);
+  const kotAfterList = kotList.filter(k => k.line === "F" && k.sm > kotTr.sm);
+  const kotNx2 = at(kotAfterList, 1);
+
   const maruConnList = sjkMaruList.filter(m => m.sm >= searchMaruSm);
   const maruConn = at(maruConnList, 0) || { sm:searchMaruSm, tp:"MetroLocal", dest:"荻窪", dKey:"Ogikubo", pl:"1", cars:6, line:"M", tNum:"" };
   const maruNext = at(maruConnList, 1);
+  const maruNext2 = at(maruConnList, 2);
   const actualSjkMaruDep = maruConn.sm;
   const egkArrSm = actualSjkMaruDep + 8;
 
   const egkConnList = egkList.filter(e => e.sm >= egkArrSm);
   const egkTr = at(egkConnList, 0) || at(egkList, 0);
   const egkNx = at(egkConnList, 1);
+  const egkNx2 = at(egkConnList, 2);
   const totalMin = egkArrSm - fjmTr.sm;
 
   let sjkMaruTag = "丸ノ内線 乗換";
@@ -763,11 +784,11 @@ function computeRideSimulation(isWe, targetSm, cm){
 
   const fjmNumTxt = fjmTr.tNum ? (" [" + fjmTr.tNum + "]") : "";
   return new Array(
-    { st:at(STATIONS,0), tr:fjmTr, nxTr:fjmNx, tag:(isFirstMode?"始発":"乗車列車") + fjmNumTxt, isChg:false, note:fjmNote, isFirstMode, overrideDepSm:null, segStart:0, segEnd:wakArrSm, canMiss:false, nextTargetSm:null },
-    { st:at(STATIONS,1), tr:wakTr, nxTr:wakNx, tag:wakTag + (wakTr.tNum ? " [" + wakTr.tNum + "]" : ""), fastBadge:wakFastBadge, fastTargetSm:wakFastTargetSm, fastTargetLabel:wakFastTargetLabel, isChg:wakTag.includes("乗換"), note:wakNote, isFirstMode, overrideDepSm:null, segStart:wakArrSm, segEnd:kotArrSm, canMiss:wakCanMiss, nextTargetSm:wakNx ? wakNx.sm : null },
-    { st:at(STATIONS,2), tr:kotTr, nxTr:kotNx, tag:kotTag + (kotTr.tNum ? " [" + kotTr.tNum + "]" : ""), fastBadge:kotFastBadge, fastTargetSm:kotFastTargetSm, fastTargetLabel:kotFastTargetLabel, isChg:kotTag.includes("乗換"), note:kotNote, isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:sjkArrSm, canMiss:kotCanMiss, nextTargetSm:kotNx ? kotNx.sm : null },
-    { st:at(STATIONS,3), tr:maruConn, nxTr:maruNext, tag:sjkMaruTag + (maruConn.tNum ? " [" + maruConn.tNum + "]" : ""), isChg:true, note:sjkMaruNote, isFirstMode, overrideDepSm:null, segStart:sjkArrSm, segEnd:egkArrSm, canMiss:sjkCanMiss, nextTargetSm:maruNext ? maruNext.sm : null },
-    { st:at(STATIONS,4), tr:egkTr, nxTr:egkNx, tag:(retrackSm.sjk ? "後続接続 " : "到着目安 ") + fmtClock(egkArrSm) + "（所要" + totalMin + "分）", isChg:false, note:(retrackSm.sjk ? "※丸ノ内線を後続便へ変更｜" : "") + "新宿三丁目 " + fmtClock(actualSjkMaruDep) + "発 丸ノ内線乗車 ➔ 東高円寺 " + fmtClock(egkArrSm) + "到着（下段は到着後の荻窪・方南町方面 続行便）", isFirstMode, overrideDepSm:egkArrSm, segStart:egkArrSm, segEnd:9999, canMiss:false, nextTargetSm:null }
+    { st:at(STATIONS,0), tr:fjmTr, nxTr:fjmNx, nx2Tr:fjmNx2, tag:(isFirstMode?"始発":"乗車列車") + fjmNumTxt, isChg:false, note:fjmNote, isFirstMode, overrideDepSm:null, segStart:0, segEnd:wakArrSm, canMiss:false, nextTargetSm:null },
+    { st:at(STATIONS,1), tr:wakTr, nxTr:wakNx, nx2Tr:wakNx2, tag:wakTag + (wakTr.tNum ? " [" + wakTr.tNum + "]" : ""), fastBadge:wakFastBadge, fastTargetSm:wakFastTargetSm, fastTargetLabel:wakFastTargetLabel, isChg:wakTag.includes("乗換"), note:wakNote, isFirstMode, overrideDepSm:null, segStart:wakArrSm, segEnd:kotArrSm, canMiss:wakCanMiss, nextTargetSm:wakNx ? wakNx.sm : null },
+    { st:at(STATIONS,2), tr:kotTr, nxTr:kotNx, nx2Tr:kotNx2, tag:kotTag + (kotTr.tNum ? " [" + kotTr.tNum + "]" : ""), fastBadge:kotFastBadge, fastTargetSm:kotFastTargetSm, fastTargetLabel:kotFastTargetLabel, isChg:kotTag.includes("乗換"), note:kotNote, isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:sjkArrSm, canMiss:kotCanMiss, nextTargetSm:kotNx ? kotNx.sm : null },
+    { st:at(STATIONS,3), tr:maruConn, nxTr:maruNext, nx2Tr:maruNext2, tag:sjkMaruTag + (maruConn.tNum ? " [" + maruConn.tNum + "]" : ""), isChg:true, note:sjkMaruNote, isFirstMode, overrideDepSm:null, segStart:sjkArrSm, segEnd:egkArrSm, canMiss:sjkCanMiss, nextTargetSm:maruNext ? maruNext.sm : null },
+    { st:at(STATIONS,4), tr:egkTr, nxTr:egkNx, nx2Tr:egkNx2, tag:(retrackSm.sjk ? "後続接続 " : "到着目安 ") + fmtClock(egkArrSm) + "（所要" + totalMin + "分）", isChg:false, note:(retrackSm.sjk ? "※丸ノ内線を後続便へ変更｜" : "") + "新宿三丁目 " + fmtClock(actualSjkMaruDep) + "発 丸ノ内線乗車 ➔ 東高円寺 " + fmtClock(egkArrSm) + "到着（下段は到着後の荻窪・方南町方面 続行便）", isFirstMode, overrideDepSm:egkArrSm, segStart:egkArrSm, segEnd:9999, canMiss:false, nextTargetSm:null }
   );
 }
 function computeReverseSimulation(isWe, targetSm, cm){
@@ -780,46 +801,48 @@ function computeReverseSimulation(isWe, targetSm, cm){
   let isFirstMode = false;
   let egkAvail = egkL.filter(x => x.sm >= targetSm);
   if(!egkAvail.length && egkL.length > 0){ isFirstMode = true; egkAvail = egkL; }
-  const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, egkAvail.length - 1));
-  const egkTr = at(egkAvail, safeIdx), egkNx = at(egkAvail, safeIdx + 1);
+   const safeIdx = (lockedRideSm !== null) ? 0 : Math.min(selectedRideIdx, Math.max(0, egkAvail.length - 1));
+  const egkTr = at(egkAvail, safeIdx), egkNx = at(egkAvail, safeIdx + 1), egkNx2 = at(egkAvail, safeIdx + 2);
   if(!egkTr) return null;
 
   const sjkArrSm = egkTr.sm + 8;
   const baseSjkSm = retrackSm.sjk ? retrackSm.sjk : (sjkArrSm + 4);
   const sjkAvail = sjkL.filter(x => x.sm >= baseSjkSm);
-  const sjkTr = at(sjkAvail, 0) || at(sjkL, 0), sjkNx = at(sjkAvail, 1);
+  const sjkTr = at(sjkAvail, 0) || at(sjkL, 0), sjkNx = at(sjkAvail, 1), sjkNx2 = at(sjkAvail, 2);
 
   const isFast = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
   const kotArrSm = sjkTr.sm + (isFast(sjkTr.tp) ? 10 : 16);
   const kotTr = kotL.find(k => k.sm >= kotArrSm && k.sm <= kotArrSm + 3) || { sm:kotArrSm, tp:sjkTr.tp, dest:sjkTr.dest, pl:"3", cars:sjkTr.cars, line:"F", tNum:sjkTr.tNum };
-  const kotNx = at(kotL.filter(k => k.sm > kotTr.sm), 0);
+  const kotAfter = kotL.filter(k => k.sm > kotTr.sm);
+  const kotNx = at(kotAfter, 0), kotNx2 = at(kotAfter, 1);
 
   const wakArrSm = kotTr.sm + (isFast(kotTr.tp) ? 6 : 7);
-  let wakTr = null, wakNx = null, wakTag = "", wakNote = "";
+  let wakTr = null, wakNx = null, wakNx2 = null, wakTag = "", wakNote = "";
   if(sjkTr.isTobu && !retrackSm.wak){
     wakTr = { sm:wakArrSm + 1, tp:sjkTr.tp, dest:sjkTr.dest, pl:"1", cars:sjkTr.cars, line:"T", tNum:sjkTr.tNum };
-    wakNx = at(wakL.filter(w => w.sm > wakArrSm + 1), 0);
+    const wAfter = wakL.filter(w => w.sm > wakArrSm + 1);
+    wakNx = at(wAfter, 0); wakNx2 = at(wAfter, 1);
     wakTag = "そのまま乗車（直通）";
     wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ 乗り換え不要・東武東上線へ直通運転";
   }else{
     const baseWakSm = retrackSm.wak ? retrackSm.wak : (wakArrSm + 2);
     const wakAvail = wakL.filter(w => w.sm >= baseWakSm);
-    wakTr = at(wakAvail, 0) || at(wakL, 0); wakNx = at(wakAvail, 1);
+    wakTr = at(wakAvail, 0) || at(wakL, 0); wakNx = at(wakAvail, 1); wakNx2 = at(wakAvail, 2);
     wakTag = retrackSm.wak ? "後続へ乗換済" : "和光市で乗換";
     wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ 1・2番線 東武東上線 " + fmtClock(wakTr.sm) + "発 " + wakTr.dest + "行きへ乗換";
   }
 
   const fjmArrSm = wakTr.sm + (wakTr.tp === "Local" ? 15 : 12);
   const fjmAvail = fjmL.filter(f => f.sm >= fjmArrSm);
-  const fjmTr = at(fjmAvail, 0) || at(fjmL, 0), fjmNx = at(fjmAvail, 1);
+  const fjmTr = at(fjmAvail, 0) || at(fjmL, 0), fjmNx = at(fjmAvail, 1), fjmNx2 = at(fjmAvail, 2);
   const totalMin = fjmArrSm - egkTr.sm;
 
   return new Array(
-    { st:at(STATIONS_REV,0), tr:egkTr, nxTr:egkNx, tag:(isFirstMode?"始発":"乗車列車") + (egkTr.tNum?" ["+egkTr.tNum+"]":""), isChg:false, note:"丸ノ内線 2番線 " + fmtClock(egkTr.sm) + "発 ➔ 新宿三丁目 " + fmtClock(sjkArrSm) + "着（副都心線へ乗換）", isFirstMode, overrideDepSm:null, segStart:0, segEnd:sjkArrSm, canMiss:false, nextTargetSm:null },
-    { st:at(STATIONS_REV,1), tr:sjkTr, nxTr:sjkNx, tag:(retrackSm.sjk?"後続へ変更済":"副都心線 乗換") + (sjkTr.tNum?" ["+sjkTr.tNum+"]":""), isChg:true, note:"丸ノ内線 " + fmtClock(sjkArrSm) + "着 ➔ 副都心線 2番線 " + fmtClock(sjkTr.sm) + "発 " + sjkTr.dest + "行きへ乗換", isFirstMode, overrideDepSm:null, segStart:sjkArrSm, segEnd:kotArrSm, canMiss:Boolean(sjkNx && lockedRideSm!==null), nextTargetSm:sjkNx?sjkNx.sm:null },
-    { st:at(STATIONS_REV,2), tr:kotTr, nxTr:kotNx, tag:"そのまま乗車（直通）" + (kotTr.tNum?" ["+kotTr.tNum+"]":""), isChg:false, note:"小竹向原 " + fmtClock(kotArrSm) + "発 ➔ 乗り換え不要・そのまま和光市方面へ直通", isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:wakArrSm, canMiss:false, nextTargetSm:null },
-    { st:at(STATIONS_REV,3), tr:wakTr, nxTr:wakNx, tag:wakTag + (wakTr.tNum?" ["+wakTr.tNum+"]":""), isChg:wakTag.includes("乗換"), note:wakNote, isFirstMode, overrideDepSm:null, segStart:wakArrSm, segEnd:fjmArrSm, canMiss:Boolean(wakNx && lockedRideSm!==null), nextTargetSm:wakNx?wakNx.sm:null },
-    { st:at(STATIONS_REV,4), tr:fjmTr, nxTr:fjmNx, tag:"到着目安 " + fmtClock(fjmArrSm) + "（所要" + totalMin + "分）", isChg:false, note:"和光市 " + fmtClock(wakTr.sm) + "発 東武東上線乗車 ➔ ふじみ野 " + fmtClock(fjmArrSm) + "到着（下段は川越・森林公園方面 続行便）", isFirstMode, overrideDepSm:fjmArrSm, segStart:fjmArrSm, segEnd:9999, canMiss:false, nextTargetSm:null }
+    { st:at(STATIONS_REV,0), tr:egkTr, nxTr:egkNx, nx2Tr:egkNx2, tag:(isFirstMode?"始発":"乗車列車") + (egkTr.tNum?" ["+egkTr.tNum+"]":""), isChg:false, note:"丸ノ内線 2番線 " + fmtClock(egkTr.sm) + "発 ➔ 新宿三丁目 " + fmtClock(sjkArrSm) + "着（副都心線へ乗換）", isFirstMode, overrideDepSm:null, segStart:0, segEnd:sjkArrSm, canMiss:false, nextTargetSm:null },
+    { st:at(STATIONS_REV,1), tr:sjkTr, nxTr:sjkNx, nx2Tr:sjkNx2, tag:(retrackSm.sjk?"後続へ変更済":"副都心線 乗換") + (sjkTr.tNum?" ["+sjkTr.tNum+"]":""), isChg:true, note:"丸ノ内線 " + fmtClock(sjkArrSm) + "着 ➔ 副都心線 2番線 " + fmtClock(sjkTr.sm) + "発 " + sjkTr.dest + "行きへ乗換", isFirstMode, overrideDepSm:null, segStart:sjkArrSm, segEnd:kotArrSm, canMiss:Boolean(sjkNx && lockedRideSm!==null), nextTargetSm:sjkNx?sjkNx.sm:null },
+    { st:at(STATIONS_REV,2), tr:kotTr, nxTr:kotNx, nx2Tr:kotNx2, tag:"そのまま乗車（直通）" + (kotTr.tNum?" ["+kotTr.tNum+"]":""), isChg:false, note:"小竹向原 " + fmtClock(kotArrSm) + "発 ➔ 乗り換え不要・そのまま和光市方面へ直通", isFirstMode, overrideDepSm:null, segStart:kotArrSm, segEnd:wakArrSm, canMiss:false, nextTargetSm:null },
+    { st:at(STATIONS_REV,3), tr:wakTr, nxTr:wakNx, nx2Tr:wakNx2, tag:wakTag + (wakTr.tNum?" ["+wakTr.tNum+"]":""), isChg:wakTag.includes("乗換"), note:wakNote, isFirstMode, overrideDepSm:null, segStart:wakArrSm, segEnd:fjmArrSm, canMiss:Boolean(wakNx && lockedRideSm!==null), nextTargetSm:wakNx?wakNx.sm:null },
+    { st:at(STATIONS_REV,4), tr:fjmTr, nxTr:fjmNx, nx2Tr:fjmNx2, tag:"到着目安 " + fmtClock(fjmArrSm) + "（所要" + totalMin + "分）", isChg:false, note:"和光市 " + fmtClock(wakTr.sm) + "発 東武東上線乗車 ➔ ふじみ野 " + fmtClock(fjmArrSm) + "到着（下段は川越・森林公園方面 続行便）", isFirstMode, overrideDepSm:fjmArrSm, segStart:fjmArrSm, segEnd:9999, canMiss:false, nextTargetSm:null }
   );
 }
 async function checkStatus(){
@@ -987,7 +1010,7 @@ function render(){
   if(sig !== lastBoardSig){
     lastBoardSig = sig; bd.innerHTML = "";
     simList.forEach((item, idx) => {
-      const { st, tr, nxTr, tag, isChg, note, isFirstMode, overrideDepSm } = item;
+      const { st, tr, nxTr, nx2Tr, tag, isChg, note, isFirstMode, overrideDepSm } = item;
       const isRiding = (idx === activeIdx), isAlert = Boolean(getHubAlertText(st));
       const r = document.createElement("div");
       r.className = "row" + (isRiding ? " riding" : "") + (isAlert ? " delay" : (isFirstMode ? " first-mode" : (idx === 0 ? " top-step" : (idx === 4 ? " goal-step" : ""))));
@@ -1088,10 +1111,14 @@ function render(){
       db.appendChild(dsLine);
 
       const ntWrap = document.createElement("div"); ntWrap.className = "nt-wrap"; const ntEl = document.createElement("div"); ntEl.className = "nt"; ntWrap.appendChild(ntEl); db.appendChild(ntWrap);
-      let nxEl = null, nxWrap = null, nxLine = "";
+            let nxEl = null, nxWrap = null, nxLine = "";
       if(nxTr){
         nxWrap = document.createElement("div"); nxWrap.className = "nx-wrap"; nxEl = document.createElement("div"); nxEl.className = "nx";
-        nxLine = at(new Array("後続：","Next: ","後班：","后班：","다음: "), lang) + fmtClock(nxTr.sm) + " " + trWord(TP_STYLE[nxTr.tp]?.label || nxTr.tp, lang) + " " + trWord(nxTr.dest, lang) + at(new Array("行","","往","往","행"), lang);
+        const destSfx = at(new Array("行","","往","往","행"), lang);
+        nxLine = at(new Array("次発：","Next: ","次班：","次班：","다음: "), lang) + fmtClock(nxTr.sm) + " " + trWord(TP_STYLE[nxTr.tp]?.label || nxTr.tp, lang) + " " + trWord(nxTr.dest, lang) + destSfx;
+        if(nx2Tr){
+          nxLine += at(new Array("　／　次々発："," / After: ","　／　再次班：","　／　再次班："," / 다다음: "), lang) + fmtClock(nx2Tr.sm) + " " + trWord(TP_STYLE[nx2Tr.tp]?.label || nx2Tr.tp, lang) + " " + trWord(nx2Tr.dest, lang) + destSfx;
+        }
         nxWrap.appendChild(nxEl); db.appendChild(nxWrap);
       }
       r.appendChild(db);
@@ -1106,9 +1133,8 @@ function render(){
       r.appendChild(plBox);
 
       const rem = document.createElement("div"); rem.className = "rem"; r.appendChild(rem);
-      r.onclick = () => { focusedHub = st; clearTimeout(focusResetTimer); focusResetTimer = setTimeout(() => { focusedHub = null; updateGlobalTicker(simList); }, 20000); checkStatus(); updateGlobalTicker(simList); speak(buildStepVoice(item, simList)); };
+           r.onclick = () => { focusedHub = st; clearTimeout(focusResetTimer); focusResetTimer = setTimeout(() => { focusedHub = null; updateGlobalTicker(simList); }, 20000); checkStatus(); updateGlobalTicker(simList); speak(buildStepVoice(item, simList)); };
       bd.appendChild(r);
-           bd.appendChild(r);
       updateScrollNote(lnDiv, lnWrap, at(st.line, lang), "hub-ln");
       updateScrollNote(ntEl, ntWrap, isAlert ? ("⚠ 運行情報：" + getHubAlertText(st)) : note, "nt");
       if(nxEl && nxWrap) updateScrollNote(nxEl, nxWrap, nxLine, "nx");
