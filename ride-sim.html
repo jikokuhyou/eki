@@ -673,14 +673,7 @@ function computeRideSimulation(isWe, targetSm, cm){
   const fjmTr = at(fjmAvail, safeIdx), fjmNx = at(fjmAvail, safeIdx + 1), fjmNx2 = at(fjmAvail, safeIdx + 2);
   if(!fjmTr) return null;
 
-  let fjmNote = "";
-  if(fjmTr.tp === "TJ-Liner") fjmNote = "全席指定（座席指定券必要・和光市通過 ➔ 終点池袋 " + fmtClock(fjmTr.sm + 24) + "着）※東高円寺方面は池袋で丸ノ内線へ乗換";
-  else if(fjmTr.tp === "KawagoeLimitedExpress") fjmNote = "川越特急（和光市通過・朝霞台停車 ➔ 終点池袋 " + fmtClock(fjmTr.sm + 25) + "着）※東高円寺方面は池袋で丸ノ内線へ乗換";
-  else if(fjmTr.isFuku) fjmNote = "副都心線直通（和光市・小竹向原・池袋・新宿三丁目・渋谷方面へ直通）";
-  else if(fjmTr.isYura) fjmNote = "有楽町線直通（和光市・小竹向原・池袋・新木場方面）※小竹向原で副都心線へ対面乗換可";
-  else fjmNote = "東武東上線 池袋行（和光市で副都心線へ乗換可能）";
-
-  const isPassWak = (fjmTr.tp === "TJ-Liner" || fjmTr.tp === "KawagoeLimitedExpress");
+   const isPassWak = (fjmTr.tp === "TJ-Liner" || fjmTr.tp === "KawagoeLimitedExpress");
   const wakArrSm = (fjmTr.wkArr && fjmTr.wkArr > fjmTr.sm) ? fjmTr.wkArr : (fjmTr.sm + (fjmTr.tp === "Local" ? 15 : 13));
   let wakTr = null, wakNx = null, wakTag = "", wakNote = "", wakFastBadge = "";
   const isFastExp = tp => (tp === "Express" || tp === "CommuterExpress" || tp === "F-Liner");
@@ -689,14 +682,27 @@ function computeRideSimulation(isWe, targetSm, cm){
   if(isPassWak){
     const wCand = wakList.filter(x => x.sm >= wakArrSm);
     wakTr = at(wCand, 0) || at(wakList, 0); wakNx = at(wCand, 1); wakTag = "乗車列車は通過";
-    wakNote = "※ふじみ野発の" + (TP_STYLE[fjmTr.tp]?.label || fjmTr.tp) + "は和光市を通過します（池袋で丸ノ内線乗換が便利）";
+    wakNote = "※ふじみ野発の" + (TP_STYLE[fjmTr.tp]?.label || fjmTr.tp) + "は和光市を通過いたします（池袋で丸ノ内線にお乗り換えください）";
   }else if(fjmTr.isMetro && !retrackSm.wak){
     const directWak = wakList.find(w => w.line !== "T" && w.sm >= wakArrSm && w.sm <= wakArrSm + 3 && w.dKey === fjmTr.dKey) || wakList.find(w => w.line !== "T" && w.sm >= wakArrSm && w.sm <= wakArrSm + 2);
     if(directWak){
       wakTr = directWak; wakNx = at(wakList, wakList.indexOf(directWak) + 1); wakTag = "乗車中（直通）";
-      wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ そのまま乗車（" + (wakTr.line === "Y" ? "有楽町線" : "副都心線") + "直通）";
+      const metroTpName = TP_STYLE[wakTr.tp]?.label || "各駅停車";
+      if(wakTr.line === "Y"){
+        wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ そのままご乗車ください（有楽町線内は" + metroTpName + "です）";
+      }else{
+        wakNote = "和光市 " + fmtClock(wakArrSm) + "着 ➔ そのままご乗車ください（副都心線内は" + metroTpName + "です）";
+      }
     }
   }
+  let fjmNote = "";
+  const subMetroTp = wakTr ? (TP_STYLE[wakTr.tp]?.label || "各駅停車") : "各駅停車";
+  if(fjmTr.tp === "TJ-Liner") fjmNote = "全席指定（座席指定券が必要です・和光市は通過いたします ➔ 終点・池袋 " + fmtClock(fjmTr.sm + 24) + "着）※東高円寺方面へは池袋で丸ノ内線にお乗り換えください";
+  else if(fjmTr.tp === "KawagoeLimitedExpress") fjmNote = "川越特急（和光市は通過・朝霞台に停車いたします ➔ 終点・池袋 " + fmtClock(fjmTr.sm + 25) + "着）※東高円寺方面へは池袋で丸ノ内線にお乗り換えください";
+  else if(fjmTr.isFuku) fjmNote = "副都心線直通列車です（和光市から副都心線内は" + subMetroTp + "です・小竹向原・池袋・新宿三丁目・渋谷方面へ直通いたします）";
+  else if(fjmTr.isYura) fjmNote = "有楽町線直通列車です（和光市から有楽町線内は" + subMetroTp + "です）※小竹向原で副都心線へ対面でお乗り換えができます";
+  else fjmNote = "東武東上線 池袋行きです（和光市で副都心線へお乗り換えができます）";
+
   let wakCanMiss = false;
   if(!wakTr){
     const origWakTr = at(wakAvailList, 0);
