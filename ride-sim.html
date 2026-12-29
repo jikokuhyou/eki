@@ -686,11 +686,12 @@ function computeRideSimulation(isWe, targetSm, cm){
   const getRunCode = num => { const m = String(num || "").match(/(\d{2,4}[SKTM])$/i); return m ? m[1].toUpperCase() : ""; };
   const fjmRunCode = getRunCode(fjmTr.tNum);
 
-  if(isPassWak){
+    if(isPassWak){
     const wCand = wakList.filter(x => x.sm >= wakArrSm);
-    wakTr = at(wCand, 0) || at(wakList, 0); wakNx = at(wCand, 1); wakTag = "乗車列車は通過";
-    wakNote = "※ふじみ野発の" + (TP_STYLE[fjmTr.tp]?.label || fjmTr.tp) + "は和光市を通過いたします（池袋で丸ノ内線にお乗り換えください）";
-  }else if(fjmTr.isMetro && !retrackSm.wak){
+    wakTr = at(wCand, 0) || at(wakList, 0); wakNx = at(wCand, 1); wakTag = "⚠️通過（接続不可）";
+    wakNote = "⚠️注意：和光市に停まらないため接続列車にご乗車できません（後続の急行・準急・普通をご利用ください）";
+  }
+else if(fjmTr.isMetro && !retrackSm.wak){
     const directWak =
       (fjmRunCode ? wakAvailList.find(w => getRunCode(w.tNum) === fjmRunCode && w.sm >= wakArrSm - 1 && w.sm <= wakArrSm + 8) : null)
       || wakAvailList.find(w => w.sm >= wakArrSm && w.sm <= wakArrSm + 7 && w.dKey === fjmTr.dKey)
@@ -726,8 +727,8 @@ function computeRideSimulation(isWe, targetSm, cm){
 
   let fjmNote = "";
   const subMetroTp = wakTr ? (TP_STYLE[wakTr.tp]?.label || "各駅停車") : "各駅停車";
-  if(fjmTr.tp === "TJ-Liner") fjmNote = "全席指定（座席指定券が必要です・和光市は通過いたします ➔ 終点・池袋 " + fmtClock(fjmTr.sm + 24) + "着）※東高円寺方面へは池袋で丸ノ内線にお乗り換えください";
-  else if(fjmTr.tp === "KawagoeLimitedExpress") fjmNote = "川越特急（和光市は通過・朝霞台に停車いたします ➔ 終点・池袋 " + fmtClock(fjmTr.sm + 25) + "着）※東高円寺方面へは池袋で丸ノ内線にお乗り換えください";
+    if(fjmTr.tp === "TJ-Liner") fjmNote = "⚠️注意：和光市に停まらないため接続列車にご乗車できません（全席指定・後続の急行・準急・普通をご利用ください）";
+  else if(fjmTr.tp === "KawagoeLimitedExpress") fjmNote = "⚠️注意：和光市に停まらないため接続列車にご乗車できません（川越特急・後続の急行・準急・普通をご利用ください）";
   else if(fjmTr.isFuku) fjmNote = "副都心線直通列車です（和光市から副都心線内は" + subMetroTp + "です・小竹向原・池袋・新宿三丁目・渋谷方面へ直通いたします）";
   else if(fjmTr.isYura) fjmNote = "有楽町線直通列車です（和光市から有楽町線内は" + subMetroTp + "です）※小竹向原で副都心線へ対面でお乗り換えができます";
   else fjmNote = "東武東上線 池袋行きです（和光市で副都心線へお乗り換えができます）";
@@ -1151,7 +1152,7 @@ function render(){
       const db = document.createElement("div"); db.className = "dbox";
       const dsLine = document.createElement("div"); dsLine.className = "ds-line";
       const dsEl = document.createElement("div"); dsEl.className = "ds"; dsEl.textContent = trWord(tr.dest, lang); dsLine.appendChild(dsEl);
-      const tagEl = document.createElement("div"); tagEl.className = "tr-tag" + (isChg ? " chg" : ""); if(idx === 4){ tagEl.style.background = "#dc2626"; tagEl.style.borderColor = "#fde047"; } tagEl.textContent = tag; dsLine.appendChild(tagEl);
+           const tagEl = document.createElement("div"); tagEl.className = "tr-tag" + (isChg ? " chg" : ""); if(idx === 4 || String(tag).includes("⚠️")){ tagEl.style.background = "#dc2626"; tagEl.style.borderColor = "#fde047"; } tagEl.textContent = tag; dsLine.appendChild(tagEl);
 
       if(item.fastBadge){
         const fbEl = document.createElement("button"); fbEl.type = "button"; fbEl.className = "fast-tag"; fbEl.textContent = item.fastBadge;
